@@ -152,16 +152,18 @@ class Global {
      */
     async generatePdf(obj: any, options = null) {
         if (!options) options = null;
+
         return Promise.resolve().then(() => {
-            let data = obj.data.info
-            let htmlUrl = obj.html
-            let namePdf = obj.name
-            let helpers = obj.helpers
+            let data = obj.data.info;
+            let htmlUrl = obj.html;
+            let namePdf = obj.name;
+            let helpers = obj.helpers;
             let respuesta: any;
             let promesa_1;
             let promesa_2;
+            let promesa_3;
 
-            console.log(obj)
+            console.log(obj);
 
             const html = this.jsrender.templates(htmlUrl).render(data, helpers);
 
@@ -169,78 +171,58 @@ class Global {
                 promesa_1 = new Promise((resolve, reject) => {
                     fs.writeFile(`${Settings.rutaAssets}/documents_generated/generals/${namePdf}.html`, html, (err) => {
                         if (err) {
-                            console.log("promesa_2 ---------------- ", err);
+                            console.log("promesa_1 ---------------- ", err);
                             reject(err); return;
                         }
 
                         console.log(`\nHtml creado correctamente! ${namePdf}` + '.html');
                         resolve(namePdf);
                     });
-
-                })
+                });
             }
 
             console.log('antes :::::::::::::::::', './src/assets/documents_generated/generals');
             console.log('despues :::::::::::::::::', `${Settings.rutaAssets}/documents_generated/generals`);
 
-            promesa_2 = new Promise(function (resolve, reject) {
-
+            promesa_2 = new Promise((resolve, reject) => {
                 htmlPdf.create(html, options).toFile(`${Settings.rutaAssets}/documents_generated/generals/${namePdf}.pdf`, (err, res) => {
                     if (err) {
-                        respuesta = { error: true, payload: err }
-                        reject(respuesta)
+                        respuesta = { error: true, payload: err };
+                        reject(respuesta);
                     } else {
-                        respuesta = { error: false, payload: { namePdf: namePdf + '.pdf' } }
+                        respuesta = { error: false, payload: { namePdf: namePdf + '.pdf' } };
                         console.log(`\nPDF creado correctamente! ${namePdf}` + '.pdf');
-                        resolve(respuesta)
-                    };
-                })
-
+                        resolve(respuesta);
+                    }
+                });
             });
 
-            return Promise.all([promesa_1, promesa_2])
-        }).then(response => {
-            return response[1];
-        }).catch(err => {
-            console.log('Error es: ', err);
-            throw err;
-        });
-
-    }
-
-    async generatePdf2(obj: any, options = null): Promise<string> {
-        if (!options) options = {};
-
-        try {
-            let data = obj.data.info;
-            let htmlUrl = obj.html;
-            let helpers = obj.helpers;
-
-            console.log(obj);
-
-            const html = this.jsrender.templates(htmlUrl).render(data, helpers);
-
-            const pdfBuffer = await new Promise<Buffer>((resolve, reject) => {
+            promesa_3 = new Promise<Buffer>((resolve, reject) => {
                 htmlPdf.create(html, options).toBuffer((err, buffer) => {
                     if (err) {
                         console.log('Error creando el PDF en buffer:', err);
                         reject(err);
                     } else {
-                        console.log(`\nPDF creado correctamente en memoria!`);
+                        console.log(`\nPDF creado correctamente en memoria!`, buffer);
                         resolve(buffer);
                     }
                 });
             });
 
+            return Promise.all([promesa_1, promesa_2, promesa_3]);
+        }).then(response => {
+            const pdfBuffer = response[2];
             const pdfBase64 = pdfBuffer.toString('base64');
-
-            return pdfBase64;
-        } catch (err) {
-            console.log('Error es:', err);
+            response[1].payload.base64 = pdfBase64
+            // Devolver la respuesta existente junto con el PDF en base64
+            return {
+                ...response[1],
+            };
+        }).catch(err => {
+            console.log('Error es: ', err);
             throw err;
-        }
+        });
     }
-
 
 
     validarPasswordString(obj: any) {

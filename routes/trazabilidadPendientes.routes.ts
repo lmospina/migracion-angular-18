@@ -9,6 +9,12 @@ const wrap:object = {ctrl: TrazabilidadPendientes, file: 'TrazabilidadPendientes
 router.route('/listarPendientes')
     .get((req:any, res:any) => tcWrapper(TrazabilidadPendientes.listarPendientes, wrap, req, res)());
 
+router.route('/contarPendientes')
+    .get((req:any, res:any) => tcWrapper(TrazabilidadPendientes.contarPendientes, wrap, req, res)());
+
+router.route('/obtenerTopMedicamentos')
+    .get((req:any, res:any) => tcWrapper(TrazabilidadPendientes.obtenerTopMedicamentos, wrap, req, res)());
+
 router.route('/listarTrasladosId')
     .get((req:any, res:any) => tcWrapper(TrazabilidadPendientes.listarTrasladosId, wrap, req, res)());
 

@@ -9,7 +9,7 @@
             </mat-select>
         </mat-form-field>
         <mat-form-field style="width: 40%; padding: 6px" appearance="legacy" class="dft_mr_right_5">
-            <mat-label>Numero de pedido a Farmacia</mat-label>
+            <mat-label>Numero de pedido a Cosmitet</mat-label>
             <mat-select [(ngModel)]="pedidoFarmaciaSeleccionado" name="traslado">
                 <mat-option *ngFor="let pedidoFarmacia of listaPedidosFarmacia" [value]="pedidoFarmacia.pedido_id_farmacia">
                     {{pedidoFarmacia.pedido_id_farmacia}}

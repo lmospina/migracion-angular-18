@@ -28,6 +28,31 @@ export default class trazabilidadPendientesController {
         res.send(this.Glb.r({error: false, payload:response}));
     }
 
+    async contarPendientes(req: Request, res: Response) {
+        let data: any = req.query
+        let campos = [
+            // {op: 'totalDescuento', txt: 'Total Descuento'},
+        ]
+        // let validacion = this.Global.validarCampos(data, campos);
+        // if(validacion) throw {msg: validacion};
+        let response = await this.Helper.contarPendientes(data);
+        console.log("Aqui estoy enviando la respuesta", res.send)
+        res.send(this.Glb.r({error: false, payload:response}));
+    }
+
+    async obtenerTopMedicamentos(req: Request, res: Response) {
+        let data: any = req.query
+        let campos = [
+            // {op: 'totalDescuento', txt: 'Total Descuento'},
+        ]
+        // let validacion = this.Global.validarCampos(data, campos);
+        // if(validacion) throw {msg: validacion};
+        let response = await this.Helper.obtenerTopMedicamentos(data);
+        console.log("Aqui estoy enviando la respuesta", res.send)
+        res.send(this.Glb.r({error: false, payload:response}));
+    }
+
+
     async listarTrasladosId(req: Request, res: Response) {
         let response = await this.Helper.listarTrasladosId();
         console.log("Aqui estoy enviando la respuesta", res.send)

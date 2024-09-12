@@ -244,6 +244,9 @@ import { Compras } from './component_modules/pendientes/trazabilidad-pendientes/
 import { EnFarmacia } from './component_modules/pendientes/trazabilidad-pendientes/tramite-pendientes/enFarmacia/en-farmacia.component'
 import { Agotado } from './component_modules/pendientes/trazabilidad-pendientes/agotado/agotado.component'
 import { TramitePendientesComponent } from './component_modules/pendientes/trazabilidad-pendientes/tramite-pendientes/tramite-pendientes.component'
+import { PendientesComponent } from './component_modules/pendientes/pendientes.component'
+import { DatosPendientesComponent } from './component_modules/pendientes/datos-pendientes/datos-pendientes.component'
+
 @NgModule({
   declarations: [
     AppComponent,
@@ -467,7 +470,9 @@ import { TramitePendientesComponent } from './component_modules/pendientes/traza
     EnFarmacia,
     Compras,
     Agotado,
-    TramitePendientesComponent
+    TramitePendientesComponent,
+    PendientesComponent,
+    DatosPendientesComponent
   ],
   imports: [
     HttpClientModule,

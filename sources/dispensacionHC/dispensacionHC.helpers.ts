@@ -1761,7 +1761,6 @@ class dispensacionHCHelper {
         const response = await this.Glb.generatePdf(obj);
         return response;
       }
-      
       async __listaEntregasFormulas(entregas)
       {
           var listaEntregasFormulas  =[];

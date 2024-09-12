@@ -12,6 +12,7 @@ import { SnackBarService } from '../../../services/snackBar/snack-bar.service';
 import ComunicacionesService from '../../../services/comunicaciones.service';
 import { Agotado } from './agotado/agotado.component';
 import { TramitePendientesComponent } from './tramite-pendientes/tramite-pendientes.component';
+import { DispensarFormulangService } from 'src/app/services/dispensacionHc/dispensar-formula/dispensar-formulang.service';
 
 
 @Component({
@@ -25,8 +26,7 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
     fechaFinal = "";
     opcionEstadoFormula = [
         { viewValue: "Pendiente", value: "0" },
-        { viewValue: "Entregado", value: "1" },
-        { viewValue: "No Reclama", value: "2" }
+        { viewValue: "Entregado", value: "1" }
     ];
     empresas = [{
         empresa_id: "FD",
@@ -50,6 +50,7 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
     @ViewChild('my_table_1', { static: false, read: ElementRef }) my_table_1: ElementRef;
 
     constructor(private TrazabilidadPendientesService: TrazabilidadPendientesService,
+        private DispensarHCService: DispensarFormulangService,
         public dialog: MatDialog,
         private _snackBar: SnackBarService,
         private texto: Texto,
@@ -59,10 +60,10 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
         private comunicacionesService: ComunicacionesService,
     ) { }
 
-    @ViewChild('content', { static: false }) el!: ElementRef;
-
     async ngOnInit() {
         this.subscribeOpenedMenu()
+        this.inicializarTabla();
+        this.tabla.resizeTable(600);
 
         this.comunicacionesService.centrosUtilidad.subscribe(centrosUtilidad => {
             this.centrosUtilidad = centrosUtilidad;
@@ -71,14 +72,12 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
         this.comunicacionesService.bodegas.subscribe(bodegas => {
             this.bodegas = bodegas;
         })
-        this.inicializarTabla()
-        this.tabla.resizeTable(400);
     }
 
     subscribeOpenedMenu() {
         this.comunicacionesService.opened_.subscribe(opened_ => {
             this.opened_ = opened_;
-            this.tabla.resizeTable(400);
+            this.tabla.resizeTable(600);
         })
     }
 
@@ -145,9 +144,9 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
             var pendientes = await this.TrazabilidadPendientesService.listarPendientes(obj)
 
             this.listadoPendientes = pendientes.payload
-            this.inicializarTabla()
-            this.tabla.resizeTable(400);
             this.comunicacionesService.hideLoader();
+            this.inicializarTabla()
+            this.tabla.resizeTable(200);
         }
 
     }
@@ -203,20 +202,58 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
             })
 
         } else if (opcion == 4) {
-
             this.ultimaEntregaPDF(obj)
-
         }
     }
 
     async ultimaEntregaPDF(data) {
 
-        console.log(data)
-        var pdf = await this.TrazabilidadPendientesService.generarPDfUltimaEntrega(data)
+        if (data.from_hc_pendiente) {
 
-        if (this._snackBar.valError(pdf)) return;
-        else {
-            this.verPDF(pdf.payload)
+            var obj = {
+                evolucion_id: data.evolucion_id,
+                tipoPacienteId: data.tipo_id_paciente,
+                pacienteId: data.afiliado_id,
+                pendientes: 0
+            }
+            let medicamentos_PDF = await this.DispensarHCService.get('listarMedicamentosDispensados', obj);
+
+            if (this._snackBar.valError(medicamentos_PDF)) return;
+            else {
+                this.verPDF(medicamentos_PDF.payload.base64)
+            }
+
+        } else {
+            var pdf = await this.TrazabilidadPendientesService.generarPDfUltimaEntrega(data)
+
+            if (this._snackBar.valError(pdf)) return;
+            else {
+                this.verPDF(pdf.payload.base64)
+            }
+        }
+    }
+
+    /**
+     * Formatea a fecha a estructura: yyy-mm-dd
+     * @param fecha
+     * @returns
+     */
+    formatearFecha(fecha) {
+
+        if (fecha) {
+            const date = new Date(fecha);
+
+            const day = String(date.getUTCDate()).padStart(2, '0');
+            const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+            const year = date.getUTCFullYear();
+
+            const hours = String(date.getUTCHours()).padStart(2, '0');
+            const minutes = String(date.getUTCMinutes()).padStart(2, '0');
+            const seconds = String(date.getUTCSeconds()).padStart(2, '0');
+
+            return `${day}-${month}-${year} ${hours}:${minutes}:${seconds}`;
+        } else {
+            return null;
         }
 
     }
@@ -248,7 +285,7 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
         }
     }
 
-    getAlertaFecha(fecha: string) {
+    obtenerAlertaFecha(fecha: string) {
         const fechaActual = new Date();
         const fechaVencimiento = new Date(fecha);
 
@@ -292,24 +329,26 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
 
     inicializarTabla() {
         let columns: any = [
-            { name: 'FARMACIA', prop: 'bodegas', width: 100, index: 0 },
-            { name: 'PACIENTE', prop: 'paciente', width: 200, index: 1 },
-            { name: 'FORMULA', prop: 'formula_papel', width: 60, index: 2 },
-            { name: 'DIRECCION', prop: 'direccion_paciente', width: 100, index: 3 },
-            { name: 'NOMBRE PRODUCTO', prop: 'producto', width: 255, index: 4 },
-            { name: 'CANT.', prop: 'cantidad', width: 40, index: 5 },
-            { name: 'ESTADO', prop: 'sw_estado', width: 70, index: 6 },
-            { name: 'PED. DUANA', prop: 'pedido_duana', width: 105, index: 7 },
-            { name: 'PED. FARMACIA', prop: 'pedido_farmacia', width: 105, index: 8 },
-            { name: 'ORDEN COMPRA', prop: 'orden_compra', width: 105, index: 9 },
-            { name: 'TRASLADO', prop: 'traslado_id', width: 125, index: 10 },
-            { name: 'OBSERVACION', prop: 'en_farmacia', width: 105, index: 11 },
-            { name: 'AGOTADO', prop: 'pdf_agotado', width: 50, index: 12 },
-            { name: '', prop: 'opciones', width: 15, index: 13 },
+            // { name: 'EST.', prop: 'sw_estado', width: 40, index: 1 },
+            { name: 'FARMACIA', prop: 'bodegas', porcent: 1, index: 0 },
+            { name: 'PACIENTE', prop: 'paciente', porcent: 4, index: 1 },
+            { name: 'FORMULA', prop: 'formula_papel', porcent: 1, index: 2 },
+            { name: 'DIRECCION', prop: 'direccion_paciente', porcent: 3, index: 3 },
+            { name: 'NOMBRE PRODUCTO', prop: 'producto', porcent: 7, index: 4 },
+            { name: 'CANT.', prop: 'cantidad', porcent: 0.1, index: 5 },
+            { name: 'F. PEND.', prop: 'fecha_pendiente', porcent: 1.2, index: 5 },
+            { name: 'F. ENTR.', prop: 'fecha_entrega', porcent: 1.2, index: 5 },
+            { name: 'PED. DUANA', prop: 'pedido_duana', porcent: 2.5, index: 7 },
+            { name: 'PED. COSMITET', prop: 'pedido_farmacia', porcent: 2.5, index: 8 },
+            { name: 'ORDEN COMPRA', prop: 'orden_compra', porcent: 2.5, index: 9 },
+            { name: 'TRASLADO', prop: 'traslado_id', porcent: 2.5, index: 10 },
+            { name: 'OBSERVACION', prop: 'en_farmacia', porcent: 2.5, index: 11 },
+            { name: 'AGOTADO', prop: 'pdf_agotado', porcent: 0.4, index: 12 },
+            { name: '', prop: 'opciones', porcent: 0.1, index: 13 },
         ];
 
-        this.columnas.cols = [...columns];
-        this.columnas.allColumns = [...columns];
+        this.columnas.cols = columns;
+        this.columnas.allColumns = columns;
     }
 
 }

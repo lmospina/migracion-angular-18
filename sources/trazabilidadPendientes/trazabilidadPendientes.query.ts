@@ -15,6 +15,8 @@ class Query {
     }
 
     async listarPendientes(obj: any, transaccion = null) {
+        var totales =  await this.obtenerTopMedicamentos(obj)
+        console.log(totales)
         console.log("OBJ DE LISTAR PENDIENTES °°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°", obj)
         const sql = `
         select
@@ -38,6 +40,8 @@ class Query {
                 HF.NUMERO_FORMULA as formula_id,
                 cast(HF.NUMERO_FORMULA as text) as formula_papel,
                 HF.PACIENTE_ID as afiliado_id,
+                HF.tipo_id_paciente,
+                HF.evolucion_id,
                 (
                     select
                         d.PRIMER_APELLIDO || ' ' || d.SEGUNDO_APELLIDO || ' ' || d.PRIMER_NOMBRE || ' ' || d.SEGUNDO_NOMBRE
@@ -48,7 +52,7 @@ class Query {
                         AND d.PACIENTE_ID = HF.PACIENTE_ID
                 ) AS paciente,
                 HP.codigo_medicamento,
-                FC_DESCRIPCION_PRODUCTO_ALTERNO(HP.CODIGO_MEDICAMENTO) AS producto,
+                fc_descripcion_producto_alterno_pendientes(HP.CODIGO_MEDICAMENTO) AS producto,
                 case
                     when HP.sw_estado = '0' THEN HP.cantidad
                     ELSE(
@@ -120,7 +124,8 @@ class Query {
 			    ibmtf.sw_estado as estado_traslado,
                 HP.hc_pendiente_dispensacion_id AS id_pendiente,
                 TRUE AS from_hc_pendiente,
-                pcte.residencia_direccion as direccion_paciente
+                pcte.residencia_direccion as direccion_paciente,
+                ibmdf.estado as estado_separacion
             FROM
                 HC_PENDIENTES_POR_DISPENSAR AS HP
                 INNER JOIN HC_FORMULACION_ANTECEDENTES AS HF ON (
@@ -212,6 +217,7 @@ class Query {
                 AND tdp.empresa_id_traslado = ibmtf.empresa_id
 			    AND tdp.prefijo_traslado = ibmtf.prefijo
                 LEFT JOIN pacientes pcte ON HF.PACIENTE_ID = pcte.paciente_id
+                LEFT JOIN inv_bodegas_movimiento_tmp_despachos_farmacias AS ibmdf ON spbp.solicitud_prod_a_bod_ppal_id = ibmdf.solicitud_prod_a_bod_ppal_id
             WHERE
                 CAST(HP.fecha_registro AS DATE) BETWEEN
                     COALESCE(NULLIF('${obj.fechaInicial}', '')::DATE, DATE '1900-01-01')
@@ -245,6 +251,8 @@ class Query {
                 c.NUMERO_FORMULA as formula_id,
                 cast(c.NUMERO_FORMULA as text) as formula_papel,
                 a.PACIENTE_ID as afiliado_id,
+                a.tipo_id_paciente,
+               	a.evolucion_id,
                 (
                     select
                         d.PRIMER_APELLIDO || ' ' || d.SEGUNDO_APELLIDO || ' ' || d.PRIMER_NOMBRE || ' ' || d.SEGUNDO_NOMBRE
@@ -255,7 +263,7 @@ class Query {
                         AND d.PACIENTE_ID = a.PACIENTE_ID
                 ) AS paciente,
                 b.codigo_medicamento,
-                FC_DESCRIPCION_PRODUCTO_ALTERNO(b.CODIGO_MEDICAMENTO) AS producto,
+                fc_descripcion_producto_alterno_pendientes(b.CODIGO_MEDICAMENTO) AS producto,
                 b.cantidad,
                 h.plan_descripcion as plan,
                 '' as observacion,
@@ -307,7 +315,8 @@ class Query {
 			    ibmtf.sw_estado as estado_traslado,
                 b.hc_pendiente_dispensacion_id AS id_pendiente,
                 TRUE AS from_hc_pendiente,
-                pcte.residencia_direccion as direccion_paciente
+                pcte.residencia_direccion as direccion_paciente,
+                ibmdf.estado as estado_separacion
             from
                 dispensacion_estados as a
                 inner join HC_PENDIENTES_POR_DISPENSAR as b on (
@@ -384,6 +393,7 @@ class Query {
                 AND tdp.empresa_id_traslado = ibmtf.empresa_id
 			    AND tdp.prefijo_traslado = ibmtf.prefijo
                 LEFT JOIN pacientes pcte ON a.PACIENTE_ID = pcte.paciente_id
+                LEFT JOIN inv_bodegas_movimiento_tmp_despachos_farmacias AS ibmdf ON spbp.solicitud_prod_a_bod_ppal_id = ibmdf.solicitud_prod_a_bod_ppal_id
             where
                 CAST(b.fecha_registro AS DATE) BETWEEN
                     COALESCE(NULLIF('${obj.fechaInicial}', '')::DATE, DATE '1900-01-01')
@@ -426,9 +436,11 @@ class Query {
                 a.formula_id,
                 CAST (a.formula_papel AS text) as formula_papel,
                 ead.afiliado_id,
+                ead.afiliado_tipo_id as tipo_id_paciente,
+                NULL AS evolucion_id,
                 ead.primer_apellido || ' ' || ead.segundo_apellido || ' ' || ead.primer_nombre || ' ' || ead.segundo_nombre as paciente,
                 c.codigo_medicamento,
-                fc_descripcion_producto(c.codigo_medicamento) as producto,
+                fc_descripcion_producto_alterno_pendientes(c.codigo_medicamento) as producto,
                 c.cantidad,
                 p.plan_descripcion as plan,
                 a.observacion,
@@ -480,7 +492,8 @@ class Query {
 			    ibmtf.sw_estado as estado_traslado,
                 c.esm_pendiente_dispensacion_id AS id_pendiente,
                 FALSE AS from_hc_pendiente,
-                pcte.residencia_direccion as direccion_paciente
+                pcte.residencia_direccion as direccion_paciente,
+                ibmdf.estado as estado_separacion
             from
                 esm_formula_externa a
                 INNER JOIN esm_pendientes_por_dispensar c ON a.formula_id = c.formula_id
@@ -537,6 +550,7 @@ class Query {
                 AND tdp.empresa_id_traslado = ibmtf.empresa_id
 			    AND tdp.prefijo_traslado = ibmtf.prefijo
                 LEFT JOIN pacientes pcte ON ead.afiliado_id = pcte.paciente_id
+                LEFT JOIN inv_bodegas_movimiento_tmp_despachos_farmacias AS ibmdf ON spbp.solicitud_prod_a_bod_ppal_id = ibmdf.solicitud_prod_a_bod_ppal_id
             where
                 d.sw_ocultar = '0'
                 AND CAST(c.fecha_registro AS DATE) BETWEEN
@@ -588,7 +602,290 @@ class Query {
         `;
 
         const query = knex.raw(sql);
-        console.log("listarPendientes Query ------------------------ ", query.toString());
+        // console.log("listarPendientes Query ------------------------ ", query.toString());
+        return await this.Glb.rawSelectResponse(query);
+    }
+
+    async contarPendientes(obj: any, transaccion = null){
+        const sql = `
+        select
+        count(distinct a.afiliado_id) as total_pacientes,
+        COUNT(*) as total_pendientes,
+        SUM(a.cantidad) AS total_unidades
+        from (
+            select
+                    *
+                    from
+                    (
+                        SELECT
+                            DISTINCT HP.codigo_medicamento,
+                            (
+                                select
+                                    descripcion
+                                from
+                                    bodegas
+                                where
+                                    l.empresa_id = empresa_id
+                                    and l.centro_utilidad = centro_utilidad
+                                    and l.bodega = bodega
+                            ) as bodegas,
+                            HF.NUMERO_FORMULA as formula_id,
+                            HF.PACIENTE_ID as afiliado_id,
+                            HP.cantidad as cantidad
+                        FROM
+                            HC_PENDIENTES_POR_DISPENSAR AS HP
+                            INNER JOIN HC_FORMULACION_ANTECEDENTES AS HF ON (
+                                HF.EVOLUCION_ID = HP.EVOLUCION_ID
+                                and HP.CODIGO_MEDICAMENTO = HF.CODIGO_MEDICAMENTO
+                            )
+                            INNER JOIN bodegas_doc_numeraciones l ON l.bodegas_doc_id = HP.bodegas_doc_id
+                            INNER join bodegas_documentos e on e.bodegas_doc_id = HP.bodegas_doc_id
+                            and e.numeracion = HP.numeracion
+                        WHERE
+                            CAST(HP.fecha_registro AS DATE) BETWEEN
+                                COALESCE(NULLIF('${obj.fechaInicial}', '')::DATE, DATE '1900-01-01')
+                                AND COALESCE(NULLIF('${obj.fechaFinal}', '')::DATE, DATE '2999-12-31')
+                            AND CAST(e.fecha_registro AS DATE) BETWEEN
+                                COALESCE(NULLIF('${obj.fechaInicial}', '')::DATE, DATE '1900-01-01')
+                                AND COALESCE(NULLIF('${obj.fechaFinal}', '')::DATE, DATE '2999-12-31')
+                            AND HP.sw_estado = '0'
+                        union
+                        select
+                            distinct b.codigo_medicamento,
+                            (
+                                select
+                                    descripcion
+                                from
+                                    bodegas
+                                where
+                                    a.empresa_id = empresa_id
+                                    and a.centro_utilidad = centro_utilidad
+                                    and a.bodega = bodega
+                            ) as bodegas,
+                            c.NUMERO_FORMULA as formula_id,
+                            a.PACIENTE_ID as afiliado_id,
+                            b.cantidad
+                        from
+                            dispensacion_estados as a
+                            inner join HC_PENDIENTES_POR_DISPENSAR as b on (
+                                a.evolucion_id = b.evolucion_id
+                                and b.sw_estado not in ('2')
+                                and b.bodegas_doc_id is null --and todo_pendiente =1
+                            )
+                            inner join HC_FORMULACION_ANTECEDENTES as c on (c.evolucion_id = b.evolucion_id and c.codigo_medicamento = b.codigo_medicamento)
+                        where
+                            CAST(b.fecha_registro AS DATE) BETWEEN
+                                COALESCE(NULLIF('${obj.fechaInicial}', '')::DATE, DATE '1900-01-01')
+                                AND COALESCE(NULLIF('${obj.fechaFinal}', '')::DATE, DATE '2999-12-31')
+                            AND CASE
+                                WHEN '${obj.empresa}' IS NOT NULL THEN a.empresa_id = '${obj.empresa}'
+                                ELSE TRUE
+                            END
+                            AND (CASE WHEN '${obj.centroUtilidad}' = '' THEN true ELSE a.centro_utilidad = '${obj.centroUtilidad}' END)
+                            AND (CASE WHEN '${obj.bodega}' = '' THEN true ELSE a.bodega = '${obj.bodega}' END)
+                            and b.sw_estado = '0'
+                        union
+                        select
+                            c.codigo_medicamento,
+                            (
+                                select
+                                    descripcion
+                                from
+                                    bodegas
+                                where
+                                    a.empresa_id = empresa_id
+                                    and a.centro_utilidad = centro_utilidad
+                                    and a.bodega = bodega
+                            ) as bodegas,
+                            a.formula_id,
+                            ead.afiliado_id,
+                            c.cantidad
+                        from
+                            esm_formula_externa a
+                            INNER JOIN esm_pendientes_por_dispensar c ON a.formula_id = c.formula_id
+                            INNER JOIN eps_afiliados_datos ead ON a.paciente_id = ead.afiliado_id
+                            AND a.tipo_id_paciente = ead.afiliado_tipo_id
+                            INNER JOIN public.esm_formula_externa_medicamentos d ON c.formula_id = d.formula_id
+                            and c.codigo_medicamento = d.codigo_producto
+                        where
+                            d.sw_ocultar = '0'
+                            AND CAST(c.fecha_registro AS DATE) BETWEEN
+                            COALESCE(NULLIF('${obj.fechaInicial}', '')::DATE, DATE '1900-01-01')
+                            AND COALESCE(NULLIF('${obj.fechaFinal}', '')::DATE, DATE '2999-12-31')
+                            and c.sw_estado <= '1'
+                            AND CASE
+                                WHEN '${obj.empresa}' IS NOT NULL THEN a.empresa_id = '${obj.empresa}'
+                                ELSE TRUE
+                            END
+                            AND (CASE WHEN '${obj.centroUtilidad}' = '' THEN true ELSE a.centro_utilidad = '${obj.centroUtilidad}' END)
+                            AND (CASE WHEN '${obj.bodega}' = '' THEN true ELSE a.bodega = '${obj.bodega}' END)
+                            AND c.esm_pendiente_dispensacion_id in (
+                                SELECT
+                                    DISTINCT ON (esm.codigo_medicamento) esm.esm_pendiente_dispensacion_id
+                                FROM
+                                    (
+                                        SELECT
+                                            _a.*
+                                        FROM
+                                            esm_pendientes_por_dispensar as _a
+                                        where
+                                            _a.formula_id = a.formula_id
+                                        ORDER BY
+                                            _a.bodegas_doc_id DESC,
+                                            _a.fecha_registro DESC
+                                    ) as esm
+                                ORDER BY
+                                    esm.codigo_medicamento
+                            )
+                            and c.sw_estado = '0'
+                    ) as a
+                    order by
+                    a.bodegas,
+                    a.formula_id
+        ) as a;
+        `
+        const query = knex.raw(sql);
+        console.log("Totales pendientes Query ------------------------ ", query.toString());
+        return await this.Glb.rawSelectResponse(query);
+    }
+
+    async obtenerTopMedicamentos(obj: any, transaccion = null){
+        const sql =`
+        select COUNT(a.codigo_medicamento) as veces_pedido, a.producto, a.codigo_medicamento
+        from(
+            select
+            *
+            from
+            (
+                SELECT
+                    DISTINCT HP.codigo_medicamento,
+                    (
+                        select
+                            descripcion
+                        from
+                            bodegas
+                        where
+                            l.empresa_id = empresa_id
+                            and l.centro_utilidad = centro_utilidad
+                            and l.bodega = bodega
+                    ) as bodegas,
+                    HF.NUMERO_FORMULA as formula_id,
+                    fc_descripcion_producto_alterno_pendientes(HP.CODIGO_MEDICAMENTO) AS producto
+                FROM
+                    HC_PENDIENTES_POR_DISPENSAR AS HP
+                    INNER JOIN HC_FORMULACION_ANTECEDENTES AS HF ON (
+                        HF.EVOLUCION_ID = HP.EVOLUCION_ID
+                        and HP.CODIGO_MEDICAMENTO = HF.CODIGO_MEDICAMENTO
+                    )
+                    INNER JOIN bodegas_doc_numeraciones l ON l.bodegas_doc_id = HP.bodegas_doc_id
+                    INNER join bodegas_documentos e on e.bodegas_doc_id = HP.bodegas_doc_id
+                    and e.numeracion = HP.numeracion
+                WHERE
+                    CAST(HP.fecha_registro AS DATE) BETWEEN
+                        COALESCE(NULLIF('${obj.fechaInicial}', '')::DATE, DATE '1900-01-01')
+                        AND COALESCE(NULLIF('${obj.fechaFinal}', '')::DATE, DATE '2999-12-31')
+                    AND CAST(e.fecha_registro AS DATE) BETWEEN
+                        COALESCE(NULLIF('${obj.fechaInicial}', '')::DATE, DATE '1900-01-01')
+                        AND COALESCE(NULLIF('${obj.fechaFinal}', '')::DATE, DATE '2999-12-31')
+                    AND HP.sw_estado = '0'
+                union
+                select
+                    distinct b.codigo_medicamento,
+                    (
+                        select
+                            descripcion
+                        from
+                            bodegas
+                        where
+                            a.empresa_id = empresa_id
+                            and a.centro_utilidad = centro_utilidad
+                            and a.bodega = bodega
+                    ) as bodegas,
+                    c.NUMERO_FORMULA as formula_id,
+                    fc_descripcion_producto_alterno_pendientes(b.CODIGO_MEDICAMENTO) AS producto
+                from
+                    dispensacion_estados as a
+                    inner join HC_PENDIENTES_POR_DISPENSAR as b on (
+                        a.evolucion_id = b.evolucion_id
+                        and b.sw_estado not in ('2')
+                        and b.bodegas_doc_id is null --and todo_pendiente =1
+                    )
+                    inner join HC_FORMULACION_ANTECEDENTES as c on (c.evolucion_id = b.evolucion_id and c.codigo_medicamento = b.codigo_medicamento)
+                where
+                    CAST(b.fecha_registro AS DATE) BETWEEN
+                        COALESCE(NULLIF('${obj.fechaInicial}', '')::DATE, DATE '1900-01-01')
+                        AND COALESCE(NULLIF('${obj.fechaFinal}', '')::DATE, DATE '2999-12-31')
+                    AND CASE
+                        WHEN '${obj.empresa}' IS NOT NULL THEN a.empresa_id = '${obj.empresa}'
+                        ELSE TRUE
+                    END
+                    AND (CASE WHEN '${obj.centroUtilidad}' = '' THEN true ELSE a.centro_utilidad = '${obj.centroUtilidad}' END)
+                    AND (CASE WHEN '${obj.bodega}' = '' THEN true ELSE a.bodega = '${obj.bodega}' END)
+                    and b.sw_estado = '0'
+                union
+                select
+                    c.codigo_medicamento,
+                    (
+                        select
+                            descripcion
+                        from
+                            bodegas
+                        where
+                            a.empresa_id = empresa_id
+                            and a.centro_utilidad = centro_utilidad
+                            and a.bodega = bodega
+                    ) as bodegas,
+                    a.formula_id,
+                    fc_descripcion_producto_alterno_pendientes(c.codigo_medicamento) as producto
+                from
+                    esm_formula_externa a
+                    INNER JOIN esm_pendientes_por_dispensar c ON a.formula_id = c.formula_id
+                    INNER JOIN eps_afiliados_datos ead ON a.paciente_id = ead.afiliado_id
+                    AND a.tipo_id_paciente = ead.afiliado_tipo_id
+                    INNER JOIN public.esm_formula_externa_medicamentos d ON c.formula_id = d.formula_id
+                    and c.codigo_medicamento = d.codigo_producto
+                where
+                    d.sw_ocultar = '0'
+                    AND CAST(c.fecha_registro AS DATE) BETWEEN
+                    COALESCE(NULLIF('${obj.fechaInicial}', '')::DATE, DATE '1900-01-01')
+                    AND COALESCE(NULLIF('${obj.fechaFinal}', '')::DATE, DATE '2999-12-31')
+                    and c.sw_estado <= '1'
+                    AND CASE
+                        WHEN '${obj.empresa}' IS NOT NULL THEN a.empresa_id = '${obj.empresa}'
+                        ELSE TRUE
+                    END
+                    AND (CASE WHEN '${obj.centroUtilidad}' = '' THEN true ELSE a.centro_utilidad = '${obj.centroUtilidad}' END)
+                    AND (CASE WHEN '${obj.bodega}' = '' THEN true ELSE a.bodega = '${obj.bodega}' END)
+                    AND c.esm_pendiente_dispensacion_id in (
+                        SELECT
+                            DISTINCT ON (esm.codigo_medicamento) esm.esm_pendiente_dispensacion_id
+                        FROM
+                            (
+                                SELECT
+                                    _a.*
+                                FROM
+                                    esm_pendientes_por_dispensar as _a
+                                where
+                                    _a.formula_id = a.formula_id
+                                ORDER BY
+                                    _a.bodegas_doc_id DESC,
+                                    _a.fecha_registro DESC
+                            ) as esm
+                        ORDER BY
+                            esm.codigo_medicamento
+                    )
+                    and c.sw_estado = '0'
+            ) as a
+            order by
+            a.bodegas,
+            a.formula_id
+        ) as a
+        group by a.producto, a.codigo_medicamento
+        ORDER by veces_pedido DESC
+        LIMIT 20;
+        `
+        const query = knex.raw(sql);
+        console.log("Top medicamentos pendientes Query ------------------------ ", query.toString());
         return await this.Glb.rawSelectResponse(query);
     }
 
@@ -818,7 +1115,6 @@ class Query {
         return this.Glb.checkQueryAll(result, 'Error al obtener la fórmula externa', null, null, transaccion);
 
     }
-
 
     async obtenerDespachoMedicamentosPendientes(formula_id: number, imprimir_actual: boolean, transaccion = null) {
         const date = new Date();

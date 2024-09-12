@@ -57,7 +57,7 @@ td {
 .alerta-24h {
     background-color: #fff6b2;
     width: 100%;
-    height: 35px;
+    height: 50px;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -66,40 +66,29 @@ td {
 .alerta-48h {
     background-color: #ffb2b2;
     width: 100%;
-    height: 35px;
+    height: 50px;
     display: flex;
     justify-content: center;
     align-items: center;
 }
 
+// .custom-ngx-datatable .datatable-body-cell span{
+//     font-size: 12px; /* Ajusta el tamaño de la fuente según tus necesidades */
+//     white-space: normal !important; /* Permite el salto de línea */
+//     word-wrap: break-word; /* Permite la ruptura de palabras largas */
+//     overflow: visible; /* Evita el recorte del contenido */
+//     padding: 4px; /* Opcional: Ajusta el padding para mejorar la legibilidad */
+// }
 
-#scrollableDiv::-webkit-scrollbar {
-    width: 3px;
-    /* Ajusta el grosor del scroll aquí */
+.custom-ngx-datatable span{
+    // text-overflow: ellipsis;
+    white-space: normal !important;
+    overflow: visible;
+    word-wrap: break-word;
+    display: block;
+    font-size: 13px;
+    padding: 4px;
+    line-height: 1.2;
 }
-
-#scrollableDiv::-webkit-scrollbar-track {
-    background: #f1f1f1;
-    /* Color de fondo del track */
-}
-
-#scrollableDiv::-webkit-scrollbar-thumb {
-    background: #888;
-    /* Color del thumb */
-}
-
-#scrollableDiv::-webkit-scrollbar-thumb:hover {
-    background: #555;
-    /* Color del thumb al pasar el mouse */
-}
-
-/* Para Firefox */
-#scrollableDiv {
-    scrollbar-width: thin;
-    /* Ajusta el grosor del scroll aquí */
-    scrollbar-color: #888 #f1f1f1;
-    /* Color del thumb y del track */
-}
-
 
 ////

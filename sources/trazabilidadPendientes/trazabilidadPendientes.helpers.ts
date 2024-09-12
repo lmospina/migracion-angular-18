@@ -27,6 +27,20 @@ class TrazabilidadPendientesHelper {
         return result;
     }
 
+    async contarPendientes(obj: any) {
+        console.log(obj)
+        const result = await this.query.contarPendientes(obj);
+        if (result.error) throw { error: true, msg: 'Error al contar pendientes' };
+        return result;
+    }
+
+    async obtenerTopMedicamentos(obj: any) {
+        console.log(obj)
+        const result = await this.query.obtenerTopMedicamentos(obj);
+        if (result.error) throw { error: true, msg: 'Error al obtener top medicamentos' };
+        return result;
+    }
+
     async listarTrasladosId() {
         const result = await this.query.listarTrasladosId();
         if (result.error) throw { error: true, msg: 'Error al consultar traslados' };
@@ -123,6 +137,7 @@ class TrazabilidadPendientesHelper {
                 dataPDF.firma.documentoFirmado = true;
                 dataPDF.firma.dataurl = firmaPaciente[0].dataurl;
             }
+
         }
 
         //Crear obj para usar la función global de generar PDF
@@ -146,7 +161,7 @@ class TrazabilidadPendientesHelper {
         console.log(datos)
 
         var pdf = await this.__generarPdf(datos);
-        return pdf;
+        return pdf.payload;
 
     }
 
@@ -181,7 +196,7 @@ class TrazabilidadPendientesHelper {
             makeHtml: info.makeHtml
         };
 
-        const response = await this.Glb.generatePdf2(obj);
+        const response = await this.Glb.generatePdf(obj);
         return response;
     }
 }

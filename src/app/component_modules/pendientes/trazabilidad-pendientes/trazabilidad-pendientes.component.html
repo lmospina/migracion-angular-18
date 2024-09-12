@@ -1,9 +1,8 @@
 <app-dft-titulo-modulo titulo="Trazabilidad Pendientes"></app-dft-titulo-modulo>
 
 <div class="dft_flex dft_align_flex">
-    <app-dft-date-picker _typeFecha="_fechaInicial" class="dft_mr_right_5" (valueChange)="obtenerFecha('I', $event)">
-    </app-dft-date-picker>
-    <app-dft-date-picker class="dft_mr_right_5" (valueChange)="obtenerFecha('F', $event)"></app-dft-date-picker>
+    <app-dft-date-picker _typeFecha="_fechaInicial" class="dft_mr_right_5" (valueChange)="obtenerFecha('I', $event)"></app-dft-date-picker>
+    <app-dft-date-picker  _typeFecha="_fechaFinal" class="dft_mr_right_5" (valueChange)="obtenerFecha('F', $event)"></app-dft-date-picker>
     <mat-form-field appearance="legacy" class="dft_mr_right_5">
         <mat-label>Empresa</mat-label>
         <mat-select [(ngModel)]="empresaSeleccionada" name="empresa"
@@ -61,44 +60,38 @@
 </div>
 
 <div [ngStyle]="{'padding-top': '10px', 'padding-bottom': '50px'}">
-    <ngx-datatable [ngStyle]="{'width': tabla.administrarColumnas.width_tabla}" #my_table_1 class="material striped"
-        [rows]="listadoPendientes" [headerHeight]="50" [columnMode]="tabla.ColumnMode.force" [rowHeight]="36"
-        [footerHeight]="50" rowHeight="auto" [limit]="25" [scrollbarH]="tabla.scrollH">
+    <ngx-datatable [ngStyle]="{'width': tabla.administrarColumnas.width_tabla}" #my_table_1 class="material striped custom-ngx-datatable"
+        [rows]="listadoPendientes" [headerHeight]="50" [columnMode]="tabla.ColumnMode.force" [rowHeight]="52"
+        [footerHeight]="50" [limit]="12" [scrollbarH]="false">
         <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width"
             [prop]="col.prop" [name]="col.name" [width]="col.width">
             <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value" ngx-datatable-cell-template>
                 <ng-container [ngSwitch]="col.prop">
 
-                    <ng-container *ngSwitchCase="'paciente'">
-                        <div id="scrollableDiv" class="div_center scroll-descripcion">
-                            <span style="display: inline; margin: 2px;">{{ row.afiliado_id }} - {{ row[col.prop] }}</span>
-                        </div>
-                    </ng-container>
-
-                    <ng-container *ngSwitchCase="'producto'">
-                        <div id="scrollableDiv" class="div_center scroll-descripcion">
-                            <span style="display: inline; margin: 2px;">{{ row[col.prop] }}</span>
-                        </div>
-                    </ng-container>
-
-                    <ng-container *ngSwitchCase="'direccion_paciente'">
-                        <div id="scrollableDiv" class="div_center scroll-descripcion">
-                            <span style="display: inline; margin: 2px;">{{ row[col.prop] }}</span>
-                        </div>
-                    </ng-container>
-
                     <ng-container *ngSwitchCase="'formula_papel'">
-                        <div class="div_center" [ngClass]="getAlertaFecha(row.fecha_pendiente)">
-                            <span style="display: inline; margin-right: 3px;">{{ row[col.prop] }}</span>
+                        <div class="div_center" [ngClass]="obtenerAlertaFecha(row.fecha_pendiente)">
+                            <span style="display: inline;">{{ row[col.prop] }}</span>
                             <button class="buttonEstdos _color_white _bg_secondary">
                                 {{ row.from_hc_pendiente ? 'HC' : 'F' }}
                             </button>
                         </div>
                     </ng-container>
 
+                    <ng-container *ngSwitchCase="'fecha_pendiente'">
+                        <div class="div_center">
+                            <span style="display: block; line-height: 1.2;"> {{formatearFecha(row[col['prop']])}}</span>
+                        </div>
+                    </ng-container>
+
+                    <ng-container *ngSwitchCase="'fecha_entrega'">
+                        <div class="div_center">
+                            <span style="display: block; line-height: 1.2;"> {{formatearFecha(row[col['prop']])}}</span>
+                        </div>
+                    </ng-container>
+
                     <ng-container *ngSwitchCase="'pedido_duana'">
                         <div class="div_center">
-                            <span style="display: inline; margin-right: 3px;">{{ row[col.prop] }}</span>
+                            <span style="display: inline; line-height: 1.2;">{{ row[col.prop] }}</span>
                             <button
                                 class="buttonEstdos _color_white {{ tabla.obtenerEstadoPedido(row.estado_pedido_duana)?.class }}">
                                 {{ tabla.obtenerEstadoPedido(row.estado_pedido_duana)?.cod }}
@@ -108,9 +101,10 @@
 
                     <ng-container *ngSwitchCase="'pedido_farmacia'">
                         <div class="div_center">
-                            <span style="display: inline; margin-right: 3px;">{{ row[col.prop] }}</span>
+                            <span style="display: inline; line-height: 1.2;">{{ row[col.prop] }}</span>
                             <button
                                 class="buttonEstdos _color_white {{ tabla.obtenerEstadoPedido(row.estado_pedido_farmacia)?.class }}">
+                                <i class="bi bi-lock-fill" *ngIf="row.estado_separacion!=null"></i>
                                 {{ tabla.obtenerEstadoPedido(row.estado_pedido_farmacia)?.cod }}
                             </button>
                         </div>
@@ -118,7 +112,7 @@
 
                     <ng-container *ngSwitchCase="'orden_compra'">
                         <div class="div_center">
-                            <span style="display: inline; margin-right: 3px;">{{ row[col.prop] }}</span>
+                            <span style="display: inline; line-height: 1.2;">{{ row[col.prop] }}</span>
                             <button
                                 class="buttonEstdos _color_white {{ tabla.obtenerEstadoCompra(row.estado_orden_compra)?.class }}">
                                 {{ tabla.obtenerEstadoCompra(row.estado_orden_compra)?.cod }}
@@ -128,7 +122,7 @@
 
                     <ng-container *ngSwitchCase="'traslado_id'">
                         <div class="div_center">
-                            <span style="display: inline; margin-right: 3px;">{{ row[col.prop] }}</span>
+                            <span style="display: inline; line-height: 1.2;">{{ row[col.prop] }}</span>
                             <button
                                 class="buttonEstdos _color_white {{ tabla.obtenerEstadoCompra(row.estado_traslado)?.class }}">
                                 {{ tabla.obtenerEstadoCompra(row.estado_traslado)?.cod }}

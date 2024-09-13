@@ -133,11 +133,11 @@ export default class AsignacionPedidosController {
             {op: 'filtro', txt: 'filtro'},
             {op: 'fechaInicial', txt: 'fecha inicial'},
             {op: 'fechaFinal', txt: 'fecha final'},
-            {op: 'pagina', txt: 'pagina'},
+            {op: 'page', txt: 'pagina'},
         ];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-        let response = await this.anpsHlp.anpsQry.listarIndicadorPedidos(data.fechaInicial, data.fechaFinal, data.filtro, data.terminoBusqueda, data.estados.split(','), data.empresas.split(','), data.pagina);
+        let response = await this.anpsHlp.anpsQry.listarIndicadorPedidos(data.fechaInicial, data.fechaFinal, data.filtro, data.terminoBusqueda, data.estados.split(','), data.empresas.split(','), data.page, data);
         res.send(this.Glb.r({error: false, payload:response}));
     }
 

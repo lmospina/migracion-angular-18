@@ -58,63 +58,64 @@
 <div>
     <h2>Contratos encontrados</h2>
     <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+    #my_table_5
+    class="material striped"
+    [rows]="listadoContratos"
+    [headerHeight]="50"
+    [columnMode]="tabla.ColumnMode.force"
+    [rowHeight]="35"
+    [footerHeight]="50"
+    [scrollbarH]="tabla.scrollH"
+    [limit]="10"
+    [loadingIndicator]="loading"
+    [scrollbarH]="tabla.scrollH">
 
-        #my_table_5
-        class="material striped"
-        [rows]="listadoContratos"
-        [headerHeight]="50"
-        [columnMode]="tabla.ColumnMode.force"
-        [rowHeight]="35"
-        [footerHeight]="50"
-        [scrollbarH]="tabla.scrollH"
-        [limit]="page.limit"
-        [loadingIndicator]="loading"
-        [externalPaging]="true"
-        [count]="page.count"
-        [offset]="page.offset"
-        [scrollbarH]="tabla.scrollH"
-        (page)="cambiarPagina($event)"
-    >
-        <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width"
-            [name]="col.name" [width]="col.width">
-            <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+    <!--     
+    [limit]="page.limit"
+    [externalPaging]="true"
+    [count]="page.count"
+    [offset]="page.offset"
+    (page)="cambiarPagina($event)"
+    -->
 
-                <div class="cum" *ngIf="(col.prop != 'nombre_tercero' && col.prop != 'descripcion' && col.prop != 'contrato_valor' && col.prop != 'Mod' && col.prop != 'estado')">
+    <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width"
+        [name]="col.name" [width]="col.width">
+        <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+
+            <div class="cum" *ngIf="(col.prop != 'nombre_tercero' && col.prop != 'descripcion' && col.prop != 'contrato_valor' && col.prop != 'Mod' && col.prop != 'estado')">
+                {{row[col.prop]}}
+            </div>
+
+            <div id="scrollableDiv" class="scroll-descripcion" *ngIf="(col.prop == 'nombre_tercero')">
+                {{row[col.prop]}}
+            </div>
+
+            <div id="scrollableDiv" class="cum" *ngIf="(col.prop == 'contrato_valor')">
+                {{formatNumber(row[col.prop])}}
+            </div>
+
+            <div *ngIf="(col.prop == 'descripcion')">
+                <div class="description-text">
                     {{row[col.prop]}}
                 </div>
+            </div>
 
-                <div id="scrollableDiv" class="scroll-descripcion" *ngIf="(col.prop == 'nombre_tercero')">
-                    {{row[col.prop]}}
-                </div>
+            <div class="centrar-maticon" *ngIf="(col.prop == 'Mod')">
+                <button [disabled]="row.estado === '0'" (click)="modificarContratoClien(row)" mat-icon-button aria-label="Example icon-button with a menu" title="Modificar" class="custom-icon">
+                    <mat-icon class="custom-icon" >list_alt</mat-icon>
+                </button>
+            </div>
 
-                <div id="scrollableDiv" class="cum" *ngIf="(col.prop == 'contrato_valor')">
-                    {{formatNumber(row[col.prop])}}
-                </div>
+            <div *ngIf="(col.prop == 'estado')" class="cum">
+                <mat-slide-toggle 
+                    color="primary"
+                    [checked]="isActive(row)"
+                    (change)="onEstadoChange($event, row)">
+                </mat-slide-toggle>
+            </div>
 
-                <div *ngIf="(col.prop == 'descripcion')">
-                    <div class="description-text">
-                      {{row[col.prop]}}
-                    </div>
-                </div>
+        </ng-template>
+    </ngx-datatable-column>
+</ngx-datatable>
 
-                <div class="centrar-maticon" *ngIf="(col.prop == 'Mod')">
-                    <button mat-icon-button aria-label="Example icon-button with a menu" title="Modificar" class="custom-icon">
-                        <mat-icon class="custom-icon" (click)="modificarContratoClien(row)">list_alt</mat-icon>
-                    </button>
-                </div>
-
-                <div *ngIf="(col.prop == 'estado')" class="cum">
-                    <mat-slide-toggle 
-                    class=""
-                    color="primary" 
-                    [checked]="row.estado === '1'"
-                    (change)="onChange1(row)">
-                  </mat-slide-toggle>
-                  </div>
-                  
-                  
-
-            </ng-template>
-        </ngx-datatable-column>
-    </ngx-datatable>
 </div>

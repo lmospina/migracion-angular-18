@@ -28,7 +28,7 @@ export default class ParametrizacionProductosController {
         console.log('listarContratos ==========>', data);
         let campos = [
             {op: 'empresaId', txt: 'empresa'},
-            //{op: 'tipoBusqueda', txt: 'tipo busqueda'},
+            // {op: 'terminoBusqueda', txt: 'busqueda'},
             {op: 'bodegaId', txt: 'bodega'},
         ];
         let validacion = this.Global.validarCampos(data, campos);
@@ -96,9 +96,18 @@ export default class ParametrizacionProductosController {
     async listarTercero(req: Request, res: Response){
         let obj: any = req.query;
 
-        let response = await this.ParametrizacionProductosHelper.listarTercero(obj)
+        let response = await this.ParametrizacionProductosHelper.listarTercero(obj);
         res.send(this.Global.r({response}));
         
+    }
+
+    async verificarEstado(req: Request, res: Response){
+        let obj: any = req.query;
+
+        console.log('verificarEstado controller', obj);
+        
+        let response = await this.ParametrizacionProductosHelper.verificarEstado(obj);
+        res.send(this.Global.r({response}));
     }
 
     async actualizarPrecioPactado(req:Request, res:Response){
@@ -115,6 +124,13 @@ export default class ParametrizacionProductosController {
         let response = await this.ParametrizacionProductosHelper.agregarProducto(obj);
         res.send(this.Global.r({response}));
         console.log('obj controller agregarProducto**************', obj);
+    }
+
+    async modificarEstado(req: Request, res: Response){
+        let obj:any = req.body;
+
+        let response = await this.ParametrizacionProductosHelper.modificarEstado(obj);
+        res.send(this.Global.r({response}));
     }
 
     async agregarProductoFile(req:Request, res: Response){

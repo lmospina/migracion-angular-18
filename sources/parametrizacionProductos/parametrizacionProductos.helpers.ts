@@ -34,7 +34,7 @@ class ParametrizacionProductosHelper {
 
     //, tipoBusqueda: string
     async listarContratos(empresaId: string,bodegaId: string, terminoBusqueda: string, tipoBusqueda: number,obj: any){
-        console.log('listarContratos helpers==============================================================>');
+        console.log('listarContratos helpers==============================================================>', obj);
       const result = await this.ParametrizacionProductosQuery.listarContratos(empresaId, bodegaId,terminoBusqueda, tipoBusqueda, obj)
       .then(resultado =>{
           return resultado;
@@ -100,6 +100,11 @@ class ParametrizacionProductosHelper {
         return result;
     }
 
+    async verificarEstado(obj){
+        const result = await this.ParametrizacionProductosQuery.verificarEstado(obj);
+        return result;
+    }
+
     async unidadNegocioActual(obj){
 
         console.log('obj unidadNegocioActual ----------------->>', obj);
@@ -150,6 +155,19 @@ class ParametrizacionProductosHelper {
         glob.trx = trx;
 
         const result = await this.ParametrizacionProductosQuery.agregarProducto(obj, trxn);
+
+        // if(!trxn) trx.rollback();
+        if(!trxn) trx.commit();
+        return result;
+    }
+
+    async modificarEstado(obj, trxn = null){
+        console.log('modificarEstado obj ---------> ',obj);
+
+        let trx = trxn ? trxn : await this.ParametrizacionProductosQuery.knex.transaction();
+        glob.trx = trx;
+        
+        const result = await this.ParametrizacionProductosQuery.modificarEstado(obj, trxn);
 
         // if(!trxn) trx.rollback();
         if(!trxn) trx.commit();

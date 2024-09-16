@@ -583,6 +583,8 @@ const ApiRoutes = {
         crearContrato: ruta('crearContrato', paramProductos),
         unidadNegocioActual: ruta('unidadNegocioActual', paramProductos),
         unidadNegocio: ruta('unidadNegocio',paramProductos),
+        verificarEstado: ruta('verificarEstado', paramProductos),
+        modificarEstado: ruta('modificarEstado', paramProductos),
     },
 
     dispensacionHc : {

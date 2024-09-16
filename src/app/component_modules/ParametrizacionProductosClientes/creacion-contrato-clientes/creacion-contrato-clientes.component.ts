@@ -17,7 +17,7 @@ import { timeStamp } from 'console';
 export class CreacionContratoClientesComponent implements OnInit {
 
   constructor(
-    
+    public dialogRef: MatDialogRef<CreacionContratoClientesComponent>,
     @Inject(MAT_DIALOG_DATA) public data: any,
     private service: ParametrizacionProductosClientesService,
     public dialog: MatDialog,
@@ -52,6 +52,8 @@ export class CreacionContratoClientesComponent implements OnInit {
     telefono: any;
     email:any;
     listado: any[] = [];
+    estadoVerificar: any[] = [];
+    estado: any;
     isDisabled = true;
     valueTipoBusqueda: any = '0';
     valueTipoContrato: any = '0';
@@ -96,12 +98,31 @@ export class CreacionContratoClientesComponent implements OnInit {
 
     console.log('obj  buscarTercero>>>>>>>>>>><<<<<',obj);
     await this.listarTercero(obj);    
+    await this.verificarEstado(obj);
   }
 
   async unidadNegocio(){
     let tNegocio = await this.service.get('unidadNegocio',{});
     this.tipoNegocio = tNegocio.response
     console.log('this.tipoNegocio <------------------>', this.tipoNegocio);
+
+  }
+
+  async verificarEstado(obj){
+    
+    let definirEstado = await this.service.get('verificarEstado', obj);
+    if (this._snackBar.valError(definirEstado)) return;
+    this.estadoVerificar = definirEstado.response;
+
+    console.log('this.estadoVerificar >>>>>>>>>>>>>>>>>>>>>>>>', this.estadoVerificar);
+
+    if(this.estadoVerificar.length > 0){
+      this.estado = '0';
+      
+    }else{
+      this.estado = '1';
+    }
+
 
   }
 
@@ -125,6 +146,8 @@ export class CreacionContratoClientesComponent implements OnInit {
     this.direccion =this.listado[0].direccion;
     this.telefono =this.listado[0].telefono;
     this.email =this.listado[0].email;
+
+    await this.verificarEstado(obj);
   }
 
   async listarVendedor() {
@@ -140,9 +163,23 @@ export class CreacionContratoClientesComponent implements OnInit {
     this[toggleName] = value ? '1' : '0';
   }
 
-  async crearContrato(){ 
+  async crearContrato() {
 
+    // Verificar si los campos requeridos están vacíos
+    if (!this.descripcion_contrato || !this.fecha_inicio || !this.fecha_final || !this.valor_contrato || 
+        !this.dias_plazo || !this.porcentaje_genericos || !this.porcentaje_marcas || !this.porcentajes_insumos || 
+        !this.condiciones_cliente || !this.nombre || !this.direccion || !this.telefono || !this.email || 
+        !this.valueTipoContrato || !this.valueTipoBusqueda) {
+  
+      this._snackBarA.open('Por favor complete todos los campos requeridos.', 'Cerrar', {
+        duration: 4500,
+        verticalPosition: 'top'
+      });
+      return; // Detiene la ejecución si faltan campos obligatorios
+    }
+  
     let obj = {
+      // Datos del contrato
       codigo_unidad_negocio: this.negocioTipo.codigo_unidad_negocio,
       NombreVendedor: this.vendedor.descripcion,
       vendedor_id: this.vendedor.vendedor_id,
@@ -156,7 +193,7 @@ export class CreacionContratoClientesComponent implements OnInit {
       porcentaje_marcas: this.porcentaje_marcas,
       porcentajes_insumos: this.porcentajes_insumos,
       condiciones_cliente: this.condiciones_cliente,
-      observaciones: this. observaciones,
+      observaciones: this.observaciones,
       ivaa: this.ivaa,
       sincronizaa: this.sincronizaa,
       autorizacionn: this.autorizacionn,
@@ -167,28 +204,40 @@ export class CreacionContratoClientesComponent implements OnInit {
       telefono_tercero: this.telefono,
       email_tercero: this.email,
       tercero_id: this.listado[0].tercero_id,
-      estado: '0',
+      estado: this.estado,
       contrato_generico: '1',
-    }
+    };
 
-    if(obj.TipoContrato = null){
-      this._snackBarA.open('Debe ingresar una justificación de al menos 20 caracteres si el precio pactado es menor que el costo de la última compra.', 'Cerrar', {
-        duration: 4500,
+    
+  
+    console.log('Objeto a crear:', obj);
+  
+    // Llamada al servicio
+    let result = await this.service.post('crearContrato', obj);
+  
+    if (this._snackBar.valError(result)) return;
+
+    this._snackBar.open('El contrato se ha creado correctamente.');
+
+    if(obj.estado == '0'){
+      this._snackBarA.open('Ya hay un contrato activo. El contrato creado esta INACTIVO.', 'Cerrar', {
+        duration: 6000,
+        verticalPosition: 'top'
+      });
+    }else if(obj.estado == '1'){
+      this._snackBarA.open('No hay un contrato activo. El contrato creado esta ACTIVO.', 'Cerrar', {
+        duration: 6000,
         verticalPosition: 'top'
       });
     }
-  
-    console.log('obj crearContrato ------------>', obj);
 
+    const datos = { tercero_id: obj.tercero_id, tipo_id_tercero: obj.tipo_id_tercero }
 
+    this.dialogRef.close(datos);
 
-    let result = await this.service.post('crearContrato', obj);
-
-    if (this._snackBar.valError(result)) return;
-    this._snackBar.open('El contrato se ha actualizado correctamente.');
-    console.log("Crear Contratoo--------------", obj);
-    
   }
+  
+  
 
 
 

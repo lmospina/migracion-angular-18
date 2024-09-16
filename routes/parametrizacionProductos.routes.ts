@@ -28,6 +28,9 @@ router.route('/unidadNegocioActual')
 router.route('/unidadNegocio')
     .get((req:any, res:any) => tcWrapper(ParametrizacionProductos.unidadNegocio, wrap, req,res )());
 
+router.route('/verificarEstado')
+    .get((req:any, res:any) => tcWrapper(ParametrizacionProductos.verificarEstado, wrap, req,res )());
+
 router.route('/actualizarContrato')
     .post((req:any, res:any) => tcWrapper(ParametrizacionProductos.actualizarContrato, wrap, req, res)());
 
@@ -48,6 +51,9 @@ router.route('/crearContrato')
 
 router.route('/agregarProductoFile')
     .post((req:any, res:any) => tcWrapper(ParametrizacionProductos.agregarProducto,wrap, req, res)());
+
+router.route('/modificarEstado')
+    .post((req:any, res: any) => tcWrapper(ParametrizacionProductos.modificarEstado, wrap, req, res)())
 
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));

@@ -107,68 +107,71 @@
 
         <br>
 
-        <app-dft-select-srch-ngx style="width: 10%; height: 50%;margin-left: 20px;" [data]="tipoNegocio"
-        [value]="unidadesNegocio" (valueChange)="unidadesNegocio" placeholder="Unidad de negocio" class="dft_mr_right_5" [(ngModel)]="tipoNegocio">
+        <app-dft-select-srch-ngx style="width: 12%; height: 50%;margin-left: 20px;" [data]="tipoNegocio" *ngIf="valueTipoBusqueda === '2'"
+        [value]="unidadesNegocio" (valueChange)="unidadesNegocio" placeholder="Unidad de negocio" class="dft_mr_right_5" [(ngModel)]="tipoNegocio" >
         </app-dft-select-srch-ngx>
 
-        <app-dft-select-srch-ngx style="width: 10%; height: 50%;margin-left: 20px;" [data]="vendedores"
+        <app-dft-select-srch-ngx style="width: 12%; height: 50%;margin-left: 20px;" [data]="vendedores"
             [value]="vendedor" placeholder="Vendedor" class="dft_mr_right_5" [(ngModel)]="vendedores"
             (valueChange)="asignar('vendedor',$event);">
         </app-dft-select-srch-ngx>
 
-        <mat-form-field style="width: 10%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 ">
+        <br>
+
+        <mat-form-field style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 " appearance="outline">
             <mat-label>Descripcion contrato</mat-label>
             <input type="text" matInput [(ngModel)]="data.descripcion_contrato">
         </mat-form-field>
 
 
-        <mat-form-field appearance="fill" style="width: 12%; height: 50%; margin-left: 20px;">
+        <mat-form-field appearance="fill" style="width: 12%; height: 50%; margin-left: 20px;" appearance="outline">
             <mat-label>Fecha de inicio</mat-label>
             <input matInput [matDatepicker]="pickerInicio" [(ngModel)]="data.fecha_inicio2">
             <mat-datepicker-toggle matSuffix [for]="pickerInicio"></mat-datepicker-toggle>
             <mat-datepicker #pickerInicio></mat-datepicker>
         </mat-form-field>
 
-        <mat-form-field appearance="fill" style="width: 12%; height: 50%; margin-left: 20px;">
+        <mat-form-field appearance="fill" style="width: 12%; height: 50%; margin-left: 20px;" appearance="outline">
             <mat-label>Fecha final</mat-label>
             <input matInput [matDatepicker]="pickerFinal" [(ngModel)]="data.fecha_final2">
             <mat-datepicker-toggle matSuffix [for]="pickerFinal"></mat-datepicker-toggle>
             <mat-datepicker #pickerFinal></mat-datepicker>
         </mat-form-field>
 
-        <br><br>
 
-        <mat-form-field style="width: 10%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 ">
+        <mat-form-field style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 " appearance="outline">
             <mat-label>Valor Contrato</mat-label>
             <input matInput [(ngModel)]="data.contrato_valor"/>
         </mat-form-field>
 
-        <mat-form-field style="width: 10%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 ">
+        <mat-form-field style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 " appearance="outline">
             <mat-label>Dias Plazo</mat-label>
             <input type="number" matInput [(ngModel)]="data.dias_plazo"/>
         </mat-form-field>
 
-        <mat-form-field style="width: 10%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 ">
+        <br><br>
+
+        <mat-form-field style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 " appearance="outline">
             <mat-label>Porc. Genericos</mat-label>
             <input type="number" matInput [(ngModel)]="data.porcentaje_genericos" (blur)="formatPercentageInput1()"/>
         </mat-form-field>
 
-        <mat-form-field style="width: 10%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 ">
+        <mat-form-field style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 " appearance="outline">
             <mat-label>Porc. Marca</mat-label>
             <input type="number" matInput [(ngModel)]="data.porcentaje_marcas" (blur)="formatPercentageInput()"/>
         </mat-form-field>
           
-        <mat-form-field style="width: 10%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 ">
+        <mat-form-field style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 " appearance="outline">
             <mat-label>Porc. Insumos</mat-label>
             <input type="number" matInput [(ngModel)]="data.porcentajes_insumos" (blur)="formatPercentageInput2()"/>
         </mat-form-field>
 
-        <mat-form-field style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 ">
+        <mat-form-field style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 " appearance="outline">
             <mat-label>Condiciones cliente</mat-label>
             <input type="text" matInput [(ngModel)]="data.condiciones_cliente"/>
         </mat-form-field>
 
-        <mat-form-field style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 ">
+        <mat-form-field style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 " appearance="outline">
             <mat-label>Observaciones</mat-label>
             <input type="text" matInput [(ngModel)]="data.observaciones"/>
         </mat-form-field>

@@ -26,6 +26,11 @@ ngx-datatable {
     color: #37a6ee;
     font-weight: 400;
   }
+  
+  button[disabled] .custom-icon {
+    color: gray;  /* Cambia el color a gris cuando el botón esté deshabilitado */
+    opacity: 0.6; /* Opcional: reduce la opacidad para dar un efecto desactivado */
+  }
 
 #scrollableDiv::-webkit-scrollbar {
     width: 3px; /* Ajusta el grosor del scroll aquí */

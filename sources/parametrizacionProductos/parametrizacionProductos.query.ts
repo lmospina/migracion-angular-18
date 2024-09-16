@@ -25,21 +25,39 @@ class Query {
         console.log("obj >>>>>>>>>>>>>> ", obj);
 
         let parametros = {1: empresaId,2: bodegaId};
-        const pagina = obj.page || 1 // Puedes ajustar la variable según tu implementación
-        const elementosPorPagina =obj.pageSize  // Puedes ajustar la variable según tu implementación
-        const offset = (pagina - 1) * elementosPorPagina
+        // const pagina = obj.page || 1 // Puedes ajustar la variable según tu implementación
+        // const elementosPorPagina =obj.pageSize  // Puedes ajustar la variable según tu implementación
+        // const offset = (pagina - 1) * elementosPorPagina
+
+        let terceroId = "";
+        let tipoTercero = "";
+
+        if(obj.tercero !== ''){
+            terceroId = `and "a"."tercero_id"::TEXT ILIKE '%${obj.tercero}%'`;
+        }else if(obj.EstadoTerceroId !== ''){
+            terceroId = `and "a"."tercero_id"::TEXT ILIKE '%${obj.EstadoTerceroId}%'`;
+        }else if(obj.tipo_id_tercero == 'CC' || obj.tipo_id_tercero == 'NIT'){
+            tipoTercero = `and "a"."tipo_id_tercero"::TEXT ILIKE '%${obj.tipo_id_tercero}%'`
+        }else if(obj.tipoTerceroIdEstado == 'CC' || obj.tipoTerceroIdEstado == 'NIT'){
+            tipoTercero = `and "a"."tipo_id_tercero"::TEXT ILIKE '%${obj.tipoTerceroIdEstado}%'`;
+        }
 
 
 
-        let filtroContratos= "";
+        let filtroContratos: any;
 
-        if (obj.tipoBusqueda == '0') {
-            filtroContratos = `a.contrato_cliente_id::TEXT ILIKE '%${obj.terminoBusqueda}%'`;
+        if (obj.tipoBusqueda == '0' && obj.terminoBusqueda == '') {
+            filtroContratos = true;
 
-        }else if(obj.tipoBusqueda == '1'){
+        }else{
+            filtroContratos = `a.contrato_cliente_id = '${obj.terminoBusqueda}'`;
+        }
+        
+        if(obj.tipoBusqueda == '1'){
             filtroContratos = `a.descripcion::TEXT ILIKE '%${obj.terminoBusqueda}%'`;
 
-        }else if(obj.tipoBusqueda == '2'){
+        }
+        if(obj.tipoBusqueda == '2'){
             filtroContratos = `c.nombre_tercero::TEXT ILIKE '%${obj.terminoBusqueda}%'`;
         }
 
@@ -125,9 +143,11 @@ class Query {
             on "a"."tipo_id_vendedor" = "e"."tipo_id_vendedor"
             and "a"."vendedor_id" = "e"."vendedor_id"
             where ${filtroContratos}
-            order by a.contrato_cliente_id desc
-            offset ${offset} limit ${elementosPorPagina}
-            `;
+            ${terceroId}
+            ${tipoTercero}
+            order by a.contrato_cliente_id desc limit 50
+            `; // paginacion: offset ${offset} limit ${elementosPorPagina}
+            // NOTA: Si en algun punto el tercero supera la cantidad limite del query (50), entonces NO se mostrara todos los contratos, se debera ampliar el limite 
         let query = knex.raw(sql, parametros);
         console.log("Query de listar_contratos*******************************", this.Glb.sql(query));
 
@@ -191,7 +211,19 @@ class Query {
         return this.Glb.checkQueryAll(result, 'El documento Temporal no existe');
     }
 
-    
+    async modificarEstado(obj: any, trxn = null){
+
+        let actualizar: any = {
+            estado: obj.estado,
+        }
+
+        let query = knex("vnts_contratos_clientes").where("contrato_cliente_id", obj.numero_contrato).update(actualizar);
+        //console.log("Query actializar Producto_Pactado*******************************", this.Glb.sql(query));
+        if (trxn) query.transacting(trxn);
+        let result = await this.Glb.builderSelectResponse(query, true, trxn);
+        return this.Glb.checkQueryAll(result, 'Error al actualizar el estado', null, null, trxn);
+
+    }
 
     async listarVendedor(data) {
         let sql = `
@@ -384,6 +416,22 @@ class Query {
         console.log('result >>>>>>>>>>>>>>>', result);
         
         return this.Glb.checkQueryAll(result, 'Error al listar', null, null);
+    }
+
+    async verificarEstado(obj){
+
+        let sql = `
+            select * 
+            from vnts_contratos_clientes 
+            where tercero_id = '${obj.terminoBusqueda}'
+            and tipo_id_tercero = '${obj.tipoBusqueda}'
+            and estado = '1';
+        `;
+        
+        const query = knex.raw(sql);
+        console.log("Query verificarEstado---------------------------", this.Glb.sql(query));
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result);
     }
 
     async unidadNegocioActual(obj){

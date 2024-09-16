@@ -98,89 +98,97 @@
 <br><br>
 
 <div class="dft_flex dft_column dft_mr_top_10">
+
     <div style="width: 100%; text-align: center;">
 
-    <app-dft-select
-        _width="30%"
-        class="dft_mr_right_10"
-        [data]="tipoContrato"
-        [label]="'Tipo de contrato'"
-        (onValueChange)="asignar('valueTipoContrato', $event)"
-        [value]="valueTipoContrato"
-    >
-    </app-dft-select>
+            <app-dft-select
+                _width="15%"
+                class="dft_mr_right_10"
+                [data]="tipoContrato"
+                [label]="'Tipo de contrato'"
+                (onValueChange)="asignar('valueTipoContrato', $event)"
+                [value]="valueTipoContrato"
+            >
+            </app-dft-select>
 
-        <app-dft-select-srch-ngx
-        style="width: 10%; height: 50%; margin-left: 20px;"
-        [data]="tipoNegocio"
-        [value]="negocioTipo"
-        placeholder="Unidad de negocio"
-        class="dft_mr_right_5"
-        (valueChange)="asignar('negocioTipo',$event);"
-        >
-        </app-dft-select-srch-ngx>
+            <app-dft-select-srch-ngx
+            *ngIf="valueTipoContrato === '2'"
+            style="width: 10%; height: 50%; margin-left: 20px;"
+            [data]="tipoNegocio"
+            [value]="negocioTipo"
+            placeholder="Unidad de negocio"
+            class="dft_mr_right_5"
+            (valueChange)="asignar('negocioTipo',$event);"
+            >
+            </app-dft-select-srch-ngx>
 
 
-        <app-dft-select-srch-ngx style="width: 10%; height: 50%;margin-left: 20px;" [data]="vendedores"
-        [value]="vendedor" placeholder="Vendedor" class="dft_mr_right_5" [(ngModel)]="vendedores"
-        (valueChange)="asignar('vendedor',$event);">
-        </app-dft-select-srch-ngx>
+            <app-dft-select-srch-ngx style="width: 10%; height: 50%;margin-left: 20px;" [data]="vendedores" appearance="outline"
+            [value]="vendedor" placeholder="Vendedor" class="dft_mr_right_5" [(ngModel)]="vendedores"
+            (valueChange)="asignar('vendedor',$event);">
+            </app-dft-select-srch-ngx>
+
+    </div>
+
+    <br><br>
+
+    <div style="width: 100%; text-align: center;">
     
     
-        <mat-form-field style="width: 10%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 ">
+        <mat-form-field style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 " appearance="outline">
             <mat-label>Descripcion contrato</mat-label>
-            <input type="text" matInput [(ngModel)]="descripcion_contrato">
+            <input type="text" matInput [(ngModel)]="descripcion_contrato" required>
         </mat-form-field>
     
-        <mat-form-field appearance="fill" style="width: 12%; height: 50%; margin-left: 20px;">
+        <mat-form-field appearance="fill" style="width: 12%; height: 50%; margin-left: 20px;" appearance="outline">
             <mat-label>Fecha de inicio</mat-label>
-            <input matInput [matDatepicker]="pickerInicio" [(ngModel)]="fecha_inicio">
+            <input matInput [matDatepicker]="pickerInicio" [(ngModel)]="fecha_inicio" appearance="outline" required>
             <mat-datepicker-toggle matSuffix [for]="pickerInicio"></mat-datepicker-toggle>
             <mat-datepicker #pickerInicio></mat-datepicker>
         </mat-form-field>
     
-        <mat-form-field appearance="fill" style="width: 12%; height: 50%; margin-left: 20px;">
+        <mat-form-field appearance="fill" style="width: 12%; height: 50%; margin-left: 20px;" appearance="outline">
             <mat-label>Fecha final</mat-label>
-            <input matInput [matDatepicker]="pickerFinal" [(ngModel)]="fecha_final">
+            <input matInput [matDatepicker]="pickerFinal" [(ngModel)]="fecha_final" required>
             <mat-datepicker-toggle matSuffix [for]="pickerFinal"></mat-datepicker-toggle>
             <mat-datepicker #pickerFinal></mat-datepicker>
         </mat-form-field>
 
+        <mat-form-field style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 " appearance="outline">
+            <mat-label>Valor Contrato</mat-label>
+            <input type="number" matInput [(ngModel)]="valor_contrato" required/>
+        </mat-form-field>
+
+        <mat-form-field style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 " appearance="outline">
+            <mat-label>Dias Plazo</mat-label>
+            <input type="number" matInput [(ngModel)]="dias_plazo" required/>
+        </mat-form-field>
+
         <br><br>
 
-        <mat-form-field style="width: 10%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 ">
-            <mat-label>Valor Contrato</mat-label>
-            <input matInput [(ngModel)]="valor_contrato"/>
-        </mat-form-field>
-
-        <mat-form-field style="width: 10%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 ">
-            <mat-label>Dias Plazo</mat-label>
-            <input type="number" matInput [(ngModel)]="dias_plazo"/>
-        </mat-form-field>
-
-        <mat-form-field style="width: 10%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 ">
+        <mat-form-field style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 " appearance="outline">
             <mat-label>Porc. Genericos</mat-label>
-            <input type="number" matInput [(ngModel)]="porcentaje_genericos"/>
+            <input type="number" matInput [(ngModel)]="porcentaje_genericos" required/>
         </mat-form-field>
 
-        <mat-form-field style="width: 10%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 ">
+        <mat-form-field style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 " appearance="outline">
             <mat-label>Porc. Marca</mat-label>
-            <input type="number" matInput [(ngModel)]="porcentaje_marcas"/>
+            <input type="number" matInput [(ngModel)]="porcentaje_marcas" required/>
         </mat-form-field>
 
-        <mat-form-field style="width: 10%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 ">
+        <mat-form-field style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 " appearance="outline">
             <mat-label>Porc. Insumos</mat-label>
-            <input type="number" matInput [(ngModel)]="porcentajes_insumos"/>
+            <input type="number" matInput [(ngModel)]="porcentajes_insumos" required/>
         </mat-form-field>
 
-        <mat-form-field style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 ">
+        <mat-form-field style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 " appearance="outline">
             <mat-label>Condiciones cliente</mat-label>
-            <input type="text" matInput [(ngModel)]="condiciones_cliente"/>
+            <input type="text" matInput [(ngModel)]="condiciones_cliente" required/>
         </mat-form-field>
 
-        <mat-form-field style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 ">
+        <mat-form-field style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 " appearance="outline">
             <mat-label>Observaciones</mat-label>
-            <input type="text" matInput [(ngModel)]="observaciones"/>
+            <input type="text" matInput [(ngModel)]="observaciones" required/>
         </mat-form-field>
     </div>
 

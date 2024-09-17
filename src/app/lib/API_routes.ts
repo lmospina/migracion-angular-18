@@ -25,6 +25,7 @@ let facturacionDespachos =  'Despacho';
 let formulacionExterna = 'formulacionExterna';
 let I007 = 'I007';
 let E009 = 'E009';
+let E003 = 'E003';
 let I012 = 'I012';
 let I014 = 'I014';
 let ABC1 = 'ABC1';
@@ -32,6 +33,7 @@ let ASC1 = 'ASC1';
 let I008 = 'I008';
 let I011 = 'I011';
 let E017 = 'E017';
+let T001 = 'T001';
 let notasProveedores = 'notasProveedores'
 
 //Funcion que retorna la ruta
@@ -95,6 +97,8 @@ const ApiRoutes = {
         cargarArchivoNovedades: ruta('cargarArchivoNovedades', ordenesC),
         gestionarNovedades: ruta('gestionarNovedades', ordenesC),
         listarArchivoNovedadProducto: ruta('listarArchivoNovedadProducto', ordenesC),
+        listarArchivosOrden: ruta('listarArchivosOrden', ordenesC),
+        traerPDFArchivo: ruta('traerPDFArchivo', ordenesC),
         listarOrdenesCompraPendientesByProducto: ruta('listarOrdenesCompraPendientesByProducto', ordenesC),
         listarOrdenCompraProveedor: ruta('listarOrdenCompraProveedor', ordenesC),
         listarDetalleOrdenCompra: ruta('listarDetalleOrdenCompra', ordenesC),
@@ -392,6 +396,14 @@ const ApiRoutes = {
         getTipoProducto: ruta('getTipoProducto', E009),
         crearDocumento: ruta('crearDocumento', E009),
     },
+    E003: {
+        newDocTemporal: ruta('newDocTemporal', E003),
+        agregarItem: ruta('agregarItem', E003),
+        getTipoProducto: ruta('getTipoProducto', E003),
+        crearDocumento: ruta('crearDocumento', E003),
+        verificarAutorizacion: ruta('verificarAutorizacion', E003),
+        eliminarAutorizacionCI: ruta('eliminarAutorizacionCI', E003)
+    },
     I012: {
         listarClientes: ruta('listarClientes', I012),
         listarFacturas: ruta('listarFacturas', I012),
@@ -444,6 +456,11 @@ const ApiRoutes = {
         agregarItem: ruta('agregarItem', E017),
         newDocTemporal: ruta('newDocTemporal', E017),
         crearDocumento: ruta('crearDocumento', E017),
+    },
+    T001:{
+        obtenerCentrosUtilidadEmpresa: ruta('obtenerCentrosUtilidadEmpresa', T001),
+        obtenerBodegasEmpresaCentroUtilidad: ruta('obtenerBodegasEmpresaCentroUtilidad', T001),
+        listarProductos: ruta('listarProductos', T001),
     },
 
     rotulos : {
@@ -646,9 +663,9 @@ const ApiRoutes = {
         asignarPendientesFarmaciaApoyo: ruta('asignarPendientesFarmaciaApoyo', formulacionExterna),
         obtenerAfiliado: ruta('obtenerAfiliado', formulacionExterna),
         obtenerProfesionales: ruta('obtenerProfesionales', formulacionExterna),
-        
+
     },
-    
+
     notasProveedores: {
         listarNotasProveedor: ruta('listarNotasProveedor', notasProveedores),
         crearNotaTemporal: ruta('crearNotaTemporal', notasProveedores),

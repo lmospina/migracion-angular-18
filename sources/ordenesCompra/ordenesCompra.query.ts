@@ -93,11 +93,11 @@ class Query {
                     OR a.numero_factura::varchar ilike :3
                 )
             ORDER BY
-                a.fecha_registro DESC 
+                a.fecha_registro DESC
                 limit ${elementosPorPagina}
                 offset ${offset}`
 
-        let  query = knex.raw(sql, { 1: "" + fechaInicial + " 00:00:00", 2: "" + fechaFinal + " 23:59:00", 3: "%" + filtro + "%" });
+        let query = knex.raw(sql, { 1: "" + fechaInicial + " 00:00:00", 2: "" + fechaFinal + " 23:59:00", 3: "%" + filtro + "%" });
         let result = await this.Global.builderSelectResponse(query, true)
         // console.log("obtenerRegistrosRecepcion Query ---------------------------------- ", query.toString())
         return this.Global.checkQueryAll(result)
@@ -164,7 +164,7 @@ class Query {
     }
 
     async updateEstadoOrdenCompra(obj: any) {
-         let sql_aux = " ";
+        let sql_aux = " ";
         if (obj.estado === '3')
             sql_aux = " ,fecha_recibido = now() ";
         if (obj.estado === '4')
@@ -172,7 +172,7 @@ class Query {
         if (obj.estado === '6')
             sql_aux = " ,fecha_verificado = now() ";
         let sql = " UPDATE compras_ordenes_pedidos SET estado = :2 " + sql_aux + " WHERE orden_pedido_id = :1  ";
-        const query_0 = knex.raw(sql, {1: obj.idOrdenCompra, 2: obj.estado});
+        const query_0 = knex.raw(sql, { 1: obj.idOrdenCompra, 2: obj.estado });
         // console.log("updateEstadoOrdenCompra query -------------------------- "/*,query_0.toString()*/);
         const query = await query_0;
 
@@ -244,7 +244,7 @@ class Query {
                 a.estado
             FROM inv_transportadoras a
             WHERE a.estado =  '1' AND descripcion ILIKE '%${obj}%'`
-            // LIMIT 20`;
+        // LIMIT 20`;
 
         const query_0 = knex.raw(sql);
         // console.log("listarTransportadoras ------------------------- ", query_0.toString());
@@ -546,9 +546,11 @@ class Query {
 
         const query_0 = knex.raw(sql, { 1: "" + obj.fechaInicial + " 00:00:00", 2: "" + obj.fechaFinal + " 23:59:00", 3: "%" + obj.terminoBusqueda + "%", 4: "" + obj.empresaId + "" });
         // const query = await query_0;
-        // console.log("listarOrdenes Query --------------------------------------------------- "/*, query_0.toString()*/);
+        console.log("listarOrdenes Query --------------------------------------------------- ", query_0.toString());
         return await this.Global.rawSelectResponse(query_0);
     }
+
+
 
     async listarUndNegocios(obj: any) {
 
@@ -558,7 +560,7 @@ class Query {
 
         if (obj.unidad_negocio != undefined) {
             filtro = `and codigo_unidad_negocio = :2`
-        }else{
+        } else {
             filtro = `and empresa_id = :1`
         }
         let sql = `
@@ -574,7 +576,7 @@ class Query {
         ORDER BY
         codigo_unidad_negocio asc`;
 
-        const query_0 = knex.raw(sql, { 1: "" + obj.empresaId + "" , 2: obj.unidad_negocio});
+        const query_0 = knex.raw(sql, { 1: "" + obj.empresaId + "", 2: obj.unidad_negocio });
         // console.log("listarUndNegocios --------"/*, query_0.toString()*/);
         return await this.Global.rawSelectResponse(query_0);
     }
@@ -973,7 +975,7 @@ class Query {
 
         if (obj.codigo_Producto == undefined) {
             codigo_producto = null
-        }else{
+        } else {
             codigo_producto = obj.codigo_Producto
         }
 
@@ -991,14 +993,14 @@ class Query {
                     codigo_producto)
                 VALUES ( :1, :2, :3, :4, current_timestamp, :6, :7, :8, :9 )`
 
-        let parametros = {1: obj.accion, 2: obj.actual, 3: obj.anterior, 4: obj.detalle, 5: obj.fecha, 6: obj.orden_compra_id, 7: obj.tabla, 8: obj.usuario_id, 9: codigo_producto}
+        let parametros = { 1: obj.accion, 2: obj.actual, 3: obj.anterior, 4: obj.detalle, 5: obj.fecha, 6: obj.orden_compra_id, 7: obj.tabla, 8: obj.usuario_id, 9: codigo_producto }
 
         const query_0 = knex.raw(sql, parametros);
         // console.log("insertarOrdenCompraLogs Query ---------------------------------- "/*, query_0.toString()*/);
         return await this.Global.rawSelectResponse(query_0);
     }
 
-    async listarLogsOrdenesCompras(obj: any){
+    async listarLogsOrdenesCompras(obj: any) {
         let sql = `
             select
                 "orden_compra_id",
@@ -1035,7 +1037,7 @@ class Query {
             where
                 "a"."orden_compra_id" = :1`
 
-        let parametros = {1: obj.numeroOrden};
+        let parametros = { 1: obj.numeroOrden };
 
         const query_0 = knex.raw(sql, parametros);
         // console.log("listarLogsOrdenesCompras Query ---------------------------------- "/*, query_0.toString()*/);
@@ -1043,7 +1045,7 @@ class Query {
         return await this.Global.rawSelectResponse(query_0);
     }
 
-    async listarOrdenCompra (obj: any){
+    async listarOrdenCompra(obj: any) {
         let sql = `SELECT
                 a.orden_pedido_id as numero_orden,
                 a.empresa_id,
@@ -1174,14 +1176,14 @@ class Query {
             WHERE
                 a.orden_pedido_id = :1`;
 
-            let parametros = {1: obj.numeroOrden, 2:obj.empresaId};
+        let parametros = { 1: obj.numeroOrden, 2: obj.empresaId };
 
-            const query_0 = knex.raw(sql, parametros);
-            // console.log("listarOrdenCompra Query ---------------------------------- "/*, query_0.toString()*/);
-            return await this.Global.rawSelectResponse(query_0);
+        const query_0 = knex.raw(sql, parametros);
+        // console.log("listarOrdenCompra Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0);
     }
 
-    async listarBodegasPedidos(obj:any){
+    async listarBodegasPedidos(obj: any) {
 
         let estado = '1';
 
@@ -1212,7 +1214,7 @@ class Query {
         return await this.Global.rawSelectResponse(query_0);
     }
 
-    async obtenerProveedorPorCodigo(obj:any){
+    async obtenerProveedorPorCodigo(obj: any) {
         let sql = ` select
             a.codigo_proveedor_id,
             b.tipo_id_tercero,
@@ -1238,19 +1240,19 @@ class Query {
     }
 
 
-    async agruparOrdenes(params:any){
+    async agruparOrdenes(params: any) {
 
         let that = this;
         let ordenes = {};
-        let obj = {datos:params.ordenes, ordenes:ordenes, empresa_id:params.empresa_id, usuario_id:params.usuario_id};
+        let obj = { datos: params.ordenes, ordenes: ordenes, empresa_id: params.empresa_id, usuario_id: params.usuario_id };
 
-        const ordenesAgrupadas =  await this.__agruparOrdenes(obj)
+        const ordenesAgrupadas = await this.__agruparOrdenes(obj)
 
         return ordenesAgrupadas;
 
     }
 
-    async __agruparOrdenes(params:any){
+    async __agruparOrdenes(params: any) {
 
         let lengthDatos = params.datos.length
         let count = 0
@@ -1271,8 +1273,8 @@ class Query {
 
 
             //Valida si no existe el grupo de codigo_proveedor y unidad de negocio, para crearlo
-            if(!_orden){
-                _orden= {};
+            if (!_orden) {
+                _orden = {};
                 _orden.detalle = [];
                 _orden.proveedor_id = ordenValidada.proveedor_id;
                 _orden.proveedor_tipo_id = ordenValidada.proveedor_tipo_id;
@@ -1297,20 +1299,20 @@ class Query {
 
 
 
-    async __validarFilaOrden(params:any){
-        if(!params.orden.codigo_proveedor || params.orden.unidad_negocio === undefined || params.orden.unidad_negocio === null || !params.orden.codigo_producto ||
-                   !params.orden.costo || !params.orden.cantidad || !params.orden.observacion){
-                    return {error: true, msj:"Los campos son requeridos para todas las filas, producto " + params.orden.codigo_producto };
-                }
+    async __validarFilaOrden(params: any) {
+        if (!params.orden.codigo_proveedor || params.orden.unidad_negocio === undefined || params.orden.unidad_negocio === null || !params.orden.codigo_producto ||
+            !params.orden.costo || !params.orden.cantidad || !params.orden.observacion) {
+            return { error: true, msj: "Los campos son requeridos para todas las filas, producto " + params.orden.codigo_producto };
+        }
 
-        let error = " Codigo producto: " + params.orden.codigo_producto + " y codigo proveedor: "+params.orden.codigo_proveedor;
+        let error = " Codigo producto: " + params.orden.codigo_producto + " y codigo proveedor: " + params.orden.codigo_proveedor;
 
         let costo = params.orden.costo;
         let cantidad = params.orden.cantidad;
         let reg = /^-?\d+\.?,?\d*$/;
 
-        if(!reg.test(costo) || !reg.test(cantidad) || parseInt(costo) <= 0 || parseInt(cantidad) <= 0){
-            return {error:true, msj:"La cantidad o costo no son validos." + error};
+        if (!reg.test(costo) || !reg.test(cantidad) || parseInt(costo) <= 0 || parseInt(cantidad) <= 0) {
+            return { error: true, msj: "La cantidad o costo no son validos." + error };
         }
 
         const obj = {
@@ -1321,7 +1323,7 @@ class Query {
         let uniada_negocio = await this.listarUndNegocios(obj);
         uniada_negocio = uniada_negocio.payload
 
-        if(uniada_negocio.length === 0){
+        if (uniada_negocio.length === 0) {
             throw "No se encontro la unidad de negocio" + error;
         } else {
             params.orden.codigo_unidad = uniada_negocio[0].codigo_unidad_negocio;
@@ -1331,7 +1333,7 @@ class Query {
             }
             let obtenerProveedor = await this.obtenerProveedorPorCodigo(obj2);
             obtenerProveedor = obtenerProveedor.rows
-            if(obtenerProveedor.length === 0){
+            if (obtenerProveedor.length === 0) {
                 throw "No se encontro el proveedor" + error;
             } else {
                 params.orden.proveedor_id = obtenerProveedor[0].tercero_id;
@@ -1343,7 +1345,7 @@ class Query {
 
     }
 
-    async __gestionarOrdenesAgrupadas(params:any){
+    async __gestionarOrdenesAgrupadas(params: any) {
 
         let lengthParams = Object.keys(params.ordenes).length
         let encabezado;
@@ -1360,7 +1362,7 @@ class Query {
             let centroPedido = null;
             let bodegaPedido = null;
 
-            if(params.bodegasPedidos.map((item) => {return item.empresa_id}).includes(encabezado.empresa_id)){
+            if (params.bodegasPedidos.map((item) => { return item.empresa_id }).includes(encabezado.empresa_id)) {
                 let obj = params.bodegasPedidos.filter(item => item.empresa_id == encabezado.empresa_id);
                 empresaPedido = encabezado.empresa_id;
                 centroPedido = obj[0].centro_utilidad_id;
@@ -1384,18 +1386,18 @@ class Query {
 
             const ordenCompraId = await this.insertarOrdenCompra(parametros)
             encabezado.ordenId = ordenCompraId;
-            let detalle = {encabezado:encabezado};
+            let detalle = { encabezado: encabezado };
 
             const __gestionarDetalleOrdenesAgrupadas = await this.__gestionarDetalleOrdenesAgrupadas(detalle)
             count++
-            if(count == lengthParams){
+            if (count == lengthParams) {
                 return __gestionarDetalleOrdenesAgrupadas;
             }
         }
 
     }
 
-    async __gestionarDetalleOrdenesAgrupadas(params:any){
+    async __gestionarDetalleOrdenesAgrupadas(params: any) {
 
         let lengthParams = Object.keys(params.encabezado.detalle).length
         let count = 0;
@@ -1415,8 +1417,8 @@ class Query {
 
             let _productoLength = _producto.payload.length
 
-            if(_productoLength === 0){
-                throw "El producto no pudo ser registrado " + producto.codigo_producto + "-"+(producto.__rownum__ + 1);
+            if (_productoLength === 0) {
+                throw "El producto no pudo ser registrado " + producto.codigo_producto + "-" + (producto.__rownum__ + 1);
             } else {
                 producto.iva = _producto.payload[0].iva;
 
@@ -1433,7 +1435,7 @@ class Query {
 
             count++
 
-            if(count == lengthParams){
+            if (count == lengthParams) {
                 return respuestaInsert
             }
 
@@ -1464,7 +1466,8 @@ class Query {
                             bodega_pedido)
                         VALUES(:1, :2, :3, :4, :5, :6, :7, :8, :9, :10, :11)`
 
-        let parametros = {1: ordenPedidoId, 2: params.codigoProveedorId, 3: params.empresaId, 4: params.fechaOrden, 5: params.usuarioId, 6: params.estado,
+        let parametros = {
+            1: ordenPedidoId, 2: params.codigoProveedorId, 3: params.empresaId, 4: params.fechaOrden, 5: params.usuarioId, 6: params.estado,
             7: params.negocioSeleccionado, 8: params.observacion, 9: params.empresaIdPedido, 10: params.centroUtilidadPedido, 11: params.bodegaPedido
         }
 
@@ -1475,19 +1478,19 @@ class Query {
         return ordenPedidoId;
     }
 
-    async listarObservaciones(){
+    async listarObservaciones() {
         let sql = ` select * from observaciones_ordenes_compras`;
 
-            const query_0 = knex.raw(sql);
-            // console.log("listarObservaciones Query ---------------------------------- "/*, query_0.toString()*/);
-            return await this.Global.rawSelectResponse(query_0);
+        const query_0 = knex.raw(sql);
+        // console.log("listarObservaciones Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0);
     }
 
-    async listarDetalleOrdenCompraConNovedades(obj:any){
+    async listarDetalleOrdenCompraConNovedades(obj: any) {
         let busqueda: any = ''
         if (obj.termino_busqueda == 'undefined') {
             busqueda = ''
-        }else{
+        } else {
             busqueda = obj.termino_busqueda
         }
 
@@ -1580,23 +1583,23 @@ class Query {
                 order by
                     19 desc`;
 
-        let parametros = {1: obj.numero_orden, 2:"%"+ busqueda +"%", }
+        let parametros = { 1: obj.numero_orden, 2: "%" + busqueda + "%", }
 
         const query_0 = knex.raw(sql, parametros);
         // console.log("listarDetalleOrdenCompraConNovedades Query ---------------------------------- "/*, query_0.toString()*/);
         return await this.Global.rawSelectResponse(query_0);
     }
 
-    async listarNovedadPorObservacion(obj: any){
+    async listarNovedadPorObservacion(obj: any) {
         let sql = ` SELECT  * FROM novedades_ordenes_compras a WHERE a.id = :1 and observacion_orden_compra_id = :2 `
 
-        let parametros = {1: obj.novedadId, 2:obj.observacionId}
+        let parametros = { 1: obj.novedadId, 2: obj.observacionId }
         const query_0 = knex.raw(sql, parametros);
         return await this.Global.rawSelectResponse(query_0);
     }
 
 
-    async guardarNovedades(obj: any){
+    async guardarNovedades(obj: any) {
         let lengthDatos = obj.productos.length
         let count = 0
 
@@ -1620,7 +1623,7 @@ class Query {
                 }
                 insertarNovedadProducto = await this.insertarNovedadProducto(obj1)
                 obj.guardarNovedades.push(insertarNovedadProducto.payload[0])
-            }else{
+            } else {
                 let obj2 = {
                     novedadId: item.novedad_id, observacionId: obj.observacionId, descripcionNovedad: obj.descripcionNovedad, usuarioId: obj.usuarioId, descripcionEntrada: obj.descripcionEntrada
                 }
@@ -1630,48 +1633,48 @@ class Query {
 
             count++
 
-            if(count == lengthDatos && insertarNovedadProducto != '' || count == lengthDatos && updateNovedadProducto != ''){
-                return {error: false, payload: obj.guardarNovedades}
-            }else if (insertarNovedadProducto.error == true){
+            if (count == lengthDatos && insertarNovedadProducto != '' || count == lengthDatos && updateNovedadProducto != '') {
+                return { error: false, payload: obj.guardarNovedades }
+            } else if (insertarNovedadProducto.error == true) {
                 return insertarNovedadProducto
-            }else if (updateNovedadProducto.error == true){
+            } else if (updateNovedadProducto.error == true) {
                 return updateNovedadProducto
             }
         }
     }
 
-    async insertarNovedadProducto(obj: any){
+    async insertarNovedadProducto(obj: any) {
         let sql = `INSERT INTO novedades_ordenes_compras (item_id, observacion_orden_compra_id, descripcion, usuario_id, descripcion_entrada)
                     VALUES ( :1, :2, :3, :4, :5 ) RETURNING id as novedad_id`;
 
-        let parametros = {1: obj.itemId, 2: obj.observacionId, 3: obj.descripcionNovedad, 4: obj.usuarioId, 5: obj.descripcionEntrada}
+        let parametros = { 1: obj.itemId, 2: obj.observacionId, 3: obj.descripcionNovedad, 4: obj.usuarioId, 5: obj.descripcionEntrada }
         const query_0 = knex.raw(sql, parametros);
         // console.log("insertarNovedadProducto Query ---------------------------------- "/*, query_0.toString()*/);
         return await this.Global.rawSelectResponse(query_0);
     }
 
-    async insertarArchivoNovedadProducto(obj: any){
-        let sql = `INSERT INTO archivos_novedades_ordenes_compras (novedad_orden_compra_id, nombre_archivo, descripcion_archivo, usuario_id, fecha_registro)
-                    VALUES ( :1, :2, :3, :4, now())`
+    async insertarArchivoNovedadProducto(obj: any) {
+        let sql = `INSERT INTO archivos_novedades_ordenes_compras (novedad_orden_compra_id, nombre_archivo, descripcion_archivo, usuario_id, fecha_registro, pdf_base64)
+                    VALUES ( :1, :2, :3, :4, now(), :5)`
 
-        let parametros = {1: obj.novedadId, 2: obj.nameFile, 3: obj.nameFile, 4: obj.usuarioId}
+        let parametros = { 1: obj.novedadId, 2: obj.nameFile, 3: obj.nameFile, 4: obj.usuarioId, 5: obj.files }
 
         const query_0 = knex.raw(sql, parametros)
         // console.log("insertarArchivoNovedadProducto Query ---------------------------------- "/*, query_0.toString()*/);
         return await this.Global.rawSelectResponse(query_0);
     }
 
-    async updateNovedadProducto(obj: any){
+    async updateNovedadProducto(obj: any) {
         let sql = `UPDATE novedades_ordenes_compras SET
                     observacion_orden_compra_id = :2, descripcion = :3, usuario_id = :4, descripcion_entrada = :5  WHERE id = :1 returning id as novedad_id `;
 
-        let parametros = {1: obj.novedadId, 2: obj.observacionId, 3: obj.descripcionNovedad, 4: obj.usuarioId, 5: obj.descripcionEntrada}
+        let parametros = { 1: obj.novedadId, 2: obj.observacionId, 3: obj.descripcionNovedad, 4: obj.usuarioId, 5: obj.descripcionEntrada }
         const query_0 = knex.raw(sql, parametros)
         // console.log("updateNovedadProducto Query ---------------------------------- "/*, query_0.toString()*/);
         return await this.Global.rawSelectResponse(query_0);
     }
 
-    async eliminarRegistroNovedad(obj: any){
+    async eliminarRegistroNovedad(obj: any) {
         if (obj.novedadId != 0 && obj.novedadId != null) {
             const archivos = await this.listarArchivoNovedadProducto(obj)
             if (archivos.payload.length > 0) {
@@ -1683,32 +1686,76 @@ class Query {
 
     }
 
-    async listarArchivoNovedadProducto(obj: any){
+    async listarArchivoNovedadProducto(obj: any) {
         // console.log("\n\nlistarArchivoNovedadProducto Query ---------------------------- ", obj);
-        let sql = `SELECT *, 'dft_action' as opciones FROM archivos_novedades_ordenes_compras a WHERE a.novedad_orden_compra_id = :1 `
+        let sql = `SELECT id, novedad_orden_compra_id, nombre_archivo, descripcion_archivo, 'dft_action' as opciones FROM archivos_novedades_ordenes_compras a WHERE a.novedad_orden_compra_id = :1 `
 
-        let parametros = {1: obj.novedadId}
+        let parametros = { 1: obj.novedadId }
 
         const query_0 = knex.raw(sql, parametros)
         // console.log("listarArchivoNovedadProducto Query ---------------------------------- "/*, query_0.toString()*/);
         return await this.Global.rawSelectResponse(query_0);
     }
 
+    async listarArchivosOrden(obj: any) {
+        const sql = `
+        SELECT
+            ccc.nombre_archivo,
+            doc.descripcion,
+            ccc.id
+        FROM
+            compras_ordenes_pedidos_detalle AS aaa
+        INNER JOIN
+            novedades_ordenes_compras AS bbb
+            ON aaa.item_id = bbb.item_id
+        INNER JOIN
+            archivos_novedades_ordenes_compras AS ccc
+            ON bbb.id = ccc.novedad_orden_compra_id
+        LEFT JOIN
+            observaciones_ordenes_compras AS doc
+            ON bbb.observacion_orden_compra_id = doc.id
+        WHERE
+            aaa.orden_pedido_id = :1
+        `;
 
-    async eliminarArchivosNovedad(obj: any){
-        obj.forEach(async (item)=> {
+        let parametros = { 1: obj.numeroOrden }
+        const query_0 = knex.raw(sql, parametros)
+
+        console.log("listarArchivosOrden Query ---------------------------------- ", query_0.toString());
+        return await this.Global.rawSelectResponse(query_0)
+    }
+
+    async traerPDFArchivo(obj: any){
+        const sql = `
+        SELECT pdf_base64
+        FROM
+            archivos_novedades_ordenes_compras
+        WHERE
+            id = :1
+        `;
+
+        let parametros = { 1: obj.idArchivo }
+        const query_0 = knex.raw(sql, parametros)
+
+        console.log("listarArchivosOrden Query ---------------------------------- ", query_0.toString());
+        return await this.Global.rawSelectResponse(query_0)
+    }
+
+
+    async eliminarArchivosNovedad(obj: any) {
+        obj.forEach(async (item) => {
             let sql = `DELETE FROM archivos_novedades_ordenes_compras WHERE id = :1 and novedad_orden_compra_id = :2`;
-            let parametros = {1: item.id, 2:item.novedad_orden_compra_id}
+            let parametros = { 1: item.id, 2: item.novedad_orden_compra_id }
             const query_0 = knex.raw(sql, parametros)
             // console.log("eliminarArchivosNovedad Query ---------------------------------- "/*, query_0.toString()*/);
             return await this.Global.rawSelectResponse(query_0)
         })
     }
 
-    async eliminarNovedad(obj: any){
+    async eliminarNovedad(obj: any) {
         let sql = `DELETE FROM novedades_ordenes_compras WHERE id = :1`
 
-        let parametros = {1: obj.novedadId}
+        let parametros = { 1: obj.novedadId }
 
         const query_0 = knex.raw(sql, parametros)
         // console.log("eliminarNovedad Query ---------------------------------- "/*, query_0.toString()*/);
@@ -1716,7 +1763,7 @@ class Query {
     }
 
 
-    async listarOrdenesCompraPendientesByProducto(obj: any){
+    async listarOrdenesCompraPendientesByProducto(obj: any) {
         let sql = `select
                     a.codigo_proveedor_id,
                     a.orden_pedido_id as numero_orden_compra,
@@ -1747,13 +1794,13 @@ class Query {
                     and a.estado in('1', '6', '3', '4')
                     --and a.fecha_registro between (current_date - interval '3 month') and (current_date)`
 
-        let parametros = {1: obj.empresaSeleccionada, 2: obj.codigoProducto}
+        let parametros = { 1: obj.empresaSeleccionada, 2: obj.codigoProducto }
         const query_0 = knex.raw(sql, parametros)
         console.log("listarOrdenesCompraPendientesByProducto Query ---------------------------------- ", query_0.toString());
         return await this.Global.rawSelectResponse(query_0);
     }
 
-    async listarOrdenCompraProveedor(obj:any){
+    async listarOrdenCompraProveedor(obj: any) {
 
         // console.log("listarOrdenCompraProveedor query -------------------------- ", obj);
 
@@ -1761,7 +1808,7 @@ class Query {
 
         if (obj.valida != null) {
             and = `a.orden_pedido_id::text = '${obj.termino_busqueda}'`
-        }else{
+        } else {
             and = `a.orden_pedido_id::text ilike '%${obj.termino_busqueda}%'`
         }
 
@@ -1775,17 +1822,17 @@ class Query {
                     --AND a.orden_pedido_id::text ilike '%${obj.termino_busqueda}%'
                     ${and}
                     AND a.estado NOT IN ('2', '5') `;
-        if(obj.bloquearestado==='true'){
-            where=`a.orden_pedido_id NOT IN
+        if (obj.bloquearestado === 'true') {
+            where = `a.orden_pedido_id NOT IN
                     (SELECT orden_pedido_id
                     FROM compras_ordenes_pedidos
                     WHERE estado = '0' )
                     and a.empresa_id_pedido = '${obj.empresaId}'`
-                    if(obj.centroUtilidad)
-                    where +=  `and a.centro_utilidad_pedido = '${obj.centroUtilidad}'`;
+            if (obj.centroUtilidad)
+                where += `and a.centro_utilidad_pedido = '${obj.centroUtilidad}'`;
         }
-        if(obj.filtraUnidadNegocio !== undefined){
-            where+=` AND a.codigo_unidad_negocio = '${obj.filtraUnidadNegocio}`;
+        if (obj.filtraUnidadNegocio !== undefined) {
+            where += ` AND a.codigo_unidad_negocio = '${obj.filtraUnidadNegocio}`;
         }
 
         let sql = `
@@ -1852,7 +1899,7 @@ class Query {
         return await this.Global.rawSelectResponse(query_0);
     }
 
-    async listarDetalleOrdenCompra(obj:any){
+    async listarDetalleOrdenCompra(obj: any) {
         let sql = `select
                 *
             from
@@ -1957,7 +2004,7 @@ class Query {
         return await this.Global.rawSelectResponse(query_0);
     }
 
-    async consultarProductosBloqueo(){
+    async consultarProductosBloqueo() {
         let sql = `select codigo_producto from compras_bloqueo_productos`;
         let query = knex.raw(sql)
         let result = await this.Global.builderSelectResponse(query, true);
@@ -1978,18 +2025,18 @@ class Query {
                 lote_temp,
                 fecha_vencimiento_temp)
             VALUES ( '${obj.numeroOrden}', '${obj.codProducto}', ${obj.cantidadSolicitada}, ${obj.valor}, ${obj.iva}, 1, `;
-                if (obj.lote !== undefined) {
-                    sql += `'${obj.lote}', `;
-                } else {
-                    sql += `NULL, `;
-                }
+        if (obj.lote !== undefined) {
+            sql += `'${obj.lote}', `;
+        } else {
+            sql += `NULL, `;
+        }
 
-                if (obj.fecha_vencimiento !== undefined) {
-                    sql += `'${obj.fecha_vencimiento}'`;
-                } else {
-                    sql += `NULL`;
-                }
-                sql += ` );`;
+        if (obj.fecha_vencimiento !== undefined) {
+            sql += `'${obj.fecha_vencimiento}'`;
+        } else {
+            sql += `NULL`;
+        }
+        sql += ` );`;
 
         let query = knex.raw(sql)
         if (transaccion)
@@ -2012,14 +2059,14 @@ class Query {
         return this.Global.checkQueryAll(result, 'Error al actualizar el numero de unidades del producto', null, null, transaccion);
     }
 
-    async consultaDetalleOrdenCompra(obj:any){
-        let where="";
-        let join="";
-        let select="";
-        if(obj.filtro!=='' && obj.filtro !== 'undefined' && obj.filtro !== undefined){
-            where=" AND (a.numero_unidades - COALESCE(numero_unidades_recibidas,0)) != 0 ";
-            join ="JOIN inventarios_productos as c ON (a.codigo_producto=c.codigo_producto)";
-            select=",c.estado = '1' as estadoProducto";
+    async consultaDetalleOrdenCompra(obj: any) {
+        let where = "";
+        let join = "";
+        let select = "";
+        if (obj.filtro !== '' && obj.filtro !== 'undefined' && obj.filtro !== undefined) {
+            where = " AND (a.numero_unidades - COALESCE(numero_unidades_recibidas,0)) != 0 ";
+            join = "JOIN inventarios_productos as c ON (a.codigo_producto=c.codigo_producto)";
+            select = ",c.estado = '1' as estadoProducto";
         }
 
         let sql = `select * from (
@@ -2069,7 +2116,7 @@ class Query {
         return this.Global.checkQueryAll(result, 'Error al obtener detalle orden compra');
     }
 
-    async insertarBodegaMovimientoTmpProducto(obj: any, transaccion = null){
+    async insertarBodegaMovimientoTmpProducto(obj: any, transaccion = null) {
         let sql = `insert into
             inv_bodegas_movimiento_tmp_d (
                     usuario_id,
@@ -2115,7 +2162,7 @@ class Query {
     }
 
 
-    async raw_detalle_orden_compra(obj: any, transaccion = null){
+    async raw_detalle_orden_compra(obj: any, transaccion = null) {
         let sql = ` SELECT codigo_producto , sum(numero_unidades) FROM  compras_ordenes_pedidos_detalle WHERE orden_pedido_id = ${obj.ordenPedidoId} group by codigo_producto `
         let query = knex.raw(sql)
         if (transaccion) query.transacting(transaccion);
@@ -2123,7 +2170,7 @@ class Query {
         return this.Global.checkQueryAll(result, 'Error al obtener detalle orden compra raw', null, null, transaccion);
     }
 
-    async listarAutorizacionCompras(obj:any){
+    async listarAutorizacionCompras(obj: any) {
 
         // if (autorizacion.filtro === '1' && autorizacion.terminoBusqueda !== '') {
         //     this.where(G.knex.raw("a.descripcion :: varchar"), G.constants.db().LIKE, "%" + autorizacion.terminoBusqueda + "%");
@@ -2135,7 +2182,7 @@ class Query {
 
         if (obj.filtro === '1' && obj.terminoBusqueda !== '') {
             where = `and a.descripcion ilike (%'${obj.terminoBusqueda}'%)`
-        }else if(obj.filtro === '0' && obj.terminoBusqueda !== ''){
+        } else if (obj.filtro === '0' && obj.terminoBusqueda !== '') {
             where = `and b.orden_pedido_id ilike (%'${obj.terminoBusqueda}'%)`
         }
 
@@ -2194,7 +2241,7 @@ class Query {
         return this.Global.checkQueryAll(result);
     }
 
-    async ingresarBodegaMovimientoTmpOrden(datos: any, transaccion = null){
+    async ingresarBodegaMovimientoTmpOrden(datos: any, transaccion = null) {
         let sql = ` insert into
             inv_bodegas_movimiento_tmp_d (
                     usuario_id,
@@ -2225,14 +2272,14 @@ class Query {
     }
 
 
-    async modificarAutorizacionOrdenCompras(datos: any, transaccion = null){
+    async modificarAutorizacionOrdenCompras(datos: any, transaccion = null) {
 
         let sql = ` update compras_ordenes_pedidos_productosfoc set
                 usuario_id_autorizador = ${datos.usuarioAutorizador},
                 sw_autorizado = '${datos.swAutorizado}',
                 observacion_autorizacion = '${datos.observacion}',
                 usuario_id_autorizador_2 = ${datos.usuarioAutorizador2 || null},
-                sw_no_autoriza = '${datos.swNoAutoriza == null? '': datos.swNoAutoriza}'
+                sw_no_autoriza = '${datos.swNoAutoriza == null ? '' : datos.swNoAutoriza}'
             where empresa_id = '${datos.empresaId}'
                 and centro_utilidad = '${datos.centroUtilidadId}'
                 and bodega = '${datos.bodegaId}'
@@ -2249,26 +2296,26 @@ class Query {
     }
 
 
-    async listarOrdenesCompraProveedor(parametros:any){
+    async listarOrdenesCompraProveedor(parametros: any) {
         let where = " (SELECT (copdt.total_unidades - copdt.total_unidades_recibidas) as pendientes\
                     FROM (\
                     SELECT SUM(copd.numero_unidades) as total_unidades, \
                     SUM(COALESCE(copd.numero_unidades_recibidas,0)) as total_unidades_recibidas\
                     FROM compras_ordenes_pedidos_detalle copd \
                     WHERE copd.orden_pedido_id = a.orden_pedido_id \
-                    ) as copdt ) > 0 AND a.orden_pedido_id::text ilike '%"+ parametros.termino_busqueda +"%' AND a.estado NOT IN ('2', '5', '4') \
+                    ) as copdt ) > 0 AND a.orden_pedido_id::text ilike '%"+ parametros.termino_busqueda + "%' AND a.estado NOT IN ('2', '5', '4') \
                 ";
-        if(parametros.bloquearestado==true){
-            where=" a.estado <> '0' \
-                and a.empresa_id_pedido = '"+parametros.empresaId+"'  \
-            ";  
-            if(parametros.centroUtilidad)
-                where += " and a.centro_utilidad_pedido = '"+parametros.centroUtilidad+"' ";
+        if (parametros.bloquearestado == true) {
+            where = " a.estado <> '0' \
+                and a.empresa_id_pedido = '"+ parametros.empresaId + "'  \
+            ";
+            if (parametros.centroUtilidad)
+                where += " and a.centro_utilidad_pedido = '" + parametros.centroUtilidad + "' ";
         }
-        
-        let join="";
-        if(parametros.filtraUnidadNegocio != undefined){
-            where+=" AND a.codigo_unidad_negocio = '"+parametros.filtraUnidadNegocio+"'  ";
+
+        let join = "";
+        if (parametros.filtraUnidadNegocio != undefined) {
+            where += " AND a.codigo_unidad_negocio = '" + parametros.filtraUnidadNegocio + "'  ";
         }
 
         let sql = " \
@@ -2315,16 +2362,16 @@ class Query {
             left join (\
                 select aa.orden_pedido_id from inv_bodegas_movimiento_tmp_ordenes_compra aa\
             ) as g on a.orden_pedido_id = g.orden_pedido_id\
-            WHERE "+where+" AND a.codigo_proveedor_id = :1  AND a.fecha_registro >= '2022-01-01'\
+            WHERE "+ where + " AND a.codigo_proveedor_id = :1  AND a.fecha_registro >= '2022-01-01'\
             order by 1 DESC ";
 
-        let query = knex.raw(sql, {1:parametros.codigo_proveedor_id});
+        let query = knex.raw(sql, { 1: parametros.codigo_proveedor_id });
         // console.log("listarOrdenesCompraProveedor Query ---------------------------------- ", this.Global.sql(query));
-        let result = await this.Global.builderSelectResponse(query , true);
+        let result = await this.Global.builderSelectResponse(query, true);
         return this.Global.checkQueryAll(result);
     }
 
-    async validarRecepcionMe(obj:any){
+    async validarRecepcionMe(obj: any) {
         let sql = " SELECT\
                 a.estado,\
                 b.estado AS estado_recepcion,\
@@ -2350,22 +2397,22 @@ class Query {
                     ) as copdt\
                 ) > 0";
 
-        let query = knex.raw(sql, {1:obj.orden_compra.numero_orden});
+        let query = knex.raw(sql, { 1: obj.orden_compra.numero_orden });
         // console.log("validarRecepcionMe Query ---------------------------------- ", this.Global.sql(query));
         let result = await this.Global.builderSelectResponse(query, true);
         return this.Global.checkQueryAll(result, 'Ya se ingreso la recepcion de esta orden de compra');
     }
 
 
-    async insertarRecepcionMercancia(obj: any, transaccion = null){
+    async insertarRecepcionMercancia(obj: any, transaccion = null) {
         if (obj.novedad == undefined || obj.novedad == '') {
-            obj.novedad = {id: null};
+            obj.novedad = { id: null };
         }
-    
+
         if (obj.temperatura_neveras == '') {
             obj.temperatura_neveras = null;
         }
-    
+
         obj.contiene_medicamentos = (obj.contiene_medicamentos) ? '1' : '0';
         obj.contiene_dispositivos = (obj.contiene_dispositivos) ? '1' : '0';
 
@@ -2389,33 +2436,33 @@ class Query {
             ) values ( :1, :2, :3, :4, :5, :6, :7, :8, :9, :10, :11, :12, :13, :14, :15, :16 ) returning id; ";
 
         let parametros = {
-            1:obj.empresaId,
-            2:obj.proveedor.codigo_proveedor_id,
-            3:obj.orden_compra.numero_orden,
-            4:obj.transportadora.id,
-            5:obj.novedad.id,
-            6:obj.numero_guia,
-            7:obj.numero_factura,
-            8:obj.cantidad_cajas,
-            9:obj.cantidad_neveras,
-            10:obj.temperatura_neveras,
-            11:obj.contiene_medicamentos,
-            12:obj.contiene_dispositivos,
-            13:obj.usuarioId,
-            14:obj.fecha_ingreso,
-            15:obj.hora_ingreso,
-            16:obj.observacion
+            1: obj.empresaId,
+            2: obj.proveedor.codigo_proveedor_id,
+            3: obj.orden_compra.numero_orden,
+            4: obj.transportadora.id,
+            5: obj.novedad.id,
+            6: obj.numero_guia,
+            7: obj.numero_factura,
+            8: obj.cantidad_cajas,
+            9: obj.cantidad_neveras,
+            10: obj.temperatura_neveras,
+            11: obj.contiene_medicamentos,
+            12: obj.contiene_dispositivos,
+            13: obj.usuarioId,
+            14: obj.fecha_ingreso,
+            15: obj.hora_ingreso,
+            16: obj.observacion
         };
 
         let query = knex.raw(sql, parametros);
-        if (transaccion) 
-                query.transacting(transaccion)
+        if (transaccion)
+            query.transacting(transaccion)
         // console.log("insertarRecepcionMercancia Query ---------------------------------- ", this.Global.sql(query));
         let result = await this.Global.builderSelectResponse(query, true, transaccion);
         return this.Global.checkQueryAll(result, 'Se ha presentado un error al insertar la recepcion de mercancia', null, null, transaccion);
     }
 
-    async actualizarEstadoOrdenCompra(obj: any, transaccion = null){
+    async actualizarEstadoOrdenCompra(obj: any, transaccion = null) {
 
         let sql_aux = " ";
 
@@ -2423,33 +2470,33 @@ class Query {
             sql_aux = " ,fecha_recibido = now() ";
         if (obj.estado == '4')
             sql_aux = " ,fecha_verificado = now() ";
-        
+
         if (obj.estado == '6')
             sql_aux = " ,fecha_verificado = now() ";
-        
+
         let sql = " UPDATE compras_ordenes_pedidos SET estado = :2 " + sql_aux + " WHERE orden_pedido_id = :1  ";
 
-        let query = knex.raw(sql, {1:obj.numero_orden, 2:obj.estado})
-        if (transaccion) 
+        let query = knex.raw(sql, { 1: obj.numero_orden, 2: obj.estado })
+        if (transaccion)
             query.transacting(transaccion)
         // console.log("actualizarEstadoOrdenCompra Query ---------------------------------- ", this.Global.sql(query));
         let result = await this.Global.builderSelectResponse(query, true, transaccion);
         return this.Global.checkQueryAll(result, 'Se ha presentado un error al actualizar el estado de la Orden de Compra', null, null, transaccion);
-        
+
 
     }
 
-    async consultarDetalleOrdenCompra(parametros: any){
-        let where="";
-        let join="";
-        let select="";
-        if(parametros.filtro!=='' && parametros.filtro !== 'undefined' && parametros.filtro !== undefined){
-        
-        where=" AND (a.numero_unidades - COALESCE(numero_unidades_recibidas,0)) != 0 ";
-        join ="JOIN inventarios_productos as c ON (a.codigo_producto=c.codigo_producto)";
-        select=",c.estado = '1' as estadoProducto";
+    async consultarDetalleOrdenCompra(parametros: any) {
+        let where = "";
+        let join = "";
+        let select = "";
+        if (parametros.filtro !== '' && parametros.filtro !== 'undefined' && parametros.filtro !== undefined) {
+
+            where = " AND (a.numero_unidades - COALESCE(numero_unidades_recibidas,0)) != 0 ";
+            join = "JOIN inventarios_productos as c ON (a.codigo_producto=c.codigo_producto)";
+            select = ",c.estado = '1' as estadoProducto";
         }
-        
+
         let sql = " select * from (\
                         select\
                         a.item_id, \
@@ -2473,10 +2520,10 @@ class Query {
                         a.lote_temp	,\
                         a.fecha_vencimiento_temp,\
                         '' estado_nuevo\
-                        "+select+"\
+                        "+ select + "\
                         from compras_ordenes_pedidos_detalle a\
                         inner join compras_ordenes_pedidos e on a.orden_pedido_id  = e.orden_pedido_id \
-                        "+join+"\
+                        "+ join + "\
                         left join inv_bodegas_movimiento_tmp_ordenes_compra as g on (a.orden_pedido_id=g.orden_pedido_id)\
                 left join inv_bodegas_movimiento_tmp_d as h on (h.usuario_id=g.usuario_id and h.doc_tmp_id=g.doc_tmp_id and a.codigo_producto=h.codigo_producto and a.item_id=h.item_id_compras)\
                         left join (\
@@ -2488,19 +2535,19 @@ class Query {
                         left join compras_ordenes_pedidos_productosfoc prodfoc on \
                         (e.orden_pedido_id=prodfoc.orden_pedido_id and a.codigo_producto=prodfoc.codigo_producto AND prodfoc.empresa_id = e.empresa_id   \
                         and prodfoc.sw_autorizado = '0' and a.item_id=prodfoc.item_id) \
-                    ) AS a where a.numero_orden = :1 and a.estado = '1' and ( a.codigo_producto "+Constants.db.LIKE+" :2 or\
-                    a.descripcion_producto "+Constants.db.LIKE+" :2 ) "+where;
+                    ) AS a where a.numero_orden = :1 and a.estado = '1' and ( a.codigo_producto "+ Constants.db.LIKE + " :2 or\
+                    a.descripcion_producto "+ Constants.db.LIKE + " :2 ) " + where;
 
-        let query = knex.raw(sql, {1:parametros.numero_orden, 2:"%" + parametros.termino_busqueda + "%"});
+        let query = knex.raw(sql, { 1: parametros.numero_orden, 2: "%" + parametros.termino_busqueda + "%" });
         // console.log("consultarDetalleOrdenCompra Query ---------------------------------- ", this.Global.sql(query));
-        let result = await this.Global.builderSelectResponse(query , true);
+        let result = await this.Global.builderSelectResponse(query, true);
         return this.Global.checkQueryAll(result, 'Error en la consulta de la Orden de compra');
     }
 
-    async insertarProductosRecepcionMercancia(obj: any, params: any, transaccion = null){
+    async insertarProductosRecepcionMercancia(obj: any, params: any, transaccion = null) {
 
         let query = knex("recepcion_mercancia_detalle").returning("id").insert(obj.map(recepcion => {
-            return{
+            return {
                 recepcion_mercancia_id: params.numero_recepcion,
                 novedades_recepcion_id: params.novedades_recepcion_id,
                 codigo_producto: recepcion.codigo_producto,
@@ -2509,15 +2556,15 @@ class Query {
             }
         }))
 
-        if (transaccion) 
-                query.transacting(transaccion)
+        if (transaccion)
+            query.transacting(transaccion)
         let result = await this.Global.builderSelectResponse(query, true, transaccion)
         // console.log("insertarProductosRecepcionMercancia Query ---------------------------------- "/*, query.toString()*/)
         return await this.Global.checkQueryAll(result, 'Se ha presentado un error al insertar la imagen cargada.', null, null, transaccion)
     }
 
-    
-    async listarProductosRecepcionMercancia(obj:any){
+
+    async listarProductosRecepcionMercancia(obj: any) {
 
         let sql = " select \
                 a.id,\
@@ -2565,16 +2612,16 @@ class Query {
                 f.nombre,\
                 a.fecha_registro;"
 
-        const query = knex.raw(sql, {1:obj.recepcion_id, 2: obj.numero_orden})
+        const query = knex.raw(sql, { 1: obj.recepcion_id, 2: obj.numero_orden })
         // console.log("listarProductosRecepcionMercancia Query ---------------------------------- ", this.Global.sql(query));
-        let result = await this.Global.builderSelectResponse(query , true);
+        let result = await this.Global.builderSelectResponse(query, true);
         return this.Global.checkQueryAll(result);
     }
-    
-    async modificarProductosRecepcionMercancia(recepcion_id:any, producto_mercancia:any, transaccion = null){
+
+    async modificarProductosRecepcionMercancia(recepcion_id: any, producto_mercancia: any, transaccion = null) {
 
         if (producto_mercancia.novedad == undefined || producto_mercancia.novedad == '') {
-            producto_mercancia.novedad = {id: null};
+            producto_mercancia.novedad = { id: null };
         }
 
         let sql = " update recepcion_mercancia_detalle \
@@ -2585,32 +2632,32 @@ class Query {
                 and codigo_producto =  :2 RETURNING cantidad_pendiente ; ";
 
         let parametros = {
-            1:recepcion_id,
-            2:producto_mercancia.codigo_producto,
-            3:producto_mercancia.novedad.id,
-            4:producto_mercancia.cantidad_recibida,
-            5:producto_mercancia.cantidad_pendiente
+            1: recepcion_id,
+            2: producto_mercancia.codigo_producto,
+            3: producto_mercancia.novedad.id,
+            4: producto_mercancia.cantidad_recibida,
+            5: producto_mercancia.cantidad_pendiente
         };
         let query = knex.raw(sql, parametros);
-        if (transaccion) 
+        if (transaccion)
             query.transacting(transaccion)
         // console.log("modificarProductosRecepcionMercancia Query ---------------------------------- ", this.Global.sql(query));
         let result = await this.Global.builderSelectResponse(query, true, transaccion);
-        return this.Global.checkQueryAll(result, 'Se ha presentado un error al actualizar las cantidades del producto '+producto_mercancia.codigo_producto, null, null, transaccion);
+        return this.Global.checkQueryAll(result, 'Se ha presentado un error al actualizar las cantidades del producto ' + producto_mercancia.codigo_producto, null, null, transaccion);
     }
 
-    async finalizarRecepcionMercancia(obj: any, transaccion = null){
+    async finalizarRecepcionMercancia(obj: any, transaccion = null) {
         let sql = " update recepcion_mercancia set estado = '2' where  id = :1 ; ";
 
-        let query = knex.raw(sql, {1:obj.recepcion_id});
-        if (transaccion) 
+        let query = knex.raw(sql, { 1: obj.recepcion_id });
+        if (transaccion)
             query.transacting(transaccion)
         // console.log("finalizarRecepcionMercancia Query ---------------------------------- ", this.Global.sql(query));
         let result = await this.Global.builderSelectResponse(query, true, transaccion);
         return this.Global.checkQueryAll(result, 'Se ha presentado un error al actualizar la recepcion de mercancia', null, null, transaccion);
     }
 
-    async consultarOrdenCompra(numero_orden, empresaId){
+    async consultarOrdenCompra(numero_orden, empresaId) {
         let sql = " SELECT \
             a.orden_pedido_id as numero_orden,\
             a.empresa_id,\
@@ -2658,7 +2705,7 @@ class Query {
             m.id as unidad_negocio_nit\
             FROM compras_ordenes_pedidos a \
             INNER JOIN empresas j ON j.empresa_id=a.empresa_id \
-            inner join terceros_proveedores b on a.codigo_proveedor_id = b.codigo_proveedor_id   and b.empresa_id  = '"+empresaId+"'\
+            inner join terceros_proveedores b on a.codigo_proveedor_id = b.codigo_proveedor_id   and b.empresa_id  = '"+ empresaId + "'\
             inner join terceros e on b.tipo_id_tercero = e.tipo_id_tercero and b.tercero_id = e.tercero_id\
             inner join system_usuarios c on a.usuario_id = c.usuario_id\
             left join unidades_negocio d on a.codigo_unidad_negocio = d.codigo_unidad_negocio\
@@ -2684,62 +2731,62 @@ class Query {
             left join terceros td on a.tipo_id_tercero = td.tipo_id_tercero and a.tercero_id = td.tercero_id \
             WHERE a.orden_pedido_id = :1 ";
 
-        let query = knex.raw(sql, {1:numero_orden});
+        let query = knex.raw(sql, { 1: numero_orden });
         // console.log("consultarOrdenCompra Query ---------------------------------- ", this.Global.sql(query));
-        let result = await this.Global.builderSelectResponse(query , true);
+        let result = await this.Global.builderSelectResponse(query, true);
         return this.Global.checkQueryAll(result);
     }
 
-    async modificarObservacion(numero_orden, observacion, transaccion = null){
+    async modificarObservacion(numero_orden, observacion, transaccion = null) {
 
         var sql = "  update compras_ordenes_pedidos set observacion = :2 where orden_pedido_id = :1 and (estado= '1' or estado = '3' or estado = '4' or estado = '6') ";
 
-        let query = knex.raw(sql, {1:numero_orden, 2:observacion});
-        if (transaccion) 
+        let query = knex.raw(sql, { 1: numero_orden, 2: observacion });
+        if (transaccion)
             query.transacting(transaccion)
         // console.log("finalizarRecepcionMercancia Query ---------------------------------- ", this.Global.sql(query));
         let result = await this.Global.builderSelectResponse(query, true, transaccion);
         return this.Global.checkQueryAll(result, 'Se ha presentado un error al actualizar la recepcion de mercancia', null, null, transaccion);
     }
 
-    async listOrdenCompraDestino_1(parametros: any, transaccion = null){
+    async listOrdenCompraDestino_1(parametros: any, transaccion = null) {
         let sql = " SELECT td.nombre_tercero as nombre_destino \
             FROM compras_ordenes_pedidos a\
             left join terceros td on a.tipo_id_tercero = td.tipo_id_tercero and a.tercero_id = td.tercero_id \
             WHERE orden_pedido_id = :1 ";
 
-        let query = knex.raw(sql, {1:parametros.orden_compra_id});
+        let query = knex.raw(sql, { 1: parametros.orden_compra_id });
         // console.log("listOrdenCompraDestino_1 Query ---------------------------------- ", this.Global.sql(query));
-        if (transaccion) 
+        if (transaccion)
             query.transacting(transaccion)
         let result = await this.Global.builderSelectResponse(query, true, transaccion);
         // return this.Global.checkQueryAll(result);
         return this.Global.query({ result, transaccion });
     }
 
-    async updateDestinoOrden(parametros: any, transaccion = null){
-        let accion='';
+    async updateDestinoOrden(parametros: any, transaccion = null) {
+        let accion = '';
         let sql = " SELECT tipo_id_tercero,tercero_id FROM compras_ordenes_pedidos WHERE orden_pedido_id = :1 ";
-        let dato={};
+        let dato = {};
 
-        let query_0 = knex.raw(sql, {1:parametros.ordenCompraId});
-        let result_0 = await this.Global.builderSelectResponse(query_0 , true);
+        let query_0 = knex.raw(sql, { 1: parametros.ordenCompraId });
+        let result_0 = await this.Global.builderSelectResponse(query_0, true);
         let resultado = await this.Global.checkQueryAll(result_0);
 
-        dato=resultado[0];
-	    accion='2';
+        dato = resultado[0];
+        accion = '2';
         sql = "UPDATE compras_ordenes_pedidos set tipo_id_tercero = :2, tercero_id = :3 WHERE orden_pedido_id = :1 ";
 
-        let query = knex.raw(sql, {1:parametros.ordenCompraId, 2:parametros.tipo_id_tercero, 3:parametros.tercero_id});
+        let query = knex.raw(sql, { 1: parametros.ordenCompraId, 2: parametros.tipo_id_tercero, 3: parametros.tercero_id });
 
         let resultReturn = {
             accion: null,
             anterior: null
         }
-        resultReturn.accion=accion;
-        resultReturn.anterior=dato;
+        resultReturn.accion = accion;
+        resultReturn.anterior = dato;
 
-        if (transaccion) 
+        if (transaccion)
             query.transacting(transaccion)
         // console.log("updateDestinoOrden Query ---------------------------------- ", this.Global.sql(query));
         let result = await this.Global.builderSelectResponse(query, true, transaccion);
@@ -2748,11 +2795,11 @@ class Query {
         return resultReturn
     }
 
-    async borrarBodegaOrden(orden, transaccion = null){
+    async borrarBodegaOrden(orden, transaccion = null) {
         let sql = " UPDATE compras_ordenes_pedidos set tipo_id_tercero = null, tercero_id = null WHERE orden_pedido_id = :1 ";
 
-        let query = knex.raw(sql, {1:orden});
-        if (transaccion) 
+        let query = knex.raw(sql, { 1: orden });
+        if (transaccion)
             query.transacting(transaccion)
         // console.log("updateDestinoOrden Query ---------------------------------- ", this.Global.sql(query));
         let result = await this.Global.builderSelectResponse(query, true, transaccion);

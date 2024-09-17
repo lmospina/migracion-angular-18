@@ -110,6 +110,7 @@ export class SideBarMenuComponent {
         //console.log(menu);
         this.menu = menu;
         this.dataSource.data = this.menu;
+        console.log(this.menu)
         //console.log(this.menu);
       })
     }else{

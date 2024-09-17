@@ -176,6 +176,7 @@ export class autorizaciones implements OnInit {
   //--------------------------Variables y Constructor--------------------------//
   observacion: String = ''
   local:any = JSON.parse(localStorage.getItem("data") || '{}')
+  buttonDisabledAutorizar:boolean = false
 
   constructor(public dialogRef: MatDialogRef<ListarAutorizacionesComponent>,
     @Inject(MAT_DIALOG_DATA) public data: any,
@@ -235,6 +236,7 @@ export class autorizaciones implements OnInit {
         }
         observacion = this.data.row.justificacion_ingreso + "\n EL Autorizador 2 NO Aprueba: " + this.observacion;
       }else {
+        this.buttonDisabledAutorizar = true
         swAutorizado = '1';
         observacion = this.data.row.justificacion_ingreso + "\n EL Autorizador 2 Aprueba: " + this.observacion;
         let result = await this.ingresarBodegaMovimientoTmpOrden(this.data.row)                      
@@ -250,6 +252,7 @@ export class autorizaciones implements OnInit {
   }
 
   async ingresarBodegaMovimientoTmpOrden(modeloAutorizacionOrdenCompra){
+    this.AutorizacionesComprasService.comunicacionesService.showLoader()
     var docTmpId = modeloAutorizacionOrdenCompra.doc_tmp_id;
     var codigoProducto = modeloAutorizacionOrdenCompra.codigo_producto;
     var cantidad = modeloAutorizacionOrdenCompra.cantidad;
@@ -276,10 +279,12 @@ export class autorizaciones implements OnInit {
       totalCostoPed:0
     }
     let response = await this.AutorizacionesComprasService.post('ingresarBodegaMovimientoTmpOrden', obj)
+    this.AutorizacionesComprasService.comunicacionesService.hideLoader()
     return response
   }
 
   async modificarAutorizacionCompras(modeloAutorizacionOrdenCompra, autorizador1, swAutorizado, observacion, autorizador2, swNoAutoriza){
+    this.AutorizacionesComprasService.comunicacionesService.showLoader()
     var codigoProducto = modeloAutorizacionOrdenCompra.codigo_producto;
     var codigoLote = modeloAutorizacionOrdenCompra.lote;
     var numeroOrdenCompra = modeloAutorizacionOrdenCompra.orden_pedido_id;
@@ -295,6 +300,7 @@ export class autorizaciones implements OnInit {
       observacion: observacion
     }
     let response = await this.AutorizacionesComprasService.post('modificarAutorizacionCompras', obj)
+    this.AutorizacionesComprasService.comunicacionesService.hideLoader()
     return response
   }
 

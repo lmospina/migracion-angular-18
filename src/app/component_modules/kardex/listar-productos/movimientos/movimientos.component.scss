@@ -2,11 +2,12 @@ ngx-datatable {
     min-height: 570px;
     border-radius: 15px;
     //border: 1px solid black;
- }
+}
 
- .custom-div {
+.custom-div {
     border-radius: 17px;
-    padding-top: 20px; /* O cualquier otra técnica mencionada */
+    padding-top: 20px;
+    /* O cualquier otra técnica mencionada */
 }
 
 .custom-select {
@@ -14,71 +15,77 @@ ngx-datatable {
 }
 
 
-.mat-form-field-appearance-outline .mat-form-field-wrapper{
-     margin: 0px !important;
+.mat-form-field-appearance-outline .mat-form-field-wrapper {
+    margin: 0px !important;
 }
 
- .box02{
+.box02 {
     margin-left: 25px; //separamos la barra "busqueda por..." de el input
-  }
+}
 
-  .border-color{
+.border-color {
     border-color: #004aad;
-  }
+}
 
-.tabla-interna{
+.tabla-interna {
     max-width: 100.1%;
- }
+}
 
 #scrollableDiv::-webkit-scrollbar {
-    width: 3px; /* Ajusta el grosor del scroll aquí */
-  }
+    width: 3px;
+    /* Ajusta el grosor del scroll aquí */
+}
 
-  #scrollableDiv::-webkit-scrollbar-track {
-    background: #f1f1f1; /* Color de fondo del track */
-  }
+#scrollableDiv::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    /* Color de fondo del track */
+}
 
-  #scrollableDiv::-webkit-scrollbar-thumb {
-    background: #888; /* Color del thumb */
-  }
+#scrollableDiv::-webkit-scrollbar-thumb {
+    background: #888;
+    /* Color del thumb */
+}
 
-  #scrollableDiv::-webkit-scrollbar-thumb:hover {
-    background: #555; /* Color del thumb al pasar el mouse */
-  }
+#scrollableDiv::-webkit-scrollbar-thumb:hover {
+    background: #555;
+    /* Color del thumb al pasar el mouse */
+}
 
-  /* Para Firefox */
-  #scrollableDiv {
-    scrollbar-width: thin; /* Ajusta el grosor del scroll aquí */
-    scrollbar-color: #888 #f1f1f1; /* Color del thumb y del track */
-  }
+/* Para Firefox */
+#scrollableDiv {
+    scrollbar-width: thin;
+    /* Ajusta el grosor del scroll aquí */
+    scrollbar-color: #888 #f1f1f1;
+    /* Color del thumb y del track */
+}
 
 
 
 
 //centrar CUM
-.cum{
+.cum {
     text-align: center;
 }
 
 //centrar Stock
-.stock{
+.stock {
     text-align: center;
 }
 
-.ajuste-distancia{
+.ajuste-distancia {
     display: flex;
     justify-content: center;
 }
 
-.arrow{
+.arrow {
     width: 33.333333%;
     margin-top: 2%;
 }
 
-.busqueda-search{
+.busqueda-search {
     display: flex;
-     justify-content: space-between;
-     top: 80%;
+    justify-content: space-between;
+    top: 80%;
 }
 
 .flex-space-between {

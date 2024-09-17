@@ -1,21 +1,21 @@
 <html>
     <head>
         <title>&nbsp;</title>
-        
+
         <!-- <link href="{{:serverUrl}}src/assets/stylesheets/documentosbodegas/style.css" rel=stylesheet type=text/css >
         <link href="{{:serverUrl}}src/assets/stylesheets/documentosbodegas/style-print.css" rel=stylesheet type=text/css media="print"> -->
-        
+
         <script>
-            
-          
+
+
            var imprimir = function(){
-               
+
                document.getElementById("btnImprimir").style.display = 'none';
                window.print();
-              
+
            }
         </script>
-        
+
     </head>
     <body>
         <br>
@@ -29,13 +29,13 @@
                         <tr >
                             <td ><b>BODEGA:</b></td>
                             <td ><b>{{:cabecera.bodega}}</b></td>
-                            
+
                             <td ><b>TIPO MOVIMIENTO</b></td>
                             <td  > <b>{{:cabecera.tipo_movimiento}}</b></td>
 
                             <td ><b>DOC BOD ID: </b></td>
                             <td ><b>{{:cabecera.tipo_doc_bodega_id}}</b></td>
-                            
+
                         </tr>
                         <tr>
                             <td ><b>DESCRIPCI&Oacute;N</b></td>
@@ -56,27 +56,27 @@
                             <td colspan='5'><b> {{:cabecera.usuario_id}} {{:cabecera.nombre}}</b></td>
                         </tr>
                     </table>
-                     <hr /> 
+                     <hr />
                 </td>
              </tr>
              <tr>
-                <td align="center">                   
-                   <table width="90%" class="label" border ='0' style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:10px"> 
-                    <tr> 
-                        <td colspan='4' align="center"><b>DATOS ADICIONALES</b><br /></td> 
-                    </tr> 
-                    <tr> 
-                        <td>ORDEN DE PEDIDO No.</td> 
-                        <td>{{:orden.orden}}</td> 
-                    
-                        <td>PROVEEDOR:</td> 
-                        <td>{{:orden.proveedor}}</td> 
-                    </tr> 
-                   </table> 
+                <td align="center">
+                   <table width="90%" class="label" border ='0' style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:10px">
+                    <tr>
+                        <td colspan='4' align="center"><b>DATOS ADICIONALES</b><br /></td>
+                    </tr>
+                    <tr>
+                        <td>ORDEN DE PEDIDO No.</td>
+                        <td>{{:orden.orden}}</td>
+
+                        <td>PROVEEDOR:</td>
+                        <td>{{:orden.proveedor}}</td>
+                    </tr>
+                   </table>
                 </td>
             </tr>
     </table>
-    <hr />   
+    <hr />
     <table width="100%" cellspacing="2">
         <tr>
             <td align="center">
@@ -84,7 +84,7 @@
                     <tr>
                         <td align="center" colspan='9' ><P class="normal_10AN" align="center" ><b>PRODUCTOS QUE CONTIENE ESTE DOCUMENTO</b></P><br /></td >
                     </tr >
-                    <tr style="border: black 1px solid;" >  
+                    <tr style="border: black 1px solid;" >
                         <td align="center" style="border: black 1px solid;"><b>CODIGO</b></td>
                         <td align="center" style="border: black 1px solid;"><b>DESCRIPCI&Oacute;N</b></td>
                         <td align="center" style="border: black 1px solid;"><b>FECHA V.</b></td>
@@ -109,38 +109,38 @@
                                 <td align="right" style="border: black 1px solid;">{{:~formatMoney(total_costo)}}</td>
                             </tr>
               {{/for}}
-                            
+
                 </table>
              </td>
         </tr>
-       </table> 
+       </table>
        <br />
         <table width="100%" class="modulo_table_list" align="center" border ='1' style="font-family: sans_serif, Verdana, helvetica, Arial;  font-size:12px; border-collapse :collapse;">
-            <tr align="center">  
-                <td><b>SUBTOTAL</b></td>  
-                <td><b>IVA</b></td>  
-                <td><b>RET-FTE</b></td>  
-                <td><b>RETE-ICA</b></td>  
-                <td><b>RETE-IVA</b></td>  
-                <td><b>VALOR TOTAL</b></td>  
-            </tr>  
-            <tr align="center">  
-                <td>{{:~formatMoney(impuestos.subtotal)}}</td>  
-                <td>{{:~formatMoney(impuestos.IvaTotal)}}</td>  
-                <td>{{:~formatMoney(impuestos.valorRetFte)}}</td>  
-                <td>{{:~formatMoney(impuestos.valorRetIca)}}</td>  
-                <td>{{:~formatMoney(impuestos.valorRetIva)}}</td>  
+            <tr align="center">
+                <td><b>SUBTOTAL</b></td>
+                <td><b>IVA</b></td>
+                <td><b>RET-FTE</b></td>
+                <td><b>RETE-ICA</b></td>
+                <td><b>RETE-IVA</b></td>
+                <td><b>VALOR TOTAL</b></td>
+            </tr>
+            <tr align="center">
+                <td>{{:~formatMoney(impuestos.subtotal)}}</td>
+                <td>{{:~formatMoney(impuestos.IvaTotal)}}</td>
+                <td>{{:~formatMoney(impuestos.valorRetFte)}}</td>
+                <td>{{:~formatMoney(impuestos.valorRetIca)}}</td>
+                <td>{{:~formatMoney(impuestos.valorRetIva)}}</td>
                 <td>{{:~formatMoney(impuestos.total)}}</td>
-            </tr>  
-        </table>  
+            </tr>
+        </table>
     <br />
-  
+
     <div>
-       <p class="label" style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:10px"><b>Revisado Por: ________________________________________</b></p> 
+       <p class="label" style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:10px"><b>Revisado Por: ________________________________________</b></p>
     </div>
         <br>
         <br>
-        
+
         <br>
         <div id = "btnImprimir"><input type="button" name="imprimir" value="Imprimir" onclick="imprimir()" ></div>
     </BODY>

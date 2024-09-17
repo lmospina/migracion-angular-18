@@ -36,7 +36,6 @@ export const global = {
 */
 const upload:any = {
 
-
     fileList: (fileList: any, formato: string) => {
         let file;
         let respuesta;

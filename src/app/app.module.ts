@@ -142,6 +142,7 @@ import { ConfirmModificarProductoCLiente } from './component_modules/pedidos/ges
 import { ConfirmEliminarProductoCLiente } from './component_modules/pedidos/gestionar-pedidos-clientes/gestionar-pedidos-clientes.component';
 import { ListaDocumentosBodegasComponent } from './component_modules/documentosbodegas/documentos-bodegas/lista-documentos-bodegas/lista-documentos-bodegas.component';
 import { E007Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/e007/e007.component';
+import { E003Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/e003/e003.component';
 import { I002Component, crearDocumentoFacturar } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i002/i002.component';
 import { listaProductosIngresados, addNuevoLote } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i002/lista-productos-ingresados/lista-productos-ingresados.component';
 import { listaProductosXAutorizar } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i002/lista-productos-x-autorizar/lista-productos-x-autorizar.component';
@@ -234,6 +235,8 @@ import { RecepcionesParcialesFactProveedoresComponent } from './component_module
 import { DetalleRecepcionComponent } from './component_modules/FacturacionDespachos/facturacion-proveedores/detalle-recepcion/detalle-recepcion.component';
 import { FacturarRecepcionesParcialesComponent } from './component_modules/FacturacionDespachos/facturacion-proveedores/facturar-recepciones-parciales/facturar-recepciones-parciales.component';
 import { FacturasGeneradasFactProveedoresComponent } from './component_modules/FacturacionDespachos/facturacion-proveedores/facturas-generadas-fact-proveedores/facturas-generadas-fact-proveedores.component';
+import { T001Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/t001/t001.component';
+import { listarProductosT001 } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/t001/listar-productos/listar-productos.component';
 
 @NgModule({
   declarations: [
@@ -348,6 +351,7 @@ import { FacturasGeneradasFactProveedoresComponent } from './component_modules/F
     ConfirmEliminarProductoCLiente,
     ListaDocumentosBodegasComponent,
     E007Component,
+    E003Component,
     I002Component, crearDocumentoFacturar,
     listaProductosIngresados, addNuevoLote,
     listaProductosXAutorizar,
@@ -449,6 +453,8 @@ import { FacturasGeneradasFactProveedoresComponent } from './component_modules/F
     FacturarRecepcionesParcialesComponent,
     FacturasGeneradasFactProveedoresComponent,
     ForceUppercaseDirective,
+    T001Component,
+    listarProductosT001,
   ],
   imports: [
     HttpClientModule,

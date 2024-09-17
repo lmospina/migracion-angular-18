@@ -85,6 +85,7 @@ export class I002Component implements OnInit {
     total: any = 0
 
     buttonXAprobar: boolean = true
+    validaDuplicados: boolean = false
 
     constructor(
         private service: I002Service,
@@ -371,6 +372,21 @@ export class I002Component implements OnInit {
         // this.recargarDatos()
     }
 
+    async validarProductos(productos) {
+        const uniqueKeys = new Set();
+      
+        for (const producto of productos) {
+          const key = `${producto.codigo_producto}-${producto.lote}-${producto.fecha_vencimiento}-${producto.descripcion}`;
+          if (uniqueKeys.has(key)) {
+            this._snackBar.open("Se ha encontrado un duplicado, por favor comunicarse con soporte para la validacion", "e")
+            this.validaDuplicados = true
+            return; // Si se encuentra un duplicado, se detiene la función
+          }
+          uniqueKeys.add(key);
+        }
+        this.validaDuplicados = false
+    }
+
 
     // -------------------------- Tabla -------------------------- \\
 
@@ -585,6 +601,7 @@ export class I002Component implements OnInit {
                 this.tabla.resizeTable(200);
 
                 if (this.listaProductos.length > 0) {
+                    await this.validarProductos(this.listaProductos)
                     Object.assign(this.data, { validaTabla: this.listaProductos });
 
                     if (this.data.doc_tmp_id != null && this.data.doc_tmp_id !="" && this.data.doc_tmp_id !=undefined) {

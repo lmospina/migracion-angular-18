@@ -87,3 +87,19 @@ ngx-datatable {
     justify-content: space-between;
     top: 80%;
 }
+
+.flex-space-between {
+  display: flex;
+  justify-content: space-between;
+}
+
+.md {
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .md {
+    width: 90%;
+  }
+}
+

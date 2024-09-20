@@ -253,18 +253,35 @@ export class AuditoriaPedidoComponent implements OnInit {
         window.open(base + response_html, '_blank');
         if(bodegasPedidos?.length) {
             //,'CC-5515511'
-            if(this.pedido?.tipo_id_cliente == 'CC' && this.pedido?.identificacion_cliente == '5515511'){
+            if(this.pedido?.tipo_id_cliente == 'CC' && this.pedido?.identificacion_cliente == '5515511' || this.pedido?.tipo_id_cliente == 'NIT' && this.pedido?.identificacion_cliente == '153' || this.pedido?.tipo_id_cliente == 'NIT' && this.pedido?.identificacion_cliente == '0000155'){
+                let validaTipoDocTmp = ''
+                let bodega_documento_id: any
+
+                if (this.pedido?.identificacion_cliente == '5515511') {
+                    validaTipoDocTmp = '1'
+                    bodega_documento_id = 11513
+                }else if (this.pedido?.identificacion_cliente == '1143870150'){
+                    validaTipoDocTmp = '2'
+                    bodega_documento_id = 11674 //prod
+                    // bodega_documento_id = 1434 //pruebas
+                }else if (this.pedido?.identificacion_cliente == '1143870150'){
+                    validaTipoDocTmp = '3'
+                    bodega_documento_id = 11684 //prod
+                    // bodega_documento_id = 1434
+                }
             //    let sinc = await this.srvc.post('crearTemporalDocumentoDespacho', {numero: this.pedido., prefijo: row.prefijo, numeroPedido: row.pedido, tipoIdTercero: row.tipo_id_tercero, terceroId: row.tercero_id,});
                 this.srvc.comunicacionesService.showLoader();
                 let parametros = {
                     productosLength: this.temporal.lista_productos.length,
                     productos: this.temporal.lista_productos,
+                    validaTipoDocTmp: validaTipoDocTmp
                 }
                 let existeBodega = await this.srvc.post('isExistenciaBodega', parametros, 'bodegas')
                 this.srvc.comunicacionesService.hideLoader();
                 if(this._snackBar.valError(existeBodega))  {
 
                 } else {
+                    
 
                     this.srvc.comunicacionesService.showLoader();
                     let obj = {
@@ -274,8 +291,9 @@ export class AuditoriaPedidoComponent implements OnInit {
                         documento_compra: this.pedido.numero_pedido,
                         fecha_doc_compra: '',
                         usuario_id: 0,
-                        // bodega_documento_id: 2399 // Pruebas
-                        bodega_documento_id: 11513
+                        validaTipoDocTmp: validaTipoDocTmp,
+                        // bodega_documento_id: 1434 //2399 // Pruebas
+                        bodega_documento_id: bodega_documento_id
                     }
                     this.docTemporalId = await this.srvc.post('newDocTemporalAlba', obj, 'bodegas')
                     this.srvc.comunicacionesService.hideLoader();
@@ -294,8 +312,9 @@ export class AuditoriaPedidoComponent implements OnInit {
                             tercero_id: this.pedido?.identificacion_cliente,
                             documento_compra: this.pedido.numero_pedido,
                             fecha_doc_compra: '',
-                            // bodega_documento_id: 2399, // pruebas
-                            bodega_documento_id: 11513,
+                            validaTipoDocTmp: validaTipoDocTmp,
+                            // bodega_documento_id: 1434, //2399, // pruebas
+                            bodega_documento_id: bodega_documento_id,
                             codigo_producto: element.codigo_producto,
                             porcentaje_gravamen: element.porcentaje_gravamen,
                             total_costo: (element.cantidad_ingresada * element.valor_unitario) + totalIva,
@@ -306,7 +325,8 @@ export class AuditoriaPedidoComponent implements OnInit {
                             valor_unitario: element.valor_unitario,
                             cantidad: element.cantidad_ingresada,
                             usuario_id: 0,
-                            item_id_compras: element.item_id
+                            item_id_compras: element.item_id,
+
                         }
                         let result = await this.srvc.post('addItemDocTemporalGlobal', obj, 'bodegas');
                         this.srvc.comunicacionesService.hideLoader();

@@ -26,7 +26,7 @@ class Soap {
         if (([431, 1166]).includes(obj.documentoId) && parseInt(obj.tipoPedido) === 2) {
             respuesta.url = UrlsExternas.WS.DOCUMENTOS.SANTASOFIA.E008;
             respuesta.documentoId = 431;
-        } else if((obj.pedido.farmacia_id == 'FD') && ((['97', '98', '99', 'F1']).includes(obj.pedido.bodega_id))) {
+        } else if(((obj.pedido.farmacia_id == 'FD') && ((['97', '98', '99', 'F1']).includes(obj.pedido.bodega_id))) || ((obj.pedido.identificacion_cliente === '900775143' && obj.pedido.tipo_id_cliente === "NIT"))) {
             respuesta.bodegasDoc = 'BF';
             respuesta.documentoId = 15;
             respuesta.usuarioId = '105';

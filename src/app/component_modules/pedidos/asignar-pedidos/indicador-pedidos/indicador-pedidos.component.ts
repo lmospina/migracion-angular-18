@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import Fecha from '../../../../helpers_g/fecha';
 import { global } from '../../../../helpers_g/global';
 import Texto from '../../../../helpers_g/texto';
@@ -7,6 +7,8 @@ import Form from '../../../../helpers_g/form';
 import { AsignarPedidosService } from '../../../../services/pedidos/asignar-pedidos/asignar-pedidos.service';
 import { SnackBarService } from '../../../../services/snackBar/snack-bar.service';
 import  { NgDialogAnimationService }  from '../../../../services/dialog.service';
+import { NgZone } from '@angular/core';
+import { DatatableComponent } from '@swimlane/ngx-datatable';
 
 @Component({
   selector: 'app-indicador-pedidos',
@@ -47,6 +49,8 @@ export class IndicadorPedidosComponent implements OnInit {
 
     tipoBusqueda:any = this.tiposBusqueda[0];
     pagina:number = 1;
+    // @ViewChild('my_table_', { static: false, read: ElementRef }) my_table_: ElementRef;
+    @ViewChild('my_table_') my_table_: DatatableComponent;
 
     constructor(
         private service: AsignarPedidosService,
@@ -55,11 +59,22 @@ export class IndicadorPedidosComponent implements OnInit {
         public fecha: Fecha,
         public tabla: Tabla,
         public texto: Texto,
-        private _snackBar: SnackBarService,) { }
+        private _snackBar: SnackBarService,
+        private zone: NgZone) { }
 
 
     ngOnInit(): void {
 
+    }
+
+    ngAfterViewInit() {
+      this.zone.runOutsideAngular(() => {
+        window.addEventListener('resize', () => {
+          this.zone.run(() => {
+            this.my_table_.recalculate();
+          });
+        });
+      });
     }
 
     /**
@@ -85,13 +100,14 @@ export class IndicadorPedidosComponent implements OnInit {
     }
 
     async cambiarPagina(event: any): Promise<void> {
-        if (this.page.number > event.offset + 1) this.page.count -= this.page.limit
-        else this.page.count += this.page.limit
-        this.page.number = event.offset + 1;
+      if (this.pagina > event.offset + 1) {
+        this.page.count -= this.page.limit
+      }else{
+        this.page.count += this.page.limit
+      }
+      this.pagina = event.offset + 1
         await this.listarPedidos();
     }
-
-
 
     /**
       * +Descripcion: funcion que es llamada al buscar pedidos ya sea mediante enter o click en el icono de buscar
@@ -122,12 +138,14 @@ export class IndicadorPedidosComponent implements OnInit {
             fechaInicial: this.fechaInicial,
             fechaFinal: this.fechaFinal,
             filtro: this.tipoBusqueda?.text,
-            pagina: 1,
+            page: this.pagina,
+            pageSize: this.page.limit,
         });
         this.service.comunicacionesService.hideLoader();
         if(this._snackBar.valError(listado)) return;
         this.pedidos = listado.payload;
         await this.inicializarTabla();
+        await this.ngAfterViewInit()
         console.log('obtenerPedidos ', this.pedidos);
     }
 

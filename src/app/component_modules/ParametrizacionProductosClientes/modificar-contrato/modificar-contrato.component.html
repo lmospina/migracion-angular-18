@@ -107,9 +107,17 @@
 
         <br>
 
-        <app-dft-select-srch-ngx style="width: 12%; height: 50%;margin-left: 20px;" [data]="tipoNegocio" *ngIf="valueTipoBusqueda === '2'"
-        [value]="unidadesNegocio" (valueChange)="unidadesNegocio" placeholder="Unidad de negocio" class="dft_mr_right_5" [(ngModel)]="tipoNegocio" >
+        <app-dft-select-srch-ngx style="width: 12%; height: 50%; margin-left: 20px;" 
+        [data]="tipoNegocio" 
+        *ngIf="valueTipoBusqueda === '2'"
+        [value]="unidadesNegocio" 
+        (valueChange)="unidadesNegocio" 
+        placeholder="Unidad de negocio" 
+        class="dft_mr_right_5" 
+        [(ngModel)]="tipoNegocio" 
+        [disabled]="deshabilitar">
         </app-dft-select-srch-ngx>
+
 
         <app-dft-select-srch-ngx style="width: 12%; height: 50%;margin-left: 20px;" [data]="vendedores"
             [value]="vendedor" placeholder="Vendedor" class="dft_mr_right_5" [(ngModel)]="vendedores"

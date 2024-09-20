@@ -96,7 +96,8 @@ export class ModificarContratosComponent implements OnInit, AfterViewInit {
   ivaa: any;
   sincronizaa: any;
   autorizacionn: any;
-  previousPrecioPactado: any = null;
+  previousPrecioPactado: { [key: string]: number | null } = {};
+
   estadoBoton = 'normal';
   editingTextoRowIndex: number | null = null;
   editingRowIndex: number | null = null;
@@ -118,6 +119,7 @@ export class ModificarContratosComponent implements OnInit, AfterViewInit {
   columnasLotes: any = { ...this.tabla.columnas };
   @ViewChild('my_table_5', { static: false, read: ElementRef }) my_table_5: ElementRef;
   @ViewChild('ngxDatatable') ngxDatatable: DatatableComponent;
+  deshabilitar: boolean = true;
 
 
   tiposBusquedas = [
@@ -315,25 +317,25 @@ export class ModificarContratosComponent implements OnInit, AfterViewInit {
   }
 
   async actualizarPrecioPactado(row: any) {
-    console.log('this.previousPrecioPactado antes del if', this.previousPrecioPactado);
-    console.log('row antes del if',row);
     
-    if (this.previousPrecioPactado == null) {
-      this.previousPrecioPactado =  parseFloat(row.precio_pactado); // Almacenas el valor original solo la primera vez
-      // console.log('entre al primer if de actualizarPrecioPactado - - - - - - - - IF', this.previousPrecioPactado);
-    }
+    const rowId = row.contrato_cliente_id;
+
+    if (!this.previousPrecioPactado[rowId]) {
+      this.previousPrecioPactado[rowId] = parseFloat(row.precio_pactado); // Almacenas el valor original solo la primera vez
+  }
 
     const nuevoPrecioPactado = parseFloat(row.precio_pactado);
     const costoUltimaCompra = parseFloat(row.costo_ultima_compra);
 
         // Validation for precio pactado equal to the previous one
-        if (this.previousPrecioPactado === nuevoPrecioPactado) {
+        if (this.previousPrecioPactado[rowId] === nuevoPrecioPactado) {
           this._snackBarA.open('El número digitado es igual al anterior.', 'Cerrar', {
             duration: 4500,
             verticalPosition: 'top'
           });
 
-          this.previousPrecioPactado = null;
+          this.previousPrecioPactado[rowId] = null
+
           return;
         }
 
@@ -373,7 +375,7 @@ export class ModificarContratosComponent implements OnInit, AfterViewInit {
     this._snackBar.open('El valor ha sido actualizado');
 
     // Update the previousPrecioPactado only after a successful update
-    this.previousPrecioPactado = null;
+    this.previousPrecioPactado[rowId] = nuevoPrecioPactado;
   }
 
   async agregarProducto() {
@@ -762,15 +764,16 @@ export class ModificarContratosComponent implements OnInit, AfterViewInit {
     return this.editingRowIndex === index;
   }
 
-  enableEditing(index: number, row): void {
+  enableEditing(index: number, row: any): void {
     this.editingRowIndex = index;
-    console.log('se ejecuta enable');
-    
-    if (this.previousPrecioPactado == null) {
-      this.previousPrecioPactado =  parseFloat(row.precio_pactado); // Almacenas el valor original solo la primera vez
-      console.log('se ejecuta enable dentro del if - - - - - - - - - ',this.previousPrecioPactado);
+    const rowId = row.contrato_cliente_id; // O el identificador único que estés usando
+
+    if (!this.previousPrecioPactado[rowId]) {
+        this.previousPrecioPactado[rowId] = parseFloat(row.precio_pactado); // Almacenas el valor original solo la primera vez
+        console.log('se ejecuta enable dentro del if - - - - - - - - - ', this.previousPrecioPactado[rowId]);
     }
-  }
+}
+
 
   onBlurTexto(row: any, index: number): void {
     this.editingTextoRowIndex = null;

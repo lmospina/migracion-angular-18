@@ -112,15 +112,27 @@ export default class ParametrizacionProductosController {
 
     async actualizarPrecioPactado(req:Request, res:Response){
         let obj:any = req.body;
+
+        let ip = req.socket.remoteAddress;
+        if (ip.startsWith('::ffff:')) {
+          ip = ip.replace('::ffff:', '');
+        }
+        obj['ip'] = ip;
+
         let response = await this.ParametrizacionProductosHelper.actualizarPrecioPactado(obj);
         res.send(this.Global.r({response}));
-        //console.log('obj controller W**************', obj);
+        console.log('obj controller actualizarPrecioPactado ******************>>>>>>>', obj);
     }
 
     async agregarProducto(req:Request, res: Response){
         let obj:any = req.body;
+        
+        let ip = req.socket.remoteAddress;
+        if (ip.startsWith('::ffff:')) {
+          ip = ip.replace('::ffff:', '');
+        }
+        obj['ip'] = ip;
 
-        obj['ip'] = req.socket.remoteAddress;
         let response = await this.ParametrizacionProductosHelper.agregarProducto(obj);
         res.send(this.Global.r({response}));
         console.log('obj controller agregarProducto**************', obj);
@@ -136,7 +148,12 @@ export default class ParametrizacionProductosController {
     async agregarProductoFile(req:Request, res: Response){
         let obj:any = req.body;
 
-        obj['ip'] = req.socket.remoteAddress;
+        let ip = req.socket.remoteAddress;
+        if (ip.startsWith('::ffff:')) {
+          ip = ip.replace('::ffff:', '');
+        }
+        obj['ip'] = ip;
+
         let response = await this.ParametrizacionProductosHelper.agregarProductoFile(obj);
         res.send(this.Global.r({response}));
         console.log('obj controller agregarProducto**************', obj);

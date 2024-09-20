@@ -25,32 +25,36 @@ class Query {
         console.log("obj >>>>>>>>>>>>>> ", obj);
 
         let parametros = {1: empresaId,2: bodegaId};
-        // const pagina = obj.page || 1 // Puedes ajustar la variable según tu implementación
-        // const elementosPorPagina =obj.pageSize  // Puedes ajustar la variable según tu implementación
-        // const offset = (pagina - 1) * elementosPorPagina
+        const pagina = obj.page || 1 // Puedes ajustar la variable según tu implementación
+        const elementosPorPagina =obj.pageSize  // Puedes ajustar la variable según tu implementación
+        const offset = (pagina - 1) * elementosPorPagina
 
         let terceroId = "";
         let tipoTercero = "";
 
-        if(obj.tercero !== ''){
-            terceroId = `and "a"."tercero_id"::TEXT ILIKE '%${obj.tercero}%'`;
-        }else if(obj.EstadoTerceroId !== ''){
+
+        // if(obj.tercero !== ''){
+        //     terceroId = `and "a"."tercero_id"::TEXT ILIKE '%${obj.tercero}%'`;
+        // }
+        
+        if(obj.EstadoTerceroId !== ''){
             terceroId = `and "a"."tercero_id"::TEXT ILIKE '%${obj.EstadoTerceroId}%'`;
-        }else if(obj.tipo_id_tercero == 'CC' || obj.tipo_id_tercero == 'NIT'){
-            tipoTercero = `and "a"."tipo_id_tercero"::TEXT ILIKE '%${obj.tipo_id_tercero}%'`
-        }else if(obj.tipoTerceroIdEstado == 'CC' || obj.tipoTerceroIdEstado == 'NIT'){
+        }
+
+        //  if(obj.tipo_id_tercero == 'CC' || obj.tipo_id_tercero == 'NIT'){
+        //     tipoTercero = `and "a"."tipo_id_tercero"::TEXT ILIKE '%${obj.tipo_id_tercero}%'`
+        // }
+
+         if(obj.tipoTerceroIdEstado == 'CC' || obj.tipoTerceroIdEstado == 'NIT'){
             tipoTercero = `and "a"."tipo_id_tercero"::TEXT ILIKE '%${obj.tipoTerceroIdEstado}%'`;
         }
 
 
 
-        let filtroContratos: any;
+        let filtroContratos: any = 'true';
 
-        if (obj.tipoBusqueda == '0' && obj.terminoBusqueda == '') {
-            filtroContratos = true;
-
-        }else{
-            filtroContratos = `a.contrato_cliente_id = '${obj.terminoBusqueda}'`;
+        if (obj.tipoBusqueda == '0') {
+            filtroContratos = `a.contrato_cliente_id::TEXT ILIKE '%${obj.terminoBusqueda}%'`;
         }
         
         if(obj.tipoBusqueda == '1'){
@@ -62,9 +66,13 @@ class Query {
         }
 
 
+        let generico = "";
+        if(obj.buscarGenericos == '1'){
+            generico = `and a.contrato_generico = '1'`;
+        }
 
+        console.log('**********llega al query******');
 
-            console.log('**********llega al query******');
         let sql = `select
         "a"."contrato_cliente_id" as numero_contrato,
         "a"."empresa_id",
@@ -145,7 +153,9 @@ class Query {
             where ${filtroContratos}
             ${terceroId}
             ${tipoTercero}
-            order by a.contrato_cliente_id desc limit 50
+            ${generico}
+            order by a.contrato_cliente_id desc
+            offset ${offset} limit ${elementosPorPagina}
             `; // paginacion: offset ${offset} limit ${elementosPorPagina}
             // NOTA: Si en algun punto el tercero supera la cantidad limite del query (50), entonces NO se mostrara todos los contratos, se debera ampliar el limite 
         let query = knex.raw(sql, parametros);
@@ -161,6 +171,7 @@ class Query {
             // tipo_id_tercero: obj.tipo_documento,
             // tercero_id: obj.documento,
             valor_contrato: obj.valor_contrato,
+            saldo: obj.valor_contrato,
             dias_plazo: obj.dias_plazo,
             porcentaje_genericos: obj.porcentaje_genericos,
             porcentaje_marcas: obj.porcentaje_marcas,
@@ -172,6 +183,7 @@ class Query {
             vendedor_id: obj.vendedor_id,
             fecha_inicio: obj.fecha_inicio2,
             fecha_final: obj.fecha_final2,
+            fecha_registro: 'now()',
             facturar_iva: obj.facturar_iva,
             sw_sincroniza: obj.sw_sincroniza,
             sw_autorizacion: obj.sw_autorizacion,
@@ -180,7 +192,7 @@ class Query {
         console.log('actualizar ******************************************', actualizar);
 
         let query = knex("vnts_contratos_clientes").where("contrato_cliente_id", obj.contrato_cliente_id).update(actualizar);
-        console.log(`query ::::::::::::::::::::::::`, this.Glb.sql(query));
+        console.log(`query actualizarContrato ::::::::::::::::::::::::`, this.Glb.sql(query));
 
         if (trxn) query.transacting(trxn);
         let result = await this.Glb.builderSelectResponse(query, true, trxn);
@@ -285,6 +297,13 @@ class Query {
         let filtrarProductosAgregar1 = `"a"."codigo_producto"::TEXT ILIKE '%${obj.filtroBusqueda1}%'`;
         let filtrarProductosAgregar2 = `c.descripcion::TEXT ILIKE '%${obj.filtroBusqueda2}%'`;
         let filtrarProductosAgregar3 = `d.descripcion::TEXT ILIKE '%${obj.filtroBusqueda3}%'`;
+
+        let filtrarProductosArchivoplano = "";
+
+        if(obj.filtroCodigoArchivoplano !== ""){
+            filtrarProductosArchivoplano = ` and "a"."codigo_producto"::TEXT IN (${obj.filtroCodigoArchivoplano.split(',').map(codigo => `'${codigo}'`).join(',')})`;
+        }
+
     
         let sql = `
             select
@@ -315,6 +334,7 @@ class Query {
                 ${filtrarProductosAgregar2}
             and
                 ${filtrarProductosAgregar3}
+            ${filtrarProductosArchivoplano}
             and
                 "b"."codigo_producto" NOT IN (
                     select
@@ -495,7 +515,8 @@ class Query {
             contrato_cliente_id: obj.contrato_cliente_id,
             codigo_producto: obj.codigo_producto,
             precio_pactado: obj.precio_pactado,
-            justificacion: obj.justificacion
+            justificacion: obj.justificacion,
+            ip: obj.ip,
         };
 
         //console.log('actualizar ******************************************', actualizar);

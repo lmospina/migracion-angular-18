@@ -40,7 +40,7 @@ export class ParametrizacionProductosClientesComponent implements OnInit, AfterV
 
 
   @ViewChild('my_table_5', { static: false, read: ElementRef }) my_table_5: ElementRef;
-  // page = { limit: this.tabla.limit - 13, count: this.tabla.limit * 4, offset: 0, pageSize: this.tabla.limit, number: 1 };
+  page = { limit: this.tabla.limit - 13, count: this.tabla.limit * 2, offset: 0, pageSize: this.tabla.limit, number: 1 };
   buscador: any = {};
   filtro: String;
   opened_: boolean;
@@ -56,6 +56,8 @@ export class ParametrizacionProductosClientesComponent implements OnInit, AfterV
   loading: boolean = false
   creacionContratosDatos: any;
   verificarEstado: any[] = [];
+  buscarGenericos: any;
+  estadoToggle: any;
 
   ColumnName = {};
 
@@ -116,33 +118,70 @@ export class ParametrizacionProductosClientesComponent implements OnInit, AfterV
     });
   }
 
-
+  
+  async buscarProductos_busqueda(event: any) {
+    if (this.form.enterOrNoButton(event.which)) {
+      this.terceroIdEstado = null;
+      this.terceroTipoIdEstado = null;
+      this.valueTipoBusqueda = (this.valueTipoBusqueda != '' && this.valueTipoBusqueda != null)?this.valueTipoBusqueda:'0';
+      this.buscarProductos();
+      this.inicializarTabla();
+      this.tabla.resizeTable(600);
+    }
+  }
 
   async buscarProductos() {
+
+    if(this.tipo_id_tercero !== null && this.tercero_id !== null){
+      this.terceroIdEstado = this.tercero_id;
+      this.terceroTipoIdEstado = this.tipo_id_tercero;
+    }
+
     let obj = {
-      // page: this.paginaActual,
-      // pageSize: this.page.limit,
-      tipoBusqueda: this.valueTipoBusqueda,
+      buscarGenericos: this.buscarGenericos,
+      page: this.paginaActual,
+      pageSize: 10,
+      tipoBusqueda: this.valueTipoBusqueda ,
       terminoBusqueda: this.filtroBusqueda,
-      tercero: this.tercero_id,
       EstadoTerceroId: this.terceroIdEstado,
-      tipo_id_tercero: this.tipo_id_tercero,
       tipoTerceroIdEstado: this.terceroTipoIdEstado,
     };
-    console.log('obj en buscarProductos >>>', obj);
+
+    console.log('obj en buscarProductos con tercero >>>', obj);
+
     await this.listarContratos(obj);
+    this.tipo_id_tercero = null;
+    this.tercero_id = null;
+
   }
 
 
-  // async cambiarPagina(event: any): Promise<void> {
-  //   if (this.paginaActual > event.offset + 1) {
-  //     this.page.count -= this.page.limit;
-  //   } else {
-  //     this.page.count += this.page.limit;
-  //   }
-  //   this.paginaActual = event.offset + 1;
-  //   await this.buscarProductos();
-  // }
+  async cambiarPagina(event: any): Promise<void> {
+    if (this.paginaActual > event.offset + 1) {
+      this.page.count -= this.page.limit;
+    } else {
+      this.page.count += this.page.limit;
+    }
+    this.paginaActual = event.offset + 1;
+    await this.buscarProductos();
+  }
+
+  async onChange() {
+
+    this.estadoToggle = !this.estadoToggle;
+
+
+    if (this.estadoToggle) {
+      console.log('El toggle está activado');
+      this.buscarGenericos = '1';
+    } else {
+      console.log('El toggle está desactivado');
+      this.buscarGenericos = '0';
+    }
+    
+    console.log('Estado actual:', this.buscarGenericos);
+    await this.buscarProductos();
+  }
 
   async listarContratos(obj) {
 
@@ -155,9 +194,21 @@ export class ParametrizacionProductosClientesComponent implements OnInit, AfterV
     this.loading = false
     this.listadoContratos = listar.response;
     console.log('listadoContratos ', this.listadoContratos);
-    this.terceroIdEstado = null;
-    this.terceroTipoIdEstado = null;
+    // this.tercero_id = null;
+    // this.tipo_id_tercero = null;
   }
+
+  // async listarContratos_tipo_B(obj) {
+
+  //   this.listarContratos();
+  // }
+
+  // async listarContratos_estado(obj) {
+  //   {
+  //     this.listarContratos();
+
+  //   }
+
 
   isActive(row: any): boolean {
     return row.estado === '1'; // Devuelve true si el estado es '1', de lo contrario false
@@ -173,6 +224,8 @@ export class ParametrizacionProductosClientesComponent implements OnInit, AfterV
     // Controlamos visualmente el cambio
     const newEstado = event.checked ? '1' : '0';
     console.log('newEstado ---------- ', newEstado);
+
+    
 
     const dialogRef = this.dialog.open(DialogConfirmarComponent, { data: { title: `¿Deseas cambiar el estado?` } });
 
@@ -206,7 +259,8 @@ export class ParametrizacionProductosClientesComponent implements OnInit, AfterV
               // Revertimos el estado del toggle solo para este row
               row.estado = originalEstado; // Mantener el estado original si no se puede activar
               event.source.checked = originalEstado === '1'; // El toggle vuelva a su estado original
-
+              this.valueTipoBusqueda = null;
+              this.filtroBusqueda = null;
 
               await this.buscarProductos();
             } else {

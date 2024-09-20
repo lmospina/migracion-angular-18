@@ -16,7 +16,7 @@
                                 text-align: center;
                                 min-width: 800px;
                                 color: white;
-                                background: hsl(223, 61%, 47%);">ACTUALIZACIÓN DEL CONTRATO
+                                background: hsl(223, 61%, 47%);">ACTUALIZACIÓN DEL CONTRATO #{{data.numero_contrato}}
             </mat-chip>
         </mat-chip-list>
         <p></p>
@@ -182,15 +182,15 @@
 
             <div style="width: 100%;">
 
-            <mat-slide-toggle style="width: 20%; margin-left: 5px;" color="primary" [(ngModel)]="ivaa" (change)="onChange()"
+            <mat-slide-toggle style="width: 9%; margin-left: 0%;" color="primary" [(ngModel)]="ivaa" (change)="onChange()"
                 class=" dft_mr_right_5">Facturar Iva
             </mat-slide-toggle>
             
-            <mat-slide-toggle style="width: 20%; margin-left: 5px;" color="primary" [(ngModel)]="autorizacionn" (change)="onChange1()"
+            <mat-slide-toggle style="width: 13%; margin-left: 15%;" color="primary" [(ngModel)]="autorizacionn" (change)="onChange1()"
                 class=" dft_mr_right_5">Solicitar Autorización
             </mat-slide-toggle>
             
-            <mat-slide-toggle style="width: 20%; margin-left: 5px;" color="primary" [(ngModel)]="sincronizaa" (change)="onChange2()"
+            <mat-slide-toggle style="width: 9%; margin-left: 15%;" color="primary" [(ngModel)]="sincronizaa" (change)="onChange2()"
                 class=" dft_mr_right_5">Sincronizar
             </mat-slide-toggle>
             
@@ -275,13 +275,14 @@
 
             <div *ngIf="col.prop === 'precio_pactado'" class="datatable-cell cum">
                 <input class="datatable-input" *ngIf="isEditing(rowIndex)" type="number"
-                    [(ngModel)]="row.precio_pactado" (blur)="onBlur(row, rowIndex)" step="0.01" />
+                [(ngModel)]="row.precio_pactado" (blur)="onBlur(row, rowIndex)" step="0.01"
+                [ngModelOptions]="{ updateOn: 'blur' }" />            
                 <mat-icon *ngIf="esPrecioVentaMasBajo(row['precio_pactado'], row['costo_ultima_compra'])"
                     matTooltip='"Precio venta" es más bajo que "última compra".'
                     style="top: -1px; color: darkred; position: absolute; right: 5%;">
                     warning
                 </mat-icon>
-                <span *ngIf="!isEditing(rowIndex)" (click)="enableEditing(rowIndex)">
+                <span *ngIf="!isEditing(rowIndex)" (click)="enableEditing(rowIndex, row)">
                     {{formatNumber(row[col.prop])}}
                 </span>
                 <div *ngIf="!isEditing(rowIndex)" style="line-height: 30px; margin-left: 5px;">
@@ -427,13 +428,22 @@
             </div>
 
             <div *ngIf="col.name === 'Precio venta'" class="datatable-cell cum">
-                <input class="datatable-input" type="number" [(ngModel)]="row.precio_venta" (blur)="onBlur(row, rowIndex)" />
+                  <input class="datatable-input" type="number" [(ngModel)]="row.precio_venta" (blur)="onBlur(row, rowIndex)" 
+                  />
+                  <!-- Mostrar el icono de alerta si el precio venta es menor al costo de la última compra -->
+                  <mat-icon style="top: -1px; position: absolute; right: 5%;" 
+                  *ngIf=" row.precio_venta !== null && row.precio_venta < row.costo_ultima_compra"
+                   color="warn"
+                   matTooltip='"Precio venta" es más bajo que "última compra".'
+                   >warning
+                  </mat-icon>
             </div>
+              
 
 
-              <div class="cum" *ngIf="(col.name == 'Agregar')">
+            <div class="cum" *ngIf="(col.name == 'Agregar')">
                 <input type="checkbox" [(ngModel)]="row.agregar" />
-              </div>
+            </div>
 
             </ng-template>
           </ngx-datatable-column>

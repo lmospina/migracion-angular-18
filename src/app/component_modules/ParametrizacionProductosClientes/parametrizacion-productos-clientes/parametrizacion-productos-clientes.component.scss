@@ -87,3 +87,22 @@ ngx-datatable {
     height: 14px;  /* Ajusta la altura deseada */
   }
 
+  .mat-slide-toggle {
+    transform: scale(0.9); /* Ajusta el tamaño del mat-slide-toggle */
+  }
+  
+  .mat-slide-toggle-thumb {
+    height: 55%;
+    width: 55%; /* Ajusta el tamaño del botón */
+  }
+  
+  .mat-slide-toggle-bar {
+    height: 30%; /* Ajusta el tamaño de la barra */
+  }
+  
+  .mat-slide-toggle {
+    margin: 0;
+    padding: 0;
+  }
+  
+

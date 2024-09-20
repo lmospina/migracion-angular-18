@@ -51,7 +51,7 @@ class ParametrizacionProductosHelper {
     }
 
     async listadoProductosContrato(data): Promise<any[]> {
-        console.log("Listar productos.................helper");
+        console.log("Listar productos.................helper", data);
         try {
             const result = await this.ParametrizacionProductosQuery.listadoProductosContrato(data);
     

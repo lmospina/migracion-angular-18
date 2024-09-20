@@ -135,8 +135,23 @@ export class ListarDespachosComponent implements OnInit {
         console.log('log :::::::::', row);
         let sinc;
         this.srvc.comunicacionesService.showLoader()
-        if(row.tipo_id_tercero == 'CC' && row.tercero_id == '5515511'){
+        if(row.tipo_id_tercero == 'CC' && row.tercero_id == '5515511' || row.tipo_id_tercero == 'NIT' && row.tercero_id == '153' || row.tipo_id_tercero == 'NIT' && row.tercero_id == '0000155'){
 
+            let validaTipoDocTmp = ''
+            let bodega_documento_id: any
+
+            if (row.tercero_id == '5515511') {
+                validaTipoDocTmp = '1'
+                bodega_documento_id = 11513
+            }else if (row.tercero_id == '153'){
+                validaTipoDocTmp = '2'
+                bodega_documento_id = 11674
+                // bodega_documento_id = 1434
+            }else if (row.tercero_id == '0000155'){
+                validaTipoDocTmp = '3'
+                bodega_documento_id = 11684 //prod
+                // bodega_documento_id = 1434
+            }
             
             let obj2 = {
                 numero: row.numero, 
@@ -146,6 +161,7 @@ export class ListarDespachosComponent implements OnInit {
             let parametros = {
                 productosLength: resultDetalleAuditado.length,
                 productos: resultDetalleAuditado,
+                validaTipoDocTmp: validaTipoDocTmp
             }
             let existeBodega = await this.srvc.post('isExistenciaBodega', parametros, 'bodegas')
             this.srvc.comunicacionesService.hideLoader()
@@ -159,8 +175,10 @@ export class ListarDespachosComponent implements OnInit {
                 documento_compra: row.pedido,
                 fecha_doc_compra: '',
                 usuario_id: 0,
+                validaTipoDocTmp: validaTipoDocTmp,
                 // bodega_documento_id: 2399 // Pruebas
-                bodega_documento_id: 11513
+                // bodega_documento_id: 11513 // -- 11674
+                bodega_documento_id: bodega_documento_id
             }
             this.docTemporalId = await this.srvc.post('newDocTemporalAlba', obj, 'bodegas')
             this.srvc.comunicacionesService.hideLoader()
@@ -179,8 +197,10 @@ export class ListarDespachosComponent implements OnInit {
                     tercero_id: row?.tercero_id,
                     documento_compra: row.pedido,
                     fecha_doc_compra: '',
+                    validaTipoDocTmp: validaTipoDocTmp,
                     // bodega_documento_id: 2399, // pruebas
-                    bodega_documento_id: 11513,
+                    // bodega_documento_id: 11513,
+                    bodega_documento_id: bodega_documento_id,
                     codigo_producto: element.codigo_producto,
                     porcentaje_gravamen: element.porcentaje_gravamen,
                     total_costo: element.total_costo + totalIva,

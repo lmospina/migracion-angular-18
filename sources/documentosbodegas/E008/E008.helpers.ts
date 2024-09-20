@@ -1213,7 +1213,7 @@ class E008Helper {
             };
             //si dumian es true, obtiene y retorna datos para sincronizar remisin
             //si es false, sincroniza el EFC y retorna la respuesta de esa sincronizacion
-            if (!this.__validarDumian(pedido.identificacion_cliente, pedido.tipo_id_cliente)) {
+            if (!this.__validarDumian(pedido.identificacion_cliente, pedido.tipo_id_cliente) || this.validarCartagena(pedido.identificacion_cliente, pedido.tipo_id_cliente)) {
                 let resultado = await this.__sincronizarDocumentoDespacho({...objRemision,
                     documentoId,
                     bodegasDoc: bodega,
@@ -1229,7 +1229,7 @@ class E008Helper {
 
                 console.log("inicio a formato envio remision (definir, usa resultado detalle) --------------------------------", resultadoDetalle);
                 let tercero = this.definirTercero(pedido.identificacion_cliente);
-                if(tercero == 'ERROR TERCERO') throw {msg: 'ERROR TERCERO'};
+                if (tercero == 'ERROR TERCERO') throw { msg: 'ERROR TERCERO' };
 
                 let movimiento = await this.e008Qry.obtenerBodegaMovimiento(objRemision);
                 console.log("formato objeto remision, (definir) usa resultado cabecera ------------------------------", movimiento.fecha_registro, resultadoDetalle[0].fecha_vencimiento);
@@ -1397,6 +1397,10 @@ class E008Helper {
 
     validarStaSofia(identificacion_cliente, tipo_id_cliente){
         return (identificacion_cliente === '900228989' && tipo_id_cliente === "NIT");
+    }
+    
+    validarCartagena(identificacion_cliente, tipo_id_cliente){
+        return (identificacion_cliente === '900775143' && tipo_id_cliente === "NIT");
     }
     __validarDumian(identificacion_cliente, tipo_id_cliente) {
         console.log("identificacion_cliente: ",identificacion_cliente,"tipo_id_cliente: ",tipo_id_cliente);

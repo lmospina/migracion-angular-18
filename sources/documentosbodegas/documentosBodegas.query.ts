@@ -1674,9 +1674,26 @@ class DocumentosBodegasQuery {
                 and ${obj.codigosProducto ?  `"c"."codigo_producto" in (${obj.codigosProducto})`: `"c"."codigo_producto" = '${obj.codProducto}'`}
                 group by 1,2,3,4;`
         }else{
-            filtro = `and c.empresa_id = 'FC'
-                and c.centro_utilidad = 'FC'
-                and c.bodega= 'FC'`
+
+            if (obj.validaTipoDocTmp == '1') {
+                filtro = `and c.empresa_id = 'FC'
+                    and c.centro_utilidad = 'FC'
+                    and c.bodega= 'FC'`
+            }else if(obj.validaTipoDocTmp == '2'){
+                // filtro = `and c.empresa_id = 'FC'
+                //     and c.centro_utilidad = '01'
+                //     and c.bodega= '01'`
+                filtro = `and c.empresa_id = 'FC'
+                    and c.centro_utilidad = '01'
+                    and c.bodega= '01'`
+            }else if(obj.validaTipoDocTmp == '3'){
+                // filtro = `and c.empresa_id = 'FC'
+                //     and c.centro_utilidad = '01'
+                //     and c.bodega= '01'`
+                filtro = `and c.empresa_id = 'FC'
+                    and c.centro_utilidad = '02'
+                    and c.bodega= '02'`
+            }
 
             sql = `select
                     "c"."empresa_id",
@@ -3151,7 +3168,7 @@ class DocumentosBodegasQuery {
 
         var query = knex.raw(sql, { 1: parametros.empresaId, 2: parametros.centroUtilidadId, 3: parametros.bodegaId, 4: parametros.tipoDocGeneralId, 5: parametros.invTipoMovimiento });
         if (transaccion) query.transacting(transaccion);
-        console.log("listarDocumetosGenerados Query ---------------------------------- ", query.toString());
+        // console.log("listarDocumetosGenerados Query ---------------------------------- ", query.toString());
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al consultar los documentos de bodegas', null, null, transaccion);
 
@@ -3189,7 +3206,7 @@ class DocumentosBodegasQuery {
 
 
         var query = knex.raw(sql, { 1: parametros.empresa_id, 2: parametros.prefijo, 3: parametros.numero });
-        console.log("consultarAutorizacionesIngreso Query ---------------------------------- ", query.toString());
+        // console.log("consultarAutorizacionesIngreso Query ---------------------------------- ", query.toString());
         let result = await this.Glb.builderSelectResponse(query, true);
         return this.Glb.checkQueryAll(result, 'NO TIENE PRODUCTOS AUTORIZADOS');
 
@@ -3221,7 +3238,7 @@ class DocumentosBodegasQuery {
         and a.numero = :3;`;
 
         var query = knex.raw(sql, { 1: parametros.empresa_id, 2: parametros.prefijo, 3: parametros.numero });
-        console.log("consultarAutorizacionesProveedor Query ---------------------------------- ", query.toString());
+        // console.log("consultarAutorizacionesProveedor Query ---------------------------------- ", query.toString());
         let result = await this.Glb.builderSelectResponse(query, true);
         return this.Glb.checkQueryAll(result, 'Error al consultar la autorizacion de proveedor');
 

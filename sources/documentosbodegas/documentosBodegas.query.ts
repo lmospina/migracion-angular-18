@@ -1680,19 +1680,17 @@ class DocumentosBodegasQuery {
                     and c.centro_utilidad = 'FC'
                     and c.bodega= 'FC'`
             }else if(obj.validaTipoDocTmp == '2'){
-                // filtro = `and c.empresa_id = 'FC'
-                //     and c.centro_utilidad = '01'
-                //     and c.bodega= '01'`
                 filtro = `and c.empresa_id = 'FC'
                     and c.centro_utilidad = '01'
                     and c.bodega= '01'`
             }else if(obj.validaTipoDocTmp == '3'){
-                // filtro = `and c.empresa_id = 'FC'
-                //     and c.centro_utilidad = '01'
-                //     and c.bodega= '01'`
                 filtro = `and c.empresa_id = 'FC'
                     and c.centro_utilidad = '02'
                     and c.bodega= '02'`
+            }else if(obj.validaTipoDocTmp == '4'){
+                filtro = `and c.empresa_id = 'BQ'
+                    and c.centro_utilidad = 'BQ'
+                    and c.bodega= 'BQ'`
             }
 
             sql = `select

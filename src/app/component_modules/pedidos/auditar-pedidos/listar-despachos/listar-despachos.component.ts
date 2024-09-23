@@ -135,7 +135,7 @@ export class ListarDespachosComponent implements OnInit {
         console.log('log :::::::::', row);
         let sinc;
         this.srvc.comunicacionesService.showLoader()
-        if(row.tipo_id_tercero == 'CC' && row.tercero_id == '5515511' || row.tipo_id_tercero == 'NIT' && row.tercero_id == '153' || row.tipo_id_tercero == 'NIT' && row.tercero_id == '0000155'){
+        if(row.tipo_id_tercero == 'CC' && row.tercero_id == '5515511' || row.tipo_id_tercero == 'NIT' && row.tercero_id == '153' || row.tipo_id_tercero == 'NIT' && row.tercero_id == '0000155' || row.tipo_id_tercero == 'CC' && row.tercero_id == '84'){
 
             let validaTipoDocTmp = ''
             let bodega_documento_id: any
@@ -151,6 +151,10 @@ export class ListarDespachosComponent implements OnInit {
                 validaTipoDocTmp = '3'
                 bodega_documento_id = 11684 //prod
                 // bodega_documento_id = 1434
+            }else if (row.tercero_id == '84'){
+                validaTipoDocTmp = '4'
+                bodega_documento_id = 1618 //prod
+                // bodega_documento_id = 1624 //Pruebas
             }
             
             let obj2 = {

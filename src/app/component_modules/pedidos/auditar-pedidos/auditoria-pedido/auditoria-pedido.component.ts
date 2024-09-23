@@ -253,21 +253,25 @@ export class AuditoriaPedidoComponent implements OnInit {
         window.open(base + response_html, '_blank');
         if(bodegasPedidos?.length) {
             //,'CC-5515511'
-            if(this.pedido?.tipo_id_cliente == 'CC' && this.pedido?.identificacion_cliente == '5515511' || this.pedido?.tipo_id_cliente == 'NIT' && this.pedido?.identificacion_cliente == '153' || this.pedido?.tipo_id_cliente == 'NIT' && this.pedido?.identificacion_cliente == '0000155'){
+            if(this.pedido?.tipo_id_cliente == 'CC' && this.pedido?.identificacion_cliente == '5515511' || this.pedido?.tipo_id_cliente == 'NIT' && this.pedido?.identificacion_cliente == '153' || this.pedido?.tipo_id_cliente == 'NIT' && this.pedido?.identificacion_cliente == '0000155' || this.pedido?.tipo_id_cliente == 'CC' && this.pedido?.identificacion_cliente == '84'){
                 let validaTipoDocTmp = ''
                 let bodega_documento_id: any
 
                 if (this.pedido?.identificacion_cliente == '5515511') {
                     validaTipoDocTmp = '1'
                     bodega_documento_id = 11513
-                }else if (this.pedido?.identificacion_cliente == '1143870150'){
+                }else if (this.pedido?.identificacion_cliente == '153'){
                     validaTipoDocTmp = '2'
                     bodega_documento_id = 11674 //prod
                     // bodega_documento_id = 1434 //pruebas
-                }else if (this.pedido?.identificacion_cliente == '1143870150'){
+                }else if (this.pedido?.identificacion_cliente == '0000155'){
                     validaTipoDocTmp = '3'
                     bodega_documento_id = 11684 //prod
                     // bodega_documento_id = 1434
+                }else if (this.pedido?.identificacion_cliente == '84'){
+                    validaTipoDocTmp = '4'
+                    bodega_documento_id = 1618 //prod
+                    // bodega_documento_id = 1624 //Pruebas
                 }
             //    let sinc = await this.srvc.post('crearTemporalDocumentoDespacho', {numero: this.pedido., prefijo: row.prefijo, numeroPedido: row.pedido, tipoIdTercero: row.tipo_id_tercero, terceroId: row.tercero_id,});
                 this.srvc.comunicacionesService.showLoader();

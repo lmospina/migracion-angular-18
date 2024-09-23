@@ -259,19 +259,15 @@ export class ModificarContratosComponent implements OnInit, AfterViewInit {
 
   async listadoProductosContrato() {
     let contratoId = this.data.numero_contrato;
-    console.log('contrato_tipo this.valueTipoBusqueda ------------------->', this.valueTipoBusqueda);
-
     let productos = await this.service.get('listadoProductosContrato', { contratoId });
     this.listarProductosContrato = productos.response.map(producto => {
-      let precio = parseFloat(producto.precio_pactado);
-      let precio1 = parseFloat(producto.costo_ultima_compra);
-      producto.precio_pactado = precio.toFixed(2);
-      producto.costo_ultima_compra = precio1.toFixed(2);
+      producto.precio_pactado = parseFloat(producto.precio_pactado);
+      producto.costo_ultima_compra = parseFloat(producto.costo_ultima_compra);
       return producto;
     });
-    console.log('this.listarProductosContrato GG ----------------->', this.listarProductosContrato);
+    console.log('Productos cargados:', this.listarProductosContrato);
+}
 
-  }
 
   async buscarProducto(event) {
     this.loading = true;
@@ -740,25 +736,48 @@ export class ModificarContratosComponent implements OnInit, AfterViewInit {
   }
 
   // Método para limpiar y convertir el valor a número
-  limpiarValor(valor: string): number {
-    return parseFloat(valor.replace(/[^0-9.-]+/g, ""));
-  }
+limpiarValor(valor: any): number {
+    if (typeof valor === 'string') {
+        // Reemplazar cualquier carácter no deseado y convertir a número
+        return parseFloat(valor.replace(/[^0-9.-]+/g, ''));
+    } else if (typeof valor === 'number') {
+        return valor; // Si ya es un número, lo devolvemos tal cual
+    } else {
+        // En caso de que el valor sea nulo o indefinido, devolvemos 0 o algún valor predeterminado
+        return 0;
+    }
+}
+
 
   // Método para comparar los valores
-  esPrecioVentaMasBajo(precioPactado: string, costoUltimaCompra: string): boolean {
+  esPrecioVentaMasBajo(precioPactado: any, costoUltimaCompra: any): boolean {
     const precioNumerico = this.limpiarValor(precioPactado);
     const costoNumerico = this.limpiarValor(costoUltimaCompra);
     return precioNumerico < costoNumerico;
-  }
+}
 
   formatNumber(value: number): string {
     return new Intl.NumberFormat('es-ES').format(value);
   }
 
+  formatNumberInput(value: number): string {
+    // Si el valor es entero (sin decimales relevantes)
+    if (value % 1 === 0) {
+        return value.toString(); // Muestra solo el número entero
+    }
+  
+    return new Intl.NumberFormat('es-ES', {
+        minimumFractionDigits: 4,
+        maximumFractionDigits: 4
+    }).format(value);
+  }
+
   onBlur(row: any, index: number): void {
-    row.precio_pactado = parseFloat(row.precio_pactado).toFixed(2);
+    row.precio_pactado = parseFloat(row.precio_pactado); // Mantén el valor como flotante
+    console.log('Precio pactado después de blur:', row.precio_pactado);
     this.editingRowIndex = null;
   }
+
 
   isEditing(index: number): boolean {
     return this.editingRowIndex === index;

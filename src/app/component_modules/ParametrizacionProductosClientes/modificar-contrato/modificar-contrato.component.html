@@ -284,21 +284,21 @@
             <div *ngIf="col.prop === 'precio_pactado'" class="datatable-cell cum">
                 <input class="datatable-input" *ngIf="isEditing(rowIndex)" type="number"
                 [(ngModel)]="row.precio_pactado" (blur)="onBlur(row, rowIndex)" step="0.01"
-                [ngModelOptions]="{ updateOn: 'blur' }" />            
+                [ngModelOptions]="{ updateOn: 'blur' }" />                      
                 <mat-icon *ngIf="esPrecioVentaMasBajo(row['precio_pactado'], row['costo_ultima_compra'])"
                     matTooltip='"Precio venta" es más bajo que "última compra".'
                     style="top: -1px; color: darkred; position: absolute; right: 5%;">
                     warning
                 </mat-icon>
                 <span *ngIf="!isEditing(rowIndex)" (click)="enableEditing(rowIndex, row)">
-                    {{formatNumber(row[col.prop])}}
+                    {{formatNumberInput(row[col.prop])}}
                 </span>
                 <div *ngIf="!isEditing(rowIndex)" style="line-height: 30px; margin-left: 5px;">
                 </div>
             </div>
 
             <div *ngIf="col.prop === 'costo_ultima_compra'" class="cum">
-                {{formatNumber(row[col.prop])}}
+                {{formatNumberInput(row[col.prop])}}
             </div>
 
 

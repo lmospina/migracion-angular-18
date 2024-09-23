@@ -118,12 +118,12 @@ export class ParametrizacionProductosClientesComponent implements OnInit, AfterV
     });
   }
 
-  
+
   async buscarProductos_busqueda(event: any) {
     if (this.form.enterOrNoButton(event.which)) {
       this.terceroIdEstado = null;
       this.terceroTipoIdEstado = null;
-      this.valueTipoBusqueda = (this.valueTipoBusqueda != '' && this.valueTipoBusqueda != null)?this.valueTipoBusqueda:'0';
+      this.valueTipoBusqueda = (this.valueTipoBusqueda != '' && this.valueTipoBusqueda != null) ? this.valueTipoBusqueda : '0';
       this.buscarProductos();
       this.inicializarTabla();
       this.tabla.resizeTable(600);
@@ -132,7 +132,7 @@ export class ParametrizacionProductosClientesComponent implements OnInit, AfterV
 
   async buscarProductos() {
 
-    if(this.tipo_id_tercero !== null && this.tercero_id !== null){
+    if (this.tipo_id_tercero !== null && this.tercero_id !== null) {
       this.terceroIdEstado = this.tercero_id;
       this.terceroTipoIdEstado = this.tipo_id_tercero;
     }
@@ -141,7 +141,7 @@ export class ParametrizacionProductosClientesComponent implements OnInit, AfterV
       buscarGenericos: this.buscarGenericos,
       page: this.paginaActual,
       pageSize: 10,
-      tipoBusqueda: this.valueTipoBusqueda ,
+      tipoBusqueda: this.valueTipoBusqueda,
       terminoBusqueda: this.filtroBusqueda,
       EstadoTerceroId: this.terceroIdEstado,
       tipoTerceroIdEstado: this.terceroTipoIdEstado,
@@ -178,7 +178,7 @@ export class ParametrizacionProductosClientesComponent implements OnInit, AfterV
       console.log('El toggle está desactivado');
       this.buscarGenericos = '0';
     }
-    
+
     console.log('Estado actual:', this.buscarGenericos);
     await this.buscarProductos();
   }
@@ -225,7 +225,7 @@ export class ParametrizacionProductosClientesComponent implements OnInit, AfterV
     const newEstado = event.checked ? '1' : '0';
     console.log('newEstado ---------- ', newEstado);
 
-    
+
 
     const dialogRef = this.dialog.open(DialogConfirmarComponent, { data: { title: `¿Deseas cambiar el estado?` } });
 

@@ -87,11 +87,10 @@
     <div class="right-column">
         <mat-card>
             <span style="font-size: 14px; padding: 10px;">MEDICAMENTOS CON MÁS PENDIENTES</span>
-
             <mat-card-content style="padding: 10px;">
                 <ngx-datatable [ngStyle]="{'width': tabla.administrarColumnas.width_tabla}" #my_table_1
                     class="material striped custom-ngx-datatable" [rows]="topMedicamentosPend" [headerHeight]="50"
-                    [columnMode]="tabla.ColumnMode.force" [rowHeight]="30" [footerHeight]="50" [limit]="12"
+                    [columnMode]="tabla.ColumnMode.force" [rowHeight]="30" [footerHeight]="50" [limit]="6"
                     [scrollbarH]="false">
                     <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols"
                         class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">

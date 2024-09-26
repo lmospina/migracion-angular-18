@@ -12,7 +12,8 @@ import { SnackBarService } from '../../../services/snackBar/snack-bar.service';
 import ComunicacionesService from '../../../services/comunicaciones.service';
 import { Agotado } from './agotado/agotado.component';
 import { TramitePendientesComponent } from './tramite-pendientes/tramite-pendientes.component';
-import { DispensarFormulangService } from 'src/app/services/dispensacionHc/dispensar-formula/dispensar-formulang.service';
+import { DispensarFormulangService } from '../../../services/dispensacionHc/dispensar-formula/dispensar-formulang.service';
+import { NovedadesEntrega } from './novedades-entrega/novedades-entrega.component';
 
 
 @Component({
@@ -43,6 +44,8 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
     centroUtilidadSeleccionado = "";
     bodegaSeleccionada = "";
     listadoPendientes: Array<any> = [];
+    filtradosPendientes: Array<any> = []; // La data filtrada que se muestra en la tabla
+    filtroPaciente: string = ''; // El valor del filtro
     columnas: any = { cols: [], allColumns: [] };
     estadoFormulaSeleccionado = this.opcionEstadoFormula[0].value;
     opened_: boolean;
@@ -57,7 +60,7 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
         private ramdom: Ramdom,
         public tabla: Tabla,
         public fecha: Fecha,
-        private comunicacionesService: ComunicacionesService,
+        private comunicacionesService: ComunicacionesService
     ) { }
 
     async ngOnInit() {
@@ -66,11 +69,11 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
         this.tabla.resizeTable(600);
 
         this.comunicacionesService.centrosUtilidad.subscribe(centrosUtilidad => {
-            this.centrosUtilidad = centrosUtilidad;
+            this.centrosUtilidad = centrosUtilidad.filter(cu => cu.sw_topes == 1);
         });
 
         this.comunicacionesService.bodegas.subscribe(bodegas => {
-            this.bodegas = bodegas;
+            this.bodegas = bodegas.filter(bod => bod.departamento == '017');
         })
     }
 
@@ -88,17 +91,38 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
         }).observe(item);
     }
 
+    countPatientOccurrences() {
+        const patientCount = {};
+        this.listadoPendientes.forEach(item => {
+            const patientName = item.paciente; // Reemplaza 'paciente' con el nombre correcto de tu propiedad
+            patientCount[patientName] = (patientCount[patientName] || 0) + 1;
+        });
+        return patientCount;
+    }
+
+    filtrarTabla() {
+        const valorFiltro = this.filtroPaciente.toLowerCase().trim();
+
+        if (valorFiltro === '') {
+            this.filtradosPendientes = this.listadoPendientes; // Mostrar todos los registros si no hay filtro
+        } else {
+            this.filtradosPendientes = this.listadoPendientes.filter(item =>
+                item.paciente.toLowerCase().includes(valorFiltro)
+            );
+        }
+    }
+
     obtenerFecha(type: String, event: any) {
         let fecha = event;
         this.fechaInicial = (type == 'I') ? fecha : this.fechaInicial;
         this.fechaFinal = (type == 'F') ? fecha : this.fechaFinal;
     }
 
+
     seleccionarEmpresa(empresa: any) {
         let emp = this.empresas.filter(item => { return item.empresa_id == this.empresaSeleccionada })[0];
         let nombreEmpresa = emp.razon_social;
         this.nombreEmpresa = this.texto.recortarTexto(nombreEmpresa);
-
         this.comunicacionesService.obtenerCentrosUtilidadEmpresa(empresa);
         this.nombreBodega = "";
         this.nombreCentroUtilidad = "";
@@ -106,9 +130,11 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
         this.centroUtilidadSeleccionado = "";
         this.centrosUtilidad = [];
         this.bodegas = [];
+
     }
 
     seleccionarCentroUtilidad(centro: any) {
+        console.log(this.centrosUtilidad)
         let loginId = JSON.parse(localStorage.getItem("usuario") || '{}').rol.usuario_id
 
         this.comunicacionesService.obtenerBodegasEmpresaCentroUtilidad(this.empresaSeleccionada, centro, loginId, this.empresaSeleccionada);
@@ -124,6 +150,26 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
     async seleccionarBodega(bodega: any) {
         let nombreBodega = this.bodegas.filter(item => { return item.bodega_id == this.bodegaSeleccionada })[0]?.descripcion;
         this.nombreBodega = this.texto.recortarTexto(nombreBodega);
+    }
+
+    agruparPorCodigo(datos) {
+        const agrupado = {};
+
+        // Agrupar los objetos por código mientras se mantiene el orden
+        datos.forEach(obj => {
+            if (!agrupado[obj.codigo]) {
+                agrupado[obj.codigo] = [];
+            }
+            agrupado[obj.codigo].push(obj);
+        });
+
+        // Combinar los grupos en un solo array respetando el orden de fechas
+        const resultado = [];
+        Object.keys(agrupado).forEach(codigo => {
+            resultado.push(...agrupado[codigo]);
+        });
+
+        return resultado;
     }
 
     async filtrarBusqueda() {
@@ -144,8 +190,10 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
             var pendientes = await this.TrazabilidadPendientesService.listarPendientes(obj)
 
             this.listadoPendientes = pendientes.payload
+            this.filtradosPendientes = this.listadoPendientes;
             this.comunicacionesService.hideLoader();
             this.inicializarTabla()
+            this.ngAfterViewInit()
             this.tabla.resizeTable(200);
         }
 
@@ -203,6 +251,15 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
 
         } else if (opcion == 4) {
             this.ultimaEntregaPDF(obj)
+        } else if (opcion == 5) {
+            const dialogRef = this.dialog.open(NovedadesEntrega, {
+                data: obj,
+                maxWidth: '95vw',
+                maxHeight: '95vh',
+                width: '32%',
+                height: '40%',
+                disableClose: false,
+            })
         }
     }
 
@@ -334,7 +391,7 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
             { name: 'PACIENTE', prop: 'paciente', porcent: 4, index: 1 },
             { name: 'FORMULA', prop: 'formula_papel', porcent: 1, index: 2 },
             { name: 'DIRECCION', prop: 'direccion_paciente', porcent: 3, index: 3 },
-            { name: 'NOMBRE PRODUCTO', prop: 'producto', porcent: 7, index: 4 },
+            { name: 'PRODUCTO', prop: 'producto', porcent: 7, index: 4 },
             { name: 'CANT.', prop: 'cantidad', porcent: 0.1, index: 5 },
             { name: 'F. PEND.', prop: 'fecha_pendiente', porcent: 1.2, index: 5 },
             { name: 'F. ENTR.', prop: 'fecha_entrega', porcent: 1.2, index: 5 },

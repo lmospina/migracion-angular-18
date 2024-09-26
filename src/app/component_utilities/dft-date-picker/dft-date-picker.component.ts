@@ -16,24 +16,24 @@ export class DftDatePickerComponent implements OnInit, OnChanges {
   // Crear una instancia de FormControl y asignarla a la propiedad 'date'
   date = new FormControl(new Date());
   aparienciaPredeterminada: MatFormFieldAppearance = 'standard';
-  
+
 
   @Output() valueChange = new EventEmitter<string>(); // Crear un EventEmitter para emitir el valor de la fecha seleccionada
   @Input() _width: any; // Propiedad de ancho del componente (puede ser de cualquier tipo)
   @Input() _label: any; // Propiedad de etiqueta del componente (puede ser de cualquier tipo)
   @Input() _typeFecha: string; // Propiedad que indica el tipo de fecha a utilizar
-  @Input() appearance: MatFormFieldAppearance; // Propiedad que indica la apariencia a utilizar 
+  @Input() appearance: MatFormFieldAppearance; // Propiedad que indica la apariencia a utilizar
   @Input() fechaSeleccionada: string = ""; // Propiedad para almacenar la fecha seleccionada
   @Input() inputDisabled: boolean = false;
   @Input() placeholder: string = '';
-  
+
 
   ngOnInit(): void {
     if (this.fechaSeleccionada != '' && this.fechaSeleccionada != undefined) {
       // this._appearance = 'fill'; // o cualquier otro valor deseado
-      
+
     }else{
-      
+
       if (this._typeFecha === "vacio" ) {
         // Si _typeFecha está vacío, no se establecerá ninguna fecha en el FormControl
         this.date.setValue(null);
@@ -41,18 +41,18 @@ export class DftDatePickerComponent implements OnInit, OnChanges {
         let _date: Date;
         console.log('this._typeFecha', this._typeFecha);
         _date = this.fecha.fechas[this._typeFecha];
-    
+
         // Actualización: Vaciar la propiedad fechaSeleccionada para que el input esté vacío
         // this.fechaSeleccionada = "";
-    
+
         // Si no se ha seleccionado una fecha, se establece el valor predeterminado (_date o nueva fecha actual)
         this.date.setValue(_date || new Date());
-    
+
         this.obtenerFecha(); // Llamar al método para obtener la fecha y emitir el evento
       }
     }
-      
-    
+
+
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -70,18 +70,16 @@ export class DftDatePickerComponent implements OnInit, OnChanges {
    * Asigna la fecha seleccionada al componente y emite el evento 'valueChange' con la fecha en el formato deseado.
    */
   obtenerFecha() {
-    
+
     // Obtener la nueva fecha seleccionada del FormControl
     const nuevaFechaSeleccionada = this.date.value;
-    
+
     // Obtener el mes (se suma 1 ya que los meses se indexan desde 0)
     const mes = nuevaFechaSeleccionada.getMonth() + 1;
-    
+
     // Crear la fecha en el formato deseado: 'YYYY-MM-DD'
     const fecha = `${nuevaFechaSeleccionada.getFullYear()}-${mes}-${nuevaFechaSeleccionada.getDate()}`;
     
-    console.log("obtenerFecha ----------------------------- ", fecha);
-    console.log("obtenerFecha ----------------------------- ", this.date.value);
     // Asignar la nueva fecha seleccionada al componente en el siguiente ciclo de detección de cambios
     setTimeout(() => {
       this.fechaSeleccionada = fecha;

@@ -132,6 +132,7 @@ export class DatosPendientesComponent implements OnInit {
 
             this.comunicacionesService.hideLoader();
             this.inicializarTabla()
+            this.ngAfterViewInit()
             this.tabla.resizeTable(200);
         }
     }

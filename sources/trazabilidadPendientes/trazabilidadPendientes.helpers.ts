@@ -41,6 +41,13 @@ class TrazabilidadPendientesHelper {
         return result;
     }
 
+    async obtenerNovedadesEntrega(obj: any) {
+        console.log(obj)
+        const result = await this.query.obtenerNovedadesEntrega(obj);
+        if (result.error) throw { error: true, msg: 'Error al obtener top medicamentos' };
+        return result;
+    }
+
     async listarTrasladosId() {
         const result = await this.query.listarTrasladosId();
         if (result.error) throw { error: true, msg: 'Error al consultar traslados' };

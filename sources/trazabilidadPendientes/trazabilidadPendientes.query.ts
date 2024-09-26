@@ -125,7 +125,16 @@ class Query {
                 HP.hc_pendiente_dispensacion_id AS id_pendiente,
                 TRUE AS from_hc_pendiente,
                 pcte.residencia_direccion as direccion_paciente,
-                ibmdf.estado as estado_separacion
+                ibmdf.estado as estado_separacion,
+                CASE
+			        WHEN EXISTS (
+			            SELECT 1
+			            FROM novedades_entrega ne
+			            WHERE ne.codigo_medicamento = HP.codigo_medicamento
+			              AND ne.formula_id = HF.NUMERO_FORMULA
+			        ) THEN true
+			        ELSE false
+			    END AS tiene_novedad_entrega
             FROM
                 HC_PENDIENTES_POR_DISPENSAR AS HP
                 INNER JOIN HC_FORMULACION_ANTECEDENTES AS HF ON (
@@ -218,6 +227,7 @@ class Query {
 			    AND tdp.prefijo_traslado = ibmtf.prefijo
                 LEFT JOIN pacientes pcte ON HF.PACIENTE_ID = pcte.paciente_id
                 LEFT JOIN inv_bodegas_movimiento_tmp_despachos_farmacias AS ibmdf ON spbp.solicitud_prod_a_bod_ppal_id = ibmdf.solicitud_prod_a_bod_ppal_id
+                LEFT JOIN novedades_entrega AS ne ON HP.codigo_medicamento = ne.codigo_medicamento AND HF.NUMERO_FORMULA = ne.formula_id
             WHERE
                 CAST(HP.fecha_registro AS DATE) BETWEEN
                     COALESCE(NULLIF('${obj.fechaInicial}', '')::DATE, DATE '1900-01-01')
@@ -316,7 +326,16 @@ class Query {
                 b.hc_pendiente_dispensacion_id AS id_pendiente,
                 TRUE AS from_hc_pendiente,
                 pcte.residencia_direccion as direccion_paciente,
-                ibmdf.estado as estado_separacion
+                ibmdf.estado as estado_separacion,
+                CASE
+			        WHEN EXISTS (
+			            SELECT 1
+			            FROM novedades_entrega ne
+			            WHERE ne.codigo_medicamento = b.codigo_medicamento
+			              AND ne.formula_id = c.NUMERO_FORMULA
+			        ) THEN true
+			        ELSE false
+			    END AS tiene_novedad_entrega
             from
                 dispensacion_estados as a
                 inner join HC_PENDIENTES_POR_DISPENSAR as b on (
@@ -394,6 +413,7 @@ class Query {
 			    AND tdp.prefijo_traslado = ibmtf.prefijo
                 LEFT JOIN pacientes pcte ON a.PACIENTE_ID = pcte.paciente_id
                 LEFT JOIN inv_bodegas_movimiento_tmp_despachos_farmacias AS ibmdf ON spbp.solicitud_prod_a_bod_ppal_id = ibmdf.solicitud_prod_a_bod_ppal_id
+                LEFT JOIN novedades_entrega AS ne ON b.codigo_medicamento = ne.codigo_medicamento AND c.NUMERO_FORMULA = ne.formula_id
             where
                 CAST(b.fecha_registro AS DATE) BETWEEN
                     COALESCE(NULLIF('${obj.fechaInicial}', '')::DATE, DATE '1900-01-01')
@@ -493,7 +513,16 @@ class Query {
                 c.esm_pendiente_dispensacion_id AS id_pendiente,
                 FALSE AS from_hc_pendiente,
                 pcte.residencia_direccion as direccion_paciente,
-                ibmdf.estado as estado_separacion
+                ibmdf.estado as estado_separacion,
+                CASE
+			        WHEN EXISTS (
+			            SELECT 1
+			            FROM novedades_entrega ne
+			            WHERE ne.codigo_medicamento = c.codigo_medicamento
+			              AND ne.formula_id = a.formula_papel::integer
+			        ) THEN true
+			        ELSE false
+			    END AS tiene_novedad_entrega
             from
                 esm_formula_externa a
                 INNER JOIN esm_pendientes_por_dispensar c ON a.formula_id = c.formula_id
@@ -551,6 +580,7 @@ class Query {
 			    AND tdp.prefijo_traslado = ibmtf.prefijo
                 LEFT JOIN pacientes pcte ON ead.afiliado_id = pcte.paciente_id
                 LEFT JOIN inv_bodegas_movimiento_tmp_despachos_farmacias AS ibmdf ON spbp.solicitud_prod_a_bod_ppal_id = ibmdf.solicitud_prod_a_bod_ppal_id
+                LEFT JOIN novedades_entrega AS ne ON c.codigo_medicamento = ne.codigo_medicamento AND a.formula_id = ne.formula_id
             where
                 d.sw_ocultar = '0'
                 AND CAST(c.fecha_registro AS DATE) BETWEEN
@@ -597,12 +627,11 @@ class Query {
                 end
         ) as a
         order by
-        a.bodegas,
-        a.formula_id;
+        a.fecha_pendiente DESC;
         `;
 
         const query = knex.raw(sql);
-        // console.log("listarPendientes Query ------------------------ ", query.toString());
+        console.log("listarPendientes Query ------------------------ ", query.toString());
         return await this.Glb.rawSelectResponse(query);
     }
 
@@ -611,7 +640,7 @@ class Query {
         select
         count(distinct a.afiliado_id) as total_pacientes,
         COUNT(*) as total_pendientes,
-        SUM(a.cantidad) AS total_unidades
+        COALESCE(SUM(a.cantidad), 0) AS total_unidades
         from (
             select
                     *
@@ -641,6 +670,20 @@ class Query {
                             INNER JOIN bodegas_doc_numeraciones l ON l.bodegas_doc_id = HP.bodegas_doc_id
                             INNER join bodegas_documentos e on e.bodegas_doc_id = HP.bodegas_doc_id
                             and e.numeracion = HP.numeracion
+                            INNER JOIN hc_formulacion_despachos_medicamentos_pendientes k ON HF.evolucion_id = k.evolucion_id
+                            AND CASE
+                                WHEN '${obj.centroUtilidad}' != '' then k.BODEGAS_DOC_ID = (
+                                    SELECT
+                                        t.bodegas_doc_id
+                                    FROM
+                                        bodegas_doc_numeraciones AS t
+                                    WHERE
+                                        t.empresa_id = '${obj.empresa}'
+                                        AND (CASE WHEN '${obj.centroUtilidad}' = '' THEN true ELSE t.centro_utilidad = '${obj.centroUtilidad}' END)
+                                        AND (CASE WHEN '${obj.bodega}' = '' THEN true ELSE t.bodega = '${obj.bodega}' END)
+                                )
+                                ELSE TRUE
+                            END
                         WHERE
                             CAST(HP.fecha_registro AS DATE) BETWEEN
                                 COALESCE(NULLIF('${obj.fechaInicial}', '')::DATE, DATE '1900-01-01')
@@ -780,6 +823,20 @@ class Query {
                     INNER JOIN bodegas_doc_numeraciones l ON l.bodegas_doc_id = HP.bodegas_doc_id
                     INNER join bodegas_documentos e on e.bodegas_doc_id = HP.bodegas_doc_id
                     and e.numeracion = HP.numeracion
+                    INNER JOIN hc_formulacion_despachos_medicamentos_pendientes k ON HF.evolucion_id = k.evolucion_id
+                    AND CASE
+                        WHEN '${obj.centroUtilidad}' != '' then k.BODEGAS_DOC_ID = (
+                            SELECT
+                                t.bodegas_doc_id
+                            FROM
+                                bodegas_doc_numeraciones AS t
+                            WHERE
+                                t.empresa_id = '${obj.empresa}'
+                                AND (CASE WHEN '${obj.centroUtilidad}' = '' THEN true ELSE t.centro_utilidad = '${obj.centroUtilidad}' END)
+                                AND (CASE WHEN '${obj.bodega}' = '' THEN true ELSE t.bodega = '${obj.bodega}' END)
+                        )
+                        ELSE TRUE
+                    END
                 WHERE
                     CAST(HP.fecha_registro AS DATE) BETWEEN
                         COALESCE(NULLIF('${obj.fechaInicial}', '')::DATE, DATE '1900-01-01')
@@ -899,6 +956,21 @@ class Query {
             })
             .orderBy('numero', 'desc')
             .limit(1000);
+
+        if (transaccion) query.transacting(transaccion);
+        // console.log("Query de obtenerTraslados", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al obtener los traslados', null, null, transaccion);
+    }
+
+    async obtenerNovedadesEntrega(obj, transaccion = null) {
+        var query = knex('novedades_entrega')
+            .select('novedad_entrega', 'evidencia_novedad', 'fecha_registro')
+            .where({
+                codigo_medicamento: obj.codigo_medicamento,
+                formula_id: obj.formula_id
+            })
+            .orderBy('fecha_registro', 'desc');
 
         if (transaccion) query.transacting(transaccion);
         // console.log("Query de obtenerTraslados", query.toString());

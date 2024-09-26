@@ -246,7 +246,7 @@ import { Agotado } from './component_modules/pendientes/trazabilidad-pendientes/
 import { TramitePendientesComponent } from './component_modules/pendientes/trazabilidad-pendientes/tramite-pendientes/tramite-pendientes.component'
 import { PendientesComponent } from './component_modules/pendientes/pendientes.component'
 import { DatosPendientesComponent } from './component_modules/pendientes/datos-pendientes/datos-pendientes.component'
-
+import { NovedadesEntrega } from './component_modules/pendientes/trazabilidad-pendientes/novedades-entrega/novedades-entrega.component'
 @NgModule({
   declarations: [
     AppComponent,
@@ -472,7 +472,8 @@ import { DatosPendientesComponent } from './component_modules/pendientes/datos-p
     Agotado,
     TramitePendientesComponent,
     PendientesComponent,
-    DatosPendientesComponent
+    DatosPendientesComponent,
+    NovedadesEntrega
   ],
   imports: [
     HttpClientModule,

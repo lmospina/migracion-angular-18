@@ -1031,6 +1031,7 @@ class documentosBodegasHelpers {
             totalCostoPed: obj.total_costo_ped,
             valorUnitario: obj.valor_unitario,
             itemIdCompras: obj.item_id_compras,
+            validaTipoDocTmp: obj.validaTipoDocTmp
         };
 
         let result = await this.dsbsQry.isExistenciaBodega2(parametros)
@@ -1042,7 +1043,7 @@ class documentosBodegasHelpers {
             parametros['empresa'] = (bodega !== '' && bodega !== undefined) ? '03' : result[0].empresa_id;
             parametros['centroUtilidad'] = (bodega !== '' && bodega !== undefined) ? '1 ' : result[0].centro_utilidad;
             parametros['bodega'] = (bodega !== '' && bodega !== undefined) ? bodega : result[0].bodega;
-
+            
             let resultB = await this.dsbsQry.isBodegaDestino(parametros)
 
             if (resultB.length !== 0) {
@@ -1715,7 +1716,8 @@ class documentosBodegasHelpers {
             fecha_doc_compra: today,
             bodegas_doc_id: obj.bodega_documento_id,
             bodegasDocId: obj.bodega_documento_id,
-            doc_tmp_id: null
+            doc_tmp_id: null,
+            validaTipoDocTmp: obj.validaTipoDocTmp
         }
 
         if (obj.usuario_id === 0) {

@@ -27,15 +27,16 @@
         [headerHeight]="50"
         [columnMode]="tabla.ColumnMode.force"
         [rowHeight]="32"
-        [limit]="tabla.limit"
-        [footerHeight]="50"
         [scrollbarH]="tabla.scrollH"
-        [externalPaging]="true"
+        [scrollbarV]="true"
+        >
+        <!-- [limit]="tabla.limit" -->
+        <!-- [footerHeight]="50" -->
+        <!-- [externalPaging]="true"
         [count]="page.count"
         [offset]="page.offset"
         (page)="cambiarPagina($event)"
-        [reorderable]="true"
-    >
+        [reorderable]="true" -->
         <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width div_center" [prop]="col.prop" [name]="col.name" [width]="col.width" >
         <ng-template ngx-datatable-cell-template let-row='row' let-rowIndex='rowIndex' let-value='value'>
             <div *ngIf="(col.name == 'Estado Actual')" class="div_center">
@@ -45,5 +46,5 @@
         </ng-template>
         </ngx-datatable-column>
     </ngx-datatable>
-    </div>
+</div>
 

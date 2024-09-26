@@ -16,7 +16,11 @@ class AsignacionPedidosQuery {
         this.Glb = new Global();
     }
 
-    async listarIndicadorPedidos(fechaInicial: string, fechaFinal: string, filtro: string, terminoBusqueda: string, estados: [], empresas: [], pagina = 1){
+    async listarIndicadorPedidos(fechaInicial: string, fechaFinal: string, filtro: string, terminoBusqueda: string, estados: [], empresas: [], page = 1, obj){
+        const pagina = obj.page || 1 // Puedes ajustar la variable según tu implementación
+        const elementosPorPagina =obj. pageSize  // Puedes ajustar la variable según tu implementación
+        const offset = (pagina - 1) * elementosPorPagina
+
         var estadoFiltro = ``;
         var zonaFiltro = ``;
         var separadorFiltro = ``;
@@ -294,8 +298,8 @@ class AsignacionPedidosQuery {
                                 ${separadorFiltro}
                                 ${zonaFiltro}
                                 group by 1
-                                order by 1,2 desc
-                                limit ${pagina * Cnts.db.limit} offset ${(pagina-1) * Cnts.db.limit}`;
+                                order by 1,2 desc`
+                                // limit ${pagina * Cnts.db.limit} offset ${(pagina-1) * Cnts.db.limit}`;
         let query = knex.raw(sql, {1: fechaInicial, 2: fechaFinal});
         console.log('listarIndicadorPedidos ::::::::::::::::::::::::::', this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query , true);

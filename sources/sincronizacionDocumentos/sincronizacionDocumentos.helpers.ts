@@ -28,7 +28,7 @@ class sDocHelper {
 
     async sincronizarDocumentos(obj) {
 
-        // throw { msg: 'INTERRUPCIÓN FORZADA!!!'};
+        throw { msg: 'INTERRUPCIÓN FORZADA!!!'};
         try {
             
 

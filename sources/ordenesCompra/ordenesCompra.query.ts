@@ -1838,7 +1838,7 @@ class Query {
         let sql = `
             SELECT
                 a.orden_pedido_id as numero_orden,
-                a.orden_pedido_id as descripcion,
+                a.orden_pedido_id::text as descripcion,
                 a.empresa_id,
                 d.tipo_id_tercero as tipo_id_empresa,
                 d.id as nit_empresa,

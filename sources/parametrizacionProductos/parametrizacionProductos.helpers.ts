@@ -34,7 +34,7 @@ class ParametrizacionProductosHelper {
 
     //, tipoBusqueda: string
     async listarContratos(empresaId: string,bodegaId: string, terminoBusqueda: string, tipoBusqueda: number,obj: any){
-        console.log('listarContratos helpers==============================================================>', obj);
+        // console.log('listarContratos helpers==============================================================>', obj);
       const result = await this.ParametrizacionProductosQuery.listarContratos(empresaId, bodegaId,terminoBusqueda, tipoBusqueda, obj)
       .then(resultado =>{
           return resultado;
@@ -51,7 +51,7 @@ class ParametrizacionProductosHelper {
     }
 
     async listadoProductosContrato(data): Promise<any[]> {
-        console.log("Listar productos.................helper", data);
+        // console.log("Listar productos.................helper", data);
         try {
             const result = await this.ParametrizacionProductosQuery.listadoProductosContrato(data);
     
@@ -107,7 +107,7 @@ class ParametrizacionProductosHelper {
 
     async unidadNegocioActual(obj){
 
-        console.log('obj unidadNegocioActual ----------------->>', obj);
+        // console.log('obj unidadNegocioActual ----------------->>', obj);
         
         const result = await this.ParametrizacionProductosQuery.unidadNegocioActual(obj);
         return result;
@@ -115,7 +115,7 @@ class ParametrizacionProductosHelper {
 
     async unidadNegocio(obj){
 
-        console.log('obj unidadNegocio ----------------->>', obj);
+        // console.log('obj unidadNegocio ----------------->>', obj);
         
         const result = await this.ParametrizacionProductosQuery.unidadNegocio(obj);
         return result;
@@ -149,7 +149,7 @@ class ParametrizacionProductosHelper {
 
     async agregarProducto(obj, trxn = null){
         
-        console.log('obj en agregarProducto helpers ++++++++++++++++', obj);
+        // console.log('obj en agregarProducto helpers ++++++++++++++++', obj);
 
         let trx = trxn ? trxn : await this.ParametrizacionProductosQuery.knex.transaction();
         glob.trx = trx;
@@ -162,7 +162,7 @@ class ParametrizacionProductosHelper {
     }
 
     async modificarEstado(obj, trxn = null){
-        console.log('modificarEstado obj ---------> ',obj);
+        // console.log('modificarEstado obj ---------> ',obj);
 
         let trx = trxn ? trxn : await this.ParametrizacionProductosQuery.knex.transaction();
         glob.trx = trx;
@@ -175,7 +175,7 @@ class ParametrizacionProductosHelper {
     }
 
     async agregarProductoFile(obj, trxn = null){
-        console.log('obj en agregarProductoFileeeee helpers ---******-----------------', obj);
+        // console.log('obj en agregarProductoFileeeee helpers ---******-----------------', obj);
         
         let trx = trxn ? trxn : await this.ParametrizacionProductosQuery.knex.transaction();
         glob.trx = trx;
@@ -225,7 +225,7 @@ class ParametrizacionProductosHelper {
         let trx = trxn ? trxn : await this.ParametrizacionProductosQuery.knex.transaction();
         glob.trx = trx;
 
-        console.log('----------- ENTRE A crearContrato EN HELPERS -----------', obj);
+        // console.log('----------- ENTRE A crearContrato EN HELPERS -----------', obj);
         
 
         const result = await this.ParametrizacionProductosQuery.crearContrato(obj, trx);

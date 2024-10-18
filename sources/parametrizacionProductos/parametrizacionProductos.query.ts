@@ -22,7 +22,7 @@ class Query {
     }
     //, tipoBusqueda: string
     async listarContratos(empresaId: string, bodegaId: string, terminoBusqueda: string, tipoBusqueda: number, obj: any){
-        console.log("obj >>>>>>>>>>>>>> ", obj);
+        // -"obj >>>>>>>>>>>>>> ", obj);
 
         let parametros = {1: empresaId,2: bodegaId};
         const pagina = obj.page || 1 // Puedes ajustar la variable según tu implementación
@@ -71,7 +71,7 @@ class Query {
             generico = `and a.contrato_generico = '1'`;
         }
 
-        console.log('**********llega al query******');
+        // console.log('**********llega al query******');
 
         let sql = `select
         "a"."contrato_cliente_id" as numero_contrato,
@@ -159,7 +159,7 @@ class Query {
             `; // paginacion: offset ${offset} limit ${elementosPorPagina}
             // NOTA: Si en algun punto el tercero supera la cantidad limite del query (50), entonces NO se mostrara todos los contratos, se debera ampliar el limite 
         let query = knex.raw(sql, parametros);
-        console.log("Query de listar_contratos*******************************", this.Glb.sql(query));
+        // console.log("Query de listar_contratos*******************************", this.Glb.sql(query));
 
         let result = await this.Glb.builderSelectResponse(query)
         return this.Glb.checkQueryAll(result, 'Error al listar', null, null);
@@ -189,10 +189,10 @@ class Query {
             sw_autorizacion: obj.sw_autorizacion,
         };
 
-        console.log('actualizar ******************************************', actualizar);
+        // console.log('actualizar ******************************************', actualizar);
 
         let query = knex("vnts_contratos_clientes").where("contrato_cliente_id", obj.contrato_cliente_id).update(actualizar);
-        console.log(`query actualizarContrato ::::::::::::::::::::::::`, this.Glb.sql(query));
+        // console.log(`query actualizarContrato ::::::::::::::::::::::::`, this.Glb.sql(query));
 
         if (trxn) query.transacting(trxn);
         let result = await this.Glb.builderSelectResponse(query, true, trxn);
@@ -218,7 +218,7 @@ class Query {
         )`
 
         const query = knex.raw(sql, { 1: producto.contrato_cliente_id, 2: producto.codigo_producto, 3: producto.precio_pactado, 4: producto.justificacion, 5: obj.usuarioId, 6: obj.ip});
-         console.log("GetDocTemporalTranslado Query ---------------------------------- ", this.Glb.sql(query));
+        //  console.log("GetDocTemporalTranslado Query ---------------------------------- ", this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query, true);
         return this.Glb.checkQueryAll(result, 'El documento Temporal no existe');
     }
@@ -252,7 +252,7 @@ class Query {
             a.nombre desc
         `
         const query = knex.raw(sql);
-        console.log("Query de listar_vendedores*******************************", this.Glb.sql(query));
+        // console.log("Query de listar_vendedores*******************************", this.Glb.sql(query));
 
         return this.Glb.rawSelectResponse(query);
 
@@ -269,6 +269,7 @@ class Query {
             a.precio_pactado,
             a.justificacion,
             c.costo_ultima_compra,
+            c.precio_regulado,
             b.sw_requiereautorizacion_despachospedidos as requiere_autorizacion,
             fc_descripcion_producto(b.codigo_producto) as nombre_producto,
             d.empresa_id
@@ -279,7 +280,7 @@ class Query {
             left join vnts_contratos_clientes d on d.contrato_cliente_id = a.contrato_cliente_id and d.empresa_id = c.empresa_id
         where
             a.contrato_cliente_id = ${data} and d.empresa_id = c.empresa_id
-        group by 1,2,3,4,5,6,7,8
+        group by 1,2,3,4,5,6,7,8,9
         order by nombre_producto
         `
 
@@ -312,6 +313,7 @@ class Query {
                 "b"."sw_requiereautorizacion_despachospedidos" as "requiere_autorizacion",
                 (a.costo_ultima_compra)/((COALESCE(b.porc_iva,
                 0)/100)+1) as costo_ultima_compra,
+                "a"."precio_regulado",
                 "a"."costo"
             from
                 "inventarios" as "a"
@@ -352,7 +354,7 @@ class Query {
         `;
     
         const query = knex.raw(sql);
-        console.log("Query de listarProductosAgregar---------------------------", this.Glb.sql(query));
+        // console.log("Query de listarProductosAgregar---------------------------", this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query);
         return this.Glb.checkQueryAll(result, 'Error al listar', null, null);
     }
@@ -431,9 +433,9 @@ class Query {
             `;
 
         const query = knex.raw(sql);
-        console.log("Query de listarTercero---------------------------", this.Glb.sql(query));
+        // console.log("Query de listarTercero---------------------------", this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query);
-        console.log('result >>>>>>>>>>>>>>>', result);
+        // console.log('result >>>>>>>>>>>>>>>', result);
         
         return this.Glb.checkQueryAll(result, 'Error al listar', null, null);
     }
@@ -449,14 +451,14 @@ class Query {
         `;
         
         const query = knex.raw(sql);
-        console.log("Query verificarEstado---------------------------", this.Glb.sql(query));
+        // console.log("Query verificarEstado---------------------------", this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query);
         return this.Glb.checkQueryAll(result);
     }
 
     async unidadNegocioActual(obj){
 
-        console.log('obj en query unidadNegocio <<---------------->>',obj);
+        // console.log('obj en query unidadNegocio <<---------------->>',obj);
         
 
           let  filtro = `"a"."codigo_unidad_negocio" = '${obj.codigo_unidad_negocio}'`;
@@ -478,14 +480,14 @@ class Query {
 
         const sql = knex.raw(query);
         let result = await this.Glb.builderSelectResponse(sql);
-        console.log("Query de unidadNegocio*******************************", this.Glb.sql(sql));
+        // console.log("Query de unidadNegocio*******************************", this.Glb.sql(sql));
         return this.Glb.checkQueryAll(result, 'Error al listar', null, null);
     }
 
 
     async unidadNegocio(obj){
 
-        console.log('obj en query unidadNegocio <<---------------->>',obj);
+        // console.log('obj en query unidadNegocio <<---------------->>',obj);
         
 
         let query = `
@@ -503,7 +505,7 @@ class Query {
 
         const sql = knex.raw(query);
         let result = await this.Glb.builderSelectResponse(sql);
-        console.log("Query de unidadNegocio*******************************", this.Glb.sql(sql));
+        // console.log("Query de unidadNegocio*******************************", this.Glb.sql(sql));
         return this.Glb.checkQueryAll(result, 'Error al listar', null, null);
     }
 
@@ -586,12 +588,12 @@ class Query {
             queryDinamico.contrato_generico = obj.contrato_generico;
         }
 
-        console.log('queryDinamico en QUERYYYYYYYY --------------------->>>>>>>', queryDinamico);
+        // console.log('queryDinamico en QUERYYYYYYYY --------------------->>>>>>>', queryDinamico);
         
 
         let sql = knex('vnts_contratos_clientes').insert(queryDinamico);
 
-        console.log("GetDocTemporalTranslado Query ---------------------------------- ", this.Glb.sql(sql));
+        // console.log("GetDocTemporalTranslado Query ---------------------------------- ", this.Glb.sql(sql));
         if (trxn) sql.transacting(trxn);
         // console.log("ingresarBodegaMovimientoTmpProducto ----------------------------- ", query.toString());
         let result = await this.Glb.builderSelectResponse(sql, true, trxn);

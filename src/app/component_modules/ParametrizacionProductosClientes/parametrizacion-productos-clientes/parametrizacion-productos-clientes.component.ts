@@ -108,7 +108,7 @@ export class ParametrizacionProductosClientesComponent implements OnInit, AfterV
 
       if (result) {
         this.creacionContratosDatos = result;
-        console.log('this.creacionContratosDatos <----------->', this.creacionContratosDatos);
+        // console.log('this.creacionContratosDatos <----------->', this.creacionContratosDatos);
       }
 
       this.tercero_id = this.creacionContratosDatos.tercero_id;
@@ -147,7 +147,7 @@ export class ParametrizacionProductosClientesComponent implements OnInit, AfterV
       tipoTerceroIdEstado: this.terceroTipoIdEstado,
     };
 
-    console.log('obj en buscarProductos con tercero >>>', obj);
+    // console.log('obj en buscarProductos con tercero >>>', obj);
 
     await this.listarContratos(obj);
     this.tipo_id_tercero = null;
@@ -185,15 +185,15 @@ export class ParametrizacionProductosClientesComponent implements OnInit, AfterV
 
   async listarContratos(obj) {
 
-    console.log("obj en listarContratos >>> ", obj);
-    console.log('bodegaid', this.listadoContratos);
+    // console.log("obj en listarContratos >>> ", obj);
+    // console.log('bodegaid', this.listadoContratos);
 
     this.loading = true
     let listar = await this.ParametrizacionProductosClientesService.get('listarContratos', obj, 'parametrizacionProductos');
     if (this._snackBar.valError(listar)) return;
     this.loading = false
     this.listadoContratos = listar.response;
-    console.log('listadoContratos ', this.listadoContratos);
+    // console.log('listadoContratos ', this.listadoContratos);
     // this.tercero_id = null;
     // this.tipo_id_tercero = null;
   }
@@ -219,11 +219,11 @@ export class ParametrizacionProductosClientesComponent implements OnInit, AfterV
 
     // Guardamos el estado original
     const originalEstado = row.estado;
-    console.log('originalEstado -------->', originalEstado);
+    // console.log('originalEstado -------->', originalEstado);
 
     // Controlamos visualmente el cambio
     const newEstado = event.checked ? '1' : '0';
-    console.log('newEstado ---------- ', newEstado);
+    // console.log('newEstado ---------- ', newEstado);
 
 
 
@@ -313,7 +313,7 @@ export class ParametrizacionProductosClientesComponent implements OnInit, AfterV
   async estado(row) {
     let estado = row.estado = row.estado === '1' ? '0' : '1';
 
-    console.log('row en estado ------------------>>>', row);
+    // console.log('row en estado ------------------>>>', row);
 
     if (row.estado == '1') {
 

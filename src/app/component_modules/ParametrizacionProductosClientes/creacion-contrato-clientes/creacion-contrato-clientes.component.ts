@@ -30,6 +30,7 @@ export class CreacionContratoClientesComponent implements OnInit {
 
 
     //Variables
+    showErrors: boolean = false;
     negocioTipo: any = '';
     tipoNegocio: any[] = [];
     ivaa: string = '0';
@@ -96,7 +97,7 @@ export class CreacionContratoClientesComponent implements OnInit {
       empresa_id: this.data.productos.empresa_id,
     }
 
-    console.log('obj  buscarTercero>>>>>>>>>>><<<<<',obj);
+    // console.log('obj  buscarTercero>>>>>>>>>>><<<<<',obj);
     await this.listarTercero(obj);    
     await this.verificarEstado(obj);
   }
@@ -104,7 +105,7 @@ export class CreacionContratoClientesComponent implements OnInit {
   async unidadNegocio(){
     let tNegocio = await this.service.get('unidadNegocio',{});
     this.tipoNegocio = tNegocio.response
-    console.log('this.tipoNegocio <------------------>', this.tipoNegocio);
+    // console.log('this.tipoNegocio <------------------>', this.tipoNegocio);
 
   }
 
@@ -114,7 +115,7 @@ export class CreacionContratoClientesComponent implements OnInit {
     if (this._snackBar.valError(definirEstado)) return;
     this.estadoVerificar = definirEstado.response;
 
-    console.log('this.estadoVerificar >>>>>>>>>>>>>>>>>>>>>>>>', this.estadoVerificar);
+    // console.log('this.estadoVerificar >>>>>>>>>>>>>>>>>>>>>>>>', this.estadoVerificar);
 
     if(this.estadoVerificar.length > 0){
       this.estado = '0';
@@ -139,7 +140,7 @@ export class CreacionContratoClientesComponent implements OnInit {
       email: producto.email,
     }))
 
-    console.log('this.listado en listarTercero <--------------->', this.listado);
+    // console.log('this.listado en listarTercero <--------------->', this.listado);
     
 
     this.nombre = this.listado[0].nombre_tercero;
@@ -164,7 +165,8 @@ export class CreacionContratoClientesComponent implements OnInit {
   }
 
   async crearContrato() {
-
+    this.showErrors = true;  // Activa la visualización de los bordes rojos
+  
     // Verificar si los campos requeridos están vacíos
     if (!this.descripcion_contrato || !this.fecha_inicio || !this.fecha_final || !this.valor_contrato || 
         !this.dias_plazo || !this.porcentaje_genericos || !this.porcentaje_marcas || !this.porcentajes_insumos || 
@@ -177,6 +179,9 @@ export class CreacionContratoClientesComponent implements OnInit {
       });
       return; // Detiene la ejecución si faltan campos obligatorios
     }
+  
+    // Si todos los campos están llenos, resetea showErrors
+    this.showErrors = false;
   
     let obj = {
       // Datos del contrato
@@ -210,7 +215,7 @@ export class CreacionContratoClientesComponent implements OnInit {
 
     
   
-    console.log('Objeto a crear:', obj);
+    // console.log('Objeto a crear:', obj);
   
     // Llamada al servicio
     let result = await this.service.post('crearContrato', obj);

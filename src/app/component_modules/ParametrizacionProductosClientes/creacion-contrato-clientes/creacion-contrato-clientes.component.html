@@ -53,25 +53,27 @@
         </mat-icon>
     </mat-form-field>
 
-    <mat-form-field style="width: 15%; height: 50%; margin-right: 15px !important; margin-left: 1.5%;" class="dft_mr_top_15">
+    <mat-form-field [ngClass]="{'error': showErrors && !nombre}" style="width: 15%; height: 50%; margin-right: 15px !important; margin-left: 1.5%;" class="dft_mr_top_15">
         <mat-label>Nombre</mat-label>
         <input type="text" matInput [disabled]="isDisabled" [(ngModel)]="nombre"/>
     </mat-form-field>
-
-    <mat-form-field style="width: 15%; height: 50%; margin-right: 15px !important;" class="dft_mr_top_15">
+    
+    <mat-form-field [ngClass]="{'error': showErrors && !direccion}" style="width: 15%; height: 50%; margin-right: 15px !important;" class="dft_mr_top_15">
         <mat-label>Dirección</mat-label>
         <input type="text" matInput [disabled]="isDisabled" [(ngModel)]="direccion"/>
     </mat-form-field>
-
-    <mat-form-field style="width: 15%; height: 50%; margin-right: 15px !important;" class="dft_mr_top_15">
+    
+    <mat-form-field [ngClass]="{'error': showErrors && !telefono}" style="width: 15%; height: 50%; margin-right: 15px !important;" class="dft_mr_top_15">
         <mat-label>Teléfono</mat-label>
         <input type="text" matInput [disabled]="isDisabled" [(ngModel)]="telefono"/>
     </mat-form-field>
-
-    <mat-form-field style="width: 15%; height: 50%;" class="dft_mr_top_15">
+    
+    <mat-form-field [ngClass]="{'error': showErrors && !email}" style="width: 15%; height: 50%;" class="dft_mr_top_15">
         <mat-label>Email</mat-label>
         <input type="text" matInput [disabled]="isDisabled" [(ngModel)]="email"/>
     </mat-form-field>
+    
+    
 
 </p>
 
@@ -131,65 +133,66 @@
     </div>
 
     <br><br>
-
+    
     <div style="width: 100%; text-align: center;">
     
     
-        <mat-form-field style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 " appearance="outline">
+        <mat-form-field [ngClass]="{'error': showErrors && !descripcion_contrato}" style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 " appearance="outline">
             <mat-label>Descripcion contrato</mat-label>
-            <input type="text" matInput [(ngModel)]="descripcion_contrato" required>
+            <input type="text" matInput [(ngModel)]="descripcion_contrato">
         </mat-form-field>
-    
-        <mat-form-field appearance="fill" style="width: 12%; height: 50%; margin-left: 20px;" appearance="outline">
+        
+        <mat-form-field [ngClass]="{'error': showErrors && !fecha_inicio}" appearance="fill" style="width: 12%; height: 50%; margin-left: 20px;" appearance="outline">
             <mat-label>Fecha de inicio</mat-label>
-            <input matInput [matDatepicker]="pickerInicio" [(ngModel)]="fecha_inicio" appearance="outline" required>
+            <input matInput [matDatepicker]="pickerInicio" [(ngModel)]="fecha_inicio" appearance="outline">
             <mat-datepicker-toggle matSuffix [for]="pickerInicio"></mat-datepicker-toggle>
             <mat-datepicker #pickerInicio></mat-datepicker>
         </mat-form-field>
-    
-        <mat-form-field appearance="fill" style="width: 12%; height: 50%; margin-left: 20px;" appearance="outline">
+        
+        <mat-form-field [ngClass]="{'error': showErrors && !fecha_final}" appearance="fill" style="width: 12%; height: 50%; margin-left: 20px;" appearance="outline">
             <mat-label>Fecha final</mat-label>
-            <input matInput [matDatepicker]="pickerFinal" [(ngModel)]="fecha_final" required>
+            <input matInput [matDatepicker]="pickerFinal" [(ngModel)]="fecha_final">
             <mat-datepicker-toggle matSuffix [for]="pickerFinal"></mat-datepicker-toggle>
             <mat-datepicker #pickerFinal></mat-datepicker>
         </mat-form-field>
-
-        <mat-form-field style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 " appearance="outline">
+        
+        <mat-form-field [ngClass]="{'error': showErrors && !valor_contrato}" style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 " appearance="outline">
             <mat-label>Valor Contrato</mat-label>
-            <input type="number" matInput [(ngModel)]="valor_contrato" required/>
+            <input type="number" matInput [(ngModel)]="valor_contrato"/>
         </mat-form-field>
-
-        <mat-form-field style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 " appearance="outline">
+        
+        <mat-form-field [ngClass]="{'error': showErrors && !dias_plazo}" style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 " appearance="outline">
             <mat-label>Dias Plazo</mat-label>
-            <input type="number" matInput [(ngModel)]="dias_plazo" required/>
+            <input type="number" matInput [(ngModel)]="dias_plazo"/>
         </mat-form-field>
-
+        
         <br><br>
-
-        <mat-form-field style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 " appearance="outline">
+        
+        <mat-form-field [ngClass]="{'error': showErrors && !porcentaje_genericos}" style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 " appearance="outline">
             <mat-label>Porc. Genericos</mat-label>
-            <input type="number" matInput [(ngModel)]="porcentaje_genericos" required/>
+            <input type="number" matInput [(ngModel)]="porcentaje_genericos"/>
         </mat-form-field>
-
-        <mat-form-field style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 " appearance="outline">
+        
+        <mat-form-field [ngClass]="{'error': showErrors && !porcentaje_marcas}" style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 " appearance="outline">
             <mat-label>Porc. Marca</mat-label>
-            <input type="number" matInput [(ngModel)]="porcentaje_marcas" required/>
+            <input type="number" matInput [(ngModel)]="porcentaje_marcas"/>
         </mat-form-field>
-
-        <mat-form-field style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 " appearance="outline">
+        
+        <mat-form-field [ngClass]="{'error': showErrors && !porcentajes_insumos}" style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 " appearance="outline">
             <mat-label>Porc. Insumos</mat-label>
-            <input type="number" matInput [(ngModel)]="porcentajes_insumos" required/>
+            <input type="number" matInput [(ngModel)]="porcentajes_insumos"/>
         </mat-form-field>
-
-        <mat-form-field style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 " appearance="outline">
+        
+        <mat-form-field [ngClass]="{'error': showErrors && !condiciones_cliente}" style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 " appearance="outline">
             <mat-label>Condiciones cliente</mat-label>
-            <input type="text" matInput [(ngModel)]="condiciones_cliente" required/>
+            <input type="text" matInput [(ngModel)]="condiciones_cliente"/>
         </mat-form-field>
-
-        <mat-form-field style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 " appearance="outline">
+        
+        <mat-form-field [ngClass]="{'error': showErrors && !observaciones}" style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 " appearance="outline">
             <mat-label>Observaciones</mat-label>
-            <input type="text" matInput [(ngModel)]="observaciones" required/>
+            <input type="text" matInput [(ngModel)]="observaciones"/>
         </mat-form-field>
+        
     </div>
 
     <br><br>

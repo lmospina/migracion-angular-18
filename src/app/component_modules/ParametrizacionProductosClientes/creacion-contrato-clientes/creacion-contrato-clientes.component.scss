@@ -5,3 +5,15 @@
 .agregarBoton{
     background-color: #399039;
   }
+
+  .error input {
+    border-bottom: 2px solid red; /* Solo afecta el borde inferior */
+    transition: border-bottom-color 0.3s ease; /* Transición suave */
+}
+
+.error .mat-input-element {
+    border-bottom-color: red;
+    transition: border-bottom-color 0.3s ease;
+}
+
+  

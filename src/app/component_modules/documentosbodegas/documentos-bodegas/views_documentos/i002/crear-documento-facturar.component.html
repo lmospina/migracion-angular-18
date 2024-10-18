@@ -13,13 +13,17 @@
         <div class="columnLeft">
             <div>
                 <span style="width: 100%;">Fecha Facturacion: </span>
-                <app-dft-date-picker _width="100%"  _typeFecha="A" [fechaSeleccionada]="fechaFactura"
+                <!-- <app-dft-date-picker _width="100%"  _typeFecha="A" [fechaSeleccionada]="fechaFactura"
+                (valueChange)="asignar('fechaFactura', $event)" [appearance]="'fill'"></app-dft-date-picker> -->
+                <app-dft-date-picker _width="100%" _typeFecha="A"
                 (valueChange)="asignar('fechaFactura', $event)" [appearance]="'fill'"></app-dft-date-picker>
             </div>
 
             <div>
                 <span style="width: 100%;">Fecha Radicación: </span>
-                <app-dft-date-picker _width="100%"  _typeFecha="A" [fechaSeleccionada]="fechaRadicacion"
+                <!-- <app-dft-date-picker _width="100%"  _typeFecha="A" [fechaSeleccionada]="fechaRadicacion"
+                (valueChange)="asignar('fechaRadicacion', $event)" [appearance]="'fill'"></app-dft-date-picker> -->
+                <app-dft-date-picker _width="100%" _typeFecha="A"
                 (valueChange)="asignar('fechaRadicacion', $event)" [appearance]="'fill'"></app-dft-date-picker>
             </div>
 
@@ -43,7 +47,7 @@
 
             <div>
                 <span style="width: 100%;">Fecha Vencimiento: </span>
-                <app-dft-date-picker _width="100%"  _typeFecha="A" [fechaSeleccionada]="fechaVencimiento"
+                <app-dft-date-picker _width="100%"  _typeFecha="A" 
                 (valueChange)="asignar('fechaVencimiento', $event)" [appearance]="'fill'"></app-dft-date-picker>
             </div>
 

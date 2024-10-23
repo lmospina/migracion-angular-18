@@ -45,16 +45,16 @@ export class DatosPendientesComponent implements OnInit {
     ) { }
 
     ngOnInit(): void {
-        this.subscribeOpenedMenu()
+        this.subscribeOpenedMenu();
         this.inicializarTabla();
         this.tabla.resizeTable(600);
 
         this.comunicacionesService.centrosUtilidad.subscribe(centrosUtilidad => {
-            this.centrosUtilidad = centrosUtilidad;
-        });
+            this.centrosUtilidad = centrosUtilidad.filter(cu => cu.sw_topes == 1);
+        })
 
         this.comunicacionesService.bodegas.subscribe(bodegas => {
-            this.bodegas = bodegas;
+            this.bodegas = bodegas.filter(bod => bod.departamento == '017');
         })
     }
 

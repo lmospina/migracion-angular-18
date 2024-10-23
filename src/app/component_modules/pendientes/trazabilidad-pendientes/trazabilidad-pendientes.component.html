@@ -72,7 +72,7 @@
 
 <div [ngStyle]="{'padding-bottom': '50px'}">
     <ngx-datatable [ngStyle]="{'width': tabla.administrarColumnas.width_tabla}" #my_table_1
-        class="material striped custom-ngx-datatable" [rows]="filtradosPendientes" [headerHeight]="50"
+        class="material striped custom-ngx-datatable tabla-pendientes" [rows]="filtradosPendientes" [headerHeight]="60"
         [columnMode]="tabla.ColumnMode.force" [rowHeight]="52" [footerHeight]="50" [limit]="12" [scrollbarH]="false">
         <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width"
             [prop]="col.prop" [name]="col.name" [width]="col.width">
@@ -101,6 +101,14 @@
                                 *ngIf="row.tiene_novedad_entrega && row.sw_estado === 'ENTREGADO'">error</mat-icon>
                             {{ row[col.prop] }}
                         </span>
+                    </ng-container>
+
+                    <ng-container *ngSwitchCase="'dias_entrega'">
+                        <div class="div_center">
+                            <span style="white-space: pre-wrap;">
+                                {{ row[col['prop']] }} / {{ row.franja_horaria_entrega }}
+                            </span>
+                        </div>
                     </ng-container>
 
                     <ng-container *ngSwitchCase="'fecha_pendiente'">

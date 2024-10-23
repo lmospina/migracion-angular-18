@@ -6,41 +6,8 @@ body {
     margin: 20px;
 }
 
-.box {
-    /*float: left;*/
-    height: 100%;
-    width: 40%;
-    display: inline-block;
-    /*height: 50px;*/
-    /*margin: 1em;*/
-}
-
-.pad-top-botm {
-    padding-bottom: 0px;
-    padding-top: 10px;
-}
-
 h4 {
     text-transform: uppercase;
-}
-
-.contact-info span {
-    /*font-size:10px;*/
-    padding: 0px 50px 0px 50px;
-}
-
-.contact-info hr {
-    margin-top: 0px;
-    margin-bottom: 0px;
-}
-
-.footer-info {
-    font-size: 12px;
-}
-
-.ttl-amts {
-    text-align: right;
-    padding-right: 50px;
 }
 
 table,
@@ -72,14 +39,6 @@ td {
     align-items: center;
 }
 
-// .custom-ngx-datatable .datatable-body-cell span{
-//     font-size: 12px; /* Ajusta el tamaño de la fuente según tus necesidades */
-//     white-space: normal !important; /* Permite el salto de línea */
-//     word-wrap: break-word; /* Permite la ruptura de palabras largas */
-//     overflow: visible; /* Evita el recorte del contenido */
-//     padding: 4px; /* Opcional: Ajusta el padding para mejorar la legibilidad */
-// }
-
 .custom-ngx-datatable span{
     // text-overflow: ellipsis;
     white-space: normal !important;
@@ -91,9 +50,22 @@ td {
     line-height: 1.2;
 }
 
+:host ::ng-deep .tabla-pendientes .datatable-header .datatable-header-cell {
+    white-space: normal !important;
+    overflow: visible !important;
+    word-wrap: break-word !important;
+    display: block !important;
+    font-size: 13px !important;
+    padding: 0.8rem 0.2rem !important;
+    line-height: 1.2;
+    display: flex !important;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
 .error {
     font-size: 21px;
     padding-right: 23px;
 }
 
-////

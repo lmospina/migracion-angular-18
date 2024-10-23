@@ -15,8 +15,6 @@ class Query {
     }
 
     async listarPendientes(obj: any, transaccion = null) {
-        var totales =  await this.obtenerTopMedicamentos(obj)
-        console.log(totales)
         console.log("OBJ DE LISTAR PENDIENTES °°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°", obj)
         const sql = `
         select
@@ -37,6 +35,16 @@ class Query {
                         and l.centro_utilidad = centro_utilidad
                         and l.bodega = bodega
                 ) as bodegas,
+                (
+                    select
+                        departamento
+                    from
+                        bodegas
+                    where
+                        l.empresa_id = empresa_id
+                        and l.centro_utilidad = centro_utilidad
+                        and l.bodega = bodega
+                ) as departamento,
                 HF.NUMERO_FORMULA as formula_id,
                 cast(HF.NUMERO_FORMULA as text) as formula_papel,
                 HF.PACIENTE_ID as afiliado_id,
@@ -126,6 +134,9 @@ class Query {
                 TRUE AS from_hc_pendiente,
                 pcte.residencia_direccion as direccion_paciente,
                 ibmdf.estado as estado_separacion,
+                fp.fecha_registro as fecha_registro2,
+                df.dias_entrega,
+                df.franja_horaria_entrega,
                 CASE
 			        WHEN EXISTS (
 			            SELECT 1
@@ -192,6 +203,7 @@ class Query {
                         vop.venta_orden_pedido_estado_id
                     FROM
                         ventas_ordenes_pedidos_estado vop
+
                     INNER JOIN (
                         SELECT
                             pedido_cliente_id,
@@ -228,6 +240,8 @@ class Query {
                 LEFT JOIN pacientes pcte ON HF.PACIENTE_ID = pcte.paciente_id
                 LEFT JOIN inv_bodegas_movimiento_tmp_despachos_farmacias AS ibmdf ON spbp.solicitud_prod_a_bod_ppal_id = ibmdf.solicitud_prod_a_bod_ppal_id
                 LEFT JOIN novedades_entrega AS ne ON HP.codigo_medicamento = ne.codigo_medicamento AND HF.NUMERO_FORMULA = ne.formula_id
+                left join firma_paciente fp on HF.evolucion_id = fp.evolucion_id and HF.tipo_id_paciente = fp.tipo_id_paciente and HF.paciente_id = fp.paciente_id
+                left join domicilios_formula df on tdp.detalles_domicilio = df.id
             WHERE
                 CAST(HP.fecha_registro AS DATE) BETWEEN
                     COALESCE(NULLIF('${obj.fechaInicial}', '')::DATE, DATE '1900-01-01')
@@ -258,6 +272,16 @@ class Query {
                         and a.centro_utilidad = centro_utilidad
                         and a.bodega = bodega
                 ) as bodegas,
+                (
+                    select
+                        departamento
+                    from
+                        bodegas
+                    where
+                        a.empresa_id = empresa_id
+                        and a.centro_utilidad = centro_utilidad
+                        and a.bodega = bodega
+                ) as departamento,
                 c.NUMERO_FORMULA as formula_id,
                 cast(c.NUMERO_FORMULA as text) as formula_papel,
                 a.PACIENTE_ID as afiliado_id,
@@ -327,6 +351,9 @@ class Query {
                 TRUE AS from_hc_pendiente,
                 pcte.residencia_direccion as direccion_paciente,
                 ibmdf.estado as estado_separacion,
+                fp.fecha_registro as fecha_registro2,
+                df.dias_entrega,
+                df.franja_horaria_entrega,
                 CASE
 			        WHEN EXISTS (
 			            SELECT 1
@@ -414,6 +441,8 @@ class Query {
                 LEFT JOIN pacientes pcte ON a.PACIENTE_ID = pcte.paciente_id
                 LEFT JOIN inv_bodegas_movimiento_tmp_despachos_farmacias AS ibmdf ON spbp.solicitud_prod_a_bod_ppal_id = ibmdf.solicitud_prod_a_bod_ppal_id
                 LEFT JOIN novedades_entrega AS ne ON b.codigo_medicamento = ne.codigo_medicamento AND c.NUMERO_FORMULA = ne.formula_id
+                left join firma_paciente fp on a.evolucion_id = fp.evolucion_id and a.tipo_id_paciente = fp.tipo_id_paciente and a.paciente_id = fp.paciente_id
+                left join domicilios_formula df on tdp.detalles_domicilio = df.id
             where
                 CAST(b.fecha_registro AS DATE) BETWEEN
                     COALESCE(NULLIF('${obj.fechaInicial}', '')::DATE, DATE '1900-01-01')
@@ -453,6 +482,16 @@ class Query {
                         and a.centro_utilidad = centro_utilidad
                         and a.bodega = bodega
                 ) as bodegas,
+                (
+                    select
+                        departamento
+                    from
+                        bodegas
+                    where
+                        a.empresa_id = empresa_id
+                        and a.centro_utilidad = centro_utilidad
+                        and a.bodega = bodega
+                ) as departamento,
                 a.formula_id,
                 CAST (a.formula_papel AS text) as formula_papel,
                 ead.afiliado_id,
@@ -514,6 +553,9 @@ class Query {
                 FALSE AS from_hc_pendiente,
                 pcte.residencia_direccion as direccion_paciente,
                 ibmdf.estado as estado_separacion,
+                fp.fecha_registro as fecha_registro2,
+                df.dias_entrega,
+                df.franja_horaria_entrega,
                 CASE
 			        WHEN EXISTS (
 			            SELECT 1
@@ -581,6 +623,8 @@ class Query {
                 LEFT JOIN pacientes pcte ON ead.afiliado_id = pcte.paciente_id
                 LEFT JOIN inv_bodegas_movimiento_tmp_despachos_farmacias AS ibmdf ON spbp.solicitud_prod_a_bod_ppal_id = ibmdf.solicitud_prod_a_bod_ppal_id
                 LEFT JOIN novedades_entrega AS ne ON c.codigo_medicamento = ne.codigo_medicamento AND a.formula_id = ne.formula_id
+                left join esm_firma_paciente fp on a.formula_id  = fp.formula_id and a.paciente_id = fp.paciente_id
+                left join domicilios_formula df on tdp.detalles_domicilio = df.id 
             where
                 d.sw_ocultar = '0'
                 AND CAST(c.fecha_registro AS DATE) BETWEEN
@@ -639,7 +683,8 @@ class Query {
         const sql = `
         select
         count(distinct a.afiliado_id) as total_pacientes,
-        COUNT(*) as total_pendientes,
+        SUM(CASE WHEN sw_estado = '0' THEN 1 ELSE 0 END) AS total_pendientes,
+    	SUM(CASE WHEN sw_estado = '1' THEN 1 ELSE 0 END) AS total_entregados,
         COALESCE(SUM(a.cantidad), 0) AS total_unidades
         from (
             select
@@ -660,7 +705,8 @@ class Query {
                             ) as bodegas,
                             HF.NUMERO_FORMULA as formula_id,
                             HF.PACIENTE_ID as afiliado_id,
-                            HP.cantidad as cantidad
+                            HP.cantidad as cantidad,
+                            HP.sw_estado
                         FROM
                             HC_PENDIENTES_POR_DISPENSAR AS HP
                             INNER JOIN HC_FORMULACION_ANTECEDENTES AS HF ON (
@@ -691,7 +737,6 @@ class Query {
                             AND CAST(e.fecha_registro AS DATE) BETWEEN
                                 COALESCE(NULLIF('${obj.fechaInicial}', '')::DATE, DATE '1900-01-01')
                                 AND COALESCE(NULLIF('${obj.fechaFinal}', '')::DATE, DATE '2999-12-31')
-                            AND HP.sw_estado = '0'
                         union
                         select
                             distinct b.codigo_medicamento,
@@ -707,7 +752,8 @@ class Query {
                             ) as bodegas,
                             c.NUMERO_FORMULA as formula_id,
                             a.PACIENTE_ID as afiliado_id,
-                            b.cantidad
+                            b.cantidad,
+                            b.sw_estado
                         from
                             dispensacion_estados as a
                             inner join HC_PENDIENTES_POR_DISPENSAR as b on (
@@ -726,7 +772,6 @@ class Query {
                             END
                             AND (CASE WHEN '${obj.centroUtilidad}' = '' THEN true ELSE a.centro_utilidad = '${obj.centroUtilidad}' END)
                             AND (CASE WHEN '${obj.bodega}' = '' THEN true ELSE a.bodega = '${obj.bodega}' END)
-                            and b.sw_estado = '0'
                         union
                         select
                             c.codigo_medicamento,
@@ -742,7 +787,8 @@ class Query {
                             ) as bodegas,
                             a.formula_id,
                             ead.afiliado_id,
-                            c.cantidad
+                            c.cantidad,
+                            c.sw_estado
                         from
                             esm_formula_externa a
                             INNER JOIN esm_pendientes_por_dispensar c ON a.formula_id = c.formula_id
@@ -780,7 +826,6 @@ class Query {
                                 ORDER BY
                                     esm.codigo_medicamento
                             )
-                            and c.sw_estado = '0'
                     ) as a
                     order by
                     a.bodegas,

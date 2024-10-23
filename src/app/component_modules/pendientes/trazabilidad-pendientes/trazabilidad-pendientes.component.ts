@@ -52,7 +52,8 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
 
     @ViewChild('my_table_1', { static: false, read: ElementRef }) my_table_1: ElementRef;
 
-    constructor(private TrazabilidadPendientesService: TrazabilidadPendientesService,
+    constructor(
+        private TrazabilidadPendientesService: TrazabilidadPendientesService,
         private DispensarHCService: DispensarFormulangService,
         public dialog: MatDialog,
         private _snackBar: SnackBarService,
@@ -189,8 +190,8 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
 
             var pendientes = await this.TrazabilidadPendientesService.listarPendientes(obj)
 
-            this.listadoPendientes = pendientes.payload
-            this.filtradosPendientes = this.listadoPendientes;
+            this.listadoPendientes = pendientes.payload.filter(pendiente => pendiente.departamento === '017');
+            this.filtradosPendientes = this.listadoPendientes
             this.comunicacionesService.hideLoader();
             this.inicializarTabla()
             this.ngAfterViewInit()
@@ -390,18 +391,19 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
             { name: 'FARMACIA', prop: 'bodegas', porcent: 1, index: 0 },
             { name: 'PACIENTE', prop: 'paciente', porcent: 4, index: 1 },
             { name: 'FORMULA', prop: 'formula_papel', porcent: 1, index: 2 },
-            { name: 'DIRECCION', prop: 'direccion_paciente', porcent: 3, index: 3 },
+            { name: 'DIRECCION', prop: 'direccion_paciente', porcent: 2, index: 3 },
             { name: 'PRODUCTO', prop: 'producto', porcent: 7, index: 4 },
-            { name: 'CANT.', prop: 'cantidad', porcent: 0.1, index: 5 },
-            { name: 'F. PEND.', prop: 'fecha_pendiente', porcent: 1.2, index: 5 },
-            { name: 'F. ENTR.', prop: 'fecha_entrega', porcent: 1.2, index: 5 },
-            { name: 'PED. DUANA', prop: 'pedido_duana', porcent: 2.5, index: 7 },
-            { name: 'PED. COSMITET', prop: 'pedido_farmacia', porcent: 2.5, index: 8 },
-            { name: 'ORDEN COMPRA', prop: 'orden_compra', porcent: 2.5, index: 9 },
-            { name: 'TRASLADO', prop: 'traslado_id', porcent: 2.5, index: 10 },
-            { name: 'OBSERVACION', prop: 'en_farmacia', porcent: 2.5, index: 11 },
-            { name: 'AGOTADO', prop: 'pdf_agotado', porcent: 0.4, index: 12 },
-            { name: '', prop: 'opciones', porcent: 0.1, index: 13 },
+            { name: 'CANT.', prop: 'cantidad', porcent: 0.05, index: 5 },
+            { name: 'FRANJA HORARIA ENTR.', prop: 'dias_entrega', porcent: 3.5, index: 6 },
+            { name: 'F. PEND.', prop: 'fecha_pendiente', porcent: 1.2, index: 7 },
+            { name: 'F. ENTR.', prop: 'fecha_registro2', porcent: 1.2, index: 8 },
+            { name: 'PED. DUANA', prop: 'pedido_duana', porcent: 2, index: 9 },
+            { name: 'PED. COSMITET', prop: 'pedido_farmacia', porcent: 2, index: 10 },
+            { name: 'ORDEN COMPRA', prop: 'orden_compra', porcent: 2.5, index: 11 },
+            { name: 'TRASLADO', prop: 'traslado_id', porcent: 2.5, index: 12 },
+            { name: 'OBSERVACION', prop: 'en_farmacia', porcent: 2.5, index: 13 },
+            { name: 'AGOTADO', prop: 'pdf_agotado', porcent: 0.4, index: 14 },
+            { name: '', prop: 'opciones', porcent: 0.03, index: 15 },
         ];
 
         this.columnas.cols = columns;

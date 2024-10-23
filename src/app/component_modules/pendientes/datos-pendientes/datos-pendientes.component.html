@@ -38,35 +38,19 @@
     </button>
 </div>
 
-<!-- <div flex-xs flex-gt-xs="50" layout="column">
-    <mat-card>
-        <mat-card-title>
-            <span>Card with image</span>
-        </mat-card-title>
-        <span>Small</span>
-    </mat-card>
-    <mat-card>
-        <mat-card-title>
-            <span>Card with image</span>
-        </mat-card-title>
-        <span>Small</span>
-    </mat-card>
-    <mat-card>
-        <mat-card-title>
-            <span>Card with image</span>
-        </mat-card-title>
-        <span>Small</span>
-    </mat-card>
-</div> -->
-
 <div class="container">
-    <!-- Columna izquierda con tres cards -->
     <div class="left-column">
         <mat-card *ngIf="totalPendientes !== null">
             <mat-card-title>
                 <span>{{ totalPendientes }}</span>
             </mat-card-title>
             <span>TOTAL DE PENDIENTES</span>
+        </mat-card>
+        <mat-card *ngIf="totalPacientesPend !== null">
+            <mat-card-title>
+                <span>{{ totalPacientesPend }}</span>
+            </mat-card-title>
+            <span>TOTAL DE ENTREGAS</span>
         </mat-card>
         <mat-card *ngIf="totalMedicamentosPend !== null">
             <mat-card-title>

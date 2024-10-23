@@ -9,7 +9,7 @@
     width: 30%;
     display: flex;
     flex-direction: column;
-    gap: 20px; /* Espacio entre cada tarjeta */
+    gap: 13px; /* Espacio entre cada tarjeta */
 }
 
 .left-column mat-card{
@@ -23,7 +23,7 @@
 }
 
 .left-column mat-card-title {
-    font-size: 31px;
+    font-size: 28px;
     font-weight: bold;
 
 }

@@ -23,13 +23,11 @@ export class NovedadesEntrega implements OnInit {
 
     constructor(
         @Inject(MAT_DIALOG_DATA) public data: any,
-        private TrazabilidadPendientesService: TrazabilidadPendientesService,
-        private dialogRef: MatDialogRef<NovedadesEntrega>,
         public dialog: MatDialog,
-        private _snackBar: SnackBarService,
         public tabla: Tabla,
         public texto: Texto,
-        public fecha: Fecha
+        public fecha: Fecha,
+        private TrazabilidadPendientesService: TrazabilidadPendientesService,
     ) { }
 
 
@@ -58,7 +56,6 @@ export class NovedadesEntrega implements OnInit {
         }
         console.log(obj)
         var novedadesEntrega = await this.TrazabilidadPendientesService.get('obtenerNovedadesEntrega', obj)
-        console.log(novedadesEntrega)
         this.listadoNovedades = novedadesEntrega.payload
         this.inicializarTabla()
         this.tabla.resizeTable(600);

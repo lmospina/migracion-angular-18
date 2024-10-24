@@ -26,7 +26,7 @@ export class CreacionContratoClientesComponent implements OnInit {
     public form: Form,
     private comunicacionesService:ComunicacionesService,
     public tabla: Tabla) { console.log('this.data Inyección', this.data);
-     }
+    }
 
 
     //Variables
@@ -167,11 +167,15 @@ export class CreacionContratoClientesComponent implements OnInit {
   async crearContrato() {
     this.showErrors = true;  // Activa la visualización de los bordes rojos
   
+    // console.log('!this.valueTipoBusqueda en - - - - -', this.valueTipoBusqueda);
+    // console.log('!this.vendedores en crearContrato - - - - -', this.vendedores);
+    
+
     // Verificar si los campos requeridos están vacíos
     if (!this.descripcion_contrato || !this.fecha_inicio || !this.fecha_final || !this.valor_contrato || 
         !this.dias_plazo || !this.porcentaje_genericos || !this.porcentaje_marcas || !this.porcentajes_insumos || 
         !this.condiciones_cliente || !this.nombre || !this.direccion || !this.telefono || !this.email || 
-        !this.valueTipoContrato || !this.valueTipoBusqueda) {
+        !this.valueTipoContrato || !this.valueTipoBusqueda || !this.vendedores) {
   
       this._snackBarA.open('Por favor complete todos los campos requeridos.', 'Cerrar', {
         duration: 4500,
@@ -179,6 +183,15 @@ export class CreacionContratoClientesComponent implements OnInit {
       });
       return; // Detiene la ejecución si faltan campos obligatorios
     }
+ 
+  // Verificar si la fecha_final es menor que fecha_inicio
+  if (new Date(this.fecha_final) < new Date(this.fecha_inicio)) {
+    this._snackBarA.open('La fecha final no puede ser menor que la fecha de inicio.', 'Cerrar', {
+      duration: 4500,
+      verticalPosition: 'top'
+    });
+    return; // Detiene la ejecución si las fechas no son válidas
+  }
   
     // Si todos los campos están llenos, resetea showErrors
     this.showErrors = false;

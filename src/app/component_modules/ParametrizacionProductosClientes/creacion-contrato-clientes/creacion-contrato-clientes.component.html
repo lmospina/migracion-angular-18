@@ -158,29 +158,29 @@
         
         <mat-form-field [ngClass]="{'error': showErrors && !valor_contrato}" style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 " appearance="outline">
             <mat-label>Valor Contrato</mat-label>
-            <input type="number" matInput [(ngModel)]="valor_contrato"/>
+            <input type="number" min="0" inputmode="decimal" matInput [(ngModel)]="valor_contrato"/>
         </mat-form-field>
         
         <mat-form-field [ngClass]="{'error': showErrors && !dias_plazo}" style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 " appearance="outline">
             <mat-label>Dias Plazo</mat-label>
-            <input type="number" matInput [(ngModel)]="dias_plazo"/>
+            <input type="number" min="0" inputmode="decimal" matInput [(ngModel)]="dias_plazo"/>
         </mat-form-field>
         
         <br><br>
         
         <mat-form-field [ngClass]="{'error': showErrors && !porcentaje_genericos}" style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 " appearance="outline">
             <mat-label>Porc. Genericos</mat-label>
-            <input type="number" matInput [(ngModel)]="porcentaje_genericos"/>
+            <input type="number" min="0" inputmode="decimal" matInput [(ngModel)]="porcentaje_genericos"/>
         </mat-form-field>
         
         <mat-form-field [ngClass]="{'error': showErrors && !porcentaje_marcas}" style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 " appearance="outline">
             <mat-label>Porc. Marca</mat-label>
-            <input type="number" matInput [(ngModel)]="porcentaje_marcas"/>
+            <input type="number" min="0" inputmode="decimal" matInput [(ngModel)]="porcentaje_marcas"/>
         </mat-form-field>
         
         <mat-form-field [ngClass]="{'error': showErrors && !porcentajes_insumos}" style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 " appearance="outline">
             <mat-label>Porc. Insumos</mat-label>
-            <input type="number" matInput [(ngModel)]="porcentajes_insumos"/>
+            <input type="number" min="0" inputmode="decimal" matInput [(ngModel)]="porcentajes_insumos"/>
         </mat-form-field>
         
         <mat-form-field [ngClass]="{'error': showErrors && !condiciones_cliente}" style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 " appearance="outline">

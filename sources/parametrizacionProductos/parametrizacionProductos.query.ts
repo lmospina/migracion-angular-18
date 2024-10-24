@@ -25,33 +25,26 @@ class Query {
         // -"obj >>>>>>>>>>>>>> ", obj);
 
         let parametros = {1: empresaId,2: bodegaId};
-        const pagina = obj.page || 1 // Puedes ajustar la variable según tu implementación
-        const elementosPorPagina =obj.pageSize  // Puedes ajustar la variable según tu implementación
-        const offset = (pagina - 1) * elementosPorPagina
+        let pagina = obj.page || 1 // Puedes ajustar la variable según tu implementación
+        let elementosPorPagina =obj.pageSize  // Puedes ajustar la variable según tu implementación
+        let offset = (pagina - 1) * elementosPorPagina
 
         let terceroId = "";
         let tipoTercero = "";
 
 
-        // if(obj.tercero !== ''){
-        //     terceroId = `and "a"."tercero_id"::TEXT ILIKE '%${obj.tercero}%'`;
-        // }
-        
         if(obj.EstadoTerceroId !== ''){
             terceroId = `and "a"."tercero_id"::TEXT ILIKE '%${obj.EstadoTerceroId}%'`;
         }
 
-        //  if(obj.tipo_id_tercero == 'CC' || obj.tipo_id_tercero == 'NIT'){
-        //     tipoTercero = `and "a"."tipo_id_tercero"::TEXT ILIKE '%${obj.tipo_id_tercero}%'`
-        // }
 
-         if(obj.tipoTerceroIdEstado == 'CC' || obj.tipoTerceroIdEstado == 'NIT'){
+        if(obj.tipoTerceroIdEstado == 'CC' || obj.tipoTerceroIdEstado == 'NIT'){
             tipoTercero = `and "a"."tipo_id_tercero"::TEXT ILIKE '%${obj.tipoTerceroIdEstado}%'`;
         }
 
 
-
         let filtroContratos: any = 'true';
+
 
         if (obj.tipoBusqueda == '0') {
             filtroContratos = `a.contrato_cliente_id::TEXT ILIKE '%${obj.terminoBusqueda}%'`;
@@ -159,7 +152,7 @@ class Query {
             `; // paginacion: offset ${offset} limit ${elementosPorPagina}
             // NOTA: Si en algun punto el tercero supera la cantidad limite del query (50), entonces NO se mostrara todos los contratos, se debera ampliar el limite 
         let query = knex.raw(sql, parametros);
-        // console.log("Query de listar_contratos*******************************", this.Glb.sql(query));
+        console.log("Query de listar_contratos*******************************", this.Glb.sql(query));
 
         let result = await this.Glb.builderSelectResponse(query)
         return this.Glb.checkQueryAll(result, 'Error al listar', null, null);

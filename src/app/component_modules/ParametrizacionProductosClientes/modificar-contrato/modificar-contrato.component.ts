@@ -514,7 +514,8 @@ export class ModificarContratosComponent implements OnInit, AfterViewInit {
         filtroBusqueda1: producto.codigo_producto,
         descripcion: detalle.descripcion,
         requiere_autorizacion: detalle.requiere_autorizacion,
-        costo_ultima_compra: detalle.costo_ultima_compra
+        costo_ultima_compra: detalle.costo_ultima_compra,
+        precio_regulado: detalle.precio_regulado
       };
     }).filter(producto => producto !== null);
   
@@ -578,6 +579,7 @@ export class ModificarContratosComponent implements OnInit, AfterViewInit {
         descripcion: producto.descripcion,
         requiere_autorizacion: producto.requiere_autorizacion,
         costo_ultima_compra: producto.costo_ultima_compra,
+        precio_regulado: producto.precio_regulado,
         agregar: true, // Marcar si el producto está listo para ser enviado
       }))
     ];
@@ -791,7 +793,7 @@ limpiarValor(valor: any): number {
 
     if (!this.previousPrecioPactado[rowId]) {
         this.previousPrecioPactado[rowId] = parseFloat(row.precio_pactado); // Almacenas el valor original solo la primera vez
-        console.log('se ejecuta enable dentro del if - - - - - - - - - ', this.previousPrecioPactado[rowId]);
+        //console.log('se ejecuta enable dentro del if - - - - - - - - - ', this.previousPrecioPactado[rowId]);
     }
 }
 

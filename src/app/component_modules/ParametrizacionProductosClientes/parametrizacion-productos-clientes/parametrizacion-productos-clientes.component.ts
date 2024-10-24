@@ -75,7 +75,7 @@ export class ParametrizacionProductosClientesComponent implements OnInit, AfterV
     public tabla: Tabla) { }
 
   async ngOnInit(): Promise<void> {
-    console.log('Tabla.administrarColumnas.width_tabla ---------------------------------->', this.tabla.administrarColumnas.width_tabla);
+    //console.log('Tabla.administrarColumnas.width_tabla ---------------------------------->', this.tabla.administrarColumnas.width_tabla);
     this.tabla.resizeTable(600);
     this.inicializarTabla();
     this.buscarContrato({ which: 13 });
@@ -108,7 +108,7 @@ export class ParametrizacionProductosClientesComponent implements OnInit, AfterV
 
       if (result) {
         this.creacionContratosDatos = result;
-        // console.log('this.creacionContratosDatos <----------->', this.creacionContratosDatos);
+        //console.log('this.creacionContratosDatos <----------->', this.creacionContratosDatos);
       }
 
       this.tercero_id = this.creacionContratosDatos.tercero_id;
@@ -131,10 +131,13 @@ export class ParametrizacionProductosClientesComponent implements OnInit, AfterV
   }
 
   async buscarProductos() {
-
     if (this.tipo_id_tercero !== null && this.tercero_id !== null) {
       this.terceroIdEstado = this.tercero_id;
       this.terceroTipoIdEstado = this.tipo_id_tercero;
+      if(this.creacionContratosDatos !== undefined && this.creacionContratosDatos !== true && this.creacionContratosDatos !== false){
+        this.filtroBusqueda = null;
+        this.page = { limit: this.tabla.limit - 13, count: this.tabla.limit * 2, offset: 0, pageSize: this.tabla.limit, number: 1 };
+      }
     }
 
     let obj = {
@@ -147,14 +150,14 @@ export class ParametrizacionProductosClientesComponent implements OnInit, AfterV
       tipoTerceroIdEstado: this.terceroTipoIdEstado,
     };
 
-    // console.log('obj en buscarProductos con tercero >>>', obj);
+
+    //console.log('obj en buscarProductos con tercero >>>', obj);
 
     await this.listarContratos(obj);
     this.tipo_id_tercero = null;
     this.tercero_id = null;
 
   }
-
 
   async cambiarPagina(event: any): Promise<void> {
     if (this.paginaActual > event.offset + 1) {
@@ -170,16 +173,15 @@ export class ParametrizacionProductosClientesComponent implements OnInit, AfterV
 
     this.estadoToggle = !this.estadoToggle;
 
-
     if (this.estadoToggle) {
-      console.log('El toggle está activado');
+      //console.log('El toggle está activado');
       this.buscarGenericos = '1';
     } else {
-      console.log('El toggle está desactivado');
+      //console.log('El toggle está desactivado');
       this.buscarGenericos = '0';
     }
 
-    console.log('Estado actual:', this.buscarGenericos);
+    //console.log('Estado actual:', this.buscarGenericos);
     await this.buscarProductos();
   }
 
@@ -197,18 +199,6 @@ export class ParametrizacionProductosClientesComponent implements OnInit, AfterV
     // this.tercero_id = null;
     // this.tipo_id_tercero = null;
   }
-
-  // async listarContratos_tipo_B(obj) {
-
-  //   this.listarContratos();
-  // }
-
-  // async listarContratos_estado(obj) {
-  //   {
-  //     this.listarContratos();
-
-  //   }
-
 
   isActive(row: any): boolean {
     return row.estado === '1'; // Devuelve true si el estado es '1', de lo contrario false
@@ -345,7 +335,7 @@ export class ParametrizacionProductosClientesComponent implements OnInit, AfterV
     });
 
     dialogRef.afterClosed().subscribe(async result => {
-      console.log('The dialog was closed');
+      //console.log('The dialog was closed');
       await this.buscarProductos();
     });
   }

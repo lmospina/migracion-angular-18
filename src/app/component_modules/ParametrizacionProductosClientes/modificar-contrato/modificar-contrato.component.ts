@@ -266,7 +266,7 @@ export class ModificarContratosComponent implements OnInit, AfterViewInit {
       return producto;
     });
     // console.log('Productos cargados:', this.listarProductosContrato);
-}
+  }
 
 
   async buscarProducto(event) {
@@ -313,27 +313,27 @@ export class ModificarContratosComponent implements OnInit, AfterViewInit {
   }
 
   async actualizarPrecioPactado(row: any) {
-    
+
     const rowId = row.contrato_cliente_id;
 
     if (!this.previousPrecioPactado[rowId]) {
       this.previousPrecioPactado[rowId] = parseFloat(row.precio_pactado); // Almacenas el valor original solo la primera vez
-  }
+    }
 
     const nuevoPrecioPactado = parseFloat(row.precio_pactado);
     const costoUltimaCompra = parseFloat(row.costo_ultima_compra);
 
-        // Validation for precio pactado equal to the previous one
-        if (this.previousPrecioPactado[rowId] === nuevoPrecioPactado) {
-          this._snackBarA.open('El número digitado es igual al anterior.', 'Cerrar', {
-            duration: 4500,
-            verticalPosition: 'top'
-          });
+    // Validation for precio pactado equal to the previous one
+    if (this.previousPrecioPactado[rowId] === nuevoPrecioPactado) {
+      this._snackBarA.open('El número digitado es igual al anterior.', 'Cerrar', {
+        duration: 4500,
+        verticalPosition: 'top'
+      });
 
-          this.previousPrecioPactado[rowId] = null
+      this.previousPrecioPactado[rowId] = null
 
-          return;
-        }
+      return;
+    }
 
     // Validation for justification if precio_pactado is less than costo_ultima_compra
     if (nuevoPrecioPactado < costoUltimaCompra && (!row.justificacion || row.justificacion.length < 20)) {
@@ -416,7 +416,7 @@ export class ModificarContratosComponent implements OnInit, AfterViewInit {
       const justificacion1 = productoSeleccionado.justificacion;
 
       // console.log('productoSeleccionado - - - - - - - - - - - - ', productoSeleccionado);
-      
+
 
       // Validar productos duplicados
       if (productoMapeo[productoSeleccionado.codigo_producto] > 1) {
@@ -475,10 +475,10 @@ export class ModificarContratosComponent implements OnInit, AfterViewInit {
     // console.log("agregarProductoFile productos ------------------->>>>>>>", productos);
 
     let errorEnProceso = false;
-  
+
     // Iterar sobre los productos y extraer los códigos de los productos
     let codigosProductos = productos.map(producto => producto.codigo_producto).join(',');
-  
+
     // Crear el objeto de solicitud incluyendo los códigos concatenados
     let objeto = {
       contratoId: this.data.numero_contrato,
@@ -489,23 +489,23 @@ export class ModificarContratosComponent implements OnInit, AfterViewInit {
       filtroBusqueda3: null,
       contrato_cliente_id: this.data.numero_contrato,
     };
-  
+
     // console.log('Objeto a enviar:', objeto);
-  
+
     let listar = await this.service.get('listarProductosAgregar', objeto);
     if (this._snackBar.valError(listar)) return;
-  
+
     // console.log('listar en agregarProductoFile', listar);
-  
+
     // Mapeo de productos del Excel con los datos adicionales
     let productosConDetalles = productos.map(producto => {
       let detalle = listar.response.find(item => item.codigo === producto.codigo_producto);
-  
+
       if (!detalle) {
         console.error(`No se encontró el detalle para el producto con código: ${producto.codigo_producto}`);
         return null;
       }
-  
+
       return {
         contrato_cliente_id: this.data.numero_contrato,
         codigo_producto: producto.codigo_producto,
@@ -518,7 +518,7 @@ export class ModificarContratosComponent implements OnInit, AfterViewInit {
         precio_regulado: detalle.precio_regulado
       };
     }).filter(producto => producto !== null);
-  
+
     // console.log('agregarProductoFile productos con detalles:', productosConDetalles);
 
     // console.log('agregarProductoFile objj-+++++++++++++++>>>>>>>>>>>>>>>', productosConDetalles);
@@ -740,17 +740,17 @@ export class ModificarContratosComponent implements OnInit, AfterViewInit {
   }
 
   // Método para limpiar y convertir el valor a número
-limpiarValor(valor: any): number {
+  limpiarValor(valor: any): number {
     if (typeof valor === 'string') {
-        // Reemplazar cualquier carácter no deseado y convertir a número
-        return parseFloat(valor.replace(/[^0-9.-]+/g, ''));
+      // Reemplazar cualquier carácter no deseado y convertir a número
+      return parseFloat(valor.replace(/[^0-9.-]+/g, ''));
     } else if (typeof valor === 'number') {
-        return valor; // Si ya es un número, lo devolvemos tal cual
+      return valor; // Si ya es un número, lo devolvemos tal cual
     } else {
-        // En caso de que el valor sea nulo o indefinido, devolvemos 0 o algún valor predeterminado
-        return 0;
+      // En caso de que el valor sea nulo o indefinido, devolvemos 0 o algún valor predeterminado
+      return 0;
     }
-}
+  }
 
 
   // Método para comparar los valores
@@ -758,7 +758,7 @@ limpiarValor(valor: any): number {
     const precioNumerico = this.limpiarValor(precioPactado);
     const costoNumerico = this.limpiarValor(costoUltimaCompra);
     return precioNumerico < costoNumerico;
-}
+  }
 
   formatNumber(value: number): string {
     return new Intl.NumberFormat('es-ES').format(value);
@@ -767,12 +767,12 @@ limpiarValor(valor: any): number {
   formatNumberInput(value: number): string {
     // Si el valor es entero (sin decimales relevantes)
     if (value % 1 === 0) {
-        return value.toString(); // Muestra solo el número entero
+      return value.toString(); // Muestra solo el número entero
     }
-  
+
     return new Intl.NumberFormat('es-ES', {
-        minimumFractionDigits: 4,
-        maximumFractionDigits: 4
+      minimumFractionDigits: 4,
+      maximumFractionDigits: 4
     }).format(value);
   }
 
@@ -792,10 +792,10 @@ limpiarValor(valor: any): number {
     const rowId = row.contrato_cliente_id; // O el identificador único que estés usando
 
     if (!this.previousPrecioPactado[rowId]) {
-        this.previousPrecioPactado[rowId] = parseFloat(row.precio_pactado); // Almacenas el valor original solo la primera vez
-        //console.log('se ejecuta enable dentro del if - - - - - - - - - ', this.previousPrecioPactado[rowId]);
+      this.previousPrecioPactado[rowId] = parseFloat(row.precio_pactado); // Almacenas el valor original solo la primera vez
+      //console.log('se ejecuta enable dentro del if - - - - - - - - - ', this.previousPrecioPactado[rowId]);
     }
-}
+  }
 
 
   onBlurTexto(row: any, index: number): void {

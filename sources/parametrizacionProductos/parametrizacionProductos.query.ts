@@ -68,9 +68,11 @@ class Query {
         `;
         
         let totalRegistros = await knex.raw(totalRegistrosSql, parametros);
-    
-        // Ajustar offset si es necesario
+
+        // Comprueba si el offset calculado inicialmente es mayor o igual al total de registros obtenidos
+        // Esto asegura que el offset no sea mayor que el número de registros disponibles
         if (totalRegistros.rows[0].total <= offset) {
+            // Si el offset es mayor o igual al total de registros, se ajusta a 0 para evitar resultados vacíos
             offset = 0;
         }
 

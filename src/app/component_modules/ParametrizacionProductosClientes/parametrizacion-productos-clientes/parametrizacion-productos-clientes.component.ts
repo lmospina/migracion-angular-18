@@ -136,7 +136,7 @@ export class ParametrizacionProductosClientesComponent implements OnInit, AfterV
       this.terceroTipoIdEstado = this.tipo_id_tercero;
       if(this.creacionContratosDatos !== undefined && this.creacionContratosDatos !== true && this.creacionContratosDatos !== false){
         this.filtroBusqueda = null;
-        this.page = { limit: this.tabla.limit - 13, count: this.tabla.limit * 2, offset: 0, pageSize: this.tabla.limit, number: 1 };
+        //this.page = { limit: this.tabla.limit - 13, count: this.tabla.limit * 2, offset: 0, pageSize: this.tabla.limit, number: 1 };
       }
     }
 

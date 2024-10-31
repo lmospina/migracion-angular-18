@@ -9,6 +9,7 @@ import { ListarSeleccionarLoteDocumentosComponent } from '../listar-seleccionar-
 import Tabla from 'src/app/helpers_g/tabla';
 import { differenceInDays, format } from 'date-fns';
 import { E003Service } from 'src/app/services/bodegas/E003/e003.service';
+import { I003Service } from 'src/app/services/bodegas/I003/i003.service';
 
 @Component({
     selector: 'app-listar-productos-documentos',
@@ -61,6 +62,7 @@ export class ListarProductosDocumentosComponent implements OnInit {
     constructor(
         private ListarClientesDocumentosService: ListarClientesDocumentosService,
         private E003Service: E003Service,
+        private I003Service: I003Service,
         private dialogRef: MatDialogRef<ListarProductosDocumentosComponent>,
         public dialog: MatDialog,
         @Inject(MAT_DIALOG_DATA) public data: any,
@@ -302,29 +304,46 @@ export class ListarProductosDocumentosComponent implements OnInit {
 
     }
 
-    validacionProductoAjuste(producto) {
+    validacionProductoAjuste(producto, tipoDoc) {
         var validacion = {
             continuar: false,
             msg: ''
         }
 
-        if (
-            !('cantidad' in producto && producto.cantidad != null && producto.cantidad != undefined) ||
-            !('justificacion' in producto && producto.justificacion != null && producto.justificacion != undefined && producto.justificacion != "")
-        ) {
-            validacion = {
-                continuar: true,
-                msg: 'Por favor verifique que todos los campos esten diligenciados'
+        if(tipoDoc == 'E'){
+            if (
+                !('cantidad' in producto && producto.cantidad != null && producto.cantidad != undefined) ||
+                !('justificacion' in producto && producto.justificacion != null && producto.justificacion != undefined && producto.justificacion != "")
+            ) {
+                validacion = {
+                    continuar: true,
+                    msg: 'Por favor verifique que todos los campos esten diligenciados'
+                }
             }
+
+            return validacion;
+        } else if(tipoDoc == 'I'){
+            if (
+                !('cantidad' in producto && producto.cantidad != null && producto.cantidad != undefined) ||
+                !('justificacion' in producto && producto.justificacion != null && producto.justificacion != undefined && producto.justificacion != "")||
+                !('lote' in producto && producto.lote != null && producto.lote != undefined && producto.lote != "") ||
+                !('fecha_vencimiento' in producto && producto.fecha_vencimiento != null && producto.fecha_vencimiento != undefined && producto.fecha_vencimiento != "")
+            ) {
+                validacion = {
+                    continuar: true,
+                    msg: 'Por favor verifique que todos los campos esten diligenciados'
+                }
+            }
+
+            return validacion;
         }
 
-        return validacion;
     }
 
     async seleccionar_producto_E003(producto) {
         console.log(producto)
 
-        var validacion = this.validacionProductoAjuste(producto);
+        var validacion = this.validacionProductoAjuste(producto, 'E');
 
         if (producto.cantidad <= 0) {
             this._snackBar.open(`La cantidad no puede ser igual menor a 0`, 'w');
@@ -371,6 +390,66 @@ export class ListarProductosDocumentosComponent implements OnInit {
                 doc_tmp_id: this.data.doc_tmp_id
             }
             let eliminarAutorizacionCI = await this.E003Service.put('eliminarAutorizacionCI', obj, this.data.doc_tmp_id);
+
+            if (eliminarAutorizacionCI.payload) {
+                this._snackBar.open("Se ha eliminado la autorización por control interno para este documento", "w")
+            } else return
+
+        }
+
+        this.onClose()
+
+    }
+
+    async seleccionar_producto_I003(producto) {
+        console.log(producto)
+
+        var validacion = this.validacionProductoAjuste(producto, 'I');
+
+        if (producto.cantidad <= 0) {
+            this._snackBar.open(`La cantidad no puede ser igual menor a 0`, 'w');
+            return;
+        } else if (validacion.continuar) {
+            this._snackBar.open(validacion.msg, 'w');
+            return;
+        }
+
+        if (this.data.doc_tmp_id === "" || this.data.doc_tmp_id === "00000") {
+            var obj_new_cod = {
+                coordinadorAuxiliar: this.data.valueCoordinadorAuxiliar,
+                observacion: this.data.observacion,
+                controlInterno: this.data.valueControlInterno,
+                fechaSelectivo: this.data.fechaSelectivo,
+                bodegas_doc_id: this.data.bodegas_doc_id
+            }
+
+            let newDocTemporal = await this.ListarClientesDocumentosService.post('newDocTemporal', obj_new_cod, 'I003');
+            if (this._snackBar.valError(newDocTemporal)) return;
+            this.data.doc_tmp_id = newDocTemporal.payload
+            console.log(this.data)
+        }
+
+        var obj = {
+            ...producto,
+            bodegas_doc_id: this.data.bodegas_doc_id,
+            doc_tmp_id: this.data.doc_tmp_id,
+            total_costo: producto.cantidad * Number(producto.costo),
+            fecha_vencimiento: this.formatearFecha(producto.fecha_vencimiento)
+        }
+
+        console.log(obj)
+
+        let agregarItem = await this.ListarClientesDocumentosService.post('agregarItem', obj, 'I003');
+        if (this._snackBar.valError(agregarItem)) return;
+        this._snackBar.open(`producto agregado correctamente`, 's');
+
+        var autorizadoCI = this.data.autorizaciones.usuario_control_interno
+
+        if(autorizadoCI != null){
+            obj = {
+                doc_tmp_id: this.data.doc_tmp_id
+            }
+            let eliminarAutorizacionCI = await this.I003Service.put('eliminarAutorizacionCI', obj, this.data.doc_tmp_id);
 
             if (eliminarAutorizacionCI.payload) {
                 this._snackBar.open("Se ha eliminado la autorización por control interno para este documento", "w")
@@ -575,6 +654,22 @@ export class ListarProductosDocumentosComponent implements OnInit {
                     { name: 'Lote', prop: 'lote', width: 150 },
                     { name: 'Fecha.Vencimiento', prop: 'fecha_vencimiento', width: 225 },
                     { name: 'Costo', prop: 'costo', width: 150 },
+                    { name: 'Cantidad', prop: '', width: 150 },
+                    { name: 'Justificacion', prop: '', width: 445 },
+                    { name: 'Sl', prop: 'dft_action', width: 95 },
+                ];
+                this.columnasProdutos.cols = columnsProdutos;
+            }
+        } else if (this.tipo_doc == 'I003') {
+            if (tabla == 'productos') {
+                console.log("productos>>>>>>>>>>>>>>>>>>>>>>>>>>");
+                let columnsProdutos: any = [
+                    { name: 'Codigo Producto', prop: 'codigo_producto', width: 225 },
+                    { name: 'Descripcion', prop: 'descripcion', width: 450 },
+                    { name: 'Existencia', prop: 'existencia', width: 155 },
+                    { name: 'Costo', prop: 'costo', width: 150 },
+                    { name: 'Lote', prop: '', width: 150 },
+                    { name: 'Fecha.Vencimiento', prop: '', width: 225 },
                     { name: 'Cantidad', prop: '', width: 150 },
                     { name: 'Justificacion', prop: '', width: 445 },
                     { name: 'Sl', prop: 'dft_action', width: 95 },

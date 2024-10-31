@@ -8,7 +8,8 @@ import pedidosFarmaciasQuery from '../pedidosFarmacias/pedidosFarmacias.query';
 import pedidosClientesQuery from '../pedidosCliente/pedidosCliente.query';
 import I012Query from '../documentosbodegas/I012/I012.query';
 import E017Query from '../documentosbodegas/E017/E017.query';
-import E003Query from '../documentosbodegas/E003/E003.query'
+import E003Query from '../documentosbodegas/E003/E003.query';
+import I003Query from '../documentosbodegas/I003/I003.query';
 import { format } from 'date-fns';
 import { isNullOrUndefined } from '@swimlane/ngx-datatable';
 import { parameter } from 'sql-formatter/lib/src/lexer/regexFactory';
@@ -22,6 +23,7 @@ class documentosBodegasHelpers {
     I012Query: any;
     E017Query: any;
     E003Query: any;
+    I003Query: any;
     Error: Error;
     Global: Global;
 
@@ -34,6 +36,7 @@ class documentosBodegasHelpers {
         this.I012Query = new I012Query();
         this.E017Query = new E017Query();
         this.E003Query = new E003Query();
+        this.I003Query = new I003Query();
         this.Error = new Error();
         this.Global = new Global();
 
@@ -152,11 +155,13 @@ class documentosBodegasHelpers {
             lista_produto = await this.dsbsQry.listarProductosBodegas_E009(obj);
         } else if (obj.tipo_doc == 'E003') {
             lista_produto = await this.dsbsQry.listarProductosBodegas_E003(obj)
+        } else if (obj.tipo_doc == 'I003') {
+            lista_produto = await this.dsbsQry.listarProductosBodegas_I003(obj)
         }
 
 
         if (lista_produto == null) {
-            throw { msg: 'no se encontro nungun productos' }
+            throw { msg: 'No se encontró ningún producto' }
         }
 
         return lista_produto;
@@ -647,8 +652,10 @@ class documentosBodegasHelpers {
         if (parametros.tipo_doc_bodega_id == 'E003') {
             formatoDocumentoPdf = 'documentoE003.html'
             complementos = await this.pdFdocumentoE003(documento_detalle, parametros);
-        }
-        else if (parametros.tipo_doc_bodega_id == 'E007') {
+        }else if (parametros.tipo_doc_bodega_id == 'I003') {
+            formatoDocumentoPdf = 'documentoI003.html'
+            complementos = await this.pdFdocumentoI003(documento_detalle, parametros);
+        }else if (parametros.tipo_doc_bodega_id == 'E007') {
             formatoDocumentoPdf = 'documentoE007.html'
             complementos = await this.pdFdocumentoEgreso(parametros);
         }
@@ -752,6 +759,47 @@ class documentosBodegasHelpers {
         let producto
         let count = 0
         let detalles = await this.E003Query.getDocumentoAjuste(parametros)
+
+        var valores = {
+            valorTotal: 0,
+            porc_iva: 0,
+            ValorSubTotal: 0,
+            IvaProducto: 0,
+            IvaTotal: 0,
+            subtotal: 0,
+            total: 0,
+            valorRetIva: 0,
+            valorRetIca: 0,
+            valorRetFte: 0
+        };
+
+        while (count < lengthDatos) {
+            producto = detalle[count]
+            valores.valorTotal += parseFloat(producto.total_costo);
+            valores.porc_iva = (producto.porcentaje_gravamen / 100) + 1;
+            valores.ValorSubTotal = (producto.total_costo / valores.porc_iva);
+            valores.IvaProducto = producto.total_costo - valores.ValorSubTotal;
+            valores.IvaTotal = valores.IvaTotal + (valores.IvaProducto);
+            valores.subtotal += valores.ValorSubTotal;
+            valores.total = ((((valores.subtotal + valores.IvaTotal) - valores.valorRetFte) - valores.valorRetIca) - valores.valorRetIva);
+            count++
+        }
+
+        resultado['fecha_selectivo'] = detalles[0].fecha_selectivo;
+        resultado['coordinador_auxiliar'] = detalles[0].coordinador_auxiliar;
+        resultado['establecimiento'] = detalles[0].establecimiento;
+        resultado['control_interno'] = detalles[0].control_interno;
+        resultado['impuestos'] = valores;
+
+        return resultado;
+    }
+
+    async pdFdocumentoI003(detalle, parametros) {
+        var resultado = {};
+        let lengthDatos = detalle.length
+        let producto
+        let count = 0
+        let detalles = await this.I003Query.getDocumentoAjuste(parametros)
 
         var valores = {
             valorTotal: 0,
@@ -1043,7 +1091,7 @@ class documentosBodegasHelpers {
             parametros['empresa'] = (bodega !== '' && bodega !== undefined) ? '03' : result[0].empresa_id;
             parametros['centroUtilidad'] = (bodega !== '' && bodega !== undefined) ? '1 ' : result[0].centro_utilidad;
             parametros['bodega'] = (bodega !== '' && bodega !== undefined) ? bodega : result[0].bodega;
-            
+
             let resultB = await this.dsbsQry.isBodegaDestino(parametros)
 
             if (resultB.length !== 0) {

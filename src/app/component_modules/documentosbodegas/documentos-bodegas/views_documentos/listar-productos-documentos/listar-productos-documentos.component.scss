@@ -24,6 +24,17 @@
     border-radius: 5px;
 }
 
+.mat-input-element {
+    align-items: center;
+    display: flex;
+    justify-content: center;
+}
+
+.mat-form-field-wrapper::after,
+.mat-form-field-wrapper::before {
+    height: 0 !important;
+}
+
 .vencido {
     background-color: #ffb2b2;
     width: 100%;

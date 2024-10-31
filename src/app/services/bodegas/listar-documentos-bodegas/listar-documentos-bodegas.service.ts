@@ -25,8 +25,8 @@ export class ListarDocumentosBodegasService {
 
   /**
    * metodo: consulta los documentos de bodega
-   * @param obj 
-   * @returns 
+   * @param obj
+   * @returns
    */
 
   async consultarDocumentosUsuario(obj: any) {
@@ -64,7 +64,7 @@ export class ListarDocumentosBodegasService {
       else if (doc['tipo_doc_bodega_id'] === 'I001' || doc['tipo_doc_bodega_id'] === 'I002' || doc['tipo_doc_bodega_id'] === 'I004' ||
         doc['tipo_doc_bodega_id'] === 'I011' || doc['tipo_doc_bodega_id'] === 'I005' || doc['tipo_doc_bodega_id'] === 'I006' ||
         doc['tipo_doc_bodega_id'] === 'I012' || doc['tipo_doc_bodega_id'] === 'I007' || doc['tipo_doc_bodega_id'] === 'I008' ||
-        doc['tipo_doc_bodega_id'] === 'I014') {
+        doc['tipo_doc_bodega_id'] === 'I014' ||  doc['tipo_doc_bodega_id'] === 'I003') {
         this.listaDocumentos.documentos_entrada.push(this.parametrizarDocumentoUsuario(doc));
       }
 
@@ -76,7 +76,7 @@ export class ListarDocumentosBodegasService {
 
       else if (doc['tipo_doc_bodega_id'] === 'T001' || doc['tipo_doc_bodega_id'] === 'T004' || doc['tipo_doc_bodega_id'] === 'E017' ||
         doc['tipo_doc_bodega_id'] === 'I015') {
-       
+
         this.listaDocumentos.documentos_traslado.push( this.parametrizarDocumentoUsuario(doc));
       }
 

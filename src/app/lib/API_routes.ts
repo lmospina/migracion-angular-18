@@ -26,6 +26,7 @@ let formulacionExterna = 'formulacionExterna';
 let I007 = 'I007';
 let E009 = 'E009';
 let E003 = 'E003';
+let I003 = 'I003';
 let I012 = 'I012';
 let I014 = 'I014';
 let ABC1 = 'ABC1';
@@ -403,6 +404,14 @@ const ApiRoutes = {
         crearDocumento: ruta('crearDocumento', E003),
         verificarAutorizacion: ruta('verificarAutorizacion', E003),
         eliminarAutorizacionCI: ruta('eliminarAutorizacionCI', E003)
+    },
+    I003: {
+        newDocTemporal: ruta('newDocTemporal', I003),
+        agregarItem: ruta('agregarItem', I003),
+        getTipoProducto: ruta('getTipoProducto', I003),
+        crearDocumento: ruta('crearDocumento', I003),
+        verificarAutorizacion: ruta('verificarAutorizacion', I003),
+        eliminarAutorizacionCI: ruta('eliminarAutorizacionCI', I003)
     },
     I012: {
         listarClientes: ruta('listarClientes', I012),

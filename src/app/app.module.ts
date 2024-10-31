@@ -143,6 +143,7 @@ import { ConfirmEliminarProductoCLiente } from './component_modules/pedidos/gest
 import { ListaDocumentosBodegasComponent } from './component_modules/documentosbodegas/documentos-bodegas/lista-documentos-bodegas/lista-documentos-bodegas.component';
 import { E007Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/e007/e007.component';
 import { E003Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/e003/e003.component';
+import { I003Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i003/i003.component';
 import { I002Component, crearDocumentoFacturar } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i002/i002.component';
 import { listaProductosIngresados, addNuevoLote } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i002/lista-productos-ingresados/lista-productos-ingresados.component';
 import { listaProductosXAutorizar } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i002/lista-productos-x-autorizar/lista-productos-x-autorizar.component';
@@ -352,6 +353,7 @@ import { listarProductosT001 } from './component_modules/documentosbodegas/docum
     ListaDocumentosBodegasComponent,
     E007Component,
     E003Component,
+    I003Component,
     I002Component, crearDocumentoFacturar,
     listaProductosIngresados, addNuevoLote,
     listaProductosXAutorizar,

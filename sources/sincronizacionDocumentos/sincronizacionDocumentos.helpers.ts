@@ -27,7 +27,10 @@ class sDocHelper {
     }
 
     async sincronizarDocumentos(obj) {
+
+        // throw { msg: 'INTERRUPCIÓN FORZADA!!!'};
         try {
+            
 
             let session = {
                 empresa: obj.empresaId,
@@ -193,7 +196,8 @@ class sDocHelper {
             console.log("objSincronizar >>>>>>>>>> ", objSincronizar);
             
 
-            var sincronizacion = await this.__sincronizarFinaciero(objSincronizar);
+            var array_sincronizacion = await this.__sincronizarFinaciero(objSincronizar);
+            var sincronizacion = array_sincronizacion.response;
 
             obj['result'] =  sincronizacion.respuesta;
             obj['result'].descripcion = (obj['result'].descripcion || 'Documento sincronizado con el Fi!').toString();
@@ -202,12 +206,17 @@ class sDocHelper {
             
             
             sincronizacion.estado = (servicio == 5 && obj.tipoLogsWs == 'Clientes') ? !sincronizacion.estado : sincronizacion.estado;
+            console.log("sincronizacion >>>>>>>>> ", sincronizacion);
+            
+            var estado_respuesta = ('respuesta' in sincronizacion)?sincronizacion.respuesta:sincronizacion;
+            
 
-            obj['estado'] = (sincronizacion.estado || sincronizacion.estado == true) ? 0 : 1;
+
+            obj['estado'] = ('estado' in estado_respuesta && estado_respuesta['estado'] == true) ? 0 : 1;
             obj['mensaje'] = obj['result'].descripcion;
             param.estado = (sincronizacion.estado);
             param.descripcion = obj['mensaje'];
-            obj['xmlEnviado'] = sincronizacion.xmlEnviado || null;
+            obj['xmlEnviado'] = sincronizacion.xmlEnviado || array_sincronizacion.json_envio || null;
             obj['xmlRecibido'] = sincronizacion.xmlRecibido || sincronizacion;
 
             console.log("obj =====>>  ", obj);
@@ -281,6 +290,7 @@ class sDocHelper {
             console.log('Url sincronizacion Financiero: ', url);
             console.log('Funcion sincronizacion Financiero: ', method, '\n');
             console.log('\nParametros sincronizacion Financiero: ', obj.parametros, '\n');
+            console.log("Parametros sincronizacion Financiero a string ",JSON.stringify(obj.parametros))
 
 
             let respuestaWS:any = await this.soap.SOAPCall(url, method, obj.parametros);
@@ -305,7 +315,7 @@ class sDocHelper {
             (respuestaWS['crearNotaCreditoResult']) ||
             (respuestaWS) || (respuestaWS) || undefined;
 
-            return response;
+            return {response, json_envio: JSON.stringify(obj.parametros) };
 
         } catch (error) {
             console.log("\n\n\n\n\n\n\n error ---- >>> ", error);

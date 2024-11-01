@@ -1,0 +1,470 @@
+<div style="width: 100%;">
+    <div style="text-align: center; padding-bottom: 5px;">
+        <button mat-icon-button class="close-button" [mat-dialog-close]="true">
+            <mat-icon class="close-icon" color="warn">close</mat-icon>
+        </button>
+    </div>
+</div>
+
+<div class="dft_flex_nowrap dft_justify_center dft_align_center">
+    <hr style="width:100%;">
+    <div>
+        <p></p>
+        <mat-chip-list aria-label="Fish selection" style="width: 100%;">
+            <mat-chip style="width: max-content;
+                                display: block;
+                                text-align: center;
+                                min-width: 800px;
+                                color: white;
+                                background: hsl(223, 61%, 47%);">ACTUALIZACIÓN DEL CONTRATO #{{data.numero_contrato}}
+            </mat-chip>
+        </mat-chip-list>
+        <p></p>
+    </div>
+    <hr style="width:100%;">
+</div>
+
+<div layout="row" [style]="'padding-bottom: 5px;' +'text-align: center;position: relative;'">
+    <h1 class="mat-headline gray_title" style="margin-bottom:5px; display: inline;float: center;z-index: 1;">
+        Información del cliente </h1>
+</div>
+
+<div class="dft_flex dft_column dft_mr_top_10">
+
+    <div style="width: 100%; text-align: center;">
+
+        <mat-form-field style="width: 15%; height: 50%; margin-right: 14px !important;" class="dft_mr_top_15">
+            <mat-label>Tipo Doc</mat-label>
+            <input type="text" matInput [(ngModel)]="data.tipo_documento" [disabled]="isDisabled"/>
+        </mat-form-field>
+
+        <mat-form-field style="width: 30%; height: 50%; margin-right: 14px !important;" class="dft_mr_top_15">
+            <mat-label>Documento</mat-label>
+            <input type="number" matInput [(ngModel)]="data.documento" [disabled]="isDisabled">
+        </mat-form-field>
+
+        <mat-form-field style="width: 30%; height: 50%;margin-left: 5px;" class="dft_mr_top_15 ">
+            <mat-label>Nombre</mat-label>
+            <input type="text" matInput [(ngModel)]="data.nombre_tercero" [disabled]="isDisabled">
+        </mat-form-field>
+
+        <br>
+
+        <mat-form-field style="width: 15%; height: 50%; margin-right: 14px !important;" class="dft_mr_top_15 ">
+            <mat-label>Teléfono</mat-label>
+            <input type="number" matInput [(ngModel)]="data.telefono" [disabled]="isDisabled">
+        </mat-form-field>
+
+        <mat-form-field style="width: 30%; height: 50%; margin-right: 14px !important;" class="dft_mr_top_15 ">
+            <mat-label>Dirección</mat-label>
+            <input type="text" matInput [(ngModel)]="data.direccion" [disabled]="isDisabled">
+        </mat-form-field>
+
+        <mat-form-field style="width: 30%; height: 50%;margin-left: 5px;" class="dft_mr_top_15 ">
+            <mat-label>Correo</mat-label>
+            <input type="text" matInput [(ngModel)]="data.email" [disabled]="isDisabled">
+        </mat-form-field>
+
+
+    </div>
+
+    <br>
+
+    <div style="width: 100%; text-align: center;">
+        <app-dft-select
+        _width="15%"
+        class="dft_mr_right_10"
+        [data]="tiposBusquedas"
+        [label]="'Tipo de contrato'"
+        (onValueChange)="asignar('valueTipoBusqueda', $event)"
+        [value]="valueTipoBusqueda"
+        [disabled]="true"
+        >
+        </app-dft-select>
+    </div>
+</div>
+
+<div class="dft_flex dft_column dft_mr_top_10">
+    <div style="width: 100%; text-align: center;">
+
+        <div class="dft_flex_nowrap dft_justify_center dft_align_center">
+            <hr style="width:100%;">
+            <div>
+                <p></p>
+                <mat-chip-list aria-label="Fish selection" style="width: 100%;">
+                    <mat-chip style="width: max-content;
+                                        display: block;
+                                        text-align: center;
+                                        min-width: 800px;
+                                        color: white;
+                                        background: hsl(223, 61%, 47%);">Detalle del contrato
+                    </mat-chip>
+                </mat-chip-list>
+                <p></p>
+            </div>
+            <hr style="width:100%;">
+        </div>
+
+        <br>
+
+        <app-dft-select-srch-ngx style="width: 12%; height: 50%; margin-left: 20px;" 
+        [data]="tipoNegocio" 
+        *ngIf="valueTipoBusqueda === '2'"
+        [value]="unidadesNegocio" 
+        (valueChange)="unidadesNegocio" 
+        placeholder="Unidad de negocio" 
+        class="dft_mr_right_5" 
+        [(ngModel)]="tipoNegocio" 
+        [disabled]="deshabilitar">
+        </app-dft-select-srch-ngx>
+
+
+        <app-dft-select-srch-ngx style="width: 12%; height: 50%;margin-left: 20px;" [data]="vendedores"
+            [value]="vendedor" placeholder="Vendedor" class="dft_mr_right_5" [(ngModel)]="vendedores"
+            (valueChange)="asignar('vendedor',$event);">
+        </app-dft-select-srch-ngx>
+
+        <br>
+
+        <mat-form-field style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 " appearance="outline">
+            <mat-label>Descripcion contrato</mat-label>
+            <input type="text" matInput [(ngModel)]="data.descripcion_contrato">
+        </mat-form-field>
+
+
+        <mat-form-field appearance="fill" style="width: 12%; height: 50%; margin-left: 20px;" appearance="outline">
+            <mat-label>Fecha de inicio</mat-label>
+            <input matInput [matDatepicker]="pickerInicio" [(ngModel)]="data.fecha_inicio2">
+            <mat-datepicker-toggle matSuffix [for]="pickerInicio"></mat-datepicker-toggle>
+            <mat-datepicker #pickerInicio></mat-datepicker>
+        </mat-form-field>
+
+        <mat-form-field appearance="fill" style="width: 12%; height: 50%; margin-left: 20px;" appearance="outline">
+            <mat-label>Fecha final</mat-label>
+            <input matInput [matDatepicker]="pickerFinal" [(ngModel)]="data.fecha_final2">
+            <mat-datepicker-toggle matSuffix [for]="pickerFinal"></mat-datepicker-toggle>
+            <mat-datepicker #pickerFinal></mat-datepicker>
+        </mat-form-field>
+
+
+        <mat-form-field style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 " appearance="outline">
+            <mat-label>Valor Contrato</mat-label>
+            <input matInput [(ngModel)]="data.contrato_valor"/>
+        </mat-form-field>
+
+        <mat-form-field style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 " appearance="outline">
+            <mat-label>Dias Plazo</mat-label>
+            <input type="number" matInput [(ngModel)]="data.dias_plazo"/>
+        </mat-form-field>
+
+        <br><br>
+
+        <mat-form-field style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 " appearance="outline">
+            <mat-label>Porc. Genericos</mat-label>
+            <input type="number" matInput [(ngModel)]="data.porcentaje_genericos" (blur)="formatPercentageInput1()"/>
+        </mat-form-field>
+
+        <mat-form-field style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 " appearance="outline">
+            <mat-label>Porc. Marca</mat-label>
+            <input type="number" matInput [(ngModel)]="data.porcentaje_marcas" (blur)="formatPercentageInput()"/>
+        </mat-form-field>
+          
+        <mat-form-field style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 " appearance="outline">
+            <mat-label>Porc. Insumos</mat-label>
+            <input type="number" matInput [(ngModel)]="data.porcentajes_insumos" (blur)="formatPercentageInput2()"/>
+        </mat-form-field>
+
+        <mat-form-field style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 " appearance="outline">
+            <mat-label>Condiciones cliente</mat-label>
+            <input type="text" matInput [(ngModel)]="data.condiciones_cliente"/>
+        </mat-form-field>
+
+        <mat-form-field style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 " appearance="outline">
+            <mat-label>Observaciones</mat-label>
+            <input type="text" matInput [(ngModel)]="data.observaciones"/>
+        </mat-form-field>
+
+        <br><br>
+
+        <div class="dft_flex dft_column dft_mr_top_10">
+
+            <div style="width: 100%;">
+
+            <mat-slide-toggle style="width: 9%; margin-left: 0%;" color="primary" [(ngModel)]="ivaa" (change)="onChange()"
+                class=" dft_mr_right_5">Facturar Iva
+            </mat-slide-toggle>
+            
+            <mat-slide-toggle style="width: 13%; margin-left: 15%;" color="primary" [(ngModel)]="autorizacionn" (change)="onChange1()"
+                class=" dft_mr_right_5">Solicitar Autorización
+            </mat-slide-toggle>
+            
+            <mat-slide-toggle style="width: 9%; margin-left: 15%;" color="primary" [(ngModel)]="sincronizaa" (change)="onChange2()"
+                class=" dft_mr_right_5">Sincronizar
+            </mat-slide-toggle>
+            
+            </div>
+            
+        </div>
+        <br><br>
+        <div class="div_center">
+            <button mat-stroked-button color="primary" style="height: 30px; width: 100px;"
+                (click)="actualizarContrato()">
+                <span>Actualizar</span>
+            </button>
+        </div>
+        <br><br>
+
+        <div class="dft_flex_nowrap dft_justify_center dft_align_center">
+            <hr style="width:100%;">
+            <div>
+                <p></p>
+                <mat-chip-list aria-label="Fish selection" style="width: 100%;">
+                    <mat-chip style="width: max-content;
+                                        display: block;
+                                        text-align: center;
+                                        min-width: 800px;
+                                        color: white;
+                                        background: hsl(223, 61%, 47%);">Productos y medicamentos del contrato
+                    </mat-chip>
+                </mat-chip-list>
+                <p></p>
+            </div>
+            <hr style="width:100%;">
+        </div>
+
+    </div>
+</div>
+
+<div>
+    <button mat-raised-button color="primary" [@botonAnimacion]="estadoBoton" (click)="removeAllProductsAlert()">
+        <span>Eliminar todos los productos</span>
+    </button>
+</div>
+
+<br>
+
+<ngx-datatable 
+    [limit]="8" 
+    [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" 
+    class="material striped"
+    [headerHeight]="50" 
+    [columnMode]="tabla.ColumnMode.force" 
+    [rowHeight]="35" 
+    [footerHeight]="50" 
+    [scrollbarV]="false"
+    [scrollbarH]="false" 
+    #my_table_5 
+    #ngxDatatable 
+    [rows]="listarProductosContrato" 
+    [headerHeight]="50">
+
+    <ngx-datatable-column *ngFor="let col of columnas.cols" [name]="col.name" [width]="col.width">
+
+        <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+
+
+            <div class="cum"
+                *ngIf="col.prop !== 'nombre_producto' && col.prop !== 'justificacion' && col.prop !== 'precio_pactado' && col.name !== 'Actualizar' && col.prop != 'costo_ultima_compra'">
+                {{row[col.prop]}}
+            </div>
+
+            <div id="scrollableDiv" class="scroll-descripcion" *ngIf="col.prop === 'nombre_producto'">
+                {{row[col.prop]}}
+            </div>
+
+            <div *ngIf="col.prop === 'justificacion'" class="datatable-cell cum">
+                <input class="datatable-input" *ngIf="isEditingTexto(rowIndex)" type="text"
+                    [(ngModel)]="row.justificacion" (blur)="onBlurTexto(row, rowIndex)" />
+                <span *ngIf="!isEditingTexto(rowIndex)" (click)="enableEditingTexto(row,rowIndex)">
+                    <span [class.placeholder]="!row.justificacion">{{ row.justificacion || 'Haga click para editar'
+                        }}</span>
+                </span>
+            </div>
+
+            <div *ngIf="col.prop === 'precio_pactado'" class="datatable-cell cum">
+                <input class="datatable-input" *ngIf="isEditing(rowIndex)" type="number"
+                [(ngModel)]="row.precio_pactado" (blur)="onBlur(row, rowIndex)" step="0.01"
+                [ngModelOptions]="{ updateOn: 'blur' }" />                      
+                <mat-icon *ngIf="esPrecioVentaMasBajo(row['precio_pactado'], row['costo_ultima_compra'])"
+                    matTooltip='"Precio venta" es más bajo que "última compra".'
+                    style="top: -1px; color: darkred; position: absolute; right: 5%;">
+                    warning
+                </mat-icon>
+                <span *ngIf="!isEditing(rowIndex)" (click)="enableEditing(rowIndex, row)">
+                    {{formatNumberInput(row[col.prop])}}
+                </span>
+                <div *ngIf="!isEditing(rowIndex)" style="line-height: 30px; margin-left: 5px;">
+                </div>
+            </div>
+
+            <div *ngIf="col.prop === 'costo_ultima_compra'" class="cum">
+                {{formatNumberInput(row[col.prop])}}
+            </div>
+
+
+            <div *ngIf="col.name === 'Actualizar'" class="centrar-maticon cum">
+                <button mat-icon-button (click)="actualizarPrecioPactado(row)" class="custom-icon">
+                    <mat-icon>save</mat-icon>
+                </button>
+            </div>
+
+            <div *ngIf="col.name === 'Borrar'" class="centrar-maticon cum">
+                <button mat-icon-button class="custom-icon" (click)="RemoveProductAlert(row)">
+                    <mat-icon>delete_outline</mat-icon>
+                </button>
+            </div>
+
+        </ng-template>
+    </ngx-datatable-column>
+</ngx-datatable>
+
+
+
+<br><br>
+<div class="dft_flex_nowrap dft_justify_center dft_align_center">
+    <hr style="width:100%;">
+    <div>
+        <p></p>
+        <mat-chip-list aria-label="Fish selection" style="width: 100%;">
+            <mat-chip style="width: max-content;
+                                display: block;
+                                text-align: center;
+                                min-width: 800px;
+                                color: white;
+                                background: hsl(223, 61%, 47%);">AGREGAR PRODUCTOS AL CONTRATO
+            </mat-chip>
+        </mat-chip-list>
+        <p></p>
+    </div>
+    <hr style="width:100%;">
+</div>
+
+<div class="div_center">
+    <mat-slide-toggle 
+        color="primary" 
+        class="modificar-parametrizacion-producto dft_mr_right_5"
+        (change)="onToggleChange($event)">
+        {{ toggleState ? 'archivo plano' : 'formato manual' }}
+    </mat-slide-toggle>
+</div>
+
+<div class="dft_flex dft_column dft_mr_top_10">
+    <div *ngIf="!toggleState" style="width: 100%; text-align: center;">
+
+        <mat-form-field style="width: 15%; height: 50%;margin-right: 17px !important;" class="dft_mr_top_15 ">
+            <mat-label>Clase</mat-label>
+            <input type="text" matInput [(ngModel)]="filtroBusqueda2"/>
+        </mat-form-field>
+
+        <mat-form-field style="width: 15%; height: 50%;margin-right: 17px !important;" class="dft_mr_top_15 ">
+            <mat-label>SubClase</mat-label>
+            <input type="text" matInput [(ngModel)]="filtroBusqueda3"/>
+        </mat-form-field>
+
+        <mat-form-field style="width: 15%; height: 50%;margin-right: 17px !important;" class="dft_mr_top_15 ">
+            <mat-label>Codigo producto</mat-label>
+            <input type="text" matInput [(ngModel)]="filtroBusqueda1"/>
+        </mat-form-field>
+
+        <mat-form-field style="width: 15%; height: 50%;margin-right: 17px !important;" class="dft_mr_top_15 ">
+            <mat-label>Descripcion</mat-label>
+            <input type="text" matInput [(ngModel)]="filtroBusqueda"/>
+        </mat-form-field>
+
+        <div class="div_center">
+            <button mat-stroked-button color="primary" style="height: 30px; width: 100px;" (click)="buscarProducto($event)">
+              <span>Buscar</span>
+            </button>
+          </div>
+    </div>
+
+    <br>
+
+
+      
+      <br>
+      
+      <!-- Mostrar la tabla y el botón solo si mostrarTablaYBoton es verdadero -->
+      <div *ngIf="mostrarTablaYBoton">
+        <ngx-datatable
+          [limit]="8"
+          [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+          class="material striped"
+          [headerHeight]="50"
+          [columnMode]="tabla.ColumnMode.force"
+          [rowHeight]="35"
+          [footerHeight]="50"
+          [scrollbarV]="false"
+          [scrollbarH]="false"
+          #my_table_5
+          [rows]="listaProductosAgregar"
+          [headerHeight]="50"
+          #ngxDatatable
+        >
+          <ngx-datatable-column
+            cellClass="getCellClass"
+            *ngFor="let col of columnasAgregar.cols"
+            class="dft_row_width"
+            [name]="col.name"
+            [width]="col.width"
+          >
+            <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+      
+              <div class="cum" *ngIf="(col.name != 'Precio venta' && col.name != 'justificación' && col.name != 'Agregar' && col.prop != 'costo_ultima_compra' && col.prop != 'descripcion' && col.name != 'Agregar')">
+                {{row[col.prop]}}
+              </div>
+      
+              <div *ngIf="(col.prop == 'costo_ultima_compra')" class="cum">
+                {{formatNumber(row[col.prop])}}
+              </div>
+      
+              <div id="scrollableDiv" class="scroll-descripcion cum" *ngIf="(col.prop == 'descripcion')">
+                {{row[col.prop]}}
+              </div>
+      
+              <!-- <div class="cum" *ngIf="(col.name == 'justificación')">
+                <input class="datatable-input" type="text" [(ngModel)]="row.justificacion" />
+              </div> -->
+
+            <div *ngIf="col.name === 'justificación'" class="datatable-cell cum">
+                <input class="datatable-input" *ngIf="isEditingTexto(rowIndex)" type="text"
+                    [(ngModel)]="row.justificacion" (blur)="onBlurTexto(row, rowIndex)" />
+                <span *ngIf="!isEditingTexto(rowIndex)" (click)="enableEditingTexto1(row,rowIndex)">
+                    <span [class.placeholder]="!row.justificacion">{{ row.justificacion || 'Haga click para editar'
+                        }}</span>
+                </span>
+            </div>
+
+            <div *ngIf="col.name === 'Precio venta'" class="datatable-cell cum">
+                  <input class="datatable-input" type="number" [(ngModel)]="row.precio_venta" (blur)="onBlur(row, rowIndex)" 
+                  />
+                  <!-- Mostrar el icono de alerta si el precio venta es menor al costo de la última compra -->
+                  <mat-icon style="top: -1px; position: absolute; right: 5%;" 
+                  *ngIf=" row.precio_venta !== null && row.precio_venta < row.costo_ultima_compra"
+                   color="warn"
+                   matTooltip='"Precio venta" es más bajo que "última compra".'
+                   >warning
+                  </mat-icon>
+            </div>
+              
+
+
+            <div class="cum" *ngIf="(col.name == 'Agregar')">
+                <input type="checkbox" [(ngModel)]="row.agregar" />
+            </div>
+
+            </ng-template>
+          </ngx-datatable-column>
+        </ngx-datatable>
+
+        <br><br>
+
+    <div class="cum">
+          <button mat-raised-button class="agregarBoton" (click)="agregarProducto()">
+            <span>Agregar productos al contrato</span>
+            <mat-icon>inventory_2</mat-icon>
+          </button>
+    </div>
+      </div>
+
+</div>

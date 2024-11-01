@@ -1,14 +1,16 @@
-<mat-form-field  [ngStyle]="{'width': _width}">
-    <mat-select style="height:100%;" [(value)]="selectedItem" (selectionChange)="itemSeleccionado($event)" [placeholder]="placeholder" #singleSelect [disabled]="activo" [multiple]="multiple">
+<mat-form-field [ngStyle]="{'width': _width}">
+    <mat-select [style.height]="'100%'" [(value)]="selectedItem" (selectionChange)="itemSeleccionado($event)"
+        [placeholder]="placeholder" #singleSelect [disabled]="disabled" [multiple]="multiple">
         <mat-option>
-            <ngx-mat-select-search [formControl]="listFilterCtrl" placeholderLabel="Buscar" *ngIf="showSearch"></ngx-mat-select-search>
+            <ngx-mat-select-search [formControl]="listFilterCtrl" placeholderLabel="Buscar"
+                *ngIf="showSearch"></ngx-mat-select-search>
         </mat-option>
         <ng-container *ngFor="let item of filteredItems | async">
-            <mat-option  [value]="item.descripcion" (data)="item.descripcion" [disabled]="deshabilitar ? deshabilitar(item) : false">
-                <mat-icon *ngIf="deshabilitar ? deshabilitar(item) : false">highlight_off</mat-icon> {{item.descripcion}}
+            <mat-option [value]="item.descripcion" [disabled]="deshabilitar ? deshabilitar(item) : false">
+                <mat-icon *ngIf="deshabilitar ? deshabilitar(item) : false">highlight_off</mat-icon>
+                {{item.descripcion}}
             </mat-option>
-            <mat-divider  *ngIf="item.divide"></mat-divider>
+            <mat-divider *ngIf="item.divide"></mat-divider>
         </ng-container>
-      </mat-select>
-  </mat-form-field>
-  <!-- Selected Bank: {{listCtrl.value?.name}} -->
+    </mat-select>
+</mat-form-field>

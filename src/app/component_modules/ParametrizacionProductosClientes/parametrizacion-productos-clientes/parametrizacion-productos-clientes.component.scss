@@ -1,0 +1,108 @@
+ngx-datatable {
+  min-width: 100%;
+  border-radius: 15px;
+  //border: 1px solid black;
+}
+
+.flex {
+    display: flex;
+  }
+
+  .justify-center {
+    justify-content: center;
+  }
+
+  .items-center {
+    align-items: center;
+  }
+
+  .description-text {
+    display: flex;
+    align-items: center;
+    margin-left: 1px; /* Espacio opcional entre el botón y el texto */
+  }
+
+  .custom-icon {
+    color: #37a6ee;
+    font-weight: 400;
+  }
+  
+  button[disabled] .custom-icon {
+    color: gray;  /* Cambia el color a gris cuando el botón esté deshabilitado */
+    opacity: 0.6; /* Opcional: reduce la opacidad para dar un efecto desactivado */
+  }
+
+#scrollableDiv::-webkit-scrollbar {
+    width: 3px; /* Ajusta el grosor del scroll aquí */
+  }
+
+  #scrollableDiv::-webkit-scrollbar-track {
+    background: #f1f1f1; /* Color de fondo del track */
+  }
+
+  #scrollableDiv::-webkit-scrollbar-thumb {
+    background: #888; /* Color del thumb */
+  }
+
+  #scrollableDiv::-webkit-scrollbar-thumb:hover {
+    background: #555; /* Color del thumb al pasar el mouse */
+  }
+
+  /* Para Firefox */
+  #scrollableDiv {
+    scrollbar-width: thin; /* Ajusta el grosor del scroll aquí */
+    scrollbar-color: #888 #f1f1f1; /* Color del thumb y del track */
+  }
+
+
+//centrar CUM
+.cum{
+    text-align: center;
+}
+
+
+   .custom-dialog-container .mat-dialog-container {
+        position: relative;
+   }
+
+  .custom-dialog-container .mat-dialog-container::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    backdrop-filter: blur(12px);
+    background-color: rgba(255, 255, 255, 0.5);
+    z-index: -1;
+  }
+
+  .centrar-maticon {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .custom-slide-toggle {
+    height: 14px;  /* Ajusta la altura deseada */
+  }
+
+  .mat-slide-toggle {
+    transform: scale(0.9); /* Ajusta el tamaño del mat-slide-toggle */
+  }
+  
+  .mat-slide-toggle-thumb {
+    height: 55%;
+    width: 55%; /* Ajusta el tamaño del botón */
+  }
+  
+  .mat-slide-toggle-bar {
+    height: 30%; /* Ajusta el tamaño de la barra */
+  }
+  
+  .mat-slide-toggle {
+    margin: 0;
+    padding: 0;
+  }
+  
+

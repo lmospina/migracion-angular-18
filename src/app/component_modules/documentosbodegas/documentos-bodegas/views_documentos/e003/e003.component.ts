@@ -226,7 +226,7 @@ export class E003Component implements OnInit {
 
             this._snackBar.open(documentoCreado.payload, 'e');
         } else {
-            this._snackBar.open(`El documneto  ${this.doc_tmp_id} se guardo correctamente`);
+            this._snackBar.open(`El documento  ${this.doc_tmp_id} se guardo correctamente`);
             console.log("tenemos el documentoCreado >>> ", documentoCreado);
 
             var tipoEngreso = {

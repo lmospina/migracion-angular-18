@@ -26,6 +26,7 @@ let formulacionExterna = 'formulacionExterna';
 let I007 = 'I007';
 let E009 = 'E009';
 let E003 = 'E003';
+let I003 = 'I003';
 let I012 = 'I012';
 let I014 = 'I014';
 let ABC1 = 'ABC1';
@@ -404,6 +405,14 @@ const ApiRoutes = {
         verificarAutorizacion: ruta('verificarAutorizacion', E003),
         eliminarAutorizacionCI: ruta('eliminarAutorizacionCI', E003)
     },
+    I003: {
+        newDocTemporal: ruta('newDocTemporal', I003),
+        agregarItem: ruta('agregarItem', I003),
+        getTipoProducto: ruta('getTipoProducto', I003),
+        crearDocumento: ruta('crearDocumento', I003),
+        verificarAutorizacion: ruta('verificarAutorizacion', I003),
+        eliminarAutorizacionCI: ruta('eliminarAutorizacionCI', I003)
+    },
     I012: {
         listarClientes: ruta('listarClientes', I012),
         listarFacturas: ruta('listarFacturas', I012),
@@ -570,6 +579,21 @@ const ApiRoutes = {
 
     parametrizacionProductos : {
         listarContratos: ruta('listarContratos', paramProductos),
+        actualizarContrato: ruta('actualizarContrato', paramProductos),
+        listarVendedor: ruta('listarVendedor', paramProductos),
+        listadoProductosContrato: ruta('listadoProductosContrato', paramProductos),
+        actualizarPrecioPactado: ruta('actualizarPrecioPactado', paramProductos),
+        removeProduct: ruta('removeProduct', paramProductos),
+        removeAllProducts: ruta('removeAllProducts', paramProductos),
+        listarProductosAgregar: ruta('listarProductosAgregar',paramProductos),
+        agregarProducto: ruta('agregarProducto',paramProductos),
+        agregarProductoFile: ruta('agregarProductoFile',paramProductos),
+        listarTercero: ruta('listarTercero',paramProductos),
+        crearContrato: ruta('crearContrato', paramProductos),
+        unidadNegocioActual: ruta('unidadNegocioActual', paramProductos),
+        unidadNegocio: ruta('unidadNegocio',paramProductos),
+        verificarEstado: ruta('verificarEstado', paramProductos),
+        modificarEstado: ruta('modificarEstado', paramProductos),
     },
 
     dispensacionHc : {

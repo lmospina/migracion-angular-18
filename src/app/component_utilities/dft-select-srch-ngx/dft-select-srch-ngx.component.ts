@@ -20,6 +20,7 @@ export class DftSelectSrchNgxComponent implements OnInit, AfterViewInit, OnDestr
     @Input() config: any;
     @Input() deshabilitar: any = null;
     @Input() multiple: boolean = false;
+    @Input() disabled: boolean = false;
 
 
 

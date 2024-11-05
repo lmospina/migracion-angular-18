@@ -533,7 +533,7 @@ class Query {
                         solicitud_productos_a_bodega_principal a
                         ON a.solicitud_prod_a_bod_ppal_id = b.solicitud_prod_a_bod_ppal_id
                         left join autorizaciones_productos_pedidos app on a.solicitud_prod_a_bod_ppal_id  = app.pedido_id  and app.tipo_pedido = '1' and b.codigo_producto  = app.codigo_producto and app.estado = '2'
-                        where a.estado <> '11' and b.cantidad_pendiente > 0  and a.bodega_destino = :3 AND 	autorizaciones_productos_pedidos_id	 is null
+                        where a.estado <> '11' and b.cantidad_pendiente > 0  and a.bodega_destino = :3 AND  autorizaciones_productos_pedidos_id  is null
                         ${sqlFiltro2}
                         group by 1, 2
                         union all
@@ -542,7 +542,7 @@ class Query {
                         FROM ventas_ordenes_pedidos a
                         inner join ventas_ordenes_pedidos_d b ON a.pedido_cliente_id = b.pedido_cliente_id
                         left join autorizaciones_productos_pedidos app on a.pedido_cliente_id  = app.pedido_id  and app.tipo_pedido = '0' and b.codigo_producto  = app.codigo_producto and app.estado = '2'
-                        where (b.numero_unidades - b.cantidad_despachada) > 0 and a.estado = '1' and a.bodega_destino = :3 AND autorizaciones_productos_pedidos_id	 is null
+                        where (b.numero_unidades - b.cantidad_despachada) > 0 and a.estado = '1' and a.bodega_destino = :3 AND autorizaciones_productos_pedidos_id   is null
                         GROUP BY 1, 2
 
 
@@ -797,7 +797,7 @@ class Query {
     //                         solicitud_productos_a_bodega_principal a\
     //                         ON a.solicitud_prod_a_bod_ppal_id = b.solicitud_prod_a_bod_ppal_id\
     //                         left join autorizaciones_productos_pedidos app on a.solicitud_prod_a_bod_ppal_id  = app.pedido_id  and app.tipo_pedido = '1' and b.codigo_producto  = app.codigo_producto and app.estado = '2'\
-    //                         where a.estado <> '11' and b.cantidad_pendiente > 0  and a.bodega_destino = bpe.bodega AND 	autorizaciones_productos_pedidos_id	 is null"
+    //                         where a.estado <> '11' and b.cantidad_pendiente > 0  and a.bodega_destino = bpe.bodega AND   autorizaciones_productos_pedidos_id  is null"
     //                         + sqlFiltro2 + "\
     //                         group by 1, 2\
     //                         union all\
@@ -807,7 +807,7 @@ class Query {
     //                         " + bodegasPedidos + "\
     //                         inner join ventas_ordenes_pedidos_d b ON a.pedido_cliente_id = b.pedido_cliente_id\
     //                         left join autorizaciones_productos_pedidos app on a.pedido_cliente_id  = app.pedido_id  and app.tipo_pedido = '0' and b.codigo_producto  = app.codigo_producto and app.estado = '2'\
-    //                         where (b.numero_unidades - b.cantidad_despachada) > 0 and a.estado = '1' and a.bodega_destino = bpe.bodega AND autorizaciones_productos_pedidos_id	 is null\
+    //                         where (b.numero_unidades - b.cantidad_despachada) > 0 and a.estado = '1' and a.bodega_destino = bpe.bodega AND autorizaciones_productos_pedidos_id    is null\
     //                         GROUP BY 1, 2\
     //                         \
     //                         \
@@ -1017,7 +1017,7 @@ class Query {
     */
      async actualizarCabeceraTemporal(observacion: string, farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, empresaOrigenProducto: string, centroUtilidadOrigenProducto: string, bodegaOrigenProducto: string, usuarioId: string) {
         let sql = ` UPDATE solicitud_bodega_principal_aux SET observacion = :1
-                    WHERE farmacia_id = :2 and centro_utilidad = :3 and bodega = :4 and usuario_id = :5 and empresa_destino = :6 and  centro_destino = :7 and 	bogega_destino = :8`;
+                    WHERE farmacia_id = :2 and centro_utilidad = :3 and bodega = :4 and usuario_id = :5 and empresa_destino = :6 and  centro_destino = :7 and   bogega_destino = :8`;
         let query = knex.raw(sql, {1: observacion, 2: farmaciaDestino, 3: centroUtilidadDestino, 4: bodegaDestino, 5: usuarioId, 6: empresaOrigenProducto, 7: centroUtilidadOrigenProducto, 8: bodegaOrigenProducto});
         let result = await this.Glb.builderSelectResponse(query);
         return this.Glb.checkQueryAll(result, 'Error al actualizar el temporal');
@@ -1057,7 +1057,7 @@ class Query {
         let sql = ` INSERT INTO solicitud_productos_a_bodega_principal(farmacia_id, centro_utilidad, bodega, observacion, usuario_id, fecha_registro, empresa_destino, centro_destino,
                     bodega_destino, sw_despacho, estado, tipo_pedido, pedido_cliente, urgencia_id)
                     SELECT farmacia_id, centro_utilidad, bodega, :5, usuario_id, CURRENT_TIMESTAMP, empresa_destino, centro_destino, bogega_destino, 0, 0, :6, :7, urgencia_id from solicitud_Bodega_principal_aux
-                    WHERE farmacia_id = :1 and centro_utilidad = :2 and bodega = :3 and usuario_id = :4 and empresa_destino	= :9 and centro_destino = :10 and bogega_destino = :11
+                    WHERE farmacia_id = :1 and centro_utilidad = :2 and bodega = :3 and usuario_id = :4 and empresa_destino = :9 and centro_destino = :10 and bogega_destino = :11
                     RETURNING solicitud_prod_a_bod_ppal_id`;
 
         let query = knex.raw(sql, {1: farmaciaDestino, 2: centroUtilidadDestino, 3: bodegaDestino, 4: usuarioId, 5: observacion || "", 6: tipoProductoId, 7: pedidoCliente, 8: urgenciaId, 9: empresaId, 10: centroUtilidadId, 11: bodegaId});
@@ -1376,7 +1376,7 @@ class Query {
                 ) a group by 1,2,3,4, 6, 8,9, 10, 11,12,13
             ) as b on a.solicitud_prod_a_bod_ppal_id = b.numero_pedido and a.codigo_producto = b.codigo_producto
             --left join existencias_bodegas_lote_fv h on h.empresa_id = b.empresa_id and h.centro_utilidad = b.centro_utilidad and h.codigo_producto = b.codigo_producto and h.lote = b.lote and h.fecha_vencimiento = b.fecha_vencimiento :: date and  h.bodega = b.bodega
-            left join existencias_bodegas i on i.empresa_id = g.empresa_destino	 and i.centro_utilidad = g.centro_destino and i.codigo_producto = a.codigo_producto and i.bodega = g.bodega_destino
+            left join existencias_bodegas i on i.empresa_id = g.empresa_destino  and i.centro_utilidad = g.centro_destino and i.codigo_producto = a.codigo_producto and i.bodega = g.bodega_destino
             LEFT JOIN param_torreproducto j ON j.codigo_producto = a.codigo_producto AND j.empresa_id = g.empresa_destino
             where a.solicitud_prod_a_bod_ppal_id ${awxPedido} ${aux}
             group by 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 32

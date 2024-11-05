@@ -253,7 +253,7 @@ export class AuditoriaPedidoComponent implements OnInit {
         window.open(base + response_html, '_blank');
         if(bodegasPedidos?.length) {
             //,'CC-5515511'
-            if(this.pedido?.tipo_id_cliente == 'CC' && this.pedido?.identificacion_cliente == '5515511' || this.pedido?.tipo_id_cliente == 'NIT' && this.pedido?.identificacion_cliente == '153' || this.pedido?.tipo_id_cliente == 'NIT' && this.pedido?.identificacion_cliente == '0000155' || this.pedido?.tipo_id_cliente == 'CC' && this.pedido?.identificacion_cliente == '84'){
+            if(this.pedido?.tipo_id_cliente == 'CC' && this.pedido?.identificacion_cliente == '5515511' || this.pedido?.tipo_id_cliente == 'NIT' && this.pedido?.identificacion_cliente == '153' || this.pedido?.tipo_id_cliente == 'NIT' && this.pedido?.identificacion_cliente == '0000155' || this.pedido?.tipo_id_cliente == 'CC' && this.pedido?.identificacion_cliente == '84' || this.pedido?.tipo_id_cliente == 'NIT' && this.pedido?.identificacion_cliente == '151'){
                 let validaTipoDocTmp = ''
                 let bodega_documento_id: any
 
@@ -271,6 +271,10 @@ export class AuditoriaPedidoComponent implements OnInit {
                 }else if (this.pedido?.identificacion_cliente == '84'){
                     validaTipoDocTmp = '4'
                     bodega_documento_id = 1618 //prod
+                    // bodega_documento_id = 1624 //Pruebas
+                }else if (this.pedido?.identificacion_cliente == '151'){
+                    validaTipoDocTmp = '5'
+                    bodega_documento_id = 11688 //prod
                     // bodega_documento_id = 1624 //Pruebas
                 }
             //    let sinc = await this.srvc.post('crearTemporalDocumentoDespacho', {numero: this.pedido., prefijo: row.prefijo, numeroPedido: row.pedido, tipoIdTercero: row.tipo_id_tercero, terceroId: row.tercero_id,});

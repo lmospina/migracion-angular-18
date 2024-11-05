@@ -2,97 +2,98 @@
 
 <div class="dft_flex dft_align_flex">
     <p>
+        <app-dft-select _width="30%" class="dft_mr_right_10" [data]="tiposBusquedas" [label]="'Buscar por...'"
+            (onValueChange)="asignar('valueTipoBusqueda', $event)" [value]="valueTipoBusqueda">
+        </app-dft-select>
+
+
+
         <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
-            <mat-label>Tercero o cliente</mat-label>
-            <input matInput placeholder="Nombre tercero" [(ngModel)]="filtroBusqueda">
-            <mat-icon matSuffix (click)="buscarContrato($event)">search</mat-icon>
+            <mat-label> Buscar </mat-label>
+            <input matInput placeholder="Buscar" (Keydown.enter)="buscarProductos_busqueda($event)"
+                [(ngModel)]="filtroBusqueda">
+            <mat-icon class="cursor-pointer" matSuffix (click)="buscarProductos_busqueda($event)">
+                search
+            </mat-icon>
         </mat-form-field>
+
+        <mat-slide-toggle style="width: 24%; margin-left: 5px;" color="primary" class=" dft_mr_right_5"
+            [checked]="estadoToggle" (change)="onChange()"> CONTRATO GENERICO
+        </mat-slide-toggle>
+
+        <button class="btn_primary" mat-raised-button (click)="CreacionContratoClientes()" style="margin-right: 20px;">
+            <mat-icon>add_circle_outline</mat-icon>
+            Crear contrato
+        </button>
+
     </p>
 </div>
-<div>
-    <h2>Contratos encontrados</h2>
-    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_ class="material striped"
-        [rows]="listadoContratos" [headerHeight]="50" [columnMode]="tabla.ColumnMode.force" [rowHeight]="32"
-        [limit]="tabla.limit" [footerHeight]="50" [scrollbarH]="tabla.scrollH">
-        <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width"
-            [name]="col.name" [width]="col.width">
-            <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-                <div class="div_center" *ngIf="(col.name == 'Estado Actual')" class="div_center">
-                    <button mat-icon-button aria-label="Example icon-button with a menu" title="Opciones">
-                        <mat-icon>more_vert</mat-icon>
-                    </button>
+
+<div class="material" style="position:relative; direction: rtl; top: 2.5%; left: 0.2,7%;">
+    <button mat-stroked-button [matMenuTriggerFor]="menu" style="width: 38px !important; min-width: unset !important;"
+        color="primary" title="Columnas disponibles">
+        <mat-icon style="margin-right: -9px;">visibility</mat-icon>
+        <mat-menu #menu="matMenu">
+            <ul>
+                <li *ngFor="let col of columnas.allColumns">
+                    <input type="checkbox" [id]="col.name" (click)="toggle(col)" [checked]="isChecked(col)" />
+                    <label class="colnamestatic" [attr.for]="col.name">{{ col.name }}</label>
+                </li>
+            </ul>
+        </mat-menu>
+    </button>
+</div>
+
+<h2>Contratos encontrados</h2>
+
+<ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_5 class="material striped"
+    [rows]="listadoContratos" [headerHeight]="50" [columnMode]="tabla.ColumnMode.force" [rowHeight]="35"
+    [footerHeight]="50" [scrollbarH]="tabla.scrollH" [limit]="10" [externalPaging]="true" [count]="page.count"
+    [offset]="page.offset" (page)="cambiarPagina($event)" [loadingIndicator]="loading">
+
+    <!--     
+    [limit]="page.limit"
+    [externalPaging]="true"
+    [count]="page.count"
+    [offset]="page.offset"
+    (page)="cambiarPagina($event)"
+    -->
+
+    <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width"
+        [name]="col.name" [width]="col.width">
+        <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+
+            <div class="cum"
+                *ngIf="(col.prop != 'nombre_tercero' && col.prop != 'descripcion' && col.prop != 'contrato_valor' && col.prop != 'Mod' && col.prop != 'estado')">
+                {{row[col.prop]}}
+            </div>
+
+            <div id="scrollableDiv" class="scroll-descripcion" *ngIf="(col.prop == 'nombre_tercero')">
+                {{row[col.prop]}}
+            </div>
+
+            <div id="scrollableDiv" class="cum" *ngIf="(col.prop == 'contrato_valor')">
+                {{formatNumber(row[col.prop])}}
+            </div>
+
+            <div *ngIf="(col.prop == 'descripcion')">
+                <div class="description-text">
+                    {{row[col.prop]}}
                 </div>
-            </ng-template>
-        </ngx-datatable-column>
-    </ngx-datatable>
-</div>
-<br><br>
-<div>
-    <h2>Crear Contrato Nuevo</h2>
-    <h4>Información del cliente</h4>
-    <app-dft-select-data [data]="tiposBusqueda" [label]="'Tipo de contrato'" class="dft_mr_right_10"
-        [value]="tipoBusqueda" (onValueChange)="tipoBusqueda=$event"></app-dft-select-data>
-    <app-dft-select-data [data]="tiposBusqueda" [label]="'Documento'" class="dft_mr_right_10" [value]="tipoBusqueda"
-        (onValueChange)="tipoBusqueda=$event"></app-dft-select-data>
-        <mat-form-field class="example-full-width">
-            <mat-label>Nombre</mat-label>
-            <textarea matInput placeholder="Nombre"></textarea>
-          </mat-form-field>
-          <mat-form-field class="example-full-width">
-            <mat-label>Direccion</mat-label>
-            <textarea matInput placeholder="Direccion"></textarea>
-          </mat-form-field>
-          <mat-form-field class="example-full-width">
-            <mat-label>Telefono</mat-label>
-            <textarea matInput placeholder="Telefono"></textarea>
-          </mat-form-field>
-          <mat-form-field class="example-full-width">
-            <mat-label>Correo</mat-label>
-            <textarea matInput placeholder="Correo"></textarea>
-          </mat-form-field>
-</div>
-<br>
-<div>
-    <h4>Detalle del contrato</h4>
-    <app-dft-select-data [data]="tiposBusqueda" [label]="'Unidad de negocio'" class="dft_mr_right_10"
-        [value]="tipoBusqueda" (onValueChange)="tipoBusqueda=$event"></app-dft-select-data>
-    <app-dft-select-data [data]="tiposBusqueda" [label]="'Vendedor'" class="dft_mr_right_10"
-        [value]="tipoBusqueda" (onValueChange)="tipoBusqueda=$event"></app-dft-select-data>
-    <app-dft-date-picker _typeFecha="T" class="dft_mr_right_5" ></app-dft-date-picker>
-    <app-dft-date-picker _typeFecha="T" class="dft_mr_right_5" ></app-dft-date-picker>
-    <br>
-    <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
-        <mat-label>Valor contrato</mat-label>
-        <input matInput placeholder="Valor contrato">
-    </mat-form-field>
-    <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
-        <mat-label>Dias plazo</mat-label>
-        <input matInput placeholder="Ingrese Dias plazo del contrato">
-    </mat-form-field>
-    <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
-        <mat-label>Porc. Genericos</mat-label>
-        <input matInput placeholder="Porc. Genericos">
-    </mat-form-field>
-    <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
-        <mat-label>Porc. Marca</mat-label>
-        <input matInput placeholder="Ingrese valor del contrato">
-    </mat-form-field>
-    <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
-        <mat-label>Porc. Insumos</mat-label>
-        <input matInput placeholder="Porc. Insumos">
-    </mat-form-field>
-    <br>
-    <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
-        <mat-label>Descripcion contrato</mat-label>
-        <input matInput placeholder="Indique la descripcion del contrato">
-    </mat-form-field>
-    <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
-        <mat-label>Condiciones cliente</mat-label>
-        <input matInput placeholder="Indique la descripcion del contrato">
-    </mat-form-field>
-    <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
-        <mat-label>Observaciones</mat-label>
-        <input matInput placeholder="Indique la descripcion del contrato">
-    </mat-form-field>
-    <br>
-</div>
+            </div>
+
+            <div class="centrar-maticon" *ngIf="(col.prop == 'Mod')">
+                <button [disabled]="row.estado === '0'" (click)="modificarContratoClien(row)" mat-icon-button
+                    aria-label="Example icon-button with a menu" title="Modificar" class="custom-icon">
+                    <mat-icon class="custom-icon">list_alt</mat-icon>
+                </button>
+            </div>
+
+            <div *ngIf="(col.prop == 'estado')" class="cum" style="top: 50px !important;">
+                <mat-slide-toggle color="primary" class=" dft_mr_right_5" [checked]="isActive(row)"
+                    (change)="onEstadoChange($event, row)">
+                </mat-slide-toggle>
+            </div>
+        </ng-template>
+    </ngx-datatable-column>
+</ngx-datatable>

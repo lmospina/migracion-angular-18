@@ -19,7 +19,7 @@ import { NgxMatTimepickerModule } from "ngx-mat-timepicker";
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { NgxDatatableModule } from '@swimlane/ngx-datatable';
-import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
+import { HttpClientModule, HTTP_INTERCEPTORS, HttpClientJsonpModule  } from '@angular/common/http';
 import { MatRadioModule } from '@angular/material/radio';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatStepperModule } from '@angular/material/stepper';
@@ -121,6 +121,7 @@ import { BalanceCalificacionesComponent } from './component_modules/GestionTalen
 import { CargosComponent } from './component_modules/GestionTalentoHumano/cargos/cargos.component';
 import { RegistroEstadoSaludComponent } from './component_modules/GestionTalentoHumano/registro-estado-salud/registro-estado-salud.component';
 import { FormActaTecnicaRecepcionProductosComponent } from './component_modules/ordenescompra/listar-actas/form-acta-tecnica-recepcion-productos/form-acta-tecnica-recepcion-productos.component';
+import { ModificarContratosComponent } from './component_modules/ParametrizacionProductosClientes/modificar-contrato/modificar-contrato.component';
 import { FormCrearRegistroRecepcionComponent } from './component_modules/ordenescompra/listar-recepciones/form-crear-registro-recepcion/form-crear-registro-recepcion.component';
 import { FormVerificarRegistroRecepcionComponent } from './component_modules/ordenescompra/listar-recepciones/form-verificar-registro-recepcion/form-verificar-registro-recepcion.component';
 import { FormCrearOrdenCompraComponent, eliminarProducto, novedadesProductos, mensajeAlerta } from './component_modules/ordenescompra/listar-ordenes/form-crear-orden-compra/form-crear-orden-compra.component';
@@ -143,6 +144,7 @@ import { ConfirmEliminarProductoCLiente } from './component_modules/pedidos/gest
 import { ListaDocumentosBodegasComponent } from './component_modules/documentosbodegas/documentos-bodegas/lista-documentos-bodegas/lista-documentos-bodegas.component';
 import { E007Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/e007/e007.component';
 import { E003Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/e003/e003.component';
+import { I003Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i003/i003.component';
 import { I002Component, crearDocumentoFacturar } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i002/i002.component';
 import { listaProductosIngresados, addNuevoLote } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i002/lista-productos-ingresados/lista-productos-ingresados.component';
 import { listaProductosXAutorizar } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i002/lista-productos-x-autorizar/lista-productos-x-autorizar.component';
@@ -247,6 +249,8 @@ import { TramitePendientesComponent } from './component_modules/pendientes/traza
 import { PendientesComponent } from './component_modules/pendientes/pendientes.component'
 import { DatosPendientesComponent } from './component_modules/pendientes/datos-pendientes/datos-pendientes.component'
 import { NovedadesEntrega } from './component_modules/pendientes/trazabilidad-pendientes/novedades-entrega/novedades-entrega.component'
+import { CreacionContratoClientesComponent } from './component_modules/ParametrizacionProductosClientes/creacion-contrato-clientes/creacion-contrato-clientes.component';
+
 @NgModule({
   declarations: [
     AppComponent,
@@ -341,6 +345,7 @@ import { NovedadesEntrega } from './component_modules/pendientes/trazabilidad-pe
     CargosComponent,
     RegistroEstadoSaludComponent,
     FormActaTecnicaRecepcionProductosComponent,
+    ModificarContratosComponent,
     FormCrearRegistroRecepcionComponent,
     FormVerificarRegistroRecepcionComponent,
     FormCrearOrdenCompraComponent, eliminarProducto, novedadesProductos, mensajeAlerta,
@@ -362,6 +367,7 @@ import { NovedadesEntrega } from './component_modules/pendientes/trazabilidad-pe
     ListaDocumentosBodegasComponent,
     E007Component,
     E003Component,
+    I003Component,
     I002Component, crearDocumentoFacturar,
     listaProductosIngresados, addNuevoLote,
     listaProductosXAutorizar,
@@ -473,10 +479,12 @@ import { NovedadesEntrega } from './component_modules/pendientes/trazabilidad-pe
     TramitePendientesComponent,
     PendientesComponent,
     DatosPendientesComponent,
-    NovedadesEntrega
+    NovedadesEntrega,
+    CreacionContratoClientesComponent
   ],
   imports: [
     HttpClientModule,
+    HttpClientJsonpModule,
     AppRoutingModule,
     BrowserAnimationsModule,
     MatSlideToggleModule,

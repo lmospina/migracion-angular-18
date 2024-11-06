@@ -460,14 +460,14 @@ export class DispensarFormulaComponent implements OnInit {
     window.open(namePdf, '_blank')
   }
 
-  async generarPDFmedicamentosDispensados(row, estado=0)
+  async generarPDFmedicamentosDispensados(row, estado=0) //usar este
   {
 
     var obj = {
       evolucion_id: row.evolucion_id,
       tipoPacienteId: row.tipo_id_paciente,
       pacienteId: row.paciente_id,
-      pendientes: estado
+      pendientes: estado 
     }
     let medicamentos_PDF = await this.service.get('listarMedicamentosDispensados', obj);
     if (this._snackBar.valError(medicamentos_PDF)) return;

@@ -1,0 +1,71 @@
+////Style para PDF Orden de compra
+body {
+    font-family: 'Open Sans', sans-serif;
+    font-size: 13px;
+    line-height: 10px;
+    margin: 20px;
+}
+
+h4 {
+    text-transform: uppercase;
+}
+
+table,
+th,
+td {
+    border: 1px solid black;
+    border-collapse: collapse;
+}
+
+.pdf-button {
+    font-size: 20px;
+    color: gray;
+}
+.alerta-24h {
+    background-color: #fff6b2;
+    width: 100%;
+    height: 50px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.alerta-48h {
+    background-color: #ffb2b2;
+    width: 100%;
+    height: 50px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.custom-ngx-datatable span{
+    // text-overflow: ellipsis;
+    white-space: normal !important;
+    overflow: visible;
+    word-wrap: break-word;
+    display: block;
+    font-size: 13px;
+    padding: 4px;
+    line-height: 1.2;
+}
+
+:host ::ng-deep .tabla-pendientes .datatable-header .datatable-header-cell {
+    white-space: normal !important;
+    overflow: visible !important;
+    word-wrap: break-word !important;
+    display: block !important;
+    font-size: 13px !important;
+    padding: 0.8rem 0.2rem !important;
+    line-height: 1.2;
+    display: flex !important;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+.error {
+    font-size: 21px;
+    padding-right: 23px;
+}
+

@@ -150,6 +150,32 @@ export default class AppHelper {
         {name: 'Nutricional',class: '_bg_info', id: '8', cod: 'Nu'},
         {name: 'Gerencia',class: '_bg_info', id: '9', cod: 'Ge'},
     ];
+
+    estadoPedido: Array<any> = [
+        {class: ' _bg_danger', id: '0', cod: 'No Asignado'},
+        {class: ' _bg_warning', id: '1', cod: 'Asignado'},
+        {class: ' _bg_primary', id: '2', cod: 'Auditado'},
+        {class: ' _bg_info', id: '3', cod: 'Zona Despacho'},
+        {class: ' _bg_success btn-xs', id: '4', cod: 'Despachado'},
+        {class: ' _bg_danger', id: '5', cod: 'Despachado con Pdte'},
+        {class: ' _bg_warning', id: '6', cod: 'Separacion Finalizada'},
+        {class: ' _bg_primary', id: '7', cod: 'Auditoria'},
+        {class: ' _bg_primary', id: '8', cod: 'Auditado con Pdte'},
+        {class: ' _bg_info', id: '9', cod: 'Zona con Pdte'},
+        {class: ' _bg_warning', id: '10', cod: 'Por Autorizar'},
+        {class: ' _bg_warning', id: '11', cod: 'Anulado'},
+    ];
+
+    estadoOrdenCompra: Array<any> = [
+        {class: '_bg_warning', id: '0', cod: 'Recibida'},
+        {class: '_bg_success', id: '1', cod: 'Activa'},
+        {class: '_bg_danger', id: '2', cod: 'Anulada'},
+        {class: '_bg_warning', id: '3', cod: 'Recibida Bod.'},
+        {class: '_bg_warning', id: '4', cod: 'Verificada Bod.'},
+        {class: '_bg_danger', id: '5', cod: 'Bloqueada'},
+        {class: '_bg_warning', id: '6', cod: 'Verificada con Pdte'},
+    ];
+
     public pagination: any = {limit: this.limit, count: this.limit*2, offset: 0, pageSize: this.limit, number: 1}
 
     public bods: any =  {DUA: '_bg_primary',COS: '_bg_success',BAR: '_bg_warning'};
@@ -250,6 +276,25 @@ export default class AppHelper {
      */
     public obtenerTipoProdcucto(id) {
         return this.tiposProducto.find((item) => item.id == id);
+    }
+
+    /**
+     * metodo que indica el estado del pedido en Duana
+     * Estado del Pedido (1) activo (0) Inactivo (2) Anulado (3) Entregado (5)Denegado por Cartera
+     * @param id estado_pedido_duana
+     * @returns
+     */
+    public obtenerEstadoPedido(id) {
+        return this.estadoPedido.find((item) => item.id == id);
+    }
+
+    /**
+     * metodo que indica el estado del pedido en farmacia
+     * @param id estado_pedido_duana
+     * @returns
+     */
+    public obtenerEstadoCompra(id) {
+        return this.estadoOrdenCompra.find((item) => item.id == id);
     }
 
 

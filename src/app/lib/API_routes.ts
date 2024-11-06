@@ -3,6 +3,7 @@ import { environment } from '../../environments/environment';
 
 let path = "apiRoutes/";
 let ordenesC = 'ListarOrdenes';
+let pendientes = 'TrazabilidadPendientes';
 let pedClientes = 'ListarPedidosClientes';
 let rotulos = 'rotulosDespachos';
 let validacionDespachos = 'validacionDespachos';
@@ -60,7 +61,21 @@ const ApiRoutes = {
         ClaveTemporalCambiarPassword: ruta('ClaveTemporalCambiarPassword', auth, false),
         cambiarPassword: ruta('cambiarPassword', auth, false)
     },
-
+    trazabilidadPendientes:{
+        listarPendientes: ruta('listarPendientes', pendientes),
+        listarTrasladosId: ruta('listarTrasladosId', pendientes),
+        listarPedidosDuana: ruta('listarPedidosDuana', pendientes),
+        listarPedidosFarmacia: ruta('listarPedidosFarmacia', pendientes),
+        listarOrdenes: ruta('listarOrdenes', pendientes),
+        guardarTramitePendiente: ruta('guardarTramitePendiente', pendientes),
+        actualizarTramitePendiente: ruta('actualizarTramitePendiente', pendientes),
+        cargarArchivoAgotado: ruta('cargarArchivoAgotado', pendientes),
+        cambiarEstadoPendiente: ruta('cambiarEstadoPendiente', pendientes),
+        generarPDfUltimaEntrega: ruta('generarPDfUltimaEntrega', pendientes),
+        contarPendientes: ruta('contarPendientes', pendientes),
+        obtenerTopMedicamentos: ruta('obtenerTopMedicamentos', pendientes),
+        obtenerNovedadesEntrega: ruta('obtenerNovedadesEntrega', pendientes)
+    },
     ordenesCompra : {
         listarRecepciones: ruta('obtenerRegistrosRecepcion', ordenesC),
         listarTransportadoras: ruta('listarTransportadoras', ordenesC),

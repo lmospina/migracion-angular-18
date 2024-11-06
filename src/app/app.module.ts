@@ -239,6 +239,16 @@ import { FacturarRecepcionesParcialesComponent } from './component_modules/Factu
 import { FacturasGeneradasFactProveedoresComponent } from './component_modules/FacturacionDespachos/facturacion-proveedores/facturas-generadas-fact-proveedores/facturas-generadas-fact-proveedores.component';
 import { T001Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/t001/t001.component';
 import { listarProductosT001 } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/t001/listar-productos/listar-productos.component';
+import { TrazabilidadPendientesComponent } from './component_modules/pendientes/trazabilidad-pendientes/trazabilidad-pendientes.component';
+import { PedidoBodega } from './component_modules/pendientes/trazabilidad-pendientes/tramite-pendientes/pedidoBodega/pedido-bodega.component'
+import { IngresarTraslado } from './component_modules/pendientes/trazabilidad-pendientes/tramite-pendientes/traslado/ingresar-traslado.component'
+import { Compras } from './component_modules/pendientes/trazabilidad-pendientes/tramite-pendientes/compras/compras.component'
+import { EnFarmacia } from './component_modules/pendientes/trazabilidad-pendientes/tramite-pendientes/enFarmacia/en-farmacia.component'
+import { Agotado } from './component_modules/pendientes/trazabilidad-pendientes/agotado/agotado.component'
+import { TramitePendientesComponent } from './component_modules/pendientes/trazabilidad-pendientes/tramite-pendientes/tramite-pendientes.component'
+import { PendientesComponent } from './component_modules/pendientes/pendientes.component'
+import { DatosPendientesComponent } from './component_modules/pendientes/datos-pendientes/datos-pendientes.component'
+import { NovedadesEntrega } from './component_modules/pendientes/trazabilidad-pendientes/novedades-entrega/novedades-entrega.component'
 import { CreacionContratoClientesComponent } from './component_modules/ParametrizacionProductosClientes/creacion-contrato-clientes/creacion-contrato-clientes.component';
 
 @NgModule({
@@ -279,6 +289,7 @@ import { CreacionContratoClientesComponent } from './component_modules/Parametri
     ConsultarExistenciasComponent,
     SeparacionPedidosComponent,
     ListarOrdenesComponent,
+    TrazabilidadPendientesComponent,
     mensajeEstadoOc,
     ventanaLogOrdenCompra,
     DrAriasComponent,
@@ -460,7 +471,16 @@ import { CreacionContratoClientesComponent } from './component_modules/Parametri
     ForceUppercaseDirective,
     T001Component,
     listarProductosT001,
-    CreacionContratoClientesComponent,
+    IngresarTraslado,
+    PedidoBodega,
+    EnFarmacia,
+    Compras,
+    Agotado,
+    TramitePendientesComponent,
+    PendientesComponent,
+    DatosPendientesComponent,
+    NovedadesEntrega,
+    CreacionContratoClientesComponent
   ],
   imports: [
     HttpClientModule,

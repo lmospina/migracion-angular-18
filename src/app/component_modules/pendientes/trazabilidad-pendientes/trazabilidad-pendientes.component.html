@@ -1,0 +1,218 @@
+<app-dft-titulo-modulo titulo="Trazabilidad Pendientes"></app-dft-titulo-modulo>
+
+<div class="dft_flex dft_align_flex">
+    <app-dft-date-picker _typeFecha="_fechaInicial" class="dft_mr_right_5"
+        (valueChange)="obtenerFecha('I', $event)"></app-dft-date-picker>
+    <app-dft-date-picker _typeFecha="_fechaFinal" class="dft_mr_right_5"
+        (valueChange)="obtenerFecha('F', $event)"></app-dft-date-picker>
+    <mat-form-field appearance="legacy" class="dft_mr_right_5">
+        <mat-label>Empresa</mat-label>
+        <mat-select [(ngModel)]="empresaSeleccionada" name="empresa"
+            (selectionChange)="seleccionarEmpresa(empresaSeleccionada)">
+            <mat-option *ngFor="let empresa of empresas" [value]="empresa.empresa_id">
+                {{empresa.razon_social}}
+            </mat-option>
+        </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="legacy" class="dft_mr_right_5">
+        <mat-label>Centro utilidad</mat-label>
+        <mat-select [(ngModel)]="centroUtilidadSeleccionado" name="centroUtilidad"
+            (selectionChange)="seleccionarCentroUtilidad(centroUtilidadSeleccionado)">
+            <mat-option *ngFor="let centro of centrosUtilidad" [value]="centro.centro_utilidad_id">
+                {{centro.descripcion}}
+            </mat-option>
+        </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="legacy" class="dft_mr_right_5">
+        <mat-label>Bodega</mat-label>
+        <mat-select [(ngModel)]="bodegaSeleccionada" name="bodega"
+            (selectionChange)="seleccionarBodega(bodegaSeleccionada)">
+            <mat-option *ngFor="let bodega of bodegas" [value]="bodega.bodega_id">
+                {{bodega.descripcion}}
+            </mat-option>
+        </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="legacy" class="dft_mr_right_5">
+        <mat-label>Estado Formula</mat-label>
+        <mat-select [(ngModel)]="estadoFormulaSeleccionado">
+            <mat-option *ngFor="let opcion of opcionEstadoFormula" [value]="opcion.value" (data)="opcionEstadoFormula">
+                {{opcion.viewValue}}
+            </mat-option>
+        </mat-select>
+    </mat-form-field>
+    <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10 flexible-button"
+        (click)="filtrarBusqueda()">
+        <span class="glyphicon glyphicon-plus"><b></b>Buscar</span>
+    </button>
+</div>
+
+<div style="display: flex; align-items: center; justify-content: flex-end;">
+    <div>
+        <mat-form-field appearance="outline" style="margin-bottom: 0px !important; margin-right: 10px;">
+            <mat-label>Buscar Paciente</mat-label>
+            <input matInput placeholder="Buscar" (keydown.enter)="filtrarTabla()" [(ngModel)]="filtroPaciente" (input)="filtrarTabla()">
+            <mat-icon class="cursor-pointer" matSuffix (click)="filtrarTabla()">search</mat-icon>
+        </mat-form-field>
+    </div>
+    <div class="material" style="position:relative; direction: rtl;">
+        <button mat-stroked-button [matMenuTriggerFor]="menu" style="width: 38px !important; min-width: unset !important;" color="primary" title="Columnas disponibles">
+            <mat-icon style="margin-right: -10px;">visibility</mat-icon>
+            <mat-menu #menu="matMenu">
+                <ul>
+                    <li *ngFor="let col of columnas.allColumns">
+                        <input type="checkbox" [id]="col.name" (click)="toggle(col)" [checked]="isChecked(col)" />
+                        <label class="colnamestatic" [attr.for]="col.name">{{ col.name }}</label>
+                    </li>
+                </ul>
+            </mat-menu>
+        </button>
+    </div>
+</div>
+
+
+<div [ngStyle]="{'padding-bottom': '50px'}">
+    <ngx-datatable [ngStyle]="{'width': tabla.administrarColumnas.width_tabla}" #my_table_1
+        class="material striped custom-ngx-datatable tabla-pendientes" [rows]="filtradosPendientes" [headerHeight]="60"
+        [columnMode]="tabla.ColumnMode.force" [rowHeight]="52" [footerHeight]="50" [limit]="12" [scrollbarH]="false">
+        <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width"
+            [prop]="col.prop" [name]="col.name" [width]="col.width">
+            <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value" ngx-datatable-cell-template>
+                <ng-container [ngSwitch]="col.prop">
+
+                    <ng-container *ngSwitchCase="'paciente'">
+                        <span style="display: flex; align-items: center;">
+                            <mat-icon class="error" title="Paciente con más pendientes" *ngIf="countPatientOccurrences()[row.paciente] > 1 && row.sw_estado == 'PENDIENTE'">library_books</mat-icon>
+                            {{ row[col.prop] }}
+                        </span>
+                    </ng-container>
+
+                    <ng-container *ngSwitchCase="'formula_papel'">
+                        <div class="div_center" [ngClass]="obtenerAlertaFecha(row.fecha_pendiente)">
+                            <span style="display: inline;">{{ row[col.prop] }}</span>
+                            <button class="buttonEstdos _color_white _bg_secondary">
+                                {{ row.from_hc_pendiente ? 'HC' : 'F' }}
+                            </button>
+                        </div>
+                    </ng-container>
+
+                    <ng-container *ngSwitchCase="'producto'">
+                        <span style="display: flex;align-items: center;">
+                            <mat-icon class="error" title="Producto con novedad de entrega"
+                                *ngIf="row.tiene_novedad_entrega && row.sw_estado === 'ENTREGADO'">error</mat-icon>
+                            {{ row[col.prop] }}
+                        </span>
+                    </ng-container>
+
+                    <ng-container *ngSwitchCase="'dias_entrega'">
+                        <div class="div_center">
+                            <span style="white-space: pre-wrap;">
+                                {{ row[col['prop']] }} / {{ row.franja_horaria_entrega }}
+                            </span>
+                        </div>
+                    </ng-container>
+
+                    <ng-container *ngSwitchCase="'fecha_pendiente'">
+                        <div class="div_center">
+                            <span style="display: block; line-height: 1.2;"> {{formatearFecha(row[col['prop']])}}</span>
+                        </div>
+                    </ng-container>
+
+                    <ng-container *ngSwitchCase="'fecha_entrega'">
+                        <div class="div_center">
+                            <span style="display: block; line-height: 1.2;"> {{formatearFecha(row[col['prop']])}}</span>
+                        </div>
+                    </ng-container>
+
+                    <ng-container *ngSwitchCase="'pedido_duana'">
+                        <div class="div_center">
+                            <span style="display: inline; line-height: 1.2;">{{ row[col.prop] }}</span>
+                            <button
+                                class="buttonEstdos _color_white {{ tabla.obtenerEstadoPedido(row.estado_pedido_duana)?.class }}">
+                                {{ tabla.obtenerEstadoPedido(row.estado_pedido_duana)?.cod }}
+                            </button>
+                        </div>
+                    </ng-container>
+
+                    <ng-container *ngSwitchCase="'pedido_farmacia'">
+                        <div class="div_center">
+                            <span style="display: inline; line-height: 1.2;">{{ row[col.prop] }}</span>
+                            <button
+                                class="buttonEstdos _color_white {{ tabla.obtenerEstadoPedido(row.estado_pedido_farmacia)?.class }}">
+                                <i class="bi bi-lock-fill" *ngIf="row.estado_separacion!=null"></i>
+                                {{ tabla.obtenerEstadoPedido(row.estado_pedido_farmacia)?.cod }}
+                            </button>
+                        </div>
+                    </ng-container>
+
+                    <ng-container *ngSwitchCase="'orden_compra'">
+                        <div class="div_center">
+                            <span style="display: inline; line-height: 1.2;">{{ row[col.prop] }}</span>
+                            <button
+                                class="buttonEstdos _color_white {{ tabla.obtenerEstadoCompra(row.estado_orden_compra)?.class }}">
+                                {{ tabla.obtenerEstadoCompra(row.estado_orden_compra)?.cod }}
+                            </button>
+                        </div>
+                    </ng-container>
+
+                    <ng-container *ngSwitchCase="'traslado_id'">
+                        <div class="div_center">
+                            <span style="display: inline; line-height: 1.2;">{{ row[col.prop] }}</span>
+                            <button
+                                class="buttonEstdos _color_white {{ tabla.obtenerEstadoCompra(row.estado_traslado)?.class }}">
+                                {{ tabla.obtenerEstadoCompra(row.estado_traslado)?.cod }}
+                            </button>
+                        </div>
+                    </ng-container>
+
+                    <ng-container *ngSwitchCase="'pdf_agotado'">
+                        <ng-container *ngIf="row.pdf_agotado">
+                            <div class="div_center">
+                                <button mat-icon-button class="pdf-button" title="Ver PDF"
+                                    (click)="verPDF(row.pdf_agotado)">
+                                    <mat-icon>picture_as_pdf</mat-icon>
+                                </button>
+                            </div>
+                        </ng-container>
+                    </ng-container>
+
+                    <ng-container *ngSwitchCase="'opciones'">
+                        <div class="div_center">
+                            <button mat-icon-button [matMenuTriggerFor]="menu"
+                                aria-label="Example icon-button with a menu" title="Opciones">
+                                <mat-icon>more_vert</mat-icon>
+                            </button>
+                            <mat-menu #menu="matMenu">
+                                <button mat-menu-item (click)="obtenerOpciones(1, row)">
+                                    <span>Trámite</span>
+                                </button>
+                                <button mat-menu-item *ngIf="!row.id_tramite_pendiente"
+                                    (click)="obtenerOpciones(2, row)">
+                                    <span>Descartar</span>
+                                </button>
+                                <button mat-menu-item (click)="obtenerOpciones(3, row)">
+                                    <span>Agotado</span>
+                                </button>
+                                <button mat-menu-item (click)="obtenerOpciones(4, row)">
+                                    <span>Ultima entrega</span>
+                                </button>
+                                <button mat-menu-item *ngIf="row.tiene_novedad_entrega && row.sw_estado === 'ENTREGADO'"
+                                    (click)="obtenerOpciones(5, row)">
+                                    <span>Novedades entrega</span>
+                                </button>
+                            </mat-menu>
+                        </div>
+                    </ng-container>
+
+                    <ng-container *ngSwitchDefault>
+                        <span title="row[col.prop]" class="ng-star-inserted"
+                            style="padding:0px; text-align:center; margin:2px;">
+                            {{ row[col['prop']] }}
+                        </span>
+                    </ng-container>
+
+                </ng-container>
+
+            </ng-template>
+        </ngx-datatable-column>
+    </ngx-datatable>
+</div>

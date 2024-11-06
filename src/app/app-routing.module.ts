@@ -100,6 +100,8 @@ import { I011Component } from './component_modules/documentosbodegas/documentos-
 import { E017Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/e017/e017.component';
 import { T001Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/t001/t001.component';
 
+import { PendientesComponent } from './component_modules/pendientes/pendientes.component'
+
 
 //DialogOverviewExampleDialog
 
@@ -190,10 +192,6 @@ const routes: Routes = [
 
     { path: 'pedidos/RotulosDespachos', canActivate: [AuthGuard], component: RotulosComponent, pathMatch: 'full' },
 
-
-
-
-
   { path: 'documentosbodegas/E007', canActivate: [AuthGuard], component: E007Component, pathMatch: 'full' },
   { path: 'documentosbodegas/E003', canActivate: [AuthGuard], component: E003Component, pathMatch: 'full' },
   { path: 'documentosbodegas/I003', canActivate: [AuthGuard], component: I003Component, pathMatch: 'full' },
@@ -216,7 +214,7 @@ const routes: Routes = [
 
 
   { path: 'formulacionExterna/formula-externa-nueva', canActivate: [AuthGuard], component: NuevaFormulaExternaComponent, pathMatch: 'full' },
-
+  { path: 'pendientes/TrazabilidadPendientes', canActivate: [AuthGuard], component: PendientesComponent, pathMatch: 'full' },
   //Otras rutas
   { path: 'no_autorizado', component: RutaNoAutorizadaContenedor, pathMatch: 'full' },
   { path: '**', component: DashboardComponent },

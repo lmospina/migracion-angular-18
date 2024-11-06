@@ -1,0 +1,21 @@
+<div class="dft_flex dft_column dft_mr_top_10">
+    <div style="width: 100%; display: flex; justify-content: center;">
+        <mat-form-field style="width: 40%; padding: 6px" appearance="legacy" class="dft_mr_right_5">
+            <mat-label>Numero de pedido a Duana</mat-label>
+            <mat-select [(ngModel)]="pedidoDuanaSeleccionado" name="traslado">
+                <mat-option *ngFor="let pedidoDuana of listaPedidosDuana" [value]="pedidoDuana.pedido_id_duana">
+                    {{pedidoDuana.pedido_id_duana}}
+                </mat-option>
+            </mat-select>
+        </mat-form-field>
+        <mat-form-field style="width: 40%; padding: 6px" appearance="legacy" class="dft_mr_right_5">
+            <mat-label>Numero de pedido a Cosmitet</mat-label>
+            <mat-select [(ngModel)]="pedidoFarmaciaSeleccionado" name="traslado">
+                <mat-option *ngFor="let pedidoFarmacia of listaPedidosFarmacia" [value]="pedidoFarmacia.pedido_id_farmacia">
+                    {{pedidoFarmacia.pedido_id_farmacia}}
+                </mat-option>
+            </mat-select>
+        </mat-form-field>
+    </div>
+</div>
+

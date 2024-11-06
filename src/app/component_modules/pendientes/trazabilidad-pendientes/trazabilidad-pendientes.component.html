@@ -1,7 +1,7 @@
 <app-dft-titulo-modulo titulo="Trazabilidad Pendientes"></app-dft-titulo-modulo>
 
 <div class="dft_flex dft_align_flex">
-    <app-dft-date-picker _typeFecha="_fechaInicial" class="dft_mr_right_5"
+    <app-dft-date-picker #fechaInicialPicker _typeFecha="_fechaInicial" class="dft_mr_right_5"
         (valueChange)="obtenerFecha('I', $event)"></app-dft-date-picker>
     <app-dft-date-picker _typeFecha="_fechaFinal" class="dft_mr_right_5"
         (valueChange)="obtenerFecha('F', $event)"></app-dft-date-picker>

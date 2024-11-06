@@ -251,7 +251,9 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
             })
 
         } else if (opcion == 4) {
+            this.comunicacionesService.showLoader();
             this.ultimaEntregaPDF(obj)
+            this.comunicacionesService.hideLoader();
         } else if (opcion == 5) {
             const dialogRef = this.dialog.open(NovedadesEntrega, {
                 data: obj,

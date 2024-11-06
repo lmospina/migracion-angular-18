@@ -224,6 +224,67 @@ class Global {
         });
     }
 
+    /**
+     *
+     * @param obj
+     * @returns
+     */
+     async generatePdf_old(obj: any, options = null) {
+        if(!options) options = null;
+        return Promise.resolve().then(() => {
+            let data = obj.data.info
+            let htmlUrl = obj.html
+            let namePdf = obj.name
+            let helpers = obj.helpers
+            let respuesta:any;
+            let promesa_1;
+            let promesa_2;
+
+            const html = this.jsrender.templates(htmlUrl).render(data, helpers);
+
+            if (obj.makeHtml) {
+                promesa_1 = new Promise ((resolve, reject) => {
+                    fs.writeFile(`${Settings.rutaAssets}/documents_generated/generals/${namePdf}.html`, html, (err) => {
+                        if (err) {
+                            console.log("promesa_2 ---------------- ", err);
+                            reject(err); return;
+                        }
+
+                        console.log(`\nHtml creado correctamente! ${namePdf}`+'.html');
+                        resolve(namePdf);
+                    });
+
+                })
+            }
+
+            console.log('antes :::::::::::::::::', './src/assets/documents_generated/generals');
+            console.log('despues :::::::::::::::::', `${Settings.rutaAssets}/documents_generated/generals`);
+
+            promesa_2 = new Promise(function(resolve, reject){
+
+                htmlPdf.create(html, options).toFile(`${Settings.rutaAssets}/documents_generated/generals/${namePdf}.pdf`, (err, res) => {
+                    if (err){
+                        respuesta = {error: true, payload: err}
+                        reject(respuesta)
+                    }else {
+                        respuesta = {error: false, payload: {namePdf: namePdf+'.pdf'}}
+                        console.log(`\nPDF creado correctamente! ${namePdf}`+'.pdf');
+                        resolve(respuesta)
+                    };
+                })
+
+            });
+
+            return Promise.all([promesa_1, promesa_2])
+        }).then(response => {
+            return response[1];
+        }).catch(err => {
+            console.log('Error es: ', err);
+            throw err;
+        });
+
+    }
+
 
     validarPasswordString(obj: any) {
         const tieneClave = (obj.passNueva) && (obj.passNueva.length);

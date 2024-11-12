@@ -7,7 +7,7 @@ import Cnts from '../lib/Constants';
 import { glob } from './glob';
 import { format } from 'sql-formatter';
 import Redis from '../config/redis';
-import { parse } from 'json2csv';
+import { parse, Parser } from 'json2csv';
 import jsRenderTemplate from 'jsrender';
 import htmlPdf from 'html-pdf';
 import nodemailer from 'nodemailer';
@@ -229,28 +229,28 @@ class Global {
      * @param obj
      * @returns
      */
-     async generatePdf_old(obj: any, options = null) {
-        if(!options) options = null;
+    async generatePdf_old(obj: any, options = null) {
+        if (!options) options = null;
         return Promise.resolve().then(() => {
             let data = obj.data.info
             let htmlUrl = obj.html
             let namePdf = obj.name
             let helpers = obj.helpers
-            let respuesta:any;
+            let respuesta: any;
             let promesa_1;
             let promesa_2;
 
             const html = this.jsrender.templates(htmlUrl).render(data, helpers);
 
             if (obj.makeHtml) {
-                promesa_1 = new Promise ((resolve, reject) => {
+                promesa_1 = new Promise((resolve, reject) => {
                     fs.writeFile(`${Settings.rutaAssets}/documents_generated/generals/${namePdf}.html`, html, (err) => {
                         if (err) {
                             console.log("promesa_2 ---------------- ", err);
                             reject(err); return;
                         }
 
-                        console.log(`\nHtml creado correctamente! ${namePdf}`+'.html');
+                        console.log(`\nHtml creado correctamente! ${namePdf}` + '.html');
                         resolve(namePdf);
                     });
 
@@ -260,15 +260,15 @@ class Global {
             console.log('antes :::::::::::::::::', './src/assets/documents_generated/generals');
             console.log('despues :::::::::::::::::', `${Settings.rutaAssets}/documents_generated/generals`);
 
-            promesa_2 = new Promise(function(resolve, reject){
+            promesa_2 = new Promise(function (resolve, reject) {
 
                 htmlPdf.create(html, options).toFile(`${Settings.rutaAssets}/documents_generated/generals/${namePdf}.pdf`, (err, res) => {
-                    if (err){
-                        respuesta = {error: true, payload: err}
+                    if (err) {
+                        respuesta = { error: true, payload: err }
                         reject(respuesta)
-                    }else {
-                        respuesta = {error: false, payload: {namePdf: namePdf+'.pdf'}}
-                        console.log(`\nPDF creado correctamente! ${namePdf}`+'.pdf');
+                    } else {
+                        respuesta = { error: false, payload: { namePdf: namePdf + '.pdf' } }
+                        console.log(`\nPDF creado correctamente! ${namePdf}` + '.pdf');
                         resolve(respuesta)
                     };
                 })
@@ -854,6 +854,23 @@ class Global {
             return fileName;
         } catch (err) {
             return '';
+        }
+    }
+
+    public descargarCSV(data: any, opts: any, fileName: string) {
+        try {
+            const parser = new Parser(opts);
+            const csv = parser.parse(data);
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${fileName}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+        } catch (err) {
+            console.error('Error al generar el CSV:', err);
         }
     }
 

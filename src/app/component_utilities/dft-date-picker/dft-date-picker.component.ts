@@ -29,7 +29,6 @@ export class DftDatePickerComponent implements OnInit, OnChanges {
   @Input() inputDisabled: boolean = false;
   @Input() placeholder: string = '';
 
-
   ngOnInit(): void {
     if (this.fechaSeleccionada != '' && this.fechaSeleccionada != undefined) {
       // this._appearance = 'fill'; // o cualquier otro valor deseado
@@ -81,7 +80,7 @@ export class DftDatePickerComponent implements OnInit, OnChanges {
 
     // Crear la fecha en el formato deseado: 'YYYY-MM-DD'
     const fecha = `${nuevaFechaSeleccionada.getFullYear()}-${mes}-${nuevaFechaSeleccionada.getDate()}`;
-    
+
     // Asignar la nueva fecha seleccionada al componente en el siguiente ciclo de detección de cambios
     setTimeout(() => {
       this.fechaSeleccionada = fecha;

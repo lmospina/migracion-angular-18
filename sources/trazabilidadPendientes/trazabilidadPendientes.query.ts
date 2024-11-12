@@ -137,6 +137,7 @@ class Query {
                 fp.fecha_registro as fecha_registro2,
                 df.dias_entrega,
                 df.franja_horaria_entrega,
+                df.direccion_domicilio,
                 CASE
 			        WHEN EXISTS (
 			            SELECT 1
@@ -354,6 +355,7 @@ class Query {
                 fp.fecha_registro as fecha_registro2,
                 df.dias_entrega,
                 df.franja_horaria_entrega,
+                df.direccion_domicilio,
                 CASE
 			        WHEN EXISTS (
 			            SELECT 1
@@ -494,8 +496,8 @@ class Query {
                 ) as departamento,
                 a.formula_id,
                 CAST (a.formula_papel AS text) as formula_papel,
-                ead.afiliado_id,
-                ead.afiliado_tipo_id as tipo_id_paciente,
+                ead.paciente_id as afiliado_id,
+	            ead.tipo_id_paciente,
                 NULL AS evolucion_id,
                 ead.primer_apellido || ' ' || ead.segundo_apellido || ' ' || ead.primer_nombre || ' ' || ead.segundo_nombre as paciente,
                 c.codigo_medicamento,
@@ -551,11 +553,12 @@ class Query {
 			    ibmtf.sw_estado as estado_traslado,
                 c.esm_pendiente_dispensacion_id AS id_pendiente,
                 FALSE AS from_hc_pendiente,
-                pcte.residencia_direccion as direccion_paciente,
+                ead.residencia_direccion as direccion_paciente,
                 ibmdf.estado as estado_separacion,
                 fp.fecha_registro as fecha_registro2,
                 df.dias_entrega,
                 df.franja_horaria_entrega,
+                df.direccion_domicilio,
                 CASE
 			        WHEN EXISTS (
 			            SELECT 1
@@ -569,8 +572,8 @@ class Query {
                 esm_formula_externa a
                 INNER JOIN esm_pendientes_por_dispensar c ON a.formula_id = c.formula_id
                 LEFT JOIN planes p ON a.plan_id = p.plan_id
-                INNER JOIN eps_afiliados_datos ead ON a.paciente_id = ead.afiliado_id
-                AND a.tipo_id_paciente = ead.afiliado_tipo_id
+                INNER JOIN pacientes ead ON a.paciente_id = ead.paciente_id
+                AND a.tipo_id_paciente = ead.tipo_id_paciente
                 inner JOIN inventarios_productos w on w.codigo_producto = c.codigo_medicamento
                 LEFT JOIN inv_med_cod_anatofarmacologico cana ON cana.cod_anatomofarmacologico = w.cod_anatofarmacologico
                 LEFT JOIN inv_presentacioncomercial pr ON pr.presentacioncomercial_id = w.presentacioncomercial_id
@@ -620,11 +623,10 @@ class Query {
 			    LEFT JOIN inv_bodegas_movimiento_traslados_farmacia ibmtf ON tdp.numero_traslado = ibmtf.numero
                 AND tdp.empresa_id_traslado = ibmtf.empresa_id
 			    AND tdp.prefijo_traslado = ibmtf.prefijo
-                LEFT JOIN pacientes pcte ON ead.afiliado_id = pcte.paciente_id
                 LEFT JOIN inv_bodegas_movimiento_tmp_despachos_farmacias AS ibmdf ON spbp.solicitud_prod_a_bod_ppal_id = ibmdf.solicitud_prod_a_bod_ppal_id
                 LEFT JOIN novedades_entrega AS ne ON c.codigo_medicamento = ne.codigo_medicamento AND a.formula_id = ne.formula_id
                 left join esm_firma_paciente fp on a.formula_id  = fp.formula_id and a.paciente_id = fp.paciente_id
-                left join domicilios_formula df on tdp.detalles_domicilio = df.id 
+                left join domicilios_formula df on tdp.detalles_domicilio = df.id
             where
                 d.sw_ocultar = '0'
                 AND CAST(c.fecha_registro AS DATE) BETWEEN

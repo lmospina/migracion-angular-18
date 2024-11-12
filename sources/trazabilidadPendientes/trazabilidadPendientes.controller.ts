@@ -132,5 +132,4 @@ export default class trazabilidadPendientesController {
 
         res.send(this.Glb.r({error: false, payload:response}))
     }
-
 }

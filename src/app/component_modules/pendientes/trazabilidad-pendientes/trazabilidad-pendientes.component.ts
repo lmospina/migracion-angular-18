@@ -218,25 +218,22 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
             pedido_farmacia: "PED. COSMITET",
             orden_compra: "ORDEN COMPRA",
             traslado_id: "TRASLADO",
-            en_farmacia: "OBSERVACION"
+            en_farmacia: "OBSERVACION",
+            sw_estado: "ESTADO"
         };
 
-        // Convertir los datos al formato deseado
         const datosTransformados = this.listadoPendientes.map(item => {
             const nuevoItem: any = {};
             Object.keys(headerMapping).forEach(key => {
-                nuevoItem[headerMapping[key]] = item[key]; // Asignar el valor al encabezado deseado
+                nuevoItem[headerMapping[key]] = item[key];
             });
             return nuevoItem;
         });
 
-        // Crear una hoja de trabajo
         const worksheet = XLSX.utils.json_to_sheet(datosTransformados);
         const workbook = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(workbook, worksheet, 'Datos');
 
-
-        // Generar el archivo Excel
         XLSX.writeFile(workbook, 'listado_pendientes.xlsx');
     }
 

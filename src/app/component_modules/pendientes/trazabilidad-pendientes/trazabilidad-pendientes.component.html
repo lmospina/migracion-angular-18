@@ -2,7 +2,7 @@
 
 <div class="dft_flex dft_align_flex">
     <app-dft-date-picker _typeFecha="_fechaInicial" class="dft_mr_right_5"
-        (valueChange)="obtenerFecha('I', $event)"></app-dft-date-picker>
+    [fechaSeleccionada]="miFechaInicial" (valueChange)="obtenerFecha('I', $event)"></app-dft-date-picker>
     <app-dft-date-picker _typeFecha="_fechaFinal" class="dft_mr_right_5"
         (valueChange)="obtenerFecha('F', $event)"></app-dft-date-picker>
     <mat-form-field appearance="legacy" class="dft_mr_right_5">
@@ -43,6 +43,10 @@
     <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10 flexible-button"
         (click)="filtrarBusqueda()">
         <span class="glyphicon glyphicon-plus"><b></b>Buscar</span>
+    </button>
+    <button mat-button class="_bg_secondary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10 flexible-button"
+        (click)="descargarCsv()" [disabled]="!listadoPendientes || listadoPendientes.length === 0">
+        <span class="glyphicon glyphicon-plus"><b></b>Descargar CSV</span>
     </button>
 </div>
 
@@ -185,7 +189,7 @@
                                 <button mat-menu-item (click)="obtenerOpciones(1, row)">
                                     <span>Trámite</span>
                                 </button>
-                                <button mat-menu-item *ngIf="!row.id_tramite_pendiente"
+                                <button mat-menu-item *ngIf="!row.id_tramite_pendiente && row.sw_estado === 'PENDIENTE'"
                                     (click)="obtenerOpciones(2, row)">
                                     <span>Descartar</span>
                                 </button>

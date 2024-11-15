@@ -14,7 +14,8 @@ import { Agotado } from './agotado/agotado.component';
 import { TramitePendientesComponent } from './tramite-pendientes/tramite-pendientes.component';
 import { DispensarFormulangService } from '../../../services/dispensacionHc/dispensar-formula/dispensar-formulang.service';
 import { NovedadesEntrega } from './novedades-entrega/novedades-entrega.component';
-
+import * as XLSX from 'xlsx';
+import { DftDatePickerComponent } from 'src/app/component_utilities/dft-date-picker/dft-date-picker.component';
 
 @Component({
     selector: 'app-trazabilidad-pendientes',
@@ -23,8 +24,9 @@ import { NovedadesEntrega } from './novedades-entrega/novedades-entrega.componen
 })
 export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
 
-    fechaInicial = "";
     fechaFinal = "";
+    miFechaInicial: string = new Date(new Date().setMonth(new Date().getMonth() - 1)).toISOString().split('T')[0];
+    fechaInicial = this.miFechaInicial;
     opcionEstadoFormula = [
         { viewValue: "Pendiente", value: "0" },
         { viewValue: "Entregado", value: "1" }
@@ -200,6 +202,41 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
 
     }
 
+    async descargarCsv() {
+        const headerMapping: { [key: string]: string } = {
+            bodegas: "FARMACIA",
+            paciente: "PACIENTE",
+            formula_papel: "FORMULA",
+            direccion_paciente: "DIRECCION",
+            producto: "PRODUCTO",
+            cantidad: "CANTIDAD",
+            dias_entrega: "DIAS ENTREGA",
+            franja_horaria_entrega: "FRANJA HORARIA ENTR.",
+            fecha_pendiente: "FECHA PENDIENTE",
+            fecha_registro2: "FECHA ENTREGA",
+            pedido_duana: "PED. DUANA",
+            pedido_farmacia: "PED. COSMITET",
+            orden_compra: "ORDEN COMPRA",
+            traslado_id: "TRASLADO",
+            en_farmacia: "OBSERVACION",
+            sw_estado: "ESTADO"
+        };
+
+        const datosTransformados = this.listadoPendientes.map(item => {
+            const nuevoItem: any = {};
+            Object.keys(headerMapping).forEach(key => {
+                nuevoItem[headerMapping[key]] = item[key];
+            });
+            return nuevoItem;
+        });
+
+        const worksheet = XLSX.utils.json_to_sheet(datosTransformados);
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, 'Datos');
+
+        XLSX.writeFile(workbook, 'listado_pendientes.xlsx');
+    }
+
     async cambiarEstadoPendiente(obj) {
         let data = {
             isFromHc: obj.from_hc_pendiente
@@ -251,7 +288,9 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
             })
 
         } else if (opcion == 4) {
+            this.comunicacionesService.showLoader();
             this.ultimaEntregaPDF(obj)
+            this.comunicacionesService.hideLoader();
         } else if (opcion == 5) {
             const dialogRef = this.dialog.open(NovedadesEntrega, {
                 data: obj,
@@ -391,7 +430,7 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
             { name: 'FARMACIA', prop: 'bodegas', porcent: 1, index: 0 },
             { name: 'PACIENTE', prop: 'paciente', porcent: 4, index: 1 },
             { name: 'FORMULA', prop: 'formula_papel', porcent: 1, index: 2 },
-            { name: 'DIRECCION', prop: 'direccion_paciente', porcent: 2, index: 3 },
+            { name: 'DIRECCION', prop: 'direccion_domicilio', porcent: 2, index: 3 },
             { name: 'PRODUCTO', prop: 'producto', porcent: 7, index: 4 },
             { name: 'CANT.', prop: 'cantidad', porcent: 0.05, index: 5 },
             { name: 'FRANJA HORARIA ENTR.', prop: 'dias_entrega', porcent: 3.5, index: 6 },

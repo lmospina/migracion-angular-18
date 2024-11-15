@@ -30,6 +30,13 @@
                         </div>
                     </ng-container>
 
+                    <ng-container *ngSwitchCase="'novedad_entrega'">
+                        <div class="div_center">
+                            <span style="display: block; line-height: 1.2;" *ngIf="!row.pariente"> {{ row[col['prop']] }} </span>
+                            <span style="display: block; line-height: 1.2;" *ngIf="row.pariente"> {{ row[col['prop']] }} - {{ row.pariente }}</span>
+                        </div>
+                    </ng-container>
+
                     <ng-container *ngSwitchDefault>
                         <span title="row[col.prop]" class="ng-star-inserted"
                             style="padding:0px; text-align:center; margin:2px;">

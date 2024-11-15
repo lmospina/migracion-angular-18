@@ -130,7 +130,7 @@ class TrazabilidadPendientesHelper {
 
         //Obtener diagnosticos de formulas, revisar por qué no lo usa
         //Obtener la firma del paciente
-        if(dataPDF.tieneMedicamentosPendientesDispensados){
+        if (dataPDF.tieneMedicamentosPendientesDispensados) {
             let objFirmaPaciente = {
                 formula_id: obj.formula_id,
                 bodegasDocId: dataPDF.pendientesDispensados[0].bodegas_doc_id,

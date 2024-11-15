@@ -390,35 +390,94 @@ class RotulosHelper {
         return
     }
 
-    async listarImagenes(obj:any){
-        let result = await this.vdQry.listarImagenes(obj)
+    // async listarImagenes(obj:any){
+    //     let result = await this.vdQry.listarImagenes(obj)
 
-        for (let img of result) {            
+    //     for (let img of result) {            
+    //         if (!img.img_base64) {
+    //             const prefixToRemove = "validacionDespachos/";
+    //             if (img.path.startsWith(prefixToRemove)) {
+    //                 // Si es así, elimina ese prefijo
+    //                 img.path = img.path.replace(prefixToRemove, '');
+    //             }
+
+    //             const fullPath = path.join(cnst.rutaUploadFiles, img.path); // Ruta completa a la imagen
+    //             const base64Image = await this.convertirImagenABase64(fullPath); // Convierte la imagen
+    //             img.img_base64 = base64Image; // Asigna la imagen convertida a la propiedad img_base64
+    //         }
+    //     }
+        
+    //     // console.log("result listarImagenes ------------------------- ", result);
+    //     return result        
+    // }
+
+    async listarImagenes(obj: any) {
+        let result = await this.vdQry.listarImagenes(obj);
+    
+        for (let img of result) {
+            // Siempre verifica y ajusta el prefijo del path
+            const prefixToRemove = "validacionDespachos/";
+            if (img.path.startsWith(prefixToRemove)) {
+                // Si es así, elimina ese prefijo
+                img.path = img.path.replace(prefixToRemove, '');
+            }
+    
+            const fullPath = path.join(cnst.rutaUploadFiles, img.path); // Ruta completa a la imagen
+            
             if (!img.img_base64) {
-                const prefixToRemove = "validacionDespachos/";
-                if (img.path.startsWith(prefixToRemove)) {
-                    // Si es así, elimina ese prefijo
-                    img.path = img.path.replace(prefixToRemove, '');
+                // Si no tiene base64, convierte la imagen y asigna el valor
+                try {
+                    const base64Image = await this.convertirImagenABase64(fullPath);
+                    img.img_base64 = base64Image;
+                } catch (err) {
+                    console.warn(`Error convirtiendo imagen a Base64 para ${fullPath}`);
+                    // Si no se puede convertir, deja img_base64 como undefined
                 }
-
-                const fullPath = path.join(cnst.rutaUploadFiles, img.path); // Ruta completa a la imagen
-                const base64Image = await this.convertirImagenABase64(fullPath); // Convierte la imagen
-                img.img_base64 = base64Image; // Asigna la imagen convertida a la propiedad img_base64
+            } else {
+                // Si ya tiene base64, verifica que el archivo exista en el sistema
+                try {
+                    await fs.access(fullPath); // Comprueba que el archivo existe
+                } catch (err) {
+                    console.warn(`Archivo ${fullPath} no encontrado aunque tiene base64 cargado.`);
+                }
             }
         }
         
-        // console.log("result listarImagenes ------------------------- ", result);
-        return result        
+        return result; // Retorna todas las imágenes, con o sin modificaciones
     }
+    
+
+    // async convertirImagenABase64(filePath: string): Promise<string> {
+    //     try {
+    //         // Lee el archivo de la imagen desde el sistema de archivos
+    //         const data = await fs.readFile(filePath); // Lee el archivo como un Buffer
+    //         const base64Image = data.toString('base64'); // Convierte el buffer a base64
+    //         return `data:image/jpeg;base64,${base64Image}`; // Agrega el prefijo y retorna
+    //     } catch (err) {
+    //         throw {msg: `Error al leer el archivo: ${err}`};
+    //     }
+    // }
 
     async convertirImagenABase64(filePath: string): Promise<string> {
         try {
-            // Lee el archivo de la imagen desde el sistema de archivos
+            // Intenta leer el archivo desde la ruta principal
             const data = await fs.readFile(filePath); // Lee el archivo como un Buffer
             const base64Image = data.toString('base64'); // Convierte el buffer a base64
             return `data:image/jpeg;base64,${base64Image}`; // Agrega el prefijo y retorna
         } catch (err) {
-            throw {msg: `Error al leer el archivo: ${err}`};
+            console.warn(`Archivo no encontrado en la ruta principal: ${filePath}, intentando en la ruta de respaldo...`);
+    
+            // Intenta leer desde la ruta de respaldo
+            try {
+                const backupPath = path.join(cnst.rutaUploadFilesBackup, path.basename(filePath)); // Construye la ruta de respaldo
+                const data = await fs.readFile(backupPath); // Lee el archivo como un Buffer
+                const base64Image = data.toString('base64'); // Convierte el buffer a base64
+                return `data:image/jpeg;base64,${base64Image}`; // Agrega el prefijo y retorna
+            } catch (backupErr) {
+                console.error(`Archivo no encontrado ni en la ruta de respaldo: ${backupErr}`);
+                // Si no se encuentra en ninguna de las rutas, lanza el error original
+                throw { msg: `Error al leer el archivo en ambas rutas. Original: ${err}, Respaldo: ${backupErr}` };
+            }
         }
     }
      

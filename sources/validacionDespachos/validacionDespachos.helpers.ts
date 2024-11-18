@@ -278,13 +278,14 @@ class RotulosHelper {
         let array = []
 
         if (obj.multiple) {
-            obj.nameFile.forEach(item => {
+            obj.nameFile.forEach((item, index) => {
                 array.push({
-                    idPlantilla: obj.idPlantilla[0],
+                    idPlantilla: obj.idPlantilla[index], // Usas el índice aquí si aplica
                     path: item,
-                    img_base64: obj.archivoBase64File[0]
-                })
-            })
+                    img_base64: obj.archivoBase64File[index] // Usas el índice aquí si aplica
+                });
+            });
+
             let result = await this.vdQry.uploadFile(array, trx);
             if (result.length > 0) {
                 trx.commit();

@@ -102,7 +102,7 @@ class Query {
                     where
                         usuario_id = HP.usuario_id
                 ) as usuario,
-                HP.fecha_pendiente as fecha_pendiente,
+                to_char(HP.fecha_pendiente, 'YYYY-MM-DD HH24:MI:SS') as fecha_pendiente,
                 cast(e.fecha_registro as text) as fecha_entrega,
                 case
                     when w.sw_pos = '0' then 'POS'
@@ -320,7 +320,7 @@ class Query {
                     where
                         usuario_id = b.usuario_id
                 ) as usuario,
-                b.fecha_registro as fecha_pendiente,
+                to_char(b.fecha_pendiente, 'YYYY-MM-DD HH24:MI:SS') as fecha_pendiente,
                 '' as fecha_entrega,
                 case
                     when w.sw_pos = '0' then 'POS'
@@ -523,7 +523,7 @@ class Query {
                     where
                         usuario_id = c.usuario_id
                 ) as usuario,
-                c.fecha_registro as fecha_pendiente,
+                to_char(c.fecha_registro, 'YYYY-MM-DD HH24:MI:SS') as fecha_pendiente,
                 cast(bdd.fecha_registro as text) as fecha_entrega,
                 case
                     when w.sw_pos = '0' then 'POS'
@@ -534,7 +534,7 @@ class Query {
                     else 'FARMACIA'
                 end as entrega,
                 w.codigo_cum,
-                w.producto_id,
+                w.producto_id, 
                 pr.descripcion  as presentacion,
                 cana.descripcion  as cod_anatofarmacologico,
                 tdp.id as id_tramite_pendiente,

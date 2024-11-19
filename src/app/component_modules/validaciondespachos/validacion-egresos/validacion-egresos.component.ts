@@ -825,7 +825,9 @@ export class AprobacionDespachoComponent implements OnInit, AfterViewInit {
   }
 
   async listarImagenes(id){
+    this.vdService.comunicacionesService.showLoader()
     let result = await this.vdService.get('listarImagenes', {id_aprobacion: id})
+    this.vdService.comunicacionesService.hideLoader()
     if(this._snackBar.valError(result)) return []
     this.listaImagenes = result.payload
     return this.listaImagenes

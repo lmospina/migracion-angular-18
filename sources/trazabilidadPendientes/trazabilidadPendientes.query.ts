@@ -138,6 +138,8 @@ class Query {
                 df.dias_entrega,
                 df.franja_horaria_entrega,
                 df.direccion_domicilio,
+                df.id as id_domicilio,
+                df.telefono_domicilio,
                 CASE
 			        WHEN EXISTS (
 			            SELECT 1
@@ -356,6 +358,8 @@ class Query {
                 df.dias_entrega,
                 df.franja_horaria_entrega,
                 df.direccion_domicilio,
+                df.id as id_domicilio,
+                df.telefono_domicilio,
                 CASE
 			        WHEN EXISTS (
 			            SELECT 1
@@ -534,7 +538,7 @@ class Query {
                     else 'FARMACIA'
                 end as entrega,
                 w.codigo_cum,
-                w.producto_id, 
+                w.producto_id,
                 pr.descripcion  as presentacion,
                 cana.descripcion  as cod_anatofarmacologico,
                 tdp.id as id_tramite_pendiente,
@@ -559,6 +563,8 @@ class Query {
                 df.dias_entrega,
                 df.franja_horaria_entrega,
                 df.direccion_domicilio,
+                df.id as id_domicilio,
+                df.telefono_domicilio,
                 CASE
 			        WHEN EXISTS (
 			            SELECT 1

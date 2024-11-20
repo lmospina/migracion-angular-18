@@ -206,8 +206,9 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
         const headerMapping: { [key: string]: string } = {
             bodegas: "FARMACIA",
             paciente: "PACIENTE",
+            direccion_domicilio: "DIRECCION",
+            telefono_domicilio: "TELEFONO",
             formula_papel: "FORMULA",
-            direccion_paciente: "DIRECCION",
             producto: "PRODUCTO",
             cantidad: "CANTIDAD",
             dias_entrega: "DIAS ENTREGA",

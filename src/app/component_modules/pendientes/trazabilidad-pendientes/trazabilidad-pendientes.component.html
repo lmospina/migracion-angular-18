@@ -92,10 +92,10 @@
 
                     <ng-container *ngSwitchCase="'formula_papel'">
                         <div class="div_center" [ngClass]="obtenerAlertaFecha(row.fecha_pendiente)">
-                            <span style="display: inline;">{{ row[col.prop] }}</span>
                             <button class="buttonEstdos _color_white _bg_secondary">
                                 {{ row.from_hc_pendiente ? 'HC' : 'F' }}
                             </button>
+                            <span style="display: inline;">{{ row[col.prop] }}</span>
                         </div>
                     </ng-container>
 
@@ -109,7 +109,8 @@
 
                     <ng-container *ngSwitchCase="'dias_entrega'">
                         <div class="div_center">
-                            <span style="white-space: pre-wrap;">
+                            <span style="white-space: pre-wrap; display: flex;align-items: center;">
+                                <mat-icon class='gray-icon'title="Domicilio" *ngIf="row.id_domicilio!=null">motorcycle</mat-icon>
                                 {{ row[col['prop']] }} / {{ row.franja_horaria_entrega }}
                             </span>
                         </div>

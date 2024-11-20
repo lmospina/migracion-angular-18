@@ -18,7 +18,12 @@ const router = Router();
 const validacionD:ValidacionDespachosController = new ValidacionDespachosController();
 const wrap:object = {ctrl: validacionD, file: 'validacionD'};
 
-const upload = multer({storage: uploadFile})
+const upload = multer({
+    storage: uploadFile, 
+    limits: {
+        fieldSize: 10 * 1024 * 1024, // 10 MB (ajusta según tus necesidades)
+    }
+})
 
 router.route('/listarTransportadoras')
     .get((req:any, res:any) => tcWrapper(validacionD.listarTransportadoras, wrap, req, res)());

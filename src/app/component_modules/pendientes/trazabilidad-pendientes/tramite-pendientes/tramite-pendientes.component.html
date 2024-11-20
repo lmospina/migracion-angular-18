@@ -1,0 +1,53 @@
+<app-dft-titulo-modulo titulo="Trámite de Pendientes"></app-dft-titulo-modulo>
+
+<div style="width: 100%;">
+    <button mat-icon-button class="close-button" [mat-dialog-close]="true">
+        <mat-icon class="close-icon" color="warn">close</mat-icon>
+    </button>
+</div>
+
+<mat-tab-group #tabGroup [selectedIndex]="selectedIndex" mat-align-tabs="center">
+    <mat-tab [disabled]="selectedIndex !== 0">
+        <ng-template mat-tab-label>
+            Traslado
+        </ng-template>
+        <app-ingresar-traslado [data]="data"></app-ingresar-traslado>
+    </mat-tab>
+
+    <mat-tab [disabled]="selectedIndex !== 1">
+        <ng-template mat-tab-label>
+            Pedido
+        </ng-template>
+        <app-pedido-bodega [data]="data"></app-pedido-bodega>
+    </mat-tab>
+
+    <mat-tab [disabled]="selectedIndex !== 2">
+        <ng-template mat-tab-label>
+            Compras
+        </ng-template>
+        <app-compras [data]="data"></app-compras>
+    </mat-tab>
+
+    <mat-tab [disabled]="selectedIndex !== 3">
+        <ng-template mat-tab-label>
+            En farmacia
+        </ng-template>
+        <app-en-farmacia [data]="data"></app-en-farmacia>
+    </mat-tab>
+</mat-tab-group>
+
+<div style="direction: rtl;">
+    <button *ngIf="selectedIndex === 3 && data.id_tramite_pendiente" class="btn_primary dft_mr_left_5 dft_mr_top_5 dft_mr_right_5" mat-raised-button (click)="guardarCambiosTramites()" >
+        Guardar Cambios
+    </button>
+    <button *ngIf="selectedIndex === 3 && !data.id_tramite_pendiente" class="btn_primary dft_mr_left_5 dft_mr_top_5 dft_mr_right_5" mat-raised-button (click)="guardarTramites()" >
+        Guardar Tramites
+    </button>
+    <button *ngIf="selectedIndex !== 3" class="btn_primary dft_mr_left_5 dft_mr_top_5 dft_mr_right_5" mat-raised-button (click)="siguienteTab()">
+        Siguiente
+    </button>
+    <button class="btn_primary dft_mr_left_5 dft_mr_top_5 dft_mr_right_5" mat-raised-button (click)="anteriorTab()"
+        [disabled]="selectedIndex === 0">
+        Anterior
+    </button>
+</div>

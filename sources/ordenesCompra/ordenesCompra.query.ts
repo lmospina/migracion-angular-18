@@ -1838,7 +1838,7 @@ class Query {
         let sql = `
             SELECT
                 a.orden_pedido_id as numero_orden,
-                a.orden_pedido_id as descripcion,
+                a.orden_pedido_id::text as descripcion,
                 a.empresa_id,
                 d.tipo_id_tercero as tipo_id_empresa,
                 d.id as nit_empresa,
@@ -2566,6 +2566,30 @@ class Query {
 
     async listarProductosRecepcionMercancia(obj: any) {
 
+
+        var subquery= `select
+                            ((a.numero_unidades) - (a.cantidad_recibida)) as t
+                        from
+                            (
+                            select
+                                sum(copd.numero_unidades::integer) as numero_unidades,
+                                (recd.cantidad_recibida)
+                            from
+                                recepcion_mercancia_detalle recd
+                            inner join recepcion_mercancia rec on
+                                recd.recepcion_mercancia_id = rec.id
+                            inner join compras_ordenes_pedidos cop on
+                                rec.orden_pedido_id = cop.orden_pedido_id
+                            inner join compras_ordenes_pedidos_detalle copd on
+                                cop.orden_pedido_id = copd.orden_pedido_id
+                                and recd.codigo_producto = copd.codigo_producto
+                            where
+                                recd.recepcion_mercancia_id = :1
+                                AND recd.codigo_producto = a.codigo_producto
+                            group by
+                                2
+                                ) as a`
+
         let sql = " select \
                 a.id,\
                 a.recepcion_mercancia_id,\
@@ -2573,7 +2597,7 @@ class Query {
                 a.codigo_producto,\
                 fc_descripcion_producto(a.codigo_producto) as descripcion_producto,\
                 sum(d.numero_unidades::integer) as cantidad_solicitada,   \
-                sum(a.cantidad_recibida) as cantidad_recibida,   \
+                (a.cantidad_recibida) as cantidad_recibida,   \
                 a.novedades_recepcion_id,\
                 e.codigo as codigo_novedad,\
                 e.descripcion as descripcion_novedad,\
@@ -2581,16 +2605,7 @@ class Query {
                 a.usuario_id,\
                 f.nombre as nombre_usuario,\
                 a.fecha_registro,\
-                ( SELECT sum(a.cantidad_pendiente)as cantidad_pendiente FROM \
-                 (SELECT (copd.numero_unidades::integer - sum(recd.cantidad_recibida)) as cantidad_pendiente\
-                 FROM recepcion_mercancia rec \
-                 INNER JOIN recepcion_mercancia_detalle recd ON rec.id =  recd.recepcion_mercancia_id\
-                 INNER JOIN compras_ordenes_pedidos cop on rec.orden_pedido_id = cop.orden_pedido_id\
-                 INNER JOIN compras_ordenes_pedidos_detalle copd on cop.orden_pedido_id = copd.orden_pedido_id \
-                 AND recd.codigo_producto = copd.codigo_producto\
-                  WHERE rec.orden_pedido_id = :2 AND recd.codigo_producto = a.codigo_producto\
-                  GROUP BY copd.numero_unidades, rec.orden_pedido_id, recd.codigo_producto)as a \n\
-                )as cantidad_pendiente   \
+                ("+subquery+")as cantidad_pendiente   \
                 from recepcion_mercancia_detalle a\
                 inner join recepcion_mercancia b on a.recepcion_mercancia_id = b.id\
                 inner join compras_ordenes_pedidos c on b.orden_pedido_id = c.orden_pedido_id\
@@ -2613,7 +2628,7 @@ class Query {
                 a.fecha_registro;"
 
         const query = knex.raw(sql, { 1: obj.recepcion_id, 2: obj.numero_orden })
-        // console.log("listarProductosRecepcionMercancia Query ---------------------------------- ", this.Global.sql(query));
+        console.log("listarProductosRecepcionMercancia Query ---------------------------------- ", this.Global.sql(query));
         let result = await this.Global.builderSelectResponse(query, true);
         return this.Global.checkQueryAll(result);
     }

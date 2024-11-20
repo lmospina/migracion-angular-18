@@ -208,7 +208,7 @@ export class E007Component implements OnInit {
 
       this._snackBar.open(documentoCreado.payload, 'e');
     } else {
-      this._snackBar.open(`El documneto  ${this.doc_tmp_id} se guardo correctamente`);
+      this._snackBar.open(`El documento  ${this.doc_tmp_id} se guardo correctamente`);
       console.log("tenemos el documentoCreado >>> ", documentoCreado);
 
       const pdf = await this.E007Service.generarPDfDocumentoBodega({
@@ -228,8 +228,6 @@ export class E007Component implements OnInit {
 
     }
     this.router.navigate(['/documentosbodegas/DocumentosBodegas']);
-
-
   }
 
   async eliminarGetDocTemporal()

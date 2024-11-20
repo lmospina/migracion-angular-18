@@ -156,7 +156,7 @@ export class movimientos implements OnInit, AfterViewInit {
             bodegaId: this.bodegaId
         }
 
-        const dialogRef = this.dialog.open(seleccionEmpresaCuBg, {data: data,maxWidth: '23vw',maxHeight: '60vh',height: '100%',width: '100%', animation: { to: 'bottom' }});
+        const dialogRef = this.dialog.open(seleccionEmpresaCuBg, {data: data,maxWidth: '23vw',maxHeight: '60vh',height: '100%',width: '100%',disableClose: true, animation: { to: 'bottom' }});
 
         dialogRef.afterClosed().subscribe(async result => {
             if (result.event == 'Aceptar') {

@@ -1759,7 +1759,7 @@ class PedidosClienteHelper {
         if((parseInt(data.cantidadProductos) + productosValidosIniciales.length) > limiteProductos)
             throw {msg: `Lista de Productos excede el limite permitido ${limiteProductos} productos por pedido`};
         if(!data.tipoProductoId && productosValidosIniciales.length)
-            data.tipoProductoId = productosValidosIniciales[0].tipo_producto_id;
+            data.tipoProductoId = productosValidosIniciales[0].tipoProductoId;
         if(detallePedido?.length){
             detallePedido.forEach(item => {
                 if(productosValidosIniciales.find(prod => prod.codigoProducto = item.codigo_producto))

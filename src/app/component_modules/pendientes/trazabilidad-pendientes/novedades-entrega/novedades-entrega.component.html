@@ -1,0 +1,52 @@
+<link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.8.1/css/all.css"
+    integrity="sha384-50oBUHEmvpQ+1lW4y57PTFmhCaXp0ML5d60M1M7uH2+nqUivzIebhndOJK28anvf" crossorigin="anonymous">
+
+<div style="width: 100%;">
+    <button mat-icon-button class="close-button" [mat-dialog-close]="true">
+        <mat-icon class="close-icon" color="warn">close</mat-icon>
+    </button>
+</div>
+
+<div [ngStyle]="{'padding-top': '10px', 'padding-bottom': '50px'}">
+    <ngx-datatable [ngStyle]="{'width': tabla.administrarColumnas.width_tabla}" #my_table_1
+        class="material striped custom-ngx-datatable" [rows]="listadoNovedades" [headerHeight]="50"
+        [columnMode]="tabla.ColumnMode.force" [rowHeight]="35" [footerHeight]="50" [limit]="4" [scrollbarH]="false">
+        <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width"
+            [prop]="col.prop" [name]="col.name" [width]="col.width">
+            <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value" ngx-datatable-cell-template>
+                <ng-container [ngSwitch]="col.prop">
+
+                    <ng-container *ngSwitchCase="'evidencia'">
+                        <div style="display: flex; justify-content: center; align-items: center;">
+                            <button mat-icon-button title="Ver imagen" (click)="abrirImagen(row.evidencia_novedad)">
+                                <mat-icon>visibility</mat-icon>
+                            </button>
+                        </div>
+                    </ng-container>
+
+                    <ng-container *ngSwitchCase="'fecha_registro'">
+                        <div class="div_center">
+                            <span style="display: block; line-height: 1.2;"> {{fecha.frmt2(row[col['prop']])}}</span>
+                        </div>
+                    </ng-container>
+
+                    <ng-container *ngSwitchCase="'novedad_entrega'">
+                        <div class="div_center">
+                            <span style="display: block; line-height: 1.2;" *ngIf="!row.pariente"> {{ row[col['prop']] }} </span>
+                            <span style="display: block; line-height: 1.2;" *ngIf="row.pariente"> {{ row[col['prop']] }} - {{ row.pariente }}</span>
+                        </div>
+                    </ng-container>
+
+                    <ng-container *ngSwitchDefault>
+                        <span title="row[col.prop]" class="ng-star-inserted"
+                            style="padding:0px; text-align:center; margin:2px;">
+                            {{ row[col['prop']] }}
+                        </span>
+                    </ng-container>
+
+                </ng-container>
+
+            </ng-template>
+        </ngx-datatable-column>
+    </ngx-datatable>
+</div>

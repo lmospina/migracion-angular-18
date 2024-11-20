@@ -55,6 +55,7 @@ import { ValidacionEgresosComponent } from './component_modules/validaciondespac
 // import { EntradaSalidaComponent } from './component_modules/validaciondespachos/entrada-salida/entrada/entrada.component';
 import { EntradaSalidaAdministradorComponent } from './component_modules/validaciondespachos/entrada-salida/entrada-salida-administrador.component';
 import { ParametrizacionProductosClientesComponent } from './component_modules/ParametrizacionProductosClientes/parametrizacion-productos-clientes/parametrizacion-productos-clientes.component';
+import { ModificarContratosComponent } from './component_modules/ParametrizacionProductosClientes/modificar-contrato/modificar-contrato.component';
 import { AuditoriaContratosComponent } from './component_modules/auditorias/auditoria-contratos/auditoria-contratos.component';
 import { AuditoriaLotesComponent } from './component_modules/auditorias/auditoria-lotes/auditoria-lotes.component';
 import { GestionarMensajesComponent } from './component_modules/mensajeria/gestionar-mensajes/gestionar-mensajes.component';
@@ -80,6 +81,8 @@ import { SepararPedidosComponent } from './component_modules/pedidos/separacion-
 import { MoleculasComponent } from './component_modules/codificacionProductos/moleculas/moleculas.component';
 
 import { E007Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/e007/e007.component';
+import { E003Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/e003/e003.component';
+import { I003Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i003/i003.component';
 import { I002Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i002/i002.component';
 import { I007Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i007/i007.component';
 import { E009Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/e009/e009.component';
@@ -96,6 +99,8 @@ import { I008Component } from './component_modules/documentosbodegas/documentos-
 import { I011Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i011/i011.component';
 import { E017Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/e017/e017.component';
 import { T001Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/t001/t001.component';
+
+import { PendientesComponent } from './component_modules/pendientes/pendientes.component'
 
 
 //DialogOverviewExampleDialog
@@ -187,11 +192,9 @@ const routes: Routes = [
 
     { path: 'pedidos/RotulosDespachos', canActivate: [AuthGuard], component: RotulosComponent, pathMatch: 'full' },
 
-
-
-
-
   { path: 'documentosbodegas/E007', canActivate: [AuthGuard], component: E007Component, pathMatch: 'full' },
+  { path: 'documentosbodegas/E003', canActivate: [AuthGuard], component: E003Component, pathMatch: 'full' },
+  { path: 'documentosbodegas/I003', canActivate: [AuthGuard], component: I003Component, pathMatch: 'full' },
   { path: 'documentosbodegas/I002', canActivate: [AuthGuard], component: I002Component, pathMatch: 'full' },
   { path: 'documentosbodegas/I007', canActivate: [AuthGuard], component: I007Component, pathMatch: 'full' },
   { path: 'documentosbodegas/E009', canActivate: [AuthGuard], component: E009Component, pathMatch: 'full' },
@@ -211,7 +214,7 @@ const routes: Routes = [
 
 
   { path: 'formulacionExterna/formula-externa-nueva', canActivate: [AuthGuard], component: NuevaFormulaExternaComponent, pathMatch: 'full' },
-
+  { path: 'pendientes/TrazabilidadPendientes', canActivate: [AuthGuard], component: PendientesComponent, pathMatch: 'full' },
   //Otras rutas
   { path: 'no_autorizado', component: RutaNoAutorizadaContenedor, pathMatch: 'full' },
   { path: '**', component: DashboardComponent },

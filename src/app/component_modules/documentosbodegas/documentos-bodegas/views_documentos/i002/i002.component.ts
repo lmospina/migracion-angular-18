@@ -466,12 +466,13 @@ export class I002Component implements OnInit {
         let response = await this.service.obtenerClientes({terminoBusqueda, empresa: this.tipoPedido ? (bodegasPedidos.find(el => el.empresa_id != this.service.emp.empresa_id))?.empresa_id : null });
         if(this._snackBar.valError(response)) return [];
         response.payload.forEach((item) => {
-            if ((item.tipo_id_tercero != 'AS' && item.tipo_id_tercero != 'CE' && item.tercero_id.length > 6) ||
+            if ((item.tipo_id_tercero != 'AS' && item.tipo_id_tercero != 'CE') ||
             (item.tipo_id_tercero === 'AS' && item.tercero_id === '505') ||
             (item.tipo_id_tercero === 'CC' && item.tercero_id === '84') ||
             (item.tipo_id_tercero === 'AS' && item.tercero_id === '258') ||
             (item.tipo_id_tercero === 'NIT' && item.tercero_id === '17') ||
             (item.tipo_id_tercero === 'CC' && item.tercero_id === '1083') ||
+            (item.tipo_id_tercero === 'NIT' && item.tercero_id === '153') ||
             (item.tipo_id_tercero === 'CE' && item.tercero_id === '10365'))
                 data.push(item);
         });

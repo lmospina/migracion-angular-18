@@ -704,7 +704,7 @@ export default class PedidosClienteController {
         let campos = [{op: 'numeroCotizacion', txt: 'numero cotizacion'}, {op: 'nombreUsuario', txt: 'usuario'}];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-        data.serverUrl = this.Glb.getReqReferer(req);
+        data.serverUrl = (this.Glb.getReqReferer(req) == 'http://10.21.0.5:4200/'? this.Glb.getReqReferer(req): 'http://10.21.0.5:4200/');
         console.log('data.serverUrl', data.serverUrl);
         let response = await this.pscsHlp.generarPdfCotizacion(data);
         res.send(this.Glb.r(response));

@@ -125,7 +125,7 @@ export default class validacionDespachosController {
         * @returns {response {error: bool, payload: any[]}}
     */
     async listarImagenes(req:Request, res:Response){        
-        let response = await this.vdQry.listarImagenes(req.query);
+        let response = await this.vdHlp.listarImagenes(req.query);
         res.send(this.Global.r({ error: false, payload: response }));
     }
 
@@ -243,17 +243,17 @@ export default class validacionDespachosController {
             data.multiple = false
         }
 
-        if (req.files && Array.isArray(req.files)) {
-            for (let file of req.files) {
-                const sourcePath = file.path;
-                const targetPath = path.join(cnst.rutaCopiaArchivos, file.originalname);
-                const success = await copyFileToAnotherLocation(sourcePath, targetPath);
-                console.log("success copia de archivo --------------------- ", success);
-                if (!success) {
-                    throw {msg: "No se puedo realizar la copia satisfactoriamente"}
-                }
-            }
-        }
+        // if (req.files && Array.isArray(req.files)) {
+        //     for (let file of req.files) {
+        //         const sourcePath = file.path;
+        //         const targetPath = path.join(cnst.rutaCopiaArchivos, file.originalname);
+        //         const success = await copyFileToAnotherLocation(sourcePath, targetPath);
+        //         console.log("success copia de archivo --------------------- ", success);
+        //         if (!success) {
+        //             throw {msg: "No se puedo realizar la copia satisfactoriamente"}
+        //         }
+        //     }
+        // }
 
         let response = await this.vdHlp.uploadFile(data);
         res.send(this.Global.r({ error: false, payload: response }));

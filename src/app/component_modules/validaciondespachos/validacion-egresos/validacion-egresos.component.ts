@@ -750,6 +750,15 @@ export class AprobacionDespachoComponent implements OnInit, AfterViewInit {
     if(this._snackBar.valError(result)) return []
     return result
   }
+
+  convertirABase64(file: File): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = error => reject(error);
+    });
+  }
   
   async cargarArchivo(file: any){
     const formData = new FormData();
@@ -772,11 +781,13 @@ export class AprobacionDespachoComponent implements OnInit, AfterViewInit {
           // const name = this.valueNumero+'-'+file[i].name
           const extension = this.obtenerExtension(file[i].name);
           const name = this.valuePrefijoM+'-'+this.valueNumero+'-'+this.random.string(7)+'.'+extension
+          const archivoBase64File = await this.convertirABase64(file[i]);
           formData.append('files', file[i], name);
           formData.append('nameFile', name)
           formData.append('numero', this.valueNumero)
           formData.append('prefijo', this.valuePrefijoM)
-          formData.append('idPlantilla', this.platillaIdCreada)          
+          formData.append('idPlantilla', this.platillaIdCreada)
+          formData.append('archivoBase64File', archivoBase64File)
         }
         let reponse = await this.vdService.upload('uploadFile', formData)
         if(this._snackBar.valError(reponse)) return []
@@ -796,11 +807,13 @@ export class AprobacionDespachoComponent implements OnInit, AfterViewInit {
           // const name = this.valueDocumentos.prefijo+'-'+this.valueNumero+'-'+file[i].name
           const extension = this.obtenerExtension(file[i].name);
           const name = this.valuePrefijoM+'-'+this.valueNumero+'-'+this.random.string(7)+'.'+extension
+          const archivoBase64File = await this.convertirABase64(file[i]);
           formData.append('files', file[i], name);
           formData.append('nameFile', name)
           formData.append('numero', this.valueNumero)
           formData.append('prefijo', this.valuePrefijoM)
           formData.append('idPlantilla', this.platillaIdCreada)
+          formData.append('archivoBase64File', archivoBase64File)
         }
         let reponse = await this.vdService.upload('uploadFile', formData)
         if(this._snackBar.valError(reponse)) return []
@@ -812,7 +825,9 @@ export class AprobacionDespachoComponent implements OnInit, AfterViewInit {
   }
 
   async listarImagenes(id){
+    this.vdService.comunicacionesService.showLoader()
     let result = await this.vdService.get('listarImagenes', {id_aprobacion: id})
+    this.vdService.comunicacionesService.hideLoader()
     if(this._snackBar.valError(result)) return []
     this.listaImagenes = result.payload
     return this.listaImagenes
@@ -867,13 +882,14 @@ export class galleryImageComponent implements OnInit {
   }
   
   ngOnInit(): void {
+
     const baseUrl = "../../../assets/documents_uploaded/"
   
     this.galleryImages = this.data.map(img => {
       return {
-        small: baseUrl + img.path,  // Puedes cambiar por diferentes URLs si es necesario
-        medium: baseUrl + img.path,
-        big: baseUrl + img.path,
+        small: img.img_base64,  // Puedes cambiar por diferentes URLs si es necesario
+        medium: img.img_base64,
+        big: img.img_base64,
         path: img.path,
         id: img.id,  // Convertir ID a string si es necesario
         id_aprobacion: img.id_aprobacion

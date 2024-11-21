@@ -139,7 +139,12 @@ class Query {
                 df.franja_horaria_entrega,
                 df.direccion_domicilio,
                 df.id as id_domicilio,
+                CASE
+                    WHEN df.id IS NULL THEN 'FARMACIA'
+                    ELSE 'DOMICILIO'
+                END AS lugar_entrega,
                 df.telefono_domicilio,
+                df.barrio_domicilio,
                 CASE
 			        WHEN EXISTS (
 			            SELECT 1
@@ -359,7 +364,12 @@ class Query {
                 df.franja_horaria_entrega,
                 df.direccion_domicilio,
                 df.id as id_domicilio,
+                CASE
+                    WHEN df.id IS NULL THEN 'FARMACIA'
+                    ELSE 'DOMICILIO'
+                END AS lugar_entrega,
                 df.telefono_domicilio,
+                df.barrio_domicilio,
                 CASE
 			        WHEN EXISTS (
 			            SELECT 1
@@ -564,7 +574,12 @@ class Query {
                 df.franja_horaria_entrega,
                 df.direccion_domicilio,
                 df.id as id_domicilio,
+                CASE
+                    WHEN df.id IS NULL THEN 'FARMACIA'
+                    ELSE 'DOMICILIO'
+                END AS lugar_entrega,
                 df.telefono_domicilio,
+                df.barrio_domicilio,
                 CASE
 			        WHEN EXISTS (
 			            SELECT 1

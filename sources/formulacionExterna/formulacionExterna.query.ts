@@ -85,6 +85,7 @@ class Query {
      * @param obj 
      * @returns 
      */
+
     async listarFarmaciasApoyo(obj) {
         var where = (obj.filtro != null && obj.filtro != undefined && obj.filtro != '') ? ` and descripcion ilike '%${obj.filtro}%'` : ` and true`;
 
@@ -108,7 +109,15 @@ class Query {
         var subquery = knex.select(["a.formula_id"]).from(subqueryInterno);
         var queryFechaPendiente = knex.select([knex.raw('MAX(eppd.fecha_registro)')]).from("esm_pendientes_por_dispensar as eppd").whereRaw("eppd.formula_id = a.formula_id").andWhere(" eppd.sw_estado", '0');
 
-        var columnas = ["a.formula_id", "a.formula_papel", knex.raw("to_char(a.fecha_formula, 'YYYY-MM-DD') AS fecha_formula"), "a.sw_estado", "a.plan_id", "d.plan_descripcion", "a.tipo_formula", "e.descripcion_tipo_formula", "b.tipo_id_paciente", "b.paciente_id", knex.raw("b.primer_nombre ||' '||b.segundo_nombre||' '||b.primer_apellido||' '||b.segundo_apellido as nombre_paciente"), knex.raw("exists(" + subquery + ") AS tiene_pendientes"), knex.raw(`f.farmacia_apoyo`), knex.raw(`f.bodega as bodega_farmacia_duana`), knex.raw("(" + queryFechaPendiente + ") AS fecha_pendiente"), knex.raw("COALESCE(df.direccion_domicilio, b.residencia_direccion) as direccion"), knex.raw("COALESCE(df.telefono_domicilio, b.residencia_telefono) as telefono"), knex.raw("df.observacion as observacion_domicilio"), knex.raw("case when df.id is not null then true else false end as sw_domicilio"), "b.tipo_dpto_id", "b.tipo_mpio_id"];
+        var columnas =  ["a.formula_id", "a.formula_papel", knex.raw("to_char(a.fecha_formula, 'YYYY-MM-DD') AS fecha_formula"), "a.sw_estado", "a.plan_id", "d.plan_descripcion", "a.tipo_formula", "e.descripcion_tipo_formula", "b.tipo_id_paciente", "b.paciente_id", knex.raw("b.primer_nombre ||' '||b.segundo_nombre||' '||b.primer_apellido||' '||b.segundo_apellido as nombre_paciente"), knex.raw("exists(" + subquery + ") AS tiene_pendientes"), knex.raw(`f.farmacia_apoyo`),knex.raw(`f.bodega as bodega_farmacia_duana`), knex.raw("("+ queryFechaPendiente +") AS fecha_pendiente")," a.sw_sincronizacion_dispensacion", "b.empresa","b.bodega","a.rango",
+                    "mipres",
+                   knex.raw(`            CASE
+                    WHEN "a"."valor_cuota_moderadora" IS NOT NULL
+                    THEN "a"."valor_cuota_moderadora"
+                    ELSE "cmr"."valor_cuota_moderadora"
+                    END AS valor_cuota_moderadora`),
+                    knex.raw("COALESCE(df.direccion_domicilio, b.residencia_direccion) as direccion"), knex.raw("COALESCE(df.telefono_domicilio, b.residencia_telefono) as telefono"), knex.raw("df.observacion as observacion_domicilio"),knex.raw("df.franja_horaria_entrega as franjaHoraria"), knex.raw("df.dias_entrega as dia"), knex.raw("df.barrio_domicilio as barrio") , knex.raw("case when df.id is not null then true else false end as sw_domicilio"), "b.tipo_dpto_id", "b.tipo_mpio_id", "a.sw_sincronizacion_dispensacion", "b.empresa","b.bodega","a.rango","cmr.valor_cuota_moderadora"
+                ];
         var query = knex.select(columnas)
             .from("esm_formula_externa AS a")
             .innerJoin("pacientes AS b", function () {
@@ -125,6 +134,9 @@ class Query {
             })
             .leftJoin('domicilios_formula as df', function () {
                 this.on('a.formula_id', 'df.formula_id').on(knex.raw("(df.estado = '0' or df.estado = '3')"));
+            })
+            .leftJoin('cuota_moderadora_rango as cmr', function () {
+                this.on('a.rango', 'cmr.rango_id');
             })
 
             .where(function () {

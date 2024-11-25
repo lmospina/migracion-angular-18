@@ -281,6 +281,7 @@ export class FormulacionExternaComponent implements OnInit {
         { name: 'Farmacia Apoyo', prop: '', width: 140 },
         { name: 'Opc', prop: '', width: 50 },
         { name: 'Enviar', prop: '', width: 50 },
+        { name: 'Sincronizar', prop: '', width: 50 },
       ];
     }
 

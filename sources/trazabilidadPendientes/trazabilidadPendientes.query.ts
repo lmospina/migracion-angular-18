@@ -23,6 +23,7 @@ class Query {
         (
             SELECT
                 DISTINCT HP.codigo_medicamento,
+                w.tipo_producto_id,
                 HF.fecha_formulacion as fecha_formula,
                 HF.fecha_registro as fecha_form,
                 (
@@ -268,6 +269,7 @@ class Query {
             union
             select
                 distinct b.codigo_medicamento,
+                w.tipo_producto_id,
                 c.fecha_formulacion as fecha_formula,
                 c.fecha_registro as fecha_form,
                 (
@@ -486,6 +488,7 @@ class Query {
             union
             select
                 c.codigo_medicamento,
+                w.tipo_producto_id,
                 a.fecha_formula,
                 a.fecha_registro as fecha_form,
                 (

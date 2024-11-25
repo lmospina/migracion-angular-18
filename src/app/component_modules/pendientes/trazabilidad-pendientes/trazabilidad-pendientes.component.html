@@ -86,7 +86,7 @@
                     <ng-container *ngSwitchCase="'paciente'">
                         <span style="display: flex; align-items: center;">
                             <mat-icon class="error" title="Paciente con más pendientes" *ngIf="countPatientOccurrences()[row.paciente] > 1 && row.sw_estado == 'PENDIENTE'">library_books</mat-icon>
-                            {{ row[col.prop] }}
+                            {{ row.afiliado_id }} - {{ row[col.prop] }}
                         </span>
                     </ng-container>
 
@@ -101,6 +101,8 @@
 
                     <ng-container *ngSwitchCase="'producto'">
                         <span style="display: flex;align-items: center;">
+                            <button class="buttonEstdos _color_white {{ tabla.obtenerTipoProdcucto(row.tipo_producto_id)?.class }}"
+                            style="margin-right: 3px;">{{tabla.obtenerTipoProdcucto(row.tipo_producto_id)?.cod}}</button>
                             <mat-icon class="error" title="Producto con novedad de entrega"
                                 *ngIf="row.tiene_novedad_entrega && row.sw_estado === 'ENTREGADO'">error</mat-icon>
                             {{ row[col.prop] }}
@@ -115,11 +117,6 @@
                             </span>
                         </div>
                     </ng-container>
-                    <!-- <ng-container *ngSwitchCase="'fecha_pendiente'">
-                        <div class="div_center">
-                            <span style="display: block; line-height: 1.2;"> {{formatearFecha(row[col['prop']])}}</span>
-                        </div>
-                    </ng-container> -->
 
                     <ng-container *ngSwitchCase="'fecha_entrega'">
                         <div class="div_center">

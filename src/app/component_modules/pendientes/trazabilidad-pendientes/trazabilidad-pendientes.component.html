@@ -126,7 +126,8 @@
 
                     <ng-container *ngSwitchCase="'pedido_duana'">
                         <div class="div_center">
-                            <span style="display: inline; line-height: 1.2;">{{ row[col.prop] }}</span>
+                            <span style="display: inline; line-height: 1.2;" *ngIf="row.pedido_multiple==null">{{ row[col.prop] }}</span>
+                            <span style="display: inline; line-height: 1.2;" *ngIf="row.pedido_multiple!=null">{{ row[col.prop] }} - {{ row.pedido_multiple }}</span>
                             <button
                                 class="buttonEstdos _color_white {{ tabla.obtenerEstadoPedido(row.estado_pedido_duana)?.class }}">
                                 {{ tabla.obtenerEstadoPedido(row.estado_pedido_duana)?.cod }}

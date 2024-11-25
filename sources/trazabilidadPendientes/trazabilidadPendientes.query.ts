@@ -119,6 +119,7 @@ class Query {
                 cana.descripcion  as cod_anatofarmacologico,
                 tdp.id as id_tramite_pendiente,
                 tdp.pedido_duana,
+                vopmc.id_orden_pedido_final as pedido_multiple,
 			    tdp.pedido_farmacia,
 			    tdp.orden_compra,
 			    tdp.en_farmacia,
@@ -251,6 +252,7 @@ class Query {
                 LEFT JOIN novedades_entrega AS ne ON HP.codigo_medicamento = ne.codigo_medicamento AND HF.NUMERO_FORMULA = ne.formula_id
                 left join firma_paciente fp on HF.evolucion_id = fp.evolucion_id and HF.tipo_id_paciente = fp.tipo_id_paciente and HF.paciente_id = fp.paciente_id
                 left join domicilios_formula df on tdp.detalles_domicilio = df.id
+                left join ventas_ordenes_pedido_multiple_clientes vopmc on tdp.pedido_duana = vopmc.id_orden_pedido_destino
             WHERE
                 CAST(HP.fecha_registro AS DATE) BETWEEN
                     COALESCE(NULLIF('${obj.fechaInicial}', '')::DATE, DATE '1900-01-01')
@@ -345,6 +347,7 @@ class Query {
                 cana.descripcion  as cod_anatofarmacologico,
                 tdp.id as id_tramite_pendiente,
                 tdp.pedido_duana,
+                vopmc.id_orden_pedido_final as pedido_multiple,
 			    tdp.pedido_farmacia,
 			    tdp.orden_compra,
 			    tdp.en_farmacia,
@@ -461,6 +464,7 @@ class Query {
                 LEFT JOIN novedades_entrega AS ne ON b.codigo_medicamento = ne.codigo_medicamento AND c.NUMERO_FORMULA = ne.formula_id
                 left join firma_paciente fp on a.evolucion_id = fp.evolucion_id and a.tipo_id_paciente = fp.tipo_id_paciente and a.paciente_id = fp.paciente_id
                 left join domicilios_formula df on tdp.detalles_domicilio = df.id
+                left join ventas_ordenes_pedido_multiple_clientes vopmc on tdp.pedido_duana = vopmc.id_orden_pedido_destino
             where
                 CAST(b.fecha_registro AS DATE) BETWEEN
                     COALESCE(NULLIF('${obj.fechaInicial}', '')::DATE, DATE '1900-01-01')
@@ -556,6 +560,7 @@ class Query {
                 cana.descripcion  as cod_anatofarmacologico,
                 tdp.id as id_tramite_pendiente,
                 tdp.pedido_duana,
+                vopmc.id_orden_pedido_final as pedido_multiple,
 			    tdp.pedido_farmacia,
 			    tdp.orden_compra,
 			    tdp.en_farmacia,
@@ -651,6 +656,7 @@ class Query {
                 LEFT JOIN novedades_entrega AS ne ON c.codigo_medicamento = ne.codigo_medicamento AND a.formula_id = ne.formula_id
                 left join esm_firma_paciente fp on a.formula_id  = fp.formula_id and a.paciente_id = fp.paciente_id
                 left join domicilios_formula df on tdp.detalles_domicilio = df.id
+                left join ventas_ordenes_pedido_multiple_clientes vopmc on tdp.pedido_duana = vopmc.id_orden_pedido_destino
             where
                 d.sw_ocultar = '0'
                 AND CAST(c.fecha_registro AS DATE) BETWEEN

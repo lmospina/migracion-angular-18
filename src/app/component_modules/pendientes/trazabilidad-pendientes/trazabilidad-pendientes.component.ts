@@ -200,7 +200,7 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
 
     }
 
-    async descargarCsv() {
+    async descargarCsv2() {
 
         //SOLUCION TEMPORAL A LOS PENDIENTES DESPACHADOS QUE APARECEN COMO ENTREGADOS
         this.comunicacionesService.showLoader();
@@ -267,6 +267,51 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
         XLSX.utils.book_append_sheet(workbook, worksheetEntregados, 'Entregados');
 
         XLSX.writeFile(workbook, 'listado_pendientes_y_entregados.xlsx');
+    }
+
+    async descargarCsv1() {
+
+        const headerMapping: { [key: string]: string } = {
+            bodegas: "FARMACIA",
+            afiliado_id: "DOC. PACIENTE",
+            paciente: "PACIENTE",
+            direccion_domicilio: "DIRECCION",
+            barrio_domicilio: "BARRIO",
+            telefono_domicilio: "TELEFONO",
+            lugar_entrega: "ENTREGA EN",
+            formula_papel: "FORMULA",
+            producto: "PRODUCTO",
+            cantidad: "CANTIDAD",
+            dias_entrega: "DIAS ENTREGA",
+            franja_horaria_entrega: "FRANJA HORARIA ENTR.",
+            fecha_pendiente: "FECHA PENDIENTE",
+            fecha_registro2: "FECHA ENTREGA",
+            pedido_duana: "PED. DUANA",
+            pedido_farmacia: "PED. COSMITET",
+            orden_compra: "ORDEN COMPRA",
+            traslado_id: "TRASLADO",
+            en_farmacia: "OBSERVACION",
+            sw_estado: "ESTADO"
+        };
+
+        const datosTransformados = this.listadoPendientes.map(item => {
+            const nuevoItem: any = {};
+            Object.keys(headerMapping).forEach(key => {
+                nuevoItem[headerMapping[key]] = item[key];
+            });
+            return nuevoItem;
+        });
+
+        const worksheet = XLSX.utils.json_to_sheet(datosTransformados);
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, 'Datos');
+
+        XLSX.writeFile(workbook, 'listado_entregados.xlsx');
+    }
+
+    async descargarCsv() {
+        if (this.estadoFormulaSeleccionado == '1') this.descargarCsv1()
+        else this.descargarCsv2()
     }
 
     async cambiarEstadoPendiente(obj) {

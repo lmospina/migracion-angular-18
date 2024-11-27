@@ -1083,7 +1083,7 @@ class Query {
         var query = knex('compras_ordenes_pedidos')
             .select('orden_pedido_id AS orden_id')
             .orderBy('orden_pedido_id', 'desc')
-            .limit(1000);
+            .limit(2000);
 
         if (transaccion) query.transacting(transaccion);
         console.log("Query de listarOrdenes", query.toString());

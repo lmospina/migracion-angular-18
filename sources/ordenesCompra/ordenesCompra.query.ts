@@ -63,7 +63,15 @@ class Query {
                 TO_CHAR(a.fecha_recepcion, 'dd-mm-yyyy') AS fecha_recepcion,
                 TO_CHAR(a.fecha_registro, 'dd-mm-yyyy') AS fecha_registro,
                 TO_CHAR(a.hora_recepcion, 'HH24:MI:SS') AS hora_recepcion,
-                a.observacion
+                a.observacion,
+                (
+                    SELECT
+                        t.nombre_tercero
+                    FROM
+                        terceros t
+                    WHERE
+                        cop.tipo_id_tercero = t.tipo_id_tercero and cop.tercero_id = t.tercero_id
+                ) AS destino
             FROM
                 recepcion_mercancia AS a
             INNER JOIN
@@ -82,6 +90,7 @@ class Query {
             LEFT JOIN
                 novedades_recepcion_mercancia AS f
                     ON a.novedades_recepcion_id = f.id
+            LEFT JOIN compras_ordenes_pedidos cop on cop.orden_pedido_id = a.orden_pedido_id
             WHERE
                 a.fecha_registro between :1 AND :2
                 AND (

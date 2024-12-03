@@ -2574,15 +2574,17 @@ class Query {
 
 
     async listarProductosRecepcionMercancia(obj: any) {
+        console.log("obj >>>>> ", obj);
+        
 
 
         var subquery= `select
-                            ((a.numero_unidades) - (a.cantidad_recibida)) as t
+                           sum ((a.numero_unidades) - (a.cantidad_recibida)) as t
                         from
                             (
                             select
-                                sum(copd.numero_unidades::integer) as numero_unidades,
-                                (recd.cantidad_recibida)
+                                (copd.numero_unidades::integer) as numero_unidades,
+                                sum(recd.cantidad_recibida) as cantidad_recibida
                             from
                                 recepcion_mercancia_detalle recd
                             inner join recepcion_mercancia rec on
@@ -2593,10 +2595,10 @@ class Query {
                                 cop.orden_pedido_id = copd.orden_pedido_id
                                 and recd.codigo_producto = copd.codigo_producto
                             where
-                                recd.recepcion_mercancia_id = :1
+                                rec.orden_pedido_id = :2
                                 AND recd.codigo_producto = a.codigo_producto
                             group by
-                                2
+                                1
                                 ) as a`
 
         let sql = " select \

@@ -593,7 +593,7 @@ class Query {
 			            SELECT 1
 			            FROM novedades_entrega ne
 			            WHERE ne.codigo_medicamento = c.codigo_medicamento
-			              AND ne.formula_id = a.formula_papel::integer
+			              AND CAST(ne.formula_id AS VARCHAR) = a.formula_papel
 			        ) THEN true
 			        ELSE false
 			    END AS tiene_novedad_entrega

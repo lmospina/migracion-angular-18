@@ -124,8 +124,15 @@
             <tr>
                 <td class='title'>Pedido</td><td>{{:cabecera.numero_pedido}}<span class='fecha_pedido'>{{:cabecera.fecha_pedido}}</span></td>
                 <td class='title'>Fecha Despacho</td><td>{{:cabecera.fecha_registro}}</td>
-                <td class='title'>Direccion </td><td>{{:cabecera.direccion}}</td>
+                {{if cabecera.campos_EFC}}<td class='title'>Nombre Paciente </td><td>{{:cabecera.nombre_paciente}}</td>{{/if}}
             </tr>
+            {{if cabecera.campos_EFC}}
+            <tr>
+                <td class='title'>Direccion </td><td>{{:cabecera.direccion_domicilio}}</td>
+                <td class='title'>Telefono</td><td>{{:cabecera.telefono_domicilio}}
+                <td class='title'>Barrio</td><td>{{:cabecera.barrio_domicilio}}</td>
+            </tr>
+            {{/if}}
         </table>
 
         <hr/>

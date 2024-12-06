@@ -1039,7 +1039,7 @@ class Query {
 
     async obtenerNovedadesEntrega(obj, transaccion = null) {
         var query = knex('novedades_entrega')
-            .select('novedad_entrega', 'evidencia_novedad', 'fecha_registro', 'pariente')
+            .select('novedad_entrega', 'evidencia_novedad', 'fecha_registro')
             .where({
                 codigo_medicamento: obj.codigo_medicamento,
                 formula_id: obj.formula_id

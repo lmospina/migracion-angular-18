@@ -31,7 +31,7 @@ export class IngresarTraslado implements OnInit {
         };
 
         const traslados = await this.TrazabilidadPendientesService.get('listarTrasladosId', null);
-        this.listaTraslados = traslados.payload;
+        this.listaTraslados = [{ traslado_id: null, empresa_id: null, prefijo: null, numero: null }, ...traslados.payload];
 
         this.trasladoSeleccionado = this.listaTraslados.find(traslado =>
             traslado.empresa_id === this.trasladoSeleccionado.empresa_id &&

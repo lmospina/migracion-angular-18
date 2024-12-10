@@ -27,7 +27,7 @@ export class Compras implements OnInit {
         // orde_compra y orden_id
         var ordenes = await this.TrazabilidadPendientesService.get('listarOrdenes', null)
 
-        this.listaOrdenesCompra = ordenes.payload
+        this.listaOrdenesCompra = [{ orden_id: null }, ...ordenes.payload]
 
         this.ordenCompraSeleccionado = this.ordenCompraSeleccionado
         ? this.listaOrdenesCompra.find(pedido => pedido.orden_id === this.ordenCompraSeleccionado)?.orden_id || null

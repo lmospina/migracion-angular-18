@@ -189,7 +189,7 @@ class OrdenesComprasHelper {
   async insertarProductoOrdenCompra(obj: any){
     const resultado = await this.OrdenesComprasQuery.insertarProductoOrdenCompra(obj)
     .then(resultado =>{
-      return resultado
+      return {error:false, payload:resultado};
     })
     .catch(err => {
       throw {error:true, payload:err};
@@ -288,17 +288,20 @@ class OrdenesComprasHelper {
 
   async gestionarOrdenesAgrupadas(params: any){
 
+    let trx = await this.OrdenesComprasQuery.knex.transaction();
     var that = this;
     var ordenesAgrupadas = {};
-
     const agruparOrdenes = await this.OrdenesComprasQuery.agruparOrdenes(params);
 
     var parametros = {contexto : that, ordenes:agruparOrdenes, index:0, notificacion:params.notificacion, bodegasPedidos : params.bodegasPedidos};
-    const __gestionarOrdenesAgrupadas = await this.OrdenesComprasQuery.__gestionarOrdenesAgrupadas(parametros)
+    const __gestionarOrdenesAgrupadas = await this.OrdenesComprasQuery.__gestionarOrdenesAgrupadas(parametros, trx)
     .then(resultado =>{
+      trx.commit();
       return {error:false, payload:resultado}
     })
     .catch(err =>{
+      console.log("eliminamos la transacion.");
+      trx.rollback();
       throw {error:true, payload:err};
     })
     return __gestionarOrdenesAgrupadas

@@ -705,9 +705,11 @@ export class FormCrearOrdenCompraComponent implements OnInit, AfterViewInit {
             iva: iva,
             vista: this.data.vista
         }
-
+        this.OrdenesCompraService.comunicacionesService.showLoader();
         const insertProductoOrdenC = await this.OrdenesCompraService.insertarProductoOrdenC(obj)
+        this.OrdenesCompraService.comunicacionesService.hideLoader()
 
+        
         if (this._snackBar.valError(insertProductoOrdenC)) return;
 
         try {

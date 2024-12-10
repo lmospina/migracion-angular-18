@@ -708,7 +708,7 @@ class Query {
         return await this.Glb.rawSelectResponse(query);
     }
 
-    async contarPendientes(obj: any, transaccion = null){
+    async contarPendientes(obj: any, transaccion = null) {
         const sql = `
         select
         count(distinct a.afiliado_id) as total_pacientes,
@@ -866,8 +866,8 @@ class Query {
         return await this.Glb.rawSelectResponse(query);
     }
 
-    async obtenerTopMedicamentos(obj: any, transaccion = null){
-        const sql =`
+    async obtenerTopMedicamentos(obj: any, transaccion = null) {
+        const sql = `
         select COUNT(a.codigo_medicamento) as veces_pedido, a.producto, a.codigo_medicamento
         from(
             select
@@ -1131,11 +1131,20 @@ class Query {
     }
 
     async cargarArchivoAgotado(obj: any, transaccion = null) {
-        const query = knex('tramites_dispensacion_pendientes')
-            .where('id', obj.id)
-            .update({
+        console.log("OBJ PENDIENTE AGOTADO-----------------------------------", obj)
+        const query = knex('tramites_dispensacion_pendientes');
+        if (obj.id != 'null') {
+            query.where('id', obj.id)
+                .update({
+                    pdf_agotado: obj.pdfBase64
+                });
+        } else {
+            query.insert({
+                codigo_medicamento: obj.codigo_medicamento,
+                formula_id: obj.formula_id,
                 pdf_agotado: obj.pdfBase64
             });
+        }
 
         if (transaccion) query.transacting(transaccion);
 
@@ -1174,7 +1183,7 @@ class Query {
         }
     }
 
-    async obtenerCabeceraFormula(formula_id: any, transaccion = null){
+    async obtenerCabeceraFormula(formula_id: any, transaccion = null) {
 
         const columnas = [
             "FR.formula_papel",
@@ -1209,48 +1218,48 @@ class Query {
 
         const query = knex.select(columnas)
             .from('esm_formula_externa AS FR')
-            .leftJoin('eps_afiliados AS EPS', function() {
+            .leftJoin('eps_afiliados AS EPS', function () {
                 this.on("EPS.afiliado_id", "FR.paciente_id")
                     .andOn("EPS.afiliado_tipo_id", "FR.tipo_id_paciente")
                     .andOn("EPS.plan_atencion", "FR.plan_id");
             })
-            .leftJoin("eps_tipos_afiliados AS AFI", function() {
+            .leftJoin("eps_tipos_afiliados AS AFI", function () {
                 this.on("EPS.eps_tipo_afiliado_id", "AFI.eps_tipo_afiliado_id");
             })
-            .leftJoin("planes_rangos AS PLAR", function() {
+            .leftJoin("planes_rangos AS PLAR", function () {
                 this.on("EPS.plan_atencion", "PLAR.plan_id")
                     .andOn("EPS.tipo_afiliado_atencion", "PLAR.tipo_afiliado_id")
                     .andOn("EPS.rango_afiliado_atencion", "PLAR.rango");
             })
-            .leftJoin("planes AS PLA", function() {
+            .leftJoin("planes AS PLA", function () {
                 this.on("PLAR.plan_id", "PLA.plan_id");
             })
-            .leftJoin("tipos_planes AS TIPOP", function() {
+            .leftJoin("tipos_planes AS TIPOP", function () {
                 this.on("PLA.sw_tipo_plan", "TIPOP.sw_tipo_plan");
             })
-            .leftJoin('profesionales AS PROF', function() {
+            .leftJoin('profesionales AS PROF', function () {
                 this.on("FR.tipo_id_tercero", "PROF.tipo_id_tercero")
                     .andOn("FR.tercero_id", "PROF.tercero_id");
             })
-            .leftJoin("tipos_profesionales AS TIPOPROF", function() {
+            .leftJoin("tipos_profesionales AS TIPOPROF", function () {
                 this.on("PROF.tipo_profesional", "TIPOPROF.tipo_profesional");
             })
-            .leftJoin("pacientes AS PAC", function() {
+            .leftJoin("pacientes AS PAC", function () {
                 this.on("FR.tipo_id_paciente", "PAC.tipo_id_paciente")
                     .andOn("FR.paciente_id", "PAC.paciente_id");
             })
-            .leftJoin("planes_rangos AS PLANR", function() {
+            .leftJoin("planes_rangos AS PLANR", function () {
                 this.on("FR.plan_id", "PLANR.plan_id")
                     .andOn("FR.rango", "PLANR.rango")
                     .andOn("FR.tipo_afiliado_id", "PLANR.tipo_afiliado_id");
             })
-            .leftJoin("planes AS PLAN", function() {
+            .leftJoin("planes AS PLAN", function () {
                 this.on("PLANR.plan_id", "PLAN.plan_id");
             })
-            .leftJoin("esm_tipos_formulas AS tipos", function() {
+            .leftJoin("esm_tipos_formulas AS tipos", function () {
                 this.on("FR.tipo_formula", "tipos.tipo_formula_id");
             })
-            .leftJoin("system_usuarios AS su", function() {
+            .leftJoin("system_usuarios AS su", function () {
                 this.on("su.usuario_id", "FR.usuario_id");
             })
             .where("FR.formula_id", formula_id);
@@ -1288,18 +1297,18 @@ class Query {
 
         const query = knex.select(columnas)
             .from(subquery)
-            .innerJoin("bodegas_documentos AS d", function() {
+            .innerJoin("bodegas_documentos AS d", function () {
                 this.on("tmp.bodegas_doc_id", "d.bodegas_doc_id")
                     .andOn("tmp.numeracion", "d.numeracion");
             })
-            .innerJoin("bodegas_documentos_d AS dd", function() {
+            .innerJoin("bodegas_documentos_d AS dd", function () {
                 this.on("d.bodegas_doc_id", "dd.bodegas_doc_id")
                     .andOn("d.numeracion", "dd.numeracion");
             })
-            .innerJoin("inventarios_productos AS ip", function() {
+            .innerJoin("inventarios_productos AS ip", function () {
                 this.on("ip.codigo_producto", "dd.codigo_producto");
             })
-            .where(function() {
+            .where(function () {
                 if (imprimir_actual) {
                     this.where(knex.raw("tmp.formula_id = ?", [formula_id]))
                         .andWhere(knex.raw("to_char(d.fecha_registro, 'YYYY-mm-dd') = ?", [fecha_hoy]));

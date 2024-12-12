@@ -78,7 +78,9 @@ export class Agotado implements OnInit {
 
         let data = {
             pdfBase64: archivoBase64File,
-            id: this.data.id_tramite_pendiente
+            id: this.data.id_tramite_pendiente,
+            codigo_medicamento: this.data.codigo_medicamento,
+            formula_id: this.data.formula_id
         }
 
         var result = await this.TrazabilidadPendientesService.put('cargarArchivoAgotado',data, this.data.id_tramite_pendiente)

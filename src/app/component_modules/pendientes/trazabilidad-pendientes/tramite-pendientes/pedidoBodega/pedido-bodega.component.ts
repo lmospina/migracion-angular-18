@@ -35,8 +35,8 @@ export class PedidoBodega implements OnInit {
         var pedidosDuana = await this.TrazabilidadPendientesService.get('listarPedidosDuana', null)
         var pedidosFarmacia = await this.TrazabilidadPendientesService.get('listarPedidosFarmacia', null)
 
-        this.listaPedidosDuana = pedidosDuana.payload
-        this.listaPedidosFarmacia = pedidosFarmacia.payload
+        this.listaPedidosDuana = [{ pedido_id_duana: null }, ...pedidosDuana.payload];
+        this.listaPedidosFarmacia = [{ pedido_id_farmacia: null }, ...pedidosFarmacia.payload];
 
         this.pedidoDuanaSeleccionado = this.pedidoDuanaSeleccionado
             ? this.listaPedidosDuana.find(pedido => pedido.pedido_id_duana === this.pedidoDuanaSeleccionado)?.pedido_id_duana || null

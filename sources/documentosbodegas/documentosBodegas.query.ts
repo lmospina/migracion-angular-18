@@ -1762,6 +1762,10 @@ class DocumentosBodegasQuery {
                 filtro = `and c.empresa_id = 'FC'
                     and c.centro_utilidad = '03'
                     and c.bodega= '03'`
+            } else if (obj.validaTipoDocTmp == '6') {
+                filtro = `and c.empresa_id = 'FC'
+                    and c.centro_utilidad = '04'
+                    and c.bodega= '04'`
             }
 
             sql = `select
@@ -2847,7 +2851,11 @@ class DocumentosBodegasQuery {
         (SELECT terc.direccion FROM terceros as terc WHERE terc.tipo_id_tercero = j.tipo_id_tercero AND terc.tercero_id = j.tercero_id) as direccion,
         (SELECT terc.direccion FROM terceros as terc WHERE terc.tipo_id_tercero = j.tipo_id_sede AND terc.tercero_id = j.sede_id) as direccion_sede,
         (SELECT k.departamento FROM terceros as a  left join tipo_dptos as k on k.tipo_pais_id=a.tipo_pais_id and k.tipo_dpto_id =a.tipo_dpto_id WHERE  a.tipo_id_tercero = j.tipo_id_sede AND a.tercero_id = j.sede_id ) as departamento,
-        (SELECT ob.nombre FROM ventas_ordenes_pedidos_estado as vope LEFT JOIN operarios_bodega as ob ON ob.operario_id = vope.responsable_id WHERE vope.pedido_cliente_id = j.pedido_cliente_id AND vope.estado = '6' ORDER BY vope.fecha_registro DESC limit 1) as nombre_separador
+        (SELECT ob.nombre FROM ventas_ordenes_pedidos_estado as vope LEFT JOIN operarios_bodega as ob ON ob.operario_id = vope.responsable_id WHERE vope.pedido_cliente_id = j.pedido_cliente_id AND vope.estado = '6' ORDER BY vope.fecha_registro DESC limit 1) as nombre_separador,
+        df.direccion_domicilio,
+        df.telefono_domicilio,
+        byvc.barrio as barrio_domicilio,
+        p.primer_nombre ||' '|| p.segundo_nombre ||' '|| p.primer_apellido ||' '|| p.segundo_apellido as nombre_paciente
         from  inv_bodegas_movimiento as a
         inner join inv_bodegas_documentos as b on  a.documento_id = b.documento_id AND a.empresa_id = b.empresa_id AND a.centro_utilidad = b.centro_utilidad AND a.bodega = b.bodega
         inner join documentos as c on  c.documento_id = a.documento_id AND c.empresa_id = a.empresa_id
@@ -2870,6 +2878,10 @@ class DocumentosBodegasQuery {
              and aa.estado  in ('2','8')
              order by a1.pedido_cliente_id, aa.fecha
         ) as na on e.pedido_cliente_id = na.pedido_cliente_id
+        left join tramites_dispensacion_pendientes as tdp on tdp.pedido_duana = j.pedido_cliente_id
+        left join domicilios_formula as df on df.id = tdp.detalles_domicilio
+        left join barrios_y_veredas_cali byvc on df.id_barrio_domicilio = byvc.id
+        left join pacientes as p on p.paciente_id = df.paciente_id
         where a.empresa_id = :3
         and a.prefijo = :2
         and a.numero = :1
@@ -2895,7 +2907,11 @@ class DocumentosBodegasQuery {
         '' as direccion,
         null as direccion_sede,
         null as departamento,
-        (SELECT ob.nombre FROM solicitud_productos_a_bodega_principal_estado as spbpe LEFT JOIN operarios_bodega as ob ON ob.operario_id = spbpe.responsable_id WHERE spbpe.solicitud_prod_a_bod_ppal_id = j.solicitud_prod_a_bod_ppal_id AND spbpe.estado = '6' ORDER BY spbpe.fecha_registro DESC limit 1) as nombre_separador
+        (SELECT ob.nombre FROM solicitud_productos_a_bodega_principal_estado as spbpe LEFT JOIN operarios_bodega as ob ON ob.operario_id = spbpe.responsable_id WHERE spbpe.solicitud_prod_a_bod_ppal_id = j.solicitud_prod_a_bod_ppal_id AND spbpe.estado = '6' ORDER BY spbpe.fecha_registro DESC limit 1) as nombre_separador,
+        df.direccion_domicilio,
+        df.telefono_domicilio,
+        byvc.barrio as barrio_domicilio,
+        p.primer_nombre ||' '|| p.segundo_nombre ||' '|| p.primer_apellido ||' '|| p.segundo_apellido as nombre_paciente
         from  inv_bodegas_movimiento as a
         inner join inv_bodegas_documentos as b on  a.documento_id = b.documento_id AND a.empresa_id = b.empresa_id AND a.centro_utilidad = b.centro_utilidad AND a.bodega = b.bodega
         inner join documentos as c on  c.documento_id = a.documento_id AND c.empresa_id = a.empresa_id
@@ -2918,6 +2934,11 @@ class DocumentosBodegasQuery {
                and aa.estado in ('2','8')
                order by a.solicitud_prod_a_bod_ppal_id, aa.fecha
         ) as na on e.solicitud_prod_a_bod_ppal_id = na.solicitud_prod_a_bod_ppal_id
+        left join ventas_ordenes_pedido_multiple_clientes as vopmc on vopmc.id_orden_pedido_origen = j.solicitud_prod_a_bod_ppal_id or vopmc.id_orden_pedido_final = j.solicitud_prod_a_bod_ppal_id	
+        left join tramites_dispensacion_pendientes as tdp on tdp.pedido_farmacia = vopmc.id_orden_pedido_origen
+        left join domicilios_formula as df on df.id = tdp.detalles_domicilio
+        left join barrios_y_veredas_cali byvc on df.id_barrio_domicilio = byvc.id
+        left join pacientes as p on p.paciente_id = df.paciente_id
         where a.empresa_id = :3
         and a.prefijo = :2
         and a.numero = :1`;

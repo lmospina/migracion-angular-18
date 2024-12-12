@@ -216,6 +216,8 @@ export default class OrdenesComprasController {
 
     async insertarProductoOrdenCompra(req:Request, res:Response){
         const newToken = res.getHeader("newToken");
+        console.log("newToken = ", newToken);
+        
         var data = {
             ordenPedidoId: req.body.ordenPedidoId,
             productoId: req.body.productoId,
@@ -224,7 +226,12 @@ export default class OrdenesComprasController {
             iva: req.body.iva
         }
         const response = await this.OrdenesComprasHelper.insertarProductoOrdenCompra(data);
-        res.send(this.Global.r(response));
+        console.log("response >>>> ", response);
+        
+        response.newToken = newToken;
+        // res.send(this.Global.r(response));
+        res.send(response);
+        return true;
     }
 
     async updateDetalleOrdenCompra(req:Request, res:Response){
@@ -369,8 +376,10 @@ export default class OrdenesComprasController {
         const newToken = res.getHeader("newToken");
         const listarBodegasPedidos = await this.OrdenesComprasHelper.listarBodegasPedidos({sw_modulo: '1'});
         // res.send(this.Global.r(listarBodegasPedidos));
+        var tercero = ('tercero' in req.body)? req.body.tercero : null;
 
-        let parametros = {cabecera: req.body.cabecera, ordenes: req.body.datos, empresa_id: req.body.empresa_id, usuario_id: req.body.usuario_id,
+
+        let parametros = {cabecera: req.body.cabecera, ordenes: req.body.datos, tercero , empresa_id: req.body.empresa_id, usuario_id: req.body.usuario_id,
             bodegasPedidos: listarBodegasPedidos.payload, index:0}
 
 

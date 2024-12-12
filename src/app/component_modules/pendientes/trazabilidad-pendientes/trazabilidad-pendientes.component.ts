@@ -46,8 +46,9 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
     centroUtilidadSeleccionado = "";
     bodegaSeleccionada = "";
     listadoPendientes: Array<any> = [];
-    filtradosPendientes: Array<any> = []; // La data filtrada que se muestra en la tabla
-    filtroPaciente: string = ''; // El valor del filtro
+    listadoPendientesCSV: Array<any> = []; //SOLUCION TEMPORAL A PENDIENTES ENTREGADOS PERO NO DESPACHADOS AL PACIENTE
+    filtradosPendientes: Array<any> = [];
+    filtroPaciente: string = '';
     columnas: any = { cols: [], allColumns: [] };
     estadoFormulaSeleccionado = this.opcionEstadoFormula[0].value;
     opened_: boolean;
@@ -104,15 +105,12 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
     }
 
     filtrarTabla() {
-        const valorFiltro = this.filtroPaciente.toLowerCase().trim();
+        const valorFiltroPaciente = this.filtroPaciente.toLowerCase().trim(); // Asegurarse que afiliado_ID sea un string
 
-        if (valorFiltro === '') {
-            this.filtradosPendientes = this.listadoPendientes; // Mostrar todos los registros si no hay filtro
-        } else {
-            this.filtradosPendientes = this.listadoPendientes.filter(item =>
-                item.paciente.toLowerCase().includes(valorFiltro)
-            );
-        }
+        this.filtradosPendientes = this.listadoPendientes.filter(item =>
+            item.paciente.toLowerCase().includes(valorFiltroPaciente) ||
+            item.afiliado_id.toString() == valorFiltroPaciente
+        );
     }
 
     obtenerFecha(type: String, event: any) {
@@ -202,12 +200,86 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
 
     }
 
-    async descargarCsv() {
+    async descargarCsv2() {
+
+        //SOLUCION TEMPORAL A LOS PENDIENTES DESPACHADOS QUE APARECEN COMO ENTREGADOS
+        this.comunicacionesService.showLoader();
+        var obj = {
+            fechaInicial: this.fechaInicial,
+            fechaFinal: this.fechaFinal,
+            empresa: this.empresaSeleccionada,
+            centroUtilidad: this.centroUtilidadSeleccionado,
+            bodega: this.bodegaSeleccionada,
+            estadoFormula: 1,
+        }
+
+        var pendientes = await this.TrazabilidadPendientesService.listarPendientes(obj)
+
+        var pendientesFiltrados = pendientes.payload.filter(pendiente => pendiente.departamento === '017');
+        this.listadoPendientesCSV = pendientesFiltrados
+        this.comunicacionesService.hideLoader();
+
+
         const headerMapping: { [key: string]: string } = {
             bodegas: "FARMACIA",
+            afiliado_id: "DOC. PACIENTE",
             paciente: "PACIENTE",
+            direccion_domicilio: "DIRECCION",
+            barrio_domicilio: "BARRIO",
+            telefono_domicilio: "TELEFONO",
+            lugar_entrega: "ENTREGA EN",
             formula_papel: "FORMULA",
-            direccion_paciente: "DIRECCION",
+            producto: "PRODUCTO",
+            cantidad: "CANTIDAD",
+            dias_entrega: "DIAS ENTREGA",
+            franja_horaria_entrega: "FRANJA HORARIA ENTR.",
+            fecha_pendiente: "FECHA PENDIENTE",
+            fecha_registro2: "FECHA ENTREGA",
+            pedido_duana: "PED. DUANA",
+            pedido_farmacia: "PED. COSMITET",
+            orden_compra: "ORDEN COMPRA",
+            traslado_id: "TRASLADO",
+            en_farmacia: "OBSERVACION",
+            sw_estado: "ESTADO"
+        };
+
+        const datosTransformados = this.listadoPendientes.map(item => {
+            const nuevoItem: any = {};
+            Object.keys(headerMapping).forEach(key => {
+                nuevoItem[headerMapping[key]] = item[key];
+            });
+            return nuevoItem;
+        });
+
+        const datosTransformados2 = this.listadoPendientesCSV.map(item => {
+            const nuevoItem: any = {};
+            Object.keys(headerMapping).forEach(key => {
+                nuevoItem[headerMapping[key]] = item[key];
+            });
+            return nuevoItem;
+        });
+
+        const worksheetPendientes = XLSX.utils.json_to_sheet(datosTransformados);
+        const worksheetEntregados = XLSX.utils.json_to_sheet(datosTransformados2);
+
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheetPendientes, 'Pendientes');
+        XLSX.utils.book_append_sheet(workbook, worksheetEntregados, 'Entregados');
+
+        XLSX.writeFile(workbook, 'listado_pendientes_y_entregados.xlsx');
+    }
+
+    async descargarCsv1() {
+
+        const headerMapping: { [key: string]: string } = {
+            bodegas: "FARMACIA",
+            afiliado_id: "DOC. PACIENTE",
+            paciente: "PACIENTE",
+            direccion_domicilio: "DIRECCION",
+            barrio_domicilio: "BARRIO",
+            telefono_domicilio: "TELEFONO",
+            lugar_entrega: "ENTREGA EN",
+            formula_papel: "FORMULA",
             producto: "PRODUCTO",
             cantidad: "CANTIDAD",
             dias_entrega: "DIAS ENTREGA",
@@ -234,7 +306,12 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
         const workbook = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(workbook, worksheet, 'Datos');
 
-        XLSX.writeFile(workbook, 'listado_pendientes.xlsx');
+        XLSX.writeFile(workbook, 'listado_entregados.xlsx');
+    }
+
+    async descargarCsv() {
+        if (this.estadoFormulaSeleccionado == '1') this.descargarCsv1()
+        else this.descargarCsv2()
     }
 
     async cambiarEstadoPendiente(obj) {
@@ -427,22 +504,22 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
     inicializarTabla() {
         let columns: any = [
             // { name: 'EST.', prop: 'sw_estado', width: 40, index: 1 },
-            { name: 'FARMACIA', prop: 'bodegas', porcent: 1, index: 0 },
+            { name: 'FARMACIA', prop: 'bodegas', porcent: 0.5, index: 0 },
             { name: 'PACIENTE', prop: 'paciente', porcent: 4, index: 1 },
             { name: 'FORMULA', prop: 'formula_papel', porcent: 1, index: 2 },
-            { name: 'DIRECCION', prop: 'direccion_domicilio', porcent: 2, index: 3 },
+            { name: 'DIRECCION', prop: 'direccion_domicilio', porcent: 3, index: 3 },
             { name: 'PRODUCTO', prop: 'producto', porcent: 7, index: 4 },
-            { name: 'CANT.', prop: 'cantidad', porcent: 0.05, index: 5 },
+            { name: 'CANT.', prop: 'cantidad', porcent: 0.1, index: 5 },
             { name: 'FRANJA HORARIA ENTR.', prop: 'dias_entrega', porcent: 3.5, index: 6 },
-            { name: 'F. PEND.', prop: 'fecha_pendiente', porcent: 1.2, index: 7 },
-            { name: 'F. ENTR.', prop: 'fecha_registro2', porcent: 1.2, index: 8 },
+            { name: 'F. PEND.', prop: 'fecha_pendiente', porcent: 0.4, index: 7 },
+            { name: 'F. ENTR.', prop: 'fecha_registro2', porcent: 0.4, index: 8 },
             { name: 'PED. DUANA', prop: 'pedido_duana', porcent: 2, index: 9 },
             { name: 'PED. COSMITET', prop: 'pedido_farmacia', porcent: 2, index: 10 },
             { name: 'ORDEN COMPRA', prop: 'orden_compra', porcent: 2.5, index: 11 },
             { name: 'TRASLADO', prop: 'traslado_id', porcent: 2.5, index: 12 },
             { name: 'OBSERVACION', prop: 'en_farmacia', porcent: 2.5, index: 13 },
             { name: 'AGOTADO', prop: 'pdf_agotado', porcent: 0.4, index: 14 },
-            { name: '', prop: 'opciones', porcent: 0.03, index: 15 },
+            { name: '', prop: 'opciones', porcent: 0.1, index: 15 },
         ];
 
         this.columnas.cols = columns;

@@ -177,7 +177,10 @@ export class FormCrearOrdenCompraComponent implements OnInit, AfterViewInit {
             // console.log("this.valueProveedores --------------------------- ", this.valueProveedores);
 
             await this.listarBodegas(this.data.bodegaVista.tercero_id)
-            this.valueBodegas = this.listaBodegas.find(item => item.tercero_id === this.data.bodegaVista.tercero_id)
+            this.valueBodegas = this.listaBodegas.find(item => item.tercero_id === this.data.bodegaVista.tercero_id
+                                                         && item.tipo_id_tercero === this.data.bodegaVista.tipo_id_tercero)
+            
+            
             await this.listarDetalleOrdenCompra()
             // this.inicializarTabla(this.productordenesObj, this.productosOrdenes);
             await this.inicializarTablaProductos()
@@ -702,9 +705,11 @@ export class FormCrearOrdenCompraComponent implements OnInit, AfterViewInit {
             iva: iva,
             vista: this.data.vista
         }
-
+        this.OrdenesCompraService.comunicacionesService.showLoader();
         const insertProductoOrdenC = await this.OrdenesCompraService.insertarProductoOrdenC(obj)
+        this.OrdenesCompraService.comunicacionesService.hideLoader()
 
+        
         if (this._snackBar.valError(insertProductoOrdenC)) return;
 
         try {

@@ -48,7 +48,7 @@
         (page)="cambiarPagina($event)"
         [reorderable]="true"
     >
-    <ngx-datatable-column *ngFor="let col of columnas.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
+    <ngx-datatable-column *ngFor="let col of columnas.cols" class="dft_row_width" [name]="col.name" [width]="col.width" [prop]="col.prop">
             <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
                 <div *ngIf="(col.name != 'Opciones')">
                     {{row[col.prop]}}

@@ -140,11 +140,23 @@ class PlanillasDespachoQuery {
         * @param {terminoBusqueda} any{} :
         * @returns {response {error: bool, payload: any[]}}
     */
-    async consultarDocumentosPlanillaDespacho(planillaId:string|number, terminoBusqueda:string|number){
+    async consultarDocumentosPlanillaDespacho(planillaId:string|number, terminoBusqueda:string|number, obj){
+
+        let sqlPage= ''
+        
         var sql = planillaId ? ' and a.planilla_id = :1 ' : '';
         if (terminoBusqueda) {
             //sql += ' and ( a.descripcion_destino ' + constants.db.LIKE + ' :2 or a.numero ' + constants.db.LIKE + ' :2)'
             sql += ' and ( a.numero = :2)';
+        }
+        
+        if (obj.page && obj.pageSize) {
+            const pagina = obj.page || 1 // Puedes ajustar la variable según tu implementación
+            const elementosPorPagina = obj.pageSize  // Puedes ajustar la variable según tu implementación
+            const offset = (pagina - 1) * elementosPorPagina
+
+            sqlPage = `limit ${elementosPorPagina}
+                offset ${offset}`
         }
 
         var sql = `
@@ -368,7 +380,9 @@ class PlanillasDespachoQuery {
             left join terceros e on a.tipo_id_tercero = e.tipo_id_tercero
             and a.tercero_id = e.tercero_id
         ) as a
-        where true ${sql} order by 3;`
+        where true ${sql} 
+        order by 3
+        ${sqlPage};`
 
         var query = knex.raw(sql, {1: planillaId, 2: terminoBusqueda});
         // console.log("consultarDocumentosPlanillaDespacho Query ---------------------------------- ", this.Glb.sql(query))

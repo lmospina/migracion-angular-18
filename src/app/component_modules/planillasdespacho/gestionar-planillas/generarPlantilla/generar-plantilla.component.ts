@@ -130,7 +130,9 @@ export class GenerarPlantilla implements OnInit {
     async buscarProductos(){
         let obj = {
             planillaId: this.numeroPlantilla,
-            terminoBusquda: this.filtroBusqueda
+            terminoBusquda: this.filtroBusqueda,
+            page: this.paginaActual,
+            pageSize: this.page.limit
         }
 
         await this.consultarDocumentosPlanillaDespacho(obj)

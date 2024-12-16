@@ -155,12 +155,14 @@ export class FormCargaOrdenCompra{
 
         let info = this.data[index]
 
-        infoExcel.push({unidad_negocio: info[0],
-          codigo_proveedor: info[1],
-          codigo_producto: info[2],
-          cantidad: info[3],
-          costo: info[4],
-          observacion: info[5]})
+        if ((this.data[index]).length > 0) {
+          infoExcel.push({unidad_negocio: info[0],
+            codigo_proveedor: info[1],
+            codigo_producto: info[2],
+            cantidad: info[3],
+            costo: info[4],
+            observacion: info[5]})
+        }
       }
 
       console.log("this.cabecera >>>>>> ", this.cabecera);

@@ -70,15 +70,47 @@ export class FormCargaOrdenCompra{
         console.log('data:', this.data);
         this.data.map((res) => {
           if (res[0] === 'no') {
-            console.log(res[0]);
+            console.log(res);
           } else {
-            console.log(res[0]);
+            console.log(res);
           }
         });
+
+        const duplicados = this.validarDuplicados(this.data);
+
+        console.log("duplicados ---------------------- ", duplicados);
         
+
+        if (duplicados.length > 0) {
+          this._snackBar.open('Hay productos duplicados validar el archivo de cargue','e')
+          this.cancelClick()
+        } else {
+          this._snackBar.open('Todo correcto con el archivo de cargue')
+        }
       }
       reader.readAsBinaryString(target.files[0]);
 
+    }
+
+    validarDuplicados(data: any[][]): string[] {
+      const productosDuplicados: string[] = [];
+      const codigosSet = new Set<string>();
+  
+      for (let i = 1; i < data.length; i++) {
+        const codigoProducto = data[i][2]; // índice 2: codigo_producto
+  
+        if (codigosSet.has(codigoProducto)) {
+          // Si ya existe, agregarlo al arreglo de duplicados
+          if (!productosDuplicados.includes(codigoProducto)) {
+            productosDuplicados.push(codigoProducto);
+          }
+        } else {
+          // Si no existe, agregarlo al set
+          codigosSet.add(codigoProducto);
+        }
+      }
+  
+      return productosDuplicados;
     }
 
     validaCargueArchivo(fileList, formato){

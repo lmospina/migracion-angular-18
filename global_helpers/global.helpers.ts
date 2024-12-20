@@ -152,7 +152,7 @@ class Global {
      * @returns
      */
     async generatePdf(obj: any, options = null) {
-        if (!options) options = null;
+        if (!options) options = {timeout: 300000};
 
         return Promise.resolve().then(() => {
             let data = obj.data.info;
@@ -167,6 +167,7 @@ class Global {
             console.log(obj);
 
             const html = this.jsrender.templates(htmlUrl).render(data, helpers);
+            logger.info(`Ruta Assets : ${Settings.rutaAssets}`);
 
             if (obj.makeHtml) {
                 promesa_1 = new Promise((resolve, reject) => {
@@ -177,6 +178,7 @@ class Global {
                             reject(err); return;
                         }
 
+                        
                         logger.info(`HTML creado correctamente: ${namePdf}.html`);
                         console.log(`\nHtml creado correctamente! ${namePdf}` + '.html');
                         resolve(namePdf);

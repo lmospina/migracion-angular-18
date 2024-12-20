@@ -6,6 +6,7 @@ import TercerosController from '../terceros/terceros.controller';
 import E008Controller from '../documentosbodegas/E008/E008.controller';
 import PlanillasDespachoController from '../planillasDespacho/planillasDespacho.controller';
 import { glob } from '../../global_helpers/glob';
+import logger from '../../global_helpers/logger';
 
 
 class PedidosClienteHelper {
@@ -1666,9 +1667,11 @@ class PedidosClienteHelper {
 
 
     async generarPdfPedido(data: any){
+        logger.info(`Inicio del método generarPdfPedido con datos: ${JSON.stringify(data)}`);
         let totalSinIva = 0;
         let totalConIva = 0;
         let pedido:any = await this.consultarPedido(data.numeroPedido, data.empresaId);
+        logger.info('Consulta del pedido realizada con éxito');
         console.log('pedido ******************', pedido);
         if(!pedido.detalle.length) throw {msg: 'El detalle esta vacio'};
         pedido.detalle.forEach(item => {
@@ -1695,7 +1698,6 @@ class PedidosClienteHelper {
                 }
             },
         };
-
         const obj = {
             name: info.name,
             html: info.htmlUrl,
@@ -1703,7 +1705,9 @@ class PedidosClienteHelper {
             helpers: info.helpers,
             makeHtml: info.makeHtml
         };
+        logger.info('Preparando datos para la generación del PDF');
         const response = await this.Global.generatePdf(obj);
+        logger.info('PDF generado con éxito');
         return response;
 
     }

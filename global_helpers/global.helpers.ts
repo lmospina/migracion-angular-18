@@ -152,7 +152,7 @@ class Global {
      * @returns
      */
     async generatePdf(obj: any, options = null) {
-        if (!options) options = {timeout: 300000};
+        if (!options) options = null;
 
         return Promise.resolve().then(() => {
             let data = obj.data.info;
@@ -167,7 +167,7 @@ class Global {
             console.log(obj);
 
             const html = this.jsrender.templates(htmlUrl).render(data, helpers);
-            logger.info(`Ruta Assets : ${Settings.rutaAssets}`);
+            //logger.info(`Ruta Assets : ${Settings.rutaAssets}`);
 
             if (obj.makeHtml) {
                 promesa_1 = new Promise((resolve, reject) => {
@@ -179,7 +179,7 @@ class Global {
                         }
 
                         
-                        logger.info(`HTML creado correctamente: ${namePdf}.html`);
+                        //logger.info(`HTML creado correctamente: ${namePdf}.html`);
                         console.log(`\nHtml creado correctamente! ${namePdf}` + '.html');
                         resolve(namePdf);
                     });
@@ -192,13 +192,13 @@ class Global {
             promesa_2 = new Promise((resolve, reject) => {
                 htmlPdf.create(html, options).toFile(`${Settings.rutaAssets}/documents_generated/generals/${namePdf}.pdf`, (err, res) => {
                     if (err) {
-                        logger.error(`Error creando PDF: ${err}`);
+                        //logger.error(`Error creando PDF: ${err}`);
                         respuesta = { error: true, payload: err };
                         reject(respuesta);
                     } else {
                         respuesta = { error: false, payload: { namePdf: namePdf + '.pdf' } };
                         console.log(`\nPDF creado correctamente! ${namePdf}` + '.pdf');
-                        logger.info(`PDF creado correctamente: ${namePdf}.pdf`);
+                        //logger.info(`PDF creado correctamente: ${namePdf}.pdf`);
                         resolve(respuesta);
                     }
                 });
@@ -223,13 +223,13 @@ class Global {
             const pdfBuffer = response[2];
             const pdfBase64 = pdfBuffer.toString('base64');
             response[1].payload.base64 = pdfBase64
-            logger.info('Proceso de generación de PDF completado correctamente');
+            //logger.info('Proceso de generación de PDF completado correctamente');
             // Devolver la respuesta existente junto con el PDF en base64
             return {
                 ...response[1],
             };
         }).catch(err => {
-            logger.error(`Error en generatePdf: ${err}`);
+            //logger.error(`Error en generatePdf: ${err}`);
             console.log('Error es: ', err);
             throw err;
         });

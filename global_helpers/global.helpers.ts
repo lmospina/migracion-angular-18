@@ -13,6 +13,7 @@ import htmlPdf from 'html-pdf';
 import nodemailer from 'nodemailer';
 import winston from 'winston';
 import fs from 'fs';
+import logger from './logger';
 
 import { subDays, format as format_date, isWeekend } from 'date-fns';
 import Holidays from "date-holidays";
@@ -166,15 +167,19 @@ class Global {
             console.log(obj);
 
             const html = this.jsrender.templates(htmlUrl).render(data, helpers);
+            logger.info(`Ruta Assets : ${Settings.rutaAssets}`);
 
             if (obj.makeHtml) {
                 promesa_1 = new Promise((resolve, reject) => {
                     fs.writeFile(`${Settings.rutaAssets}/documents_generated/generals/${namePdf}.html`, html, (err) => {
                         if (err) {
+                            logger.error(`Error creando HTML: ${err}`);
                             console.log("promesa_1 ---------------- ", err);
                             reject(err); return;
                         }
 
+                        
+                        logger.info(`HTML creado correctamente: ${namePdf}.html`);
                         console.log(`\nHtml creado correctamente! ${namePdf}` + '.html');
                         resolve(namePdf);
                     });
@@ -187,11 +192,13 @@ class Global {
             promesa_2 = new Promise((resolve, reject) => {
                 htmlPdf.create(html, options).toFile(`${Settings.rutaAssets}/documents_generated/generals/${namePdf}.pdf`, (err, res) => {
                     if (err) {
+                        logger.error(`Error creando PDF: ${err}`);
                         respuesta = { error: true, payload: err };
                         reject(respuesta);
                     } else {
                         respuesta = { error: false, payload: { namePdf: namePdf + '.pdf' } };
                         console.log(`\nPDF creado correctamente! ${namePdf}` + '.pdf');
+                        logger.info(`PDF creado correctamente: ${namePdf}.pdf`);
                         resolve(respuesta);
                     }
                 });
@@ -200,9 +207,11 @@ class Global {
             promesa_3 = new Promise<Buffer>((resolve, reject) => {
                 htmlPdf.create(html, options).toBuffer((err, buffer) => {
                     if (err) {
+                        logger.error(`Error creando PDF en buffer: ${err}`);
                         console.log('Error creando el PDF en buffer:', err);
                         reject(err);
                     } else {
+                        logger.info('PDF creado en memoria');
                         console.log(`\nPDF creado correctamente en memoria!`, buffer);
                         resolve(buffer);
                     }
@@ -214,11 +223,13 @@ class Global {
             const pdfBuffer = response[2];
             const pdfBase64 = pdfBuffer.toString('base64');
             response[1].payload.base64 = pdfBase64
+            logger.info('Proceso de generación de PDF completado correctamente');
             // Devolver la respuesta existente junto con el PDF en base64
             return {
                 ...response[1],
             };
         }).catch(err => {
+            logger.error(`Error en generatePdf: ${err}`);
             console.log('Error es: ', err);
             throw err;
         });

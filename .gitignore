@@ -5,7 +5,7 @@
 /tmp
 /out-tsc
 /bazel-out
-/logs
+
 
 # Node
 /node_modules
@@ -50,6 +50,8 @@ Thumbs.db
 
 # Logs
 /files/logs/*
+/logs/*
+/logs
 
 # Files generated and uploaded
 src/assets/documents_generated/*

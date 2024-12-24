@@ -1850,7 +1850,8 @@ class Query {
                     (SELECT orden_pedido_id
                     FROM compras_ordenes_pedidos
                     WHERE estado = '0' )
-                    and a.empresa_id_pedido = '${obj.empresaId}'`
+                    and a.empresa_id_pedido = '${obj.empresaId}'
+                    AND a.estado NOT IN ('2', '0')`
             if (obj.centroUtilidad)
                 where += `and a.centro_utilidad_pedido = '${obj.centroUtilidad}'`;
         }

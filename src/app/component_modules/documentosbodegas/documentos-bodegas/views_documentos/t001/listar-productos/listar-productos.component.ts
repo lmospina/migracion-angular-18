@@ -92,26 +92,35 @@ import { T001Service } from 'src/app/services/bodegas/T001/t001.service';
     }
 
     async adicionarProducto(row){
-        if (this.doc_tmp_id > 0) {
 
-            await this.addItemDocTemporal(row)
+        console.log("adicionarProducto --------------------------------- ", row);
+        
 
-            this.dialogRef.close({doc_tmp_id: this.doc_tmp_id})
-
-        }else if(this.doc_tmp_id == 0){
-
-            let result = await this.isExistenciaEnBodegaDestino(row)
+        if (row.cantida_ingresada <= row.existencia) {
             
-            if (result.error) {
-                return
-            }else{
-                await this.newDocTemporal()
+            if (this.doc_tmp_id > 0) {
     
                 await this.addItemDocTemporal(row)
-
-                this.dialogRef.close({doc_tmp_id: this.doc_tmp_id, fecha_reg: this.fecha_reg})
+    
+                this.dialogRef.close({doc_tmp_id: this.doc_tmp_id})
+    
+            }else if(this.doc_tmp_id == 0){
+    
+                let result = await this.isExistenciaEnBodegaDestino(row)
+                
+                if (result.error) {
+                    return
+                }else{
+                    await this.newDocTemporal()
+        
+                    await this.addItemDocTemporal(row)
+    
+                    this.dialogRef.close({doc_tmp_id: this.doc_tmp_id, fecha_reg: this.fecha_reg})
+                }
+    
             }
-
+        }else{
+            this._snackBar.open('La cantidad ingresa no puede ser mayor a las existencias del producto','e')
         }
     }
 

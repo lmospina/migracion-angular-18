@@ -1125,7 +1125,14 @@ class DocumentosBodegasQuery {
             e.razon_social,
             c.descripcion as centro_utilidad,
             f.descripcion as bodega,
-            nombre
+            nombre,
+            l.centro_utilidad_destino,
+            l.bodega_destino,
+           	case 
+           		when l.fecha_confirmacion is null then 'SIN CONFIRMAR' 
+           		else 'COMFIRMADO'
+           	end as comfirmacion,
+            m.descripcion as nombre_bodega_destino
         from
             (
                 (
@@ -1193,7 +1200,17 @@ class DocumentosBodegasQuery {
                 and f.bodega = y.bodega
             )
             inner join system_usuarios k on (k.usuario_id = y.usuario_id)
-        group by 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 23, 24, 25, 26;`
+            left join inv_bodegas_movimiento_traslados l on (
+            	y.empresa_id = l.empresa_id
+            	and y.prefijo = l.prefijo
+            	and y.numero = l.numero             	
+            )
+            left join bodegas as m on (
+                l.empresa_id = m.empresa_id
+                and l.centro_utilidad_destino = m.centro_utilidad
+                and l.bodega_destino = m.bodega
+            )
+            group by 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 23, 24, 25, 26, 27, 28, 29, 30;`
 
             const query = knex.raw(sql, { 1: parametros.empresa_id || parametros.empresaId, 2: parametros.prefijo, 3: parametros.numero });
 
@@ -1594,9 +1611,38 @@ class DocumentosBodegasQuery {
 
     async newDocTemp(obj: any, transaccion = null) {
         obj.observacion = ('observacion' in obj) ? obj.observacion : '';
-        let sql = `INSERT INTO inv_bodegas_movimiento_tmp
-                (doc_tmp_id, usuario_id, bodegas_doc_id, fecha_registro, observacion)
-            VALUES ( (SELECT (COALESCE(MAX(doc_tmp_id),0) + 1) as doc_tmp_id FROM inv_bodegas_movimiento_tmp),${obj.usuarioId}, ${obj.bodegasDocId}, now(), ' ${obj.observacion}') returning doc_tmp_id`
+       
+        // let sql = `INSERT INTO inv_bodegas_movimiento_tmp
+        //         (doc_tmp_id, usuario_id, bodegas_doc_id, fecha_registro, observacion)
+        //     VALUES ( (SELECT (COALESCE(MAX(doc_tmp_id),0) + 1) as doc_tmp_id FROM inv_bodegas_movimiento_tmp),${obj.usuarioId}, ${obj.bodegasDocId}, now(), ' ${obj.observacion}') returning doc_tmp_id`
+
+        let sql = '';
+        if (obj.centroSeleccionado && obj.bodegaSeleccionada) {
+            // SQL con los campos adicionales
+            sql = `INSERT INTO inv_bodegas_movimiento_tmp
+                    (doc_tmp_id, usuario_id, bodegas_doc_id, fecha_registro, observacion, empresa_destino, centro_utilidad_destino, bodega_destino)
+                VALUES (
+                    (SELECT (COALESCE(MAX(doc_tmp_id), 0) + 1) as doc_tmp_id FROM inv_bodegas_movimiento_tmp),
+                    ${obj.usuarioId},
+                    ${obj.bodegasDocId},
+                    now(),
+                    '${obj.observacion}',
+                    '${obj.empresaId}',
+                    '${obj.centroSeleccionado}',
+                    '${obj.bodegaSeleccionada}'
+                ) returning doc_tmp_id`;
+        } else {
+            // SQL original
+            sql = `INSERT INTO inv_bodegas_movimiento_tmp
+                    (doc_tmp_id, usuario_id, bodegas_doc_id, fecha_registro, observacion)
+                VALUES (
+                    (SELECT (COALESCE(MAX(doc_tmp_id), 0) + 1) as doc_tmp_id FROM inv_bodegas_movimiento_tmp),
+                    ${obj.usuarioId},
+                    ${obj.bodegasDocId},
+                    now(),
+                    '${obj.observacion}'
+                ) returning doc_tmp_id`;
+        }
 
         // let columns = ['doc_tmp_id', 'usuario_id', 'bodegas_doc_id', 'fecha_registro', 'observacion'];
         // let values = [
@@ -1965,6 +2011,7 @@ class DocumentosBodegasQuery {
         let query = knex.raw(sql)
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        console.log("__actualizarNumeracion Query ---------------------------------- ", this.Glb.sql(query));
         return this.Glb.checkQueryAll(result, 'Error al actualizar la numeracion', true, null, transaccion);
     }
 
@@ -2566,7 +2613,7 @@ class DocumentosBodegasQuery {
         let query = knex.raw(sql2, { 1: obj.empresaId, 2: obj.centroUtilidadId, 3: obj.bodegaId, 5: obj.invTipoMovimiento, 4: obj.tipoDocGeneralId })
 
         let result = await this.Glb.builderSelectResponse(query);
-        // console.log("listarDocumetosTemporales Query ---------------------------------- ", this.Glb.sql(query));
+        console.log("listarDocumetosTemporales Query ---------------------------------- ", this.Glb.sql(query));
         // console.log("listarDocumetosTemporales Query ---------------------------------- ", query.toString());
         // console.log("listarDocumetosTemporales resultado  >>>>>>>>>>>  ", result);
         return this.Glb.checkQueryAll(result);
@@ -3263,7 +3310,7 @@ class DocumentosBodegasQuery {
 
         var query = knex.raw(sql, { 1: parametros.empresaId, 2: parametros.centroUtilidadId, 3: parametros.bodegaId, 4: parametros.tipoDocGeneralId, 5: parametros.invTipoMovimiento });
         if (transaccion) query.transacting(transaccion);
-        // console.log("listarDocumetosGenerados Query ---------------------------------- ", query.toString());
+        console.log("listarDocumetosGenerados Query ---------------------------------- ", query.toString());
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al consultar los documentos de bodegas', null, null, transaccion);
 
@@ -4028,7 +4075,7 @@ class DocumentosBodegasQuery {
         var query = knex.raw(sql, parametros);
 
         if (transaccion) query.transacting(transaccion);
-        // console.log("ingresarBodegaMovimientoTmpProducto ----------------------------- ", query.toString());
+        console.log("ingresarBodegaMovimientoTmpProducto ----------------------------- ", query.toString());
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al insertar detalle temporal', null, null, transaccion);
     }

@@ -208,7 +208,53 @@ export class T001Component implements OnInit, AfterViewInit {
   }
 
   async generarDocumento(){
-    
+
+    let centroSeleccionado = '';
+    let bodegaSeleccionada = '';
+
+    if (this.data?.centro_utilidad_destino || this.data?.bodega_destino) {
+      centroSeleccionado = this.data?.centro_utilidad_destino
+      bodegaSeleccionada = this.data?.bodega_destino
+    }else{
+      centroSeleccionado = this.valueCentroUtilidad.centro_utilidad_id
+      bodegaSeleccionada = this.valueBodegas.bodega_id
+    }
+
+    let obj = {
+      docTempId: this.doc_tmp_id,
+      prefijoDoc: this.data.prefijo,
+      centroSeleccionado: centroSeleccionado,
+      bodegaSeleccionada: bodegaSeleccionada,
+    }
+
+    let documentoCreado = await this.crearDocumento(obj)
+
+    var tipoEngreso = {
+      concepto_egreso_id: '',
+      descripcion: ''
+    }
+
+    await this.generarPDfDocumentoBodega({
+      empresa_id: documentoCreado.payload.empresaId,
+      numero: documentoCreado.payload.numeracionDocumento,
+      tipo_doc_bodega_id: 'T001',
+      nombreUsuario: documentoCreado.payload.nombreUsuario,
+      tipoEngreso: JSON.stringify(tipoEngreso),
+      prefijo: this.data.prefijo
+    })
+
+    // empresa_id: documentoCrew| ado.payload.empresaId,
+    // prefijo: documentoCreado.payload.prefijoDocumento,
+    // numero: documentoCreado.payload.numeracionDocumento,
+    // tipo_doc_bodega_id: 'E003',
+    // nombreUsuario: documentoCreado.payload.nombreUsuario,
+    // tipo_id_tercero: '',
+    // tercero_id: '',
+    // tipoEngreso: JSON.stringify(tipoEngreso),
+    // numero_doc_cliente: '',
+    // prefijo_doc_cliente: '',
+
+    this.atras()
   }
 
   //-----------------------------------Tabla-----------------------------------//
@@ -296,6 +342,26 @@ export class T001Component implements OnInit, AfterViewInit {
     if(this._snackBar.valError(result)) return {error: true}
     this._snackBar.open('Se elimino el documento temporal')
     return result
+  }
+
+  async crearDocumento(obj){
+    this.service.comunicacionesService.showLoader()
+    let result = await this.service.post('crearDocumento', obj)
+    this.service.comunicacionesService.hideLoader()
+    if(this._snackBar.valError(result)) return []
+    this._snackBar.open('Se creo el documento correctamente')
+    return result
+  }
+
+  async generarPDfDocumentoBodega(obj){
+    this.service.comunicacionesService.showLoader()
+    let pdf = await this.service.post('generarPDfDocumentoBodega', obj, 'bodegas')
+    this.service.comunicacionesService.hideLoader()
+    if(this._snackBar.valError(pdf)) return []
+    // this._snackBar.open('Se creo el documento correctamente')
+    var response_html = pdf.payload.namePdf.replace('.pdf', '.html')
+    let namePdf = '../../../../assets/documents_generated/generals/' + response_html
+    window.open(namePdf, '_blank')
   }
 
 }

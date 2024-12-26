@@ -126,6 +126,9 @@ export default class I011Controller {
         let data: any = req.body
         let campos = [
             {op: 'docTempId', txt: 'Documento Temporal Id'},
+            {op: 'prefijoDoc', txt: 'Prefijo documento'},
+            {op: 'centroSeleccionado', txt: 'Centro utilidad seleccionado'},
+            {op: 'bodegaSeleccionada', txt: 'Bodega seleccionada'}
         ]
         let validacion = this.Glb.validarCampos(data, campos)
         if(validacion) throw {msg: validacion}

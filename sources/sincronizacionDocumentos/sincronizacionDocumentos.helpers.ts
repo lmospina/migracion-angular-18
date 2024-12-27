@@ -90,7 +90,7 @@ class sDocHelper {
 
     async sincronizarDocumento(args)
     {
-        throw { msg: 'sincronizacion detenida!!!' }
+        // throw { msg: 'sincronizacion detenida!!!' }
 
         
         return {};

@@ -485,6 +485,14 @@ const ApiRoutes = {
         obtenerCentrosUtilidadEmpresa: ruta('obtenerCentrosUtilidadEmpresa', T001),
         obtenerBodegasEmpresaCentroUtilidad: ruta('obtenerBodegasEmpresaCentroUtilidad', T001),
         listarProductos: ruta('listarProductos', T001),
+        isExistenciaEnBodegaDestino: ruta('isExistenciaEnBodegaDestino', T001),
+        newDocTemporal: ruta('newDocTemporal', T001),
+        addItemDocTemporal: ruta('addItemDocTemporal', T001),
+        listarProductosTemporal: ruta('listarProductosTemporal', T001),
+        actualizarProductoTemporal: ruta('actualizarProductoTemporal', T001),        
+        eliminarProductoTemporal: ruta('eliminarProductoTemporal', T001),        
+        eliminarDocumentoTemporal: ruta('eliminarDocumentoTemporal', T001),
+        crearDocumento: ruta('crearDocumento', T001),
     },
 
     rotulos : {

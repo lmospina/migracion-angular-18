@@ -24,7 +24,8 @@ export class TemporalesDocumentosBodegasComponent implements OnInit,AfterViewIni
   claseDocumento: any = []
   listaClaseDocumentos = [
     { tipo: 'I', descripcion: " Ingreso " },
-    { tipo: 'E', descripcion: " Egreso " }
+    { tipo: 'E', descripcion: " Egreso " },
+    { tipo: 'T', descripcion: " Translado " }
   ];
 
   @ViewChild('my_table_', { static: false, read: ElementRef }) my_table_: ElementRef;

@@ -65,8 +65,8 @@ class sDocHelper {
 
                 var resultado = await this.sincronizarDocumento(doc);
                 documentos.push(resultado);
-                console.log("resultado XD XD >>>>>>>>>> ", resultado.descripcion);
-                mensaje = resultado.descripcion;
+                console.log("resultado XD XD >>>>>>>>>> ", resultado['descripcion']);
+                mensaje = resultado['descripcion'];
             }
 
             console.log("documentos >>>>> ", documentos.length);
@@ -89,6 +89,15 @@ class sDocHelper {
     }
 
     async sincronizarDocumento(args)
+    {
+        throw { msg: 'sincronizacion detenida!!!' }
+
+        
+        return {};
+
+    };
+
+    async sincronizarDocumento2242342(args)
     {
         console.log("sincronizarDocumento************************* -->>  ",args);
 

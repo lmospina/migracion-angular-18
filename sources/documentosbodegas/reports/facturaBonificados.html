@@ -160,7 +160,7 @@
                     <td align='center'>{{:~formatMoney(valores.valorRetIca)}}</td>
                     <td align='center'>{{:~formatMoney(valores.valorRetIva)}}</td>
                     <td align='center'>{{:cabecera.valor_descuento}}</td>
-                    <td align='center'>{{:~formatMoney(valores._subTotal - cabecera.valor_descuento)}}</td>
+                    <td align='center'>{{:~formatMoney(valores.Total - cabecera.valor_descuento - valores.valorRetFte - valores.valorRetIca - valores.valorRetIva)}}</td>
                 </tr>
                 </tbody>
             </table>

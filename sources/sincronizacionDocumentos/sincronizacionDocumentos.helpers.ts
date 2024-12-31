@@ -90,6 +90,15 @@ class sDocHelper {
 
     async sincronizarDocumento(args)
     {
+        // throw { msg: 'sincronizacion detenida!!!' }
+
+        
+        return {};
+
+    };
+
+    async sincronizarDocumento2242342(args)
+    {
         console.log("sincronizarDocumento************************* -->>  ",args);
 
         var servicio = args.servicio;

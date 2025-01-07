@@ -23,7 +23,11 @@ export class FormCargaOrdenCompra{
     respuestaUpload: any;
     cabecera: any
     prb: any
-    
+    _width = "100%";
+    config = { ctrl: this };
+    valueBodegas: any
+    listaBodegas: any = []
+
 
     constructor(
         public dialogRef: MatDialogRef<FormCargaOrdenCompra>,
@@ -66,15 +70,47 @@ export class FormCargaOrdenCompra{
         console.log('data:', this.data);
         this.data.map((res) => {
           if (res[0] === 'no') {
-            console.log(res[0]);
+            console.log(res);
           } else {
-            console.log(res[0]);
+            console.log(res);
           }
         });
+
+        const duplicados = this.validarDuplicados(this.data);
+
+        console.log("duplicados ---------------------- ", duplicados);
         
+
+        if (duplicados.length > 0) {
+          this._snackBar.open('Hay productos duplicados validar el archivo de cargue','e')
+          this.cancelClick()
+        } else {
+          this._snackBar.open('Todo correcto con el archivo de cargue')
+        }
       }
       reader.readAsBinaryString(target.files[0]);
 
+    }
+
+    validarDuplicados(data: any[][]): string[] {
+      const productosDuplicados: string[] = [];
+      const codigosSet = new Set<string>();
+  
+      for (let i = 1; i < data.length; i++) {
+        const codigoProducto = data[i][2]; // índice 2: codigo_producto
+  
+        if (codigosSet.has(codigoProducto)) {
+          // Si ya existe, agregarlo al arreglo de duplicados
+          if (!productosDuplicados.includes(codigoProducto)) {
+            productosDuplicados.push(codigoProducto);
+          }
+        } else {
+          // Si no existe, agregarlo al set
+          codigosSet.add(codigoProducto);
+        }
+      }
+  
+      return productosDuplicados;
     }
 
     validaCargueArchivo(fileList, formato){
@@ -139,31 +175,45 @@ export class FormCargaOrdenCompra{
 
     //Cierra ventana y envia los datos ajustados
     async aceptClick(event) {
+
+      console.log("valueBodegas >>>> ", this.valueBodegas);
+      
       let infoExcel: any[] = [];
 
       this.cabecera = this.data[0]
       this.data.shift()
-      
+      this.OrdenesCompraService.comunicacionesService.showLoader();
       for (let index = 0; index < this.data.length; index++) {
 
         let info = this.data[index]
 
-        infoExcel.push({unidad_negocio: info[0],
-          codigo_proveedor: info[1],
-          codigo_producto: info[2],
-          cantidad: info[3],
-          costo: info[4],
-          observacion: info[5]})
+        if ((this.data[index]).length > 0) {
+          infoExcel.push({unidad_negocio: info[0],
+            codigo_proveedor: info[1],
+            codigo_producto: info[2],
+            cantidad: info[3],
+            costo: info[4],
+            observacion: info[5]})
+        }
+      }
+
+      console.log("this.cabecera >>>>>> ", this.cabecera);
+      console.log("infoExcel >>>>>> ", infoExcel);
+      if ( this.valueBodegas == undefined || this.valueBodegas.length ==0) {
+        this._snackBar.open("por favor seleccione el destino", 'w');
+        return;
       }
 
       let parametros ={
         cabecera: this.cabecera,
         datos: infoExcel,
+        tercero:  this.valueBodegas,
         empresa_id: JSON.parse(localStorage.getItem("data")).empresa_id,
         usuario_id: JSON.parse(localStorage.getItem("usuario")).rol.usuario_id
       }
       
       const subirArchivoOrdenes = await this.OrdenesCompraService.subirArchivoOrdenes(parametros)
+      this.OrdenesCompraService.comunicacionesService.hideLoader()
       
       if (subirArchivoOrdenes.error == false) {
         this._snackBar.open("Se cargo correctamente la platilla de Excel!", "s")
@@ -176,4 +226,22 @@ export class FormCargaOrdenCompra{
       }, 2000);
       
     }
+
+    asignar(model: string, event: any) {
+      console.log(`asignar: \n model: ${model} \n event: ${event} `);
+      this[model] = event;
+    }
+
+    async listarBodegas(obj) {
+      this.OrdenesCompraService.comunicacionesService.showLoader()
+      let result = await this.OrdenesCompraService.get('listarBodegas', { obj })
+      this.OrdenesCompraService.comunicacionesService.hideLoader()
+      if (this._snackBar.valError(result)) return []
+      result.payload.forEach(element => {
+          element.descripcion = element.nombre_tercero + " - " + element.direccion
+          element.id = element.tercero_id
+          element.tipoIdTercero = element.tipo_id_tercero
+      });
+      return this.listaBodegas = result.payload
+  }
 }

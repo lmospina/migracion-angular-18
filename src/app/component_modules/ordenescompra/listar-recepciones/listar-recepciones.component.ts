@@ -125,9 +125,10 @@ export class ListarRecepcionesComponent implements OnInit {
     let width = 150;
     let columns:any = [
         {name: '#Guia', prop: 'numero_guia', width: 1},
-        {name: 'Transportador', prop: 'nombre_transportadora', width: 150},
-        {name: 'Proveedor', prop: 'nombre_proveedor', width: 300},
+        {name: 'Transportador', prop: 'nombre_transportadora', width: 100},
+        {name: 'Proveedor', prop: 'nombre_proveedor', width: 200},
         {name: 'Orden Compra', prop: 'numero_orden', width: 1},
+        {name: 'Destino OC', prop: 'destino', width: 120},
         {name: 'Cajas', prop: 'cantidad_cajas', width: 1},
         {name: 'Neveras', prop: 'cantidad_neveras', width: 1},
         {name: 'Novedad', prop: 'descripcion_novedad', width: 150},

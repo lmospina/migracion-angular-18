@@ -18,6 +18,7 @@ import { T001Service } from 'src/app/services/bodegas/T001/t001.service';
 
     // -------------------------- Variables + Constructor -------------------------- \\
 
+    doc_tmp_id: number = 0
     listaProductos: any
     page = {limit: this.tabla.limit-11, count: this.tabla.limit, offset: 0, pageSize: this.tabla.limit, number: 1}
     @ViewChild('my_table_', { static: false, read: ElementRef }) my_table_: ElementRef;
@@ -28,6 +29,7 @@ import { T001Service } from 'src/app/services/bodegas/T001/t001.service';
     filtroBusqueda: string
     tiposBusqueda = [{ viewValue: 'Descripcion', value: '1'},{ viewValue: 'Codigo', value: '2'}]
     valueTipoBusqueda: any
+    fecha_reg: string;
     tiposProducto: Array<any> = [
         {name: 'Todos',class: '_bg_primary', id: '0'},
         {name: 'Normales',class: '_bg_success', id: '1', cod: 'N'},
@@ -54,11 +56,14 @@ import { T001Service } from 'src/app/services/bodegas/T001/t001.service';
     //---------------------------------Funciones---------------------------------//
 
     async ngOnInit(): Promise<void> {
+        console.log("this.data ------------------------- ", this.data);
+        
+        this.doc_tmp_id = this.data.doc_tmp_id
         this.valueTipoBusqueda = this.tiposBusqueda.filter(item => item.value == '1')[0].value
-        console.log("this.valueTipoBusqueda --------------------- ", this.valueTipoBusqueda);
         await this.listarProductos()
         this.subscribeOpenedMenu()
         this.inicializarTabla();
+        this.tabla.resizeTable(600);
         // await this.obtenerCentrosUtilidadEmpresa()
         // this.valueCentroUtilidad = this.listaCentrosUtilidad.find(item => item.centro_utilidad_id == this.seleccionEmpresaCUBodega.centro_utilidad_id)
         // await this.obtenerBodegasEmpresaCentroUtilidad()
@@ -87,7 +92,36 @@ import { T001Service } from 'src/app/services/bodegas/T001/t001.service';
     }
 
     async adicionarProducto(row){
-        console.log("adicionarProducto ------------------------------ ", row);        
+
+        console.log("adicionarProducto --------------------------------- ", row);
+        
+
+        if (row.cantida_ingresada <= row.existencia) {
+            
+            if (this.doc_tmp_id > 0) {
+    
+                await this.addItemDocTemporal(row)
+    
+                this.dialogRef.close({doc_tmp_id: this.doc_tmp_id})
+    
+            }else if(this.doc_tmp_id == 0){
+    
+                let result = await this.isExistenciaEnBodegaDestino(row)
+                
+                if (result.error) {
+                    return
+                }else{
+                    await this.newDocTemporal()
+        
+                    await this.addItemDocTemporal(row)
+    
+                    this.dialogRef.close({doc_tmp_id: this.doc_tmp_id, fecha_reg: this.fecha_reg})
+                }
+    
+            }
+        }else{
+            this._snackBar.open('La cantidad ingresa no puede ser mayor a las existencias del producto','e')
+        }
     }
 
     obtenerTipoProdcucto(id){
@@ -129,7 +163,8 @@ import { T001Service } from 'src/app/services/bodegas/T001/t001.service';
             page: this.paginaActual,
             pageSize: this.page.limit,
             bodegaIdSeleccionada: this.data.bodegaIdSeleccionada,
-            terminoBusqueda: this.filtroBusqueda
+            terminoBusqueda: this.filtroBusqueda,
+            valueTipoBusqueda: this.valueTipoBusqueda
         }
         this.service.comunicacionesService.showLoader()
         let result = await this.service.get('listarProductos', obj)
@@ -138,6 +173,63 @@ import { T001Service } from 'src/app/services/bodegas/T001/t001.service';
         result.payload.forEach(element => {
             element.cantida_ingresada = 0
         });
-        return this.listaProductos = result.payload
+
+        if (this.data.listaProductosSeleccionados?.length > 0) {
+            console.log("Si llegaron producto seleccionado ------------------------"); 
+            const productosFiltrados = result.payload.filter(producto => {
+                return !this.data.listaProductosSeleccionados.some(seleccionado => 
+                  seleccionado.codigo_producto === producto.codigo_producto &&
+                  seleccionado.lote === producto.lote &&
+                  seleccionado.fecha_vencimiento === producto.fecha_vencimiento
+                );
+            }); 
+            return this.listaProductos = productosFiltrados
+        }else{
+            console.log("no hay ningun producto seleccionado ------------------------");            
+            return this.listaProductos = result.payload
+        }
+
+    }
+
+    async isExistenciaEnBodegaDestino(row){
+        this.service.comunicacionesService.showLoader()
+        let obj = {
+            codProducto: row.codigo_producto,
+            centro: this.data.centroUtilidadIdSeleccionada,
+            bodega: this.data.bodegaIdSeleccionada,
+        }
+        let result = await this.service.get('isExistenciaEnBodegaDestino', obj)
+        this.service.comunicacionesService.hideLoader()
+        if(this._snackBar.valError(result)) return {error: true}
+        return result
+    }
+
+    async newDocTemporal(){
+        this.service.comunicacionesService.showLoader()
+        let obj = {
+            observacion: this.data.valueObservacion,
+            centroSeleccionado: this.data.centroUtilidadIdSeleccionada,
+            bodegaSeleccionada: this.data.bodegaIdSeleccionada,
+            bodegasDocId: this.data.bodegasDocId
+        }
+        let result = await this.service.post('newDocTemporal', obj)
+        this.service.comunicacionesService.hideLoader()
+        if(this._snackBar.valError(result)) return []
+        this.fecha_reg = result.payload[0].fecha_reg
+        return this.doc_tmp_id = result.payload[0].doc_tmp_id
+    }
+
+    async addItemDocTemporal(row){
+        this.service.comunicacionesService.showLoader()
+        let obj = {
+            observacion: this.data.valueObservacion,
+            bodegasDocId: this.data.bodegasDocId,
+            producto: row,
+            docTmpId: this.doc_tmp_id
+        }
+        let result = await this.service.post('addItemDocTemporal', obj)
+        this.service.comunicacionesService.hideLoader()
+        if(this._snackBar.valError(result)) return []
+        return result
     }
 }

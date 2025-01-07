@@ -8,6 +8,12 @@
             <span style="margin-inline: auto;">Cargar ordenes de compra</span>
         </mat-toolbar>
     </div>
+    <div class="dft_mr_top_20">
+
+        <app-dft-select-srch-ngx [_width] = "_width" [config]="config" [metodo]="listarBodegas" [data]="listaBodegas" placeholder = "Bodega Destino"
+            class="dft_mr_right_10" (valueChange)="asignar('valueBodegas', $event)" [value]="valueBodegas" >
+        </app-dft-select-srch-ngx>
+    </div>
 
     <div class="dft_mr_top_20" style="text-align: center;">
         <h3>Las ordenes seran creadas solo si el archivo y la información son 100% validos.</h3>

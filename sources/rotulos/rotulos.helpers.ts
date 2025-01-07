@@ -72,7 +72,7 @@ class RotulosHelper {
             },
             ...args
         };
-        const response = await this.rsQry.Glb.generatePdf({
+        const response = await this.rsQry.Glb.generatePdf_old({
             name: info.name,
             orientation: 'landscape',
             html: info.htmlUrl,

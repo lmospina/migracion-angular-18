@@ -22,7 +22,31 @@ router.route('/obtenerBodegasEmpresaCentroUtilidad')
 
 router.route('/listarProductos')
     .get((req:any, res:any) => tcWrapper(T001.listarProductos, wrap, req, res)());
-    
+
+router.route('/isExistenciaEnBodegaDestino')
+    .get((req:any, res:any) => tcWrapper(T001.isExistenciaEnBodegaDestino, wrap, req, res)());
+
+router.route('/listarProductosTemporal')
+    .get((req:any, res:any) => tcWrapper(T001.listarProductosTemporal, wrap, req, res)());
+
+router.route('/newDocTemporal')
+    .post((req:any, res:any) => tcWrapper(T001.newDocTemporal, wrap, req, res)());
+
+router.route('/addItemDocTemporal')
+    .post((req:any, res:any) => tcWrapper(T001.addItemDocTemporal, wrap, req, res)());
+
+router.route('/actualizarProductoTemporal')
+    .post((req:any, res:any) => tcWrapper(T001.actualizarProductoTemporal, wrap, req, res)());
+
+router.route('/eliminarProductoTemporal')
+    .post((req:any, res:any) => tcWrapper(T001.eliminarProductoTemporal, wrap, req, res)());
+
+router.route('/eliminarDocumentoTemporal')
+    .post((req:any, res:any) => tcWrapper(T001.eliminarDocumentoTemporal, wrap, req, res)());
+
+router.route('/crearDocumento')
+    .post((req:any, res:any) => tcWrapper(T001.crearDocumento, wrap, req, res)());
+
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));
 

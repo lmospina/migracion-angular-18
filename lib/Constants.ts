@@ -6,9 +6,10 @@ const Cnts = {
     },
     api : 'apiRoutes',
     rutaUploadNovedadesOc: Settings.prod ? '/var/www/html/dusoft/assets/documents_uploaded/ocNovedades/' : 'src/assets/documents_uploaded/ocNovedades/', //Produccion - //Pruebas
-    rutaUploadFiles: Settings.prod ? '/var/www/html/dusoft/assets/documents_uploaded/validacionDespachos/' : 'src/assets/documents_uploaded/validacionDespachos/', //Produccion - //Pruebas
+    // rutaUploadFiles: Settings.prod ? '/var/www/html/dusoft/assets/documents_uploaded/validacionDespachos/' : 'src/assets/documents_uploaded/validacionDespachos/', //Produccion - //Pruebas
+    rutaUploadFiles: Settings.prod ? '/home/duanaltda/aplicaciones/imagenes_seguridad/validacionDespachos/' : '/home/duanaltda/aplicaciones/imagenes_seguridad/validacionDespachosPrb/', //Produccion - //Pruebas
+    rutaUploadFilesBackup: Settings.prod ? '/home/duanaltda/aplicaciones/prod/dusoft-nuevo-prod/src/assets/documents_uploaded/validacionDespachos/' : '/home/duanaltda/aplicaciones/dev/dusoft-nuevo-dev/src/assets/documents_uploaded/validacionDespachos/', //Produccion - //Pruebas
     rutaCopiaArchivos: Settings.prod ? '/home/duanaltda/aplicaciones/prod/dusoft-nuevo-prod/src/assets/documents_uploaded/validacionDespachos/' : '/home/desarrollo/projects/angular/dusoft-nuevo',
-    // /home/duanaltda/aplicaciones/prod/dusoft-nuevo-prod/src/assets/documents_uploaded/validacionDespachos
     IDENTIFICADOR_DIAN:{
         REGISTRAR: Settings.prod,
         CODIGO_TIPO_DOCUMENTO: Settings.prod ? '01' : '01'

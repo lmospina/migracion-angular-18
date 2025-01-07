@@ -36,6 +36,9 @@ class E008Helper {
         let dsbsCtl = this.dsbsCtl();
         let cabecera = await dsbsCtl.dsbsHlp.dsbsQry.consultarDocumentoDespacho(empresaId, prefijo, numero, usuarioId, trx);
         if(cabecera.direccion_sede) cabecera.direccion = cabecera.direccion_sede;
+        cabecera['campos_EFC'] = (cabecera.prefijo=='EFC' || cabecera.prefijo=='RBD')?true:false;
+        cabecera['campos_EFC']  = (!cabecera.direccion_domicilio && !cabecera.telefono_domicilio && !cabecera.barrio_domicilio )?false:cabecera['campos_EFC'];
+
         let detalle = await dsbsCtl.dsbsHlp.dsbsQry.consultarDetalleDocumentoDespacho(empresaId, prefijo, numero, trx);
         let datosAdcicionales = await dsbsCtl.dsbsHlp.dsbsQry.consultarDatosAdicionalesDocumento(empresaId, prefijo, numero, cabecera.tipo_doc_bodega_id, trx);
         datosAdcicionales =dsbsCtl.dsbsHlp.darFormatoTituloAdicionesDocumento(datosAdcicionales);

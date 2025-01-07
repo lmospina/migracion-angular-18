@@ -1,18 +1,19 @@
-import {Request} from 'express';
+import { Request } from 'express';
 import Settings from '../lib/Settings';
 import knex from '../config/db_connection';
-import { format as fnsFormat, parseISO  } from 'date-fns'
+import { format as fnsFormat, parseISO } from 'date-fns'
 import Libs from '../lib/Libs';
-import  Cnts  from '../lib/Constants';
+import Cnts from '../lib/Constants';
 import { glob } from './glob';
 import { format } from 'sql-formatter';
 import Redis from '../config/redis';
-import { parse } from 'json2csv';
+import { parse, Parser } from 'json2csv';
 import jsRenderTemplate from 'jsrender';
 import htmlPdf from 'html-pdf';
 import nodemailer from 'nodemailer';
-import winston  from 'winston';
+import winston from 'winston';
 import fs from 'fs';
+import logger from './logger';
 
 import { subDays, format as format_date, isWeekend } from 'date-fns';
 import Holidays from "date-holidays";
@@ -21,17 +22,17 @@ import Holidays from "date-holidays";
 class Global {
     Settings: any;
     // htmlPdf: any;
-    jsrender: any = ()=>{ require('jsrender');};
+    jsrender: any = () => { require('jsrender'); };
     nodemailer: any;
     Libs: any;
     fs: any;
     redis_client: any;
     prbData = {}
-    format1:string = 'MM-dd-yyyy';
-    format2:string = 'MM-dd-yyyy HH:mm:ss';
-    format3:string = 'dd-MM-yyyy';
-    format4:string = 'yyyy-MM-dd HH:mm:ss';
-    format5:string = 'yyyy-MM-dd';
+    format1: string = 'MM-dd-yyyy';
+    format2: string = 'MM-dd-yyyy HH:mm:ss';
+    format3: string = 'dd-MM-yyyy';
+    format4: string = 'yyyy-MM-dd HH:mm:ss';
+    format5: string = 'yyyy-MM-dd';
     hd: Holidays;
     format_date = format_date;
 
@@ -87,7 +88,7 @@ class Global {
     }
 
 
-    decimals(number, decimalsNeeded = 2){
+    decimals(number, decimalsNeeded = 2) {
         if (!number || !number.toString()) number = 0;
 
         number = number.toString();
@@ -99,14 +100,14 @@ class Global {
     }
 
 
-    numeroLetra(valor){
+    numeroLetra(valor) {
         var n = parseFloat(valor).toFixed(2); //se limita a dos decimales, no sabía que existía toFixed() :)
         var p = n.toString().substring(n.toString().indexOf(".") + 1); //decimales
         var t = "";
         t = this.numeroDecimalLetra(n);
 
-        if(p){
-            t += " coma " + (parseFloat(p) == 0 ? 'cero ' : this.numeroDecimalLetra(p)) ;
+        if (p) {
+            t += " coma " + (parseFloat(p) == 0 ? 'cero ' : this.numeroDecimalLetra(p));
         }
 
         t = t.replace("  ", " ");
@@ -114,19 +115,18 @@ class Global {
         return t;
     }
 
-    numeroDecimalLetra(n){
-        var o=new Array("diez", "once", "doce", "trece", "catorce", "quince", "dieciséis", "diecisiete", "dieciocho", "diecinueve", "veinte", "veintiuno", "veintidós", "veintitrés", "veinticuatro", "veinticinco", "veintiséis", "veintisiete", "veintiocho", "veintinueve");
-        var u=new Array("cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve");
-        var d=new Array("", "", "", "treinta", "cuarenta", "cincuenta", "sesenta", "setenta", "ochenta", "noventa");
-        var c=new Array("", "ciento", "doscientos", "trescientos", "cuatrocientos", "quinientos", "seiscientos", "setecientos", "ochocientos", "novecientos");
+    numeroDecimalLetra(n) {
+        var o = new Array("diez", "once", "doce", "trece", "catorce", "quince", "dieciséis", "diecisiete", "dieciocho", "diecinueve", "veinte", "veintiuno", "veintidós", "veintitrés", "veinticuatro", "veinticinco", "veintiséis", "veintisiete", "veintiocho", "veintinueve");
+        var u = new Array("cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve");
+        var d = new Array("", "", "", "treinta", "cuarenta", "cincuenta", "sesenta", "setenta", "ochenta", "noventa");
+        var c = new Array("", "ciento", "doscientos", "trescientos", "cuatrocientos", "quinientos", "seiscientos", "setecientos", "ochocientos", "novecientos");
         n = parseFloat(n).toFixed(2); //se limita a dos decimales, no sabía que existía toFixed() :)
         var m = n.toString().substring(0, n.toString().indexOf(".")); //número sin decimales
         m = parseFloat(m).toString().split("").reverse(); //tampoco que reverse() existía :D
         var t = "";
 
         //Se analiza cada 3 dígitos
-        for (var i = 0; i < m.length; i += 3)
-        {
+        for (var i = 0; i < m.length; i += 3) {
             var x = t;
             //formamos un número de 2 dígitos
             var b = m[i + 1] != undefined ? parseFloat(m[i + 1].toString() + m[i].toString()) : parseFloat(m[i].toString());
@@ -152,29 +152,116 @@ class Global {
      * @returns
      */
     async generatePdf(obj: any, options = null) {
-        if(!options) options = null;
+        if (!options) options = null;
+
+        return Promise.resolve().then(() => {
+            let data = obj.data.info;
+            let htmlUrl = obj.html;
+            let namePdf = obj.name;
+            let helpers = obj.helpers;
+            let respuesta: any;
+            let promesa_1;
+            let promesa_2;
+            let promesa_3;
+
+            console.log(obj);
+
+            const html = this.jsrender.templates(htmlUrl).render(data, helpers);
+            logger.info(`Ruta Assets : ${Settings.rutaAssets}`);
+
+            if (obj.makeHtml) {
+                promesa_1 = new Promise((resolve, reject) => {
+                    fs.writeFile(`${Settings.rutaAssets}/documents_generated/generals/${namePdf}.html`, html, (err) => {
+                        if (err) {
+                            logger.error(`Error creando HTML: ${err}`);
+                            console.log("promesa_1 ---------------- ", err);
+                            reject(err); return;
+                        }
+
+                        
+                        logger.info(`HTML creado correctamente: ${namePdf}.html`);
+                        console.log(`\nHtml creado correctamente! ${namePdf}` + '.html');
+                        resolve(namePdf);
+                    });
+                });
+            }
+
+            console.log('antes :::::::::::::::::', './src/assets/documents_generated/generals');
+            console.log('despues :::::::::::::::::', `${Settings.rutaAssets}/documents_generated/generals`);
+
+            promesa_2 = new Promise((resolve, reject) => {
+                htmlPdf.create(html, options).toFile(`${Settings.rutaAssets}/documents_generated/generals/${namePdf}.pdf`, (err, res) => {
+                    if (err) {
+                        logger.error(`Error creando PDF: ${err}`);
+                        respuesta = { error: true, payload: err };
+                        reject(respuesta);
+                    } else {
+                        respuesta = { error: false, payload: { namePdf: namePdf + '.pdf' } };
+                        console.log(`\nPDF creado correctamente! ${namePdf}` + '.pdf');
+                        logger.info(`PDF creado correctamente: ${namePdf}.pdf`);
+                        resolve(respuesta);
+                    }
+                });
+            });
+
+            promesa_3 = new Promise<Buffer>((resolve, reject) => {
+                htmlPdf.create(html, options).toBuffer((err, buffer) => {
+                    if (err) {
+                        logger.error(`Error creando PDF en buffer: ${err}`);
+                        console.log('Error creando el PDF en buffer:', err);
+                        reject(err);
+                    } else {
+                        logger.info('PDF creado en memoria');
+                        console.log(`\nPDF creado correctamente en memoria!`, buffer);
+                        resolve(buffer);
+                    }
+                });
+            });
+
+            return Promise.all([promesa_1, promesa_2, promesa_3]);
+        }).then(response => {
+            const pdfBuffer = response[2];
+            const pdfBase64 = pdfBuffer.toString('base64');
+            response[1].payload.base64 = pdfBase64
+            logger.info('Proceso de generación de PDF completado correctamente');
+            // Devolver la respuesta existente junto con el PDF en base64
+            return {
+                ...response[1],
+            };
+        }).catch(err => {
+            logger.error(`Error en generatePdf: ${err}`);
+            console.log('Error es: ', err);
+            throw err;
+        });
+    }
+
+    /**
+     *
+     * @param obj
+     * @returns
+     */
+    async generatePdf_old(obj: any, options = null) {
+        if (!options) options = null;
         return Promise.resolve().then(() => {
             let data = obj.data.info
             let htmlUrl = obj.html
             let namePdf = obj.name
             let helpers = obj.helpers
-            let respuesta:any;
+            let respuesta: any;
             let promesa_1;
             let promesa_2;
-
-            console.log(obj)
 
             const html = this.jsrender.templates(htmlUrl).render(data, helpers);
 
             if (obj.makeHtml) {
-                promesa_1 = new Promise ((resolve, reject) => {
+                promesa_1 = new Promise((resolve, reject) => {
                     fs.writeFile(`${Settings.rutaAssets}/documents_generated/generals/${namePdf}.html`, html, (err) => {
                         if (err) {
                             console.log("promesa_2 ---------------- ", err);
                             reject(err); return;
                         }
 
-                        console.log(`\nHtml creado correctamente! ${namePdf}`+'.html');
+                        console.log(`\nHtml creado correctamente! ${namePdf}` + '.html');
                         resolve(namePdf);
                     });
 
@@ -184,15 +271,15 @@ class Global {
             console.log('antes :::::::::::::::::', './src/assets/documents_generated/generals');
             console.log('despues :::::::::::::::::', `${Settings.rutaAssets}/documents_generated/generals`);
 
-            promesa_2 = new Promise(function(resolve, reject){
+            promesa_2 = new Promise(function (resolve, reject) {
 
                 htmlPdf.create(html, options).toFile(`${Settings.rutaAssets}/documents_generated/generals/${namePdf}.pdf`, (err, res) => {
-                    if (err){
-                        respuesta = {error: true, payload: err}
+                    if (err) {
+                        respuesta = { error: true, payload: err }
                         reject(respuesta)
-                    }else {
-                        respuesta = {error: false, payload: {namePdf: namePdf+'.pdf'}}
-                        console.log(`\nPDF creado correctamente! ${namePdf}`+'.pdf');
+                    } else {
+                        respuesta = { error: false, payload: { namePdf: namePdf + '.pdf' } }
+                        console.log(`\nPDF creado correctamente! ${namePdf}` + '.pdf');
                         resolve(respuesta)
                     };
                 })
@@ -208,6 +295,7 @@ class Global {
         });
 
     }
+
 
     validarPasswordString(obj: any) {
         const tieneClave = (obj.passNueva) && (obj.passNueva.length);
@@ -246,7 +334,7 @@ class Global {
 
     diferenciafechaActualMsDias(fecha_1: any, fecha_2 = null) {
         const fecha1 = new Date(fecha_1);
-        const fecha2 = fecha_2? new Date(fecha_2):new Date();
+        const fecha2 = fecha_2 ? new Date(fecha_2) : new Date();
 
         console.log("fecha_1: ", fecha_1, "fecha1: ", fecha1);
         console.log("fecha2: ", fecha2, "fecha2: ", fecha2);
@@ -304,7 +392,7 @@ class Global {
     }
 
     // Funcion para enviar correos electronicos usando nodemailer
-    async enviarCorreo(to: any, ruta_archivo: any, nombre_archivo: any, subject: any, mensaje: any, emailContestar: any = "mauricio.barrios@duanaltda.com", type = {p: 'pdf'}) {
+    async enviarCorreo(to: any, ruta_archivo: any, nombre_archivo: any, subject: any, mensaje: any, emailContestar: any = "mauricio.barrios@duanaltda.com", type = { p: 'pdf' }) {
         var fecha: any = new Date();
 
         console.log("entra en función de envío del email ********************************");
@@ -325,10 +413,10 @@ class Global {
             port: 465,
             secure: true,
             auth: {
-              user: Settings.email_sistema,
-              pass: Settings.email_sistema_pass
+                user: Settings.email_sistema,
+                pass: Settings.email_sistema_pass
             }
-          });
+        });
 
         var settings: any = {
             from: Settings.email_sistema,
@@ -343,7 +431,7 @@ class Global {
             settings.attachments = [{
                 filename: nombre_archivo,
                 path: ruta_archivo,
-                contentType: 'application/'+type.p
+                contentType: 'application/' + type.p
             }]
 
         }
@@ -368,8 +456,8 @@ class Global {
     async transaccionDecision(status: boolean) {
         var sql = "";
 
-        if (status) {sql = "COMMIT;\n";}
-        else {sql = "ROLLBACK;\n";}
+        if (status) { sql = "COMMIT;\n"; }
+        else { sql = "ROLLBACK;\n"; }
 
         const query_0 = knex.raw(sql);
         console.log(query_0.toString());
@@ -382,43 +470,43 @@ class Global {
         * @param {any} query : el obj del query a ejecutar
         * @returns {obj} objeto segun la respuesta de la ejecucion, en donde segun el campo error se puede identificar si fue satisfactorio o no
     */
-    async rawSelectResponse(query: any, raw = false, transaccion = null){
+    async rawSelectResponse(query: any, raw = false, transaccion = null) {
         return await query.then((resultado: any) => {
-            return raw == true ? {error:false, payload: resultado} : {error:false, payload: 'rows' in resultado ? resultado.rows : resultado};
+            return raw == true ? { error: false, payload: resultado } : { error: false, payload: 'rows' in resultado ? resultado.rows : resultado };
         }).catch((err: any) => {
-            if(transaccion){
+            if (transaccion) {
                 console.log('Voy ha hacer el roolback');
                 transaccion.rollback();
             }
             console.log('[rawSelectResponse ERRROR]', err);
             // throw {error:true, payload:err};
-            return {error:true, payload:err};
+            return { error: true, payload: err };
         })
     }
 
-    async  rawSelectResponseP(query: any, raw = false, transaccion = null) {
+    async rawSelectResponseP(query: any, raw = false, transaccion = null) {
         try {
-          const resultado = await query;
+            const resultado = await query;
 
-          if (raw) {
-            return { error: false, payload: resultado };
-          } else {
-            const payload = 'rows' in resultado ? resultado.rows : resultado;
-            if (payload.length === 0) {
-              return { error: true};
+            if (raw) {
+                return { error: false, payload: resultado };
             } else {
-              return { error: false, payload };
+                const payload = 'rows' in resultado ? resultado.rows : resultado;
+                if (payload.length === 0) {
+                    return { error: true };
+                } else {
+                    return { error: false, payload };
+                }
             }
-          }
         } catch (err) {
-          if (transaccion) {
-            console.log('Voy a hacer el rollback');
-            transaccion.rollback();
-          }
-          console.log('[rawSelectResponseWithEmptyPayload ERROR]', err);
-          throw { error: true, payload: err };
+            if (transaccion) {
+                console.log('Voy a hacer el rollback');
+                transaccion.rollback();
+            }
+            console.log('[rawSelectResponseWithEmptyPayload ERROR]', err);
+            throw { error: true, payload: err };
         }
-      }
+    }
 
 
     /**
@@ -426,25 +514,25 @@ class Global {
         * @param {any} query : el obj del query a ejecutar
         * @returns {obj} objeto segun la respuesta de la ejecucion, en donde segun el campo error se puede identificar si fue satisfactorio o no
     */
-     async builderSelectResponse(query: any, raw = false, transaccion = null, msg = undefined){
+    async builderSelectResponse(query: any, raw = false, transaccion = null, msg = undefined) {
         return await query.then((res: any) => {
-            return {error:false, payload:  typeof res == 'number' ? res : ('command' in res ? (res.command == 'INSERT' || res.command == 'UPDATE' || res.command == 'DELETE' ? (res.rows.length ?  res.rows : res.rowCount) : res.rows) : res)};
+            return { error: false, payload: typeof res == 'number' ? res : ('command' in res ? (res.command == 'INSERT' || res.command == 'UPDATE' || res.command == 'DELETE' ? (res.rows.length ? res.rows : res.rowCount) : res.rows) : res) };
         }).catch((err: any) => {
             console.log('[builderSelectResponse ERRROR]', err);
-            if(transaccion){
+            if (transaccion) {
                 console.log('Voy ha hacer el roolback --------');
                 transaccion.rollback();
             }
-            throw {error:true, msg: msg, payload:err};
+            throw { error: true, msg: msg, payload: err };
             //return {error:true, payload:err};
         })
     }
 
 
-    async imgageToBase64(route){
+    async imgageToBase64(route) {
         let spt = route.split('.');
         console.log('imgageToBase64', spt, spt.length);
-        let ext = spt[spt.length-1];
+        let ext = spt[spt.length - 1];
         return `data:image/${ext};base64,${fs.readFileSync(route, 'base64')}`
     }
 
@@ -458,16 +546,16 @@ class Global {
         * @param {string} tipo : string con el tipo de log que se va a registrar
         * @returns {void}
     */
-    registrarLog(err:any, req:any,nombre:string = 'general', tipo:string = 'i'){
+    registrarLog(err: any, req: any, nombre: string = 'general', tipo: string = 'i') {
         try {
-            let config:object = tipo == 'e' ? {level: 'error', filename: `${Settings.logDir}${nombre}.erros.log`} : {filename: `${Settings.logDir}${nombre}.info.log`};
+            let config: object = tipo == 'e' ? { level: 'error', filename: `${Settings.logDir}${nombre}.erros.log` } : { filename: `${Settings.logDir}${nombre}.info.log` };
             const request = {
                 url: req.originalUrl,
                 body: req.body,
                 query: req.query,
                 params: req.params
             }
-            let logConfiguration:object = {
+            let logConfiguration: object = {
                 format: winston.format.combine(
                     winston.format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
                     winston.format.json(),
@@ -477,7 +565,7 @@ class Global {
                 ]
             };
             const logger = winston.createLogger(logConfiguration);
-            const message:string = `${new Date().getTime()} ${typeof err === 'object' ? JSON.stringify(err) : err}`
+            const message: string = `${new Date().getTime()} ${typeof err === 'object' ? JSON.stringify(err) : err}`
             switch (tipo) {
                 case 'e':
                     logger.error(message, err);
@@ -499,9 +587,9 @@ class Global {
         * @param {any} obj : el obj original
         * @returns {Object} el objeto con los campos agregados
     */
-    r(obj:any){
+    r(obj: any) {
         obj.newToken = glob.newToken;
-        if(obj && !('error' in obj)) obj.error = false;
+        if (obj && !('error' in obj)) obj.error = false;
         return obj;
     }
 
@@ -511,10 +599,10 @@ class Global {
         * @param {boolean} strict : verifica si es es estricto con los casos de 0 y false;
         * @returns {boolean} dependiendo de las validaciones
     */
-    isEmpty(param:any, strict:boolean = true) {
-        if(typeof param == 'string')
+    isEmpty(param: any, strict: boolean = true) {
+        if (typeof param == 'string')
             param = param.trim();
-        return ((param || (param === 0 || param === false || param === '0'|| param === '') && !strict) && param !== 'undefined') ? false : true
+        return ((param || (param === 0 || param === false || param === '0' || param === '') && !strict) && param !== 'undefined') ? false : true
     }
 
     /**
@@ -528,7 +616,7 @@ class Global {
     //coso funcion  {txt: 'debes ingresar un termino de busqueda valido', val: (row)=> row.terminoBusqueda.length < 3 && (!row.codigo && !row.descripcion && !row.molecula && !row.concentracion)},
     //caso objeto {op: 'clienteSeleccionado', txt: 'cliente', obj: true},
     //Cosa valor obj {op: 'codigoProducto', txt: 'codigo producto', parent: 'clienteSeleccionado'},
-    validarCampos(data:any,campos:any[]){
+    validarCampos(data: any, campos: any[]) {
         let resp = '';
         console.log(campos)
         //Realiza en los campos un recorrido para asi buscar verificar cada uno en el obj
@@ -536,28 +624,28 @@ class Global {
             //en txt la mayoria de ocaciones viene el nombre del campo pero en caso que sea una funcion en txt viene el texto completo
             let text = 'val' in item ? `${item.txt}` : `El campo '${item.txt}' es requerido`;
             //Este caso en que la validacon sea muy especifica entonces se puede enviar en una funcion mediante el campo val
-            if('val' in item){
-                if(item.val(data))
+            if ('val' in item) {
+                if (item.val(data))
                     resp = text;
             }
             //Esta opcion es para cuando se desee validar si viene un objeto y si viene con datos
-            if(item.obj == true){
-                if(!data[item.op] || typeof data[item.op] != 'object')
+            if (item.obj == true) {
+                if (!data[item.op] || typeof data[item.op] != 'object')
                     resp = text;
-                if(JSON.stringify(data[item.op]) === '{}')
+                if (JSON.stringify(data[item.op]) === '{}')
                     resp = text;
             }
 
             //Esta opcion es para cuando se desee validar si viene un array y si viene con datos
-            if(item.array == true){
-                if(!Array.isArray(data[item.op]) || ! data[item.op].length)
+            if (item.array == true) {
+                if (!Array.isArray(data[item.op]) || !data[item.op].length)
                     resp = text;
             }
             //Como ultima opcion ha dos casos 1. que se desee validar un valor dentro de un objeto (dentro del objeto ppal) en el cual se debe enviar el obj en campo parent
             // 2. el caso normal en que sea un campo dentro del objeto en el cual solo se debe enviar el nombre en el campo opc
-            if(item.op && !(item.obj == true)){
+            if (item.op && !(item.obj == true)) {
                 let value = item.parent ? (data[item.parent] ? data[item.parent][item.op] : null) : data[item.op];
-                if('strict' in item ?  this.isEmpty(value, item.strict) : this.isEmpty(value))
+                if ('strict' in item ? this.isEmpty(value, item.strict) : this.isEmpty(value))
                     resp = text;
             }
 
@@ -573,14 +661,14 @@ class Global {
         * @param {string} value : value para el registro que se va a guardar en redis
         * @returns {{}any}}
     */
-     async setRds(key: string, value: string) {
+    async setRds(key: string, value: string) {
         //console.log("token: ", token, " usuario_id : ", usuario_id, " tiempo_expiracion : ", tiempo_expiracion);
         try {
             const guardarTokenCache = await this.redis_client.set(key, value);
         } catch (err) {
             return false;
         }
-        if(await this.getRds(key))
+        if (await this.getRds(key))
             return true;
         else
             return false;
@@ -623,7 +711,7 @@ class Global {
         url = url.split('?')[0];
         let spt = url.split('/');
         //Esto para verifcar que la url no tenga algun id (ej: listar/1), por esp verifica que no sea un numero
-        let idx = spt.length - (this.isInt(spt[spt.length-1]) ? 2 : 1);
+        let idx = spt.length - (this.isInt(spt[spt.length - 1]) ? 2 : 1);
         return spt[idx];
     }
 
@@ -633,20 +721,20 @@ class Global {
         * @param {string} url : valor a verificar
         * @returns {boolean}
     */
-     getRuta(url: string) {
+    getRuta(url: string) {
         url = url.split('?')[0];
         let spt = url.split('/');
-        let str:string = url.replace(`/${Cnts.api}`, '');
-        return this.isInt(spt[spt.length-1]) ? str.replace(`/${spt[spt.length-1]}`, '') : str;
+        let str: string = url.replace(`/${Cnts.api}`, '');
+        return this.isInt(spt[spt.length - 1]) ? str.replace(`/${spt[spt.length - 1]}`, '') : str;
     }
 
 
 
     ramdom(length: any) {
-        let result           = '';
-        let characters       = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+        let result = '';
+        let characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
         let charactersLength = characters.length;
-        for ( var i = 0; i < length; i++ ) {
+        for (var i = 0; i < length; i++) {
             result += characters.charAt(Math.floor(Math.random() * charactersLength));
         }
         return result;
@@ -659,8 +747,8 @@ class Global {
         * @param {string} sField : solo se usa encaso de que se envie un array de objetos, y sera el nombre del segundo campo mediane el cual se validara
         * @returns {boolean}
     */
-    validarDuplicadosArray(data: any, fField = null, sField = null){
-        let values = data.map(item => fField ?  item[fField]?.trim() + (sField ? '-' + item[sField]?.trim() : '') : item?.trim());
+    validarDuplicadosArray(data: any, fField = null, sField = null) {
+        let values = data.map(item => fField ? item[fField]?.trim() + (sField ? '-' + item[sField]?.trim() : '') : item?.trim());
         const uniqueValues = new Set(values);
         return uniqueValues.size < data.length;
     }
@@ -675,26 +763,26 @@ class Global {
         * @param {array} trx : transaction transaccion en caso de que tenga
         * @returns {response {error: bool, payload: any[]}}
     */
-    checkQuery(result:any, cero = null, value = null, dos = null, trx = null){
+    checkQuery(result: any, cero = null, value = null, dos = null, trx = null) {
         // console.log('checkRawInsert', result);
-        if(result.error) {
-            if(trx){ if(!trx.isCompleted()) trx.rollback(); }
-            throw cero ? {...result, msg: cero} : result;
+        if (result.error) {
+            if (trx) { if (!trx.isCompleted()) trx.rollback(); }
+            throw cero ? { ...result, msg: cero } : result;
         }
         let rowCount = typeof result.payload == 'number' ? result.payload : (Array.isArray(result.payload) ? result.payload.length : result.payload.rows.length);
         let payload = typeof result.payload == 'number' ? result.payload : (Array.isArray(result.payload) ? result.payload : result.payload.rows);
         // console.log('payload', payload);
-        if(cero){
-            if(rowCount < 1){
-                if(trx) { trx.rollback(); throw  {msg: cero} } else throw {msg: cero};
+        if (cero) {
+            if (rowCount < 1) {
+                if (trx) { trx.rollback(); throw { msg: cero } } else throw { msg: cero };
             }
         }
-        if(dos){
-            if(rowCount > 1){
-                if(trx) { trx.rollback(); throw  {msg: dos} } else throw {msg: dos};
+        if (dos) {
+            if (rowCount > 1) {
+                if (trx) { trx.rollback(); throw { msg: dos } } else throw { msg: dos };
             }
         }
-        return {error: false, payload: value ? (typeof value === 'boolean' ? (value ? (payload.length ?  payload[0] : undefined) : payload) :(payload.length ? payload[0][value] : undefined)) : payload};
+        return { error: false, payload: value ? (typeof value === 'boolean' ? (value ? (payload.length ? payload[0] : undefined) : payload) : (payload.length ? payload[0][value] : undefined)) : payload };
     }
 
 
@@ -707,8 +795,8 @@ class Global {
         * @param {array} trx : transaction transaccion en caso de que tenga
         * @returns {response {error: bool, payload: any[]}}
     */
-     async checkQueryAll(result:any, cero = null, value = null, dos = null, trx = null){
-        let resp:any = this.checkQuery(result, cero, value, dos, trx);
+    async checkQueryAll(result: any, cero = null, value = null, dos = null, trx = null) {
+        let resp: any = this.checkQuery(result, cero, value, dos, trx);
         return resp.payload;
     }
 
@@ -722,8 +810,8 @@ class Global {
         * @param {array} trx : transaction transaccion en caso de que tenga
         * @returns {response {error: bool, payload: any[]}}
     */
-     async query(obj){
-        let resp:any = this.checkQuery(obj.result, obj.cero, obj.value, obj.dos, obj.transaccion);
+    async query(obj) {
+        let resp: any = this.checkQuery(obj.result, obj.cero, obj.value, obj.dos, obj.transaccion);
         return resp.payload;
     }
 
@@ -738,39 +826,39 @@ class Global {
         * @param {Object} query : el obj del query a ejecutar
         * @returns {string} un string con la consulta formateada
     */
-    sql(query: any){
-        return format(query.toString(), {language: 'postgresql'});
+    sql(query: any) {
+        return format(query.toString(), { language: 'postgresql' });
     }
 
 
-    public dateFrmt1(date: any){
+    public dateFrmt1(date: any) {
         return fnsFormat(date, this.format1)
     }
 
-    public dateFrmt2(date: any){
+    public dateFrmt2(date: any) {
         return fnsFormat(date, this.format2)
     }
 
-    public dateFrmt3(date: any){
+    public dateFrmt3(date: any) {
         return fnsFormat(date, this.format3)
     }
 
-    public dateFrmt4(date: any){
+    public dateFrmt4(date: any) {
         return fnsFormat(date, this.format4)
     }
 
-    public dateFrmt5(date: any){
+    public dateFrmt5(date: any) {
         return fnsFormat(date, this.format5)
     }
 
 
-    public frmt2(date: string){
+    public frmt2(date: string) {
         return fnsFormat(parseISO(date), this.format2)
     }
 
 
-    async jsonToCsv(data: any, opts: any){
-        let fileName:string = `${this.ramdom(10)}-${opts.fileName}`;
+    async jsonToCsv(data: any, opts: any) {
+        let fileName: string = `${this.ramdom(10)}-${opts.fileName}`;
         try {
             const csv = parse(data, opts);
             fs.writeFileSync(`${Settings.rutaAssets}/documents_generated/generals/${fileName}`, csv);
@@ -780,8 +868,25 @@ class Global {
         }
     }
 
+    public descargarCSV(data: any, opts: any, fileName: string) {
+        try {
+            const parser = new Parser(opts);
+            const csv = parser.parse(data);
 
-    public getReqReferer(req: Request, slash = true){
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${fileName}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+        } catch (err) {
+            console.error('Error al generar el CSV:', err);
+        }
+    }
+
+
+    public getReqReferer(req: Request, slash = true) {
         /*
         Estas son las formas de obtner el origin (desde donde se hace la peticiòn)
         //solo el host ej: 10.90.0.29
@@ -795,14 +900,13 @@ class Global {
         return `${req.protocol}://${req.hostname}:${Settings.frontendPort}${slash == true ? '/' : ''}`;
     }
 
-    public DOCUMENTO_ID_FARMACIA_APOYO()
-    {
-        return{
+    public DOCUMENTO_ID_FARMACIA_APOYO() {
+        return {
             docuemnto_id: "801",
         }
     }
 
-    public sumarDiasHabiles(fechaInicial:Date, numeroDias:number) {
+    public sumarDiasHabiles(fechaInicial: Date, numeroDias: number) {
 
         console.log("fechaEntrega >>> ", fechaInicial);
 
@@ -813,12 +917,12 @@ class Global {
         var fecha = new Date(fechaFormatiada);
         var day_to_holyday = new Date(fechaFormatiada);
         var dias = 0;
-        while (numeroDias>=dias) {
+        while (numeroDias >= dias) {
             day_to_holyday.setDate(day_to_holyday.getDate() + 1);
             if (!this.hd.isHoliday(day_to_holyday) && !isWeekend(fecha)) {/**el dia en que esta parado cuenta */
                 dias++;
             }
-            if (numeroDias>dias) { /**dia siguiente */
+            if (numeroDias > dias) { /**dia siguiente */
                 fecha.setDate(fecha.getDate() + 1);
             }
         }
@@ -831,8 +935,8 @@ class Global {
         let name = `${namePdf}_${this.ramdom(5)}_${this.dateFrmt1(new Date())}.pdf`
         // Escribe los datos binarios en un archivo PDF
         fs.writeFile(`${Settings.rutaAssets}/documents_generated/generals/${name}`, pdfBuffer, (err) => {
-            console.log('name',  name);
-            if (err) throw {msg: `Error al generarar pdf ${name}`}
+            console.log('name', name);
+            if (err) throw { msg: `Error al generarar pdf ${name}` }
         });
         return name;
     }

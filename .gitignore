@@ -6,6 +6,7 @@
 /out-tsc
 /bazel-out
 
+
 # Node
 /node_modules
 npm-debug.log
@@ -49,6 +50,8 @@ Thumbs.db
 
 # Logs
 /files/logs/*
+/logs/*
+/logs
 
 # Files generated and uploaded
 src/assets/documents_generated/*

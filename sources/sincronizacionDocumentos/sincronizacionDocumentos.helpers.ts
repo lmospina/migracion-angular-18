@@ -65,8 +65,8 @@ class sDocHelper {
 
                 var resultado = await this.sincronizarDocumento(doc);
                 documentos.push(resultado);
-                console.log("resultado XD XD >>>>>>>>>> ", resultado.descripcion);
-                mensaje = resultado.descripcion;
+                console.log("resultado XD XD >>>>>>>>>> ", resultado['descripcion']);
+                mensaje = resultado['descripcion'];
             }
 
             console.log("documentos >>>>> ", documentos.length);

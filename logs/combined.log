@@ -1,0 +1,48 @@
+2024-12-20 15:40:36 [INFO]: Inicio del método generarPdfPedido con datos: {"numeroPedido":274357,"empresaId":"03","centroUtilidadId":"1 ","bodegaId":"03","usuarioId":"1350","nombreUsuario":"MAURICIO BARRIOS","serverUrl":"http://10.90.0.25:4400/"}
+2024-12-20 15:40:36 [INFO]: Consulta del pedido realizada con éxito
+2024-12-20 15:40:36 [INFO]: Preparando datos para la generación del PDF
+2024-12-20 15:40:37 [INFO]: HTML creado correctamente: Yl0bFI2hmh_12-20-2024.html
+2024-12-20 15:40:38 [INFO]: PDF creado correctamente: Yl0bFI2hmh_12-20-2024.pdf
+2024-12-20 15:40:38 [INFO]: PDF creado en memoria
+2024-12-20 15:40:38 [INFO]: Proceso de generación de PDF completado correctamente
+2024-12-20 15:40:38 [INFO]: PDF generado con éxito
+2024-12-24 07:55:43 [INFO]: Ruta Assets : ./src/assets
+2024-12-24 07:55:43 [INFO]: HTML creado correctamente: nKjz1cTkmS_24-12-2024.html
+2024-12-24 07:55:45 [INFO]: PDF creado correctamente: nKjz1cTkmS_24-12-2024.pdf
+2024-12-24 07:55:45 [INFO]: PDF creado en memoria
+2024-12-24 07:55:45 [INFO]: Proceso de generación de PDF completado correctamente
+2024-12-24 08:02:00 [INFO]: Ruta Assets : ./src/assets
+2024-12-24 08:02:00 [INFO]: HTML creado correctamente: documentoI002ICD84786.html
+2024-12-24 08:02:00 [INFO]: PDF creado correctamente: documentoI002ICD84786.pdf
+2024-12-24 08:02:00 [INFO]: PDF creado en memoria
+2024-12-24 08:02:00 [INFO]: Proceso de generación de PDF completado correctamente
+2024-12-24 08:05:33 [INFO]: Ruta Assets : ./src/assets
+2024-12-24 08:05:33 [INFO]: HTML creado correctamente: ncKKd9lOo9_24-12-2024.html
+2024-12-24 08:05:33 [INFO]: PDF creado correctamente: ncKKd9lOo9_24-12-2024.pdf
+2024-12-24 08:05:34 [INFO]: PDF creado en memoria
+2024-12-24 08:05:34 [INFO]: Proceso de generación de PDF completado correctamente
+2024-12-24 09:14:09 [INFO]: Ruta Assets : ./src/assets
+2024-12-24 09:14:09 [INFO]: HTML creado correctamente: CQ2hcaylVI_24-12-2024.html
+2024-12-24 09:14:10 [INFO]: PDF creado correctamente: CQ2hcaylVI_24-12-2024.pdf
+2024-12-24 09:14:10 [INFO]: PDF creado en memoria
+2024-12-24 09:14:10 [INFO]: Proceso de generación de PDF completado correctamente
+2024-12-24 09:14:20 [INFO]: Ruta Assets : ./src/assets
+2024-12-24 09:14:21 [INFO]: HTML creado correctamente: CTD1ZuRb4V_24-12-2024.html
+2024-12-24 09:14:21 [INFO]: PDF creado en memoria
+2024-12-24 09:14:21 [INFO]: PDF creado correctamente: CTD1ZuRb4V_24-12-2024.pdf
+2024-12-24 09:14:21 [INFO]: Proceso de generación de PDF completado correctamente
+2024-12-24 09:14:41 [INFO]: Ruta Assets : ./src/assets
+2024-12-24 09:14:41 [INFO]: HTML creado correctamente: d1PAVBuFzH_24-12-2024.html
+2024-12-24 09:14:41 [INFO]: PDF creado correctamente: d1PAVBuFzH_24-12-2024.pdf
+2024-12-24 09:14:42 [INFO]: PDF creado en memoria
+2024-12-24 09:14:42 [INFO]: Proceso de generación de PDF completado correctamente
+2024-12-24 09:17:01 [INFO]: Ruta Assets : ./src/assets
+2024-12-24 09:17:01 [INFO]: PDF creado correctamente: documentoI002ICD84787.pdf
+2024-12-24 09:17:01 [INFO]: HTML creado correctamente: documentoI002ICD84787.html
+2024-12-24 09:17:01 [INFO]: PDF creado en memoria
+2024-12-24 09:17:01 [INFO]: Proceso de generación de PDF completado correctamente
+2024-12-26 11:11:37 [INFO]: Ruta Assets : ./src/assets
+2024-12-26 11:11:37 [INFO]: HTML creado correctamente: QxrgU8CQb3_12-26-2024.html
+2024-12-26 11:11:38 [INFO]: PDF creado correctamente: QxrgU8CQb3_12-26-2024.pdf
+2024-12-26 11:11:38 [INFO]: PDF creado en memoria
+2024-12-26 11:11:38 [INFO]: Proceso de generación de PDF completado correctamente

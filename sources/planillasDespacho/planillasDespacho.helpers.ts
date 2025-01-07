@@ -45,8 +45,8 @@ class PlanillasDespachoHelper {
         return result.payload[0];
     }
 
-    async consultarDocumentosPlanillaDespacho(planillaId:string|number, terminoBusquda:string|number){
-        const result = await this.pdQuery.consultarDocumentosPlanillaDespacho(planillaId, terminoBusquda);
+    async consultarDocumentosPlanillaDespacho(planillaId:string|number, terminoBusquda:string|number, obj){
+        const result = await this.pdQuery.consultarDocumentosPlanillaDespacho(planillaId, terminoBusquda, obj);
         if(result.error) throw {error:true,  msg: 'error al consultar los documentos'};
         return result;
     }
@@ -57,7 +57,7 @@ class PlanillasDespachoHelper {
         let planillaId = await this.ConsultarIdPlanilla(data);
         if(!planillaId) throw {error:true,  msg: 'No cuenta con planilla de despacho'};
         let planilla = await this.consultarPlanillaDespacho(planillaId);
-        let documetos = await this.consultarDocumentosPlanillaDespacho(planillaId, '');
+        let documetos = await this.consultarDocumentosPlanillaDespacho(planillaId, '', {});
 
 
         let datos = [];
@@ -441,7 +441,7 @@ class PlanillasDespachoHelper {
         let tipo_planilla = ''
         let estado = ''
         let planilla_despacho = await this.pdQuery.consultarPlanillaDespacho(DATOS.planilla_id)
-        let lista_documentos = await this.pdQuery.consultarDocumentosPlanillaDespacho(DATOS.planilla_id, '');
+        let lista_documentos = await this.pdQuery.consultarDocumentosPlanillaDespacho(DATOS.planilla_id, '', {});
 
         planilla_despacho = planilla_despacho.payload[0]
         

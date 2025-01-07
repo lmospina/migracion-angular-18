@@ -63,7 +63,15 @@ class Query {
                 TO_CHAR(a.fecha_recepcion, 'dd-mm-yyyy') AS fecha_recepcion,
                 TO_CHAR(a.fecha_registro, 'dd-mm-yyyy') AS fecha_registro,
                 TO_CHAR(a.hora_recepcion, 'HH24:MI:SS') AS hora_recepcion,
-                a.observacion
+                a.observacion,
+                (
+                    SELECT
+                        t.nombre_tercero
+                    FROM
+                        terceros t
+                    WHERE
+                        cop.tipo_id_tercero = t.tipo_id_tercero and cop.tercero_id = t.tercero_id
+                ) AS destino
             FROM
                 recepcion_mercancia AS a
             INNER JOIN
@@ -82,6 +90,7 @@ class Query {
             LEFT JOIN
                 novedades_recepcion_mercancia AS f
                     ON a.novedades_recepcion_id = f.id
+            LEFT JOIN compras_ordenes_pedidos cop on cop.orden_pedido_id = a.orden_pedido_id
             WHERE
                 a.fecha_registro between :1 AND :2
                 AND (
@@ -890,7 +899,7 @@ class Query {
         return ordenPedidoId;
     }
 
-    async insertarProductoOrdenCompra(obj: any) {
+    async insertarProductoOrdenCompra(obj: any, transaccion = null) {
 
         let sql = `INSERT INTO
                         compras_ordenes_pedidos_detalle (
@@ -914,11 +923,12 @@ class Query {
             7: null
         }
 
-        const query_0 = knex.raw(sql, parametros);
-        // console.log("insertarProductoOrdenCompra Query --------------------------- "/*, query_0.toString()*/);
-        // return await this.Global.rawSelectResponse(query_0);
-        const query = await query_0;
-        return query;
+        let query = knex.raw(sql, parametros)
+        if (transaccion)
+            query.transacting(transaccion);
+        let result = await this.Global.builderSelectResponse(query, true, transaccion);
+        return this.Global.checkQueryAll(result, 'Error al insertar detalle de la orden de compra', null, null, transaccion);
+         
     }
 
     async updateDetalleOrdenCompra(obj: any) {
@@ -1233,7 +1243,7 @@ class Query {
         }
 
         const query_0 = knex.raw(sql, parametros);
-        // console.log("obtenerProveedorPorCodigo Query ------------------------- "/*, query_0.toString()*/);
+        console.log("obtenerProveedorPorCodigo Query ------------------------- ", query_0.toString());
         const query = await query_0
         return query;
 
@@ -1244,7 +1254,7 @@ class Query {
 
         let that = this;
         let ordenes = {};
-        let obj = { datos: params.ordenes, ordenes: ordenes, empresa_id: params.empresa_id, usuario_id: params.usuario_id };
+        let obj = { datos: params.ordenes, ordenes: ordenes, empresa_id: params.empresa_id, usuario_id: params.usuario_id, tercero: params.tercero };
 
         const ordenesAgrupadas = await this.__agruparOrdenes(obj)
 
@@ -1256,8 +1266,9 @@ class Query {
 
         let lengthDatos = params.datos.length
         let count = 0
+        let tercero = params.tercero;
 
-        while (count => lengthDatos) {
+        while (count < lengthDatos) {
 
             count++
 
@@ -1287,6 +1298,9 @@ class Query {
 
                 params.ordenes[params.orden.codigo_proveedor + "_" + params.orden.unidad_negocio] = _orden;
             }
+
+            params.ordenes[params.orden.codigo_proveedor + "_" + params.orden.unidad_negocio].tipo_id_tercero = (tercero != null)? tercero.tipo_id_tercero:null;
+            params.ordenes[params.orden.codigo_proveedor + "_" + params.orden.unidad_negocio].tercero_id = (tercero != null)? tercero.tercero_id:null;
 
             params.ordenes[params.orden.codigo_proveedor + "_" + params.orden.unidad_negocio].detalle.push(params.orden);
             params.datos.splice(0, 1);
@@ -1345,13 +1359,14 @@ class Query {
 
     }
 
-    async __gestionarOrdenesAgrupadas(params: any) {
+    async __gestionarOrdenesAgrupadas(params: any, transaccion = null) {
 
         let lengthParams = Object.keys(params.ordenes).length
         let encabezado;
         let count = 0
 
-        while (count => lengthParams) {
+
+        while (count < lengthParams) {
 
 
             let ordenes = params.ordenes;
@@ -1380,15 +1395,17 @@ class Query {
                 empresaIdPedido: empresaPedido,
                 centroUtilidadPedido: centroPedido,
                 bodegaPedido: bodegaPedido,
-                terminar_orden: false
+                terminar_orden: false,
+                tercero_id : encabezado.tercero_id|| null,
+                tipo_id_tercero : encabezado.tipo_id_tercero||null,
             }
 
+            const ordenCompraId = await this.insertarOrdenCompra(parametros, transaccion);
+            encabezado.ordenId = ordenCompraId[0].orden_pedido_id;
 
-            const ordenCompraId = await this.insertarOrdenCompra(parametros)
-            encabezado.ordenId = ordenCompraId;
             let detalle = { encabezado: encabezado };
 
-            const __gestionarDetalleOrdenesAgrupadas = await this.__gestionarDetalleOrdenesAgrupadas(detalle)
+            const __gestionarDetalleOrdenesAgrupadas = await this.__gestionarDetalleOrdenesAgrupadas(detalle, transaccion)
             count++
             if (count == lengthParams) {
                 return __gestionarDetalleOrdenesAgrupadas;
@@ -1397,7 +1414,7 @@ class Query {
 
     }
 
-    async __gestionarDetalleOrdenesAgrupadas(params: any) {
+    async __gestionarDetalleOrdenesAgrupadas(params: any, transaccion =null) {
 
         let lengthParams = Object.keys(params.encabezado.detalle).length
         let count = 0;
@@ -1430,7 +1447,7 @@ class Query {
                     iva: producto.iva,
                 }
 
-                respuestaInsert = await this.insertarProductoOrdenCompra(parametros2)
+                respuestaInsert = await this.insertarProductoOrdenCompra(parametros2, transaccion)
             }
 
             count++
@@ -1442,14 +1459,15 @@ class Query {
         }
     }
 
-    async insertarOrdenCompra(params: any) {
+    async insertarOrdenCompra(params: any, transaccion = null) {
+
         let sql = `select
                         max(orden_pedido_id) +1 as orden_pedido_id
                     from compras_ordenes_pedidos`;
 
-        const query_0 = knex.raw(sql)
-        const query = await query_0
-        let ordenPedidoId = query.rows[0].orden_pedido_id
+        // const query_0 = knex.raw(sql)
+        // const query = await query_0
+        // let ordenPedidoId = query.rows[0].orden_pedido_id
 
         let sql2 = `INSERT INTO
                         compras_ordenes_pedidos (
@@ -1463,19 +1481,24 @@ class Query {
                             observacion,
                             empresa_id_pedido,
                             centro_utilidad_pedido,
-                            bodega_pedido)
-                        VALUES(:1, :2, :3, :4, :5, :6, :7, :8, :9, :10, :11)`
+                            bodega_pedido,
+                            tercero_id,
+                            tipo_id_tercero)
+                        VALUES((${sql}), :2, :3, :4, :5, :6, :7, :8, :9, :10, :11, :12, :13) RETURNING orden_pedido_id`
 
         let parametros = {
-            1: ordenPedidoId, 2: params.codigoProveedorId, 3: params.empresaId, 4: params.fechaOrden, 5: params.usuarioId, 6: params.estado,
-            7: params.negocioSeleccionado, 8: params.observacion, 9: params.empresaIdPedido, 10: params.centroUtilidadPedido, 11: params.bodegaPedido
+             2: params.codigoProveedorId, 3: params.empresaId, 4: params.fechaOrden, 5: params.usuarioId, 6: params.estado,
+            7: params.negocioSeleccionado, 8: params.observacion, 9: params.empresaIdPedido, 10: params.centroUtilidadPedido, 11: params.bodegaPedido,
+            12: params.tercero_id, 13: params.tipo_id_tercero
         }
 
-        const query_1 = knex.raw(sql2, parametros);
-        // console.log("insertarOrdenCompraDetalle Query ------------------------------------ "/*,query_1.toString()*/);
-        const query1 = await query_1;
+        let query_1 = knex.raw(sql2, parametros)
+        console.log("insertarOrdenCompraDetalle Query ------------------------------------ ",query_1.toString());
 
-        return ordenPedidoId;
+        if (transaccion)
+            query_1.transacting(transaccion);
+        let result = await this.Global.builderSelectResponse(query_1, true, transaccion);
+         return this.Global.checkQueryAll(result, 'Error al insertar la cabecera de la orden de compra', null, null, transaccion);
     }
 
     async listarObservaciones() {
@@ -1827,7 +1850,8 @@ class Query {
                     (SELECT orden_pedido_id
                     FROM compras_ordenes_pedidos
                     WHERE estado = '0' )
-                    and a.empresa_id_pedido = '${obj.empresaId}'`
+                    and a.empresa_id_pedido = '${obj.empresaId}'
+                    AND a.estado NOT IN ('2', '0')`
             if (obj.centroUtilidad)
                 where += `and a.centro_utilidad_pedido = '${obj.centroUtilidad}'`;
         }
@@ -2565,15 +2589,17 @@ class Query {
 
 
     async listarProductosRecepcionMercancia(obj: any) {
+        console.log("obj >>>>> ", obj);
+        
 
 
         var subquery= `select
-                            ((a.numero_unidades) - (a.cantidad_recibida)) as t
+                           sum ((a.numero_unidades) - (a.cantidad_recibida)) as t
                         from
                             (
                             select
-                                sum(copd.numero_unidades::integer) as numero_unidades,
-                                (recd.cantidad_recibida)
+                                (copd.numero_unidades::integer) as numero_unidades,
+                                sum(recd.cantidad_recibida) as cantidad_recibida
                             from
                                 recepcion_mercancia_detalle recd
                             inner join recepcion_mercancia rec on
@@ -2584,10 +2610,10 @@ class Query {
                                 cop.orden_pedido_id = copd.orden_pedido_id
                                 and recd.codigo_producto = copd.codigo_producto
                             where
-                                recd.recepcion_mercancia_id = :1
+                                rec.orden_pedido_id = :2
                                 AND recd.codigo_producto = a.codigo_producto
                             group by
-                                2
+                                1
                                 ) as a`
 
         let sql = " select \

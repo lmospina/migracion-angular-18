@@ -39,6 +39,7 @@ import autorizacionesProductos from '../routes/autorizacionesProductos.routes';
 import autorizacionesAjustes from '../routes/autorizacionesAjuste.routes';
 import facturacionDespachos from '../routes/facturacionDespachos.routes';
 import notasProveedores from '../routes/notasProveedores.routes';
+import trazabilidadPendientesRoutes from '../routes/trazabilidadPendientes.routes'
 
 import formulacionExterna from '../routes/formulacionExterna.routes';
 import I007Controller from '../routes/documentosBodegas/I007.routes';
@@ -184,6 +185,7 @@ export class App {
         let _path = '/apiRoutes';
         this.app.use('/authentication', authenticationRoutes);
         this.app.use(_path+'/ListarOrdenes', ordenesCompraRoutes);
+        this.app.use(_path+'/TrazabilidadPendientes', trazabilidadPendientesRoutes);
         this.app.use(_path+'/ListarCodificacionProductos', codificacionProductosRoutes);
         this.app.use(_path+'/ListarPedidosClientes', pedidosCliente);
         this.app.use(_path+'/ListarPedidosFarmacias', pedidosFarmacias);

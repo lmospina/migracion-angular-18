@@ -3,6 +3,7 @@ import { environment } from '../../environments/environment';
 
 let path = "apiRoutes/";
 let ordenesC = 'ListarOrdenes';
+let pendientes = 'TrazabilidadPendientes';
 let pedClientes = 'ListarPedidosClientes';
 let rotulos = 'rotulosDespachos';
 let validacionDespachos = 'validacionDespachos';
@@ -61,7 +62,21 @@ const ApiRoutes = {
         ClaveTemporalCambiarPassword: ruta('ClaveTemporalCambiarPassword', auth, false),
         cambiarPassword: ruta('cambiarPassword', auth, false)
     },
-
+    trazabilidadPendientes:{
+        listarPendientes: ruta('listarPendientes', pendientes),
+        listarTrasladosId: ruta('listarTrasladosId', pendientes),
+        listarPedidosDuana: ruta('listarPedidosDuana', pendientes),
+        listarPedidosFarmacia: ruta('listarPedidosFarmacia', pendientes),
+        listarOrdenes: ruta('listarOrdenes', pendientes),
+        guardarTramitePendiente: ruta('guardarTramitePendiente', pendientes),
+        actualizarTramitePendiente: ruta('actualizarTramitePendiente', pendientes),
+        cargarArchivoAgotado: ruta('cargarArchivoAgotado', pendientes),
+        cambiarEstadoPendiente: ruta('cambiarEstadoPendiente', pendientes),
+        generarPDfUltimaEntrega: ruta('generarPDfUltimaEntrega', pendientes),
+        contarPendientes: ruta('contarPendientes', pendientes),
+        obtenerTopMedicamentos: ruta('obtenerTopMedicamentos', pendientes),
+        obtenerNovedadesEntrega: ruta('obtenerNovedadesEntrega', pendientes)
+    },
     ordenesCompra : {
         listarRecepciones: ruta('obtenerRegistrosRecepcion', ordenesC),
         listarTransportadoras: ruta('listarTransportadoras', ordenesC),
@@ -471,6 +486,14 @@ const ApiRoutes = {
         obtenerCentrosUtilidadEmpresa: ruta('obtenerCentrosUtilidadEmpresa', T001),
         obtenerBodegasEmpresaCentroUtilidad: ruta('obtenerBodegasEmpresaCentroUtilidad', T001),
         listarProductos: ruta('listarProductos', T001),
+        isExistenciaEnBodegaDestino: ruta('isExistenciaEnBodegaDestino', T001),
+        newDocTemporal: ruta('newDocTemporal', T001),
+        addItemDocTemporal: ruta('addItemDocTemporal', T001),
+        listarProductosTemporal: ruta('listarProductosTemporal', T001),
+        actualizarProductoTemporal: ruta('actualizarProductoTemporal', T001),        
+        eliminarProductoTemporal: ruta('eliminarProductoTemporal', T001),        
+        eliminarDocumentoTemporal: ruta('eliminarDocumentoTemporal', T001),
+        crearDocumento: ruta('crearDocumento', T001),
     },
 
     rotulos : {

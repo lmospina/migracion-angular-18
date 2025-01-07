@@ -1,0 +1,34 @@
+.container {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 10px;
+}
+
+.left-column {
+    width: 30%;
+    display: flex;
+    flex-direction: column;
+    gap: 13px; /* Espacio entre cada tarjeta */
+}
+
+.left-column mat-card{
+    text-align: center;
+    background: #004aad;
+    color: white;
+}
+
+.left-column mat-card span{
+    text-align: center;
+}
+
+.left-column mat-card-title {
+    font-size: 28px;
+    font-weight: bold;
+
+}
+
+.right-column {
+    width: 67%;
+}
+

@@ -86,32 +86,45 @@
                 </tbody>
             </table>
             <br>
-            <table width="100%" align="center" rules="all" style="text-indent:10pt;text-align:left">
+            <!-- <table width="100%" align="center" rules="all" style="text-indent:10pt;text-align:left">
+                <thead>
+                    <tr>
+                        <td class="modulo_table_list_title" colspan="7" align="center">
+                            <b>ITEMS DE LA NOTA prueba</b>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th><b>CODIGO PRODUCTO</b></th>
+                        <th><b>DESCRIPCION</b></th>
+                        <th><b>CANTIDAD</b></th>
+                        <th><b>%IVA</b></th>
+                        <th><b>VALOR/UNITARIO</b></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{for detalle}}
+                    <tr>
+                        <td><center>{{:codigo_producto}}</center></td>
+                        <td><center>{{:descripcion}}</center></td>
+                        <td><center>{{:cantidad}}</center></td>
+                        <td><center>%{{:porc_iva}}</center></td>
+                        <td><center>{{:valorUnitarioString}}</center></td>
+                    </tr>
+                    {{/for}}               
+                </tbody>
+            </table> -->
+            <table border="1" width="100%" align="center" rules="all" style="text-indent:10pt;text-align:left">
                 <tbody>
                 <tr>
                     <td class="modulo_table_list_title" colspan="7" align="center">
                         <b>ITEMS DE LA NOTA</b>
                     </td>
                 </tr>
-                <tr>
-                    <th><b>CODIGO PRODUCTO</b></th>
-                    <th><b>DESCRIPCION</b></th>
-                    <th><b>CANTIDAD</b></th>
-                    <th><b>%IVA</b></th>
-                    <th><b>VALOR/UNITARIO</b></th>
-                </tr>
-                <tr>                    
-                    <td><center>{{:detalle.detalle[0].codigo_producto}}</center></td>
-                    <td><center>{{:detalle.detalle[0].descripcion}}</center></td>
-                    <td><center>{{:detalle.detalle[0].cantidad}}</center></td>
-                    <td><center>%{{:detalle.detalle[0].porc_iva}}</center></td>
-                    <td><center>{{:detalle.detalle[0].valorUnitarioString}}</center></td>
-                </tr>
-                <!-- {{:itemsHtml}} -->
+                {{:detalle.itemsHtml}}
                 </tbody>
             </table>
             <br>
-            <table width="100%" align="center" class="modulo_table_list" rules="all">
+            <!-- <table width="100%" align="center" class="modulo_table_list" rules="all">
                 <tbody>
                     <tr class="">
                         <td> <b>CONCEPTO GENERAL:</b> </td>
@@ -128,7 +141,7 @@
                         <td> {{:detalle.detalle[0].conceptoUnidadString}} </td>
                     </tr>
                 </tbody>
-            </table>
+            </table> -->
             <table width="100%" border="1" align="center" rules="all" style="text-indent:10pt;text-align:left">
                 <tbody>
                 <tr align="center" class="label">

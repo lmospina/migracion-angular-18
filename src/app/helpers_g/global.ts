@@ -1,3 +1,5 @@
+import { Parser } from 'json2csv';
+
 export const global = {
     modulo: {},
     empId: '',
@@ -5,21 +7,21 @@ export const global = {
         let opc = opciones.find(item => item.alias == opcion && item.estado_opcion_rol === '1');
         return opc ? true : false;
     },
-    obtenerDocumentosDespacho(docuementos, emp, identificacionCliente, tipo, obj){
+    obtenerDocumentosDespacho(docuementos, emp, identificacionCliente, tipo, obj) {
         console.log('this.srvc.emp.empresa_id', emp.empresa_id, 'tipo', tipo);
         console.log('documento ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::', emp);
-        if(emp?.empresa_id){
+        if (emp?.empresa_id) {
             let medipol = ['901236226'];
-            let documento:any;
-            if(emp?.empresa_id == 'BQ')
+            let documento: any;
+            if (emp?.empresa_id == 'BQ')
                 documento = 'EFB';
-            else if(medipol.includes(identificacionCliente) || tipo == 2 && obj?.empresaId == 'BM')
+            else if (medipol.includes(identificacionCliente) || tipo == 2 && obj?.empresaId == 'BM')
                 documento = 'EFM';
-            else if(emp?.empresa_id == '03')
+            else if (emp?.empresa_id == '03')
                 documento = 'RBD';
-            else if(tipo == 2)
+            else if (tipo == 2)
                 documento = 'EFC';
-            else if(tipo == 1 && emp?.empresa_id == 'EC')
+            else if (tipo == 1 && emp?.empresa_id == 'EC')
                 documento = 'DCC';
             documento = docuementos.find((el) => el.prefijo == documento);
             return documento;
@@ -34,16 +36,16 @@ export const global = {
     * @param {string} formato : el fomato del archivo que se carga al sistema
     * @returns {Obj} respuesta : retorna un objeto con la informacion del archivo y la validacion de si es el correcto
 */
-const upload:any = {
+const upload: any = {
 
     fileList: (fileList: any, formato: string) => {
         let file;
         let respuesta;
 
-        if (fileList.length == undefined ) {
+        if (fileList.length == undefined) {
             file = fileList.target.files[0];
             respuesta = validaCargueArchivo(fileList, formato);
-        }else{
+        } else {
             file = fileList[0];
             respuesta = validaCargueArchivo(fileList, formato);
         }
@@ -53,15 +55,15 @@ const upload:any = {
 }
 export default upload;
 
-function validaCargueArchivo(fileList, formato){
+function validaCargueArchivo(fileList, formato) {
 
     let files: any;
     let file: any;
 
-    if (fileList.length == undefined ) {
-      file = fileList.target.files;
-    }else{
-      file = fileList;
+    if (fileList.length == undefined) {
+        file = fileList.target.files;
+    } else {
+        file = fileList;
     }
 
 
@@ -71,35 +73,36 @@ function validaCargueArchivo(fileList, formato){
         // Verificar si se proporciona un formato para validar
         if (formato != null) {
             let extension = files[0].name.split('.').pop();
-        if (extension == formato) {
-            let obj = {
-                files: files,
-                valida: 1
-            };
-            return obj;
-        } else {
-            let obj = {
-                files: [],
-                valida: 0
-            };
-            return obj;
+            if (extension == formato) {
+                let obj = {
+                    files: files,
+                    valida: 1
+                };
+                return obj;
+            } else {
+                let obj = {
+                    files: [],
+                    valida: 0
+                };
+                return obj;
             }
         } else {
-          // Si no se proporciona formato, simplemente retornar los archivos
+            // Si no se proporciona formato, simplemente retornar los archivos
             let obj = {
                 files: files,
                 valida: 1
             };
-          return obj;
+            return obj;
         }
     } else {
         let obj = {
-          files: [],
-          valida: 2
+            files: [],
+            valida: 2
         };
         return obj;
     }
 }
+
 
 
 // function validaCargueArchivo(fileList, formato) {

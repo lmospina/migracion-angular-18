@@ -213,15 +213,15 @@ class Query {
 
     async obtenerCentrosUtilidadEmpresa(empresaId : any) {
         console.log("empresa_id ingresado es : ", empresaId);
-        var sql = "SELECT centro_utilidad as centro_utilidad_id, descripcion FROM centros_utilidad WHERE  empresa_id = :1; ";
+        var sql = "SELECT centro_utilidad as centro_utilidad_id, descripcion, sw_topes FROM centros_utilidad WHERE  empresa_id = :1; ";
         const query = await knex.raw(sql, {1: empresaId});
         return query;
     };
 
     async obtenerBodegasCentrosUtilidadEmpresa(empresaId : any, centroUtilidadId) {
         console.log("empresa_id ingresado es : ", empresaId);
-        var sql = ` select empresa_id, centro_utilidad as centro_utilidad_id, bodega as bodega_id, descripcion 
-                    from bodegas b 
+        var sql = ` select empresa_id, centro_utilidad as centro_utilidad_id, bodega as bodega_id, descripcion
+                    from bodegas b
                     where empresa_id  = :1 and centro_utilidad = :2; `;
         const query = knex.raw(sql, {1: empresaId, 2: centroUtilidadId});
         let result = await this.Global.builderSelectResponse(query);
@@ -230,20 +230,20 @@ class Query {
 
     async obtenerBodegasEmpresaCentroUtilidad(empresa_id : any, centro_utilidad_id : any, login_id : any, empresa_id_perfil : any){
 
-        var sql =  `SELECT a.centro_utilidad AS centro_utilidad_id, a.descripcion, a.bodega AS bodega_id, COALESCE(b.seleccionado_usuario, '0') AS seleccionado_usuario
+        var sql =  `SELECT a.centro_utilidad AS centro_utilidad_id, a.descripcion, a.bodega AS bodega_id, COALESCE(b.seleccionado_usuario, '0') AS seleccionado_usuario, departamento
                     FROM bodegas a
                     LEFT JOIN (
                         SELECT bb.estado AS seleccionado_usuario, bb.centro_utilidad_id, bb.bodega_id FROM login_empresas AS aa
                         INNER JOIN login_centros_utilidad_bodega bb ON bb.login_empresa_id = aa.id
                         WHERE aa.login_id = :1 AND aa.empresa_id = :4 GROUP BY 1,2, 3
                     ) AS b ON b.centro_utilidad_id = a.centro_utilidad AND a.bodega = b.bodega_id
-                    WHERE a.centro_utilidad = :2 AND a.empresa_id = :3 and a.estado = '1' 
+                    WHERE a.centro_utilidad = :2 AND a.empresa_id = :3 and a.estado = '1'
                     --and b.seleccionado_usuario = '1'
                     `;
 
         const query = await knex.raw(sql, {1:login_id, 2:centro_utilidad_id, 3:empresa_id, 4:empresa_id_perfil})
 
-        console.log("obtenerBodegasUsuario -------------- ", sql);
+        // console.log("obtenerBodegasUsuario -------------- ", sql);
         // console.log("obtenerBodegasEmpresaCentroUtilidad Query ---------------------------------- ", this.Global.sql(query));
         return query;
     };
@@ -339,22 +339,22 @@ class Query {
 
     async set(sesion_usuario: any, transaccion = null){
         let appId
-    
+
         let query = knex.columns(["id", "token"]).
             from("aplicaciones").
             where("token", sesion_usuario.appId)
-    
+
         let result = await this.Global.builderSelectResponse(query , true);
         // console.log("set aplicaciones Query ---------------------------------- ", this.Glb.sql(query));
         appId = (result.payload.length) > 0 ? result.payload[0].id : 1;
-    
+
         // var sql1 = "select * from system_usuarios_sesiones where usuario_id = :1 and token = :2 ;";
         var sql1 = "select * from system_usuarios_sesiones where usuario_id = :1";
-    
+
         let query1 = knex.raw(sql1, {1:sesion_usuario.usuario_id, 2:sesion_usuario.auth_token});
         let result1 = await this.Global.builderSelectResponse(query1 , true);
         // console.log("set system_usuarios_sesiones Query ---------------------------------- ", this.Glb.sql(query));
-    
+
         if (result1.payload.length <= 1) {
             let sql = "INSERT INTO system_usuarios_sesiones (usuario_id, socket_id, token, device, id_aplicacion,fecha_inicio) values ( :1, :2, :3, :4, :5 ,now());";
             let query2 = knex.raw(sql, {
@@ -387,7 +387,7 @@ class Query {
             return sesion_usuario
         }
     }
-    
+
     async guardarRegistroConexion(usuario: any, transaccion = null){
         let query = knex("usuarios_auditoria_conexion").insert(
             {
@@ -400,23 +400,23 @@ class Query {
         let result = await this.Global.builderSelectResponse(query, true, transaccion)
         // console.log("__ingresar_detalle_documento_verificacion Query ---------------------------------- ", this.Glb.sql(query));
         return await this.Global.checkQueryAll(result, 'Se ha presentado un error al insertar el login del usuario', null, null, transaccion)
-    
+
     }
-    
+
     async isAuthenticated(usuario_id, token){
         let sql = ` select a.*, su.festivos from system_usuarios_sesiones a
             inner join system_usuarios su on su.usuario_id = a.usuario_id
             where a.usuario_id = :1 and token = :2 ;`;
-    
+
         let query = knex.raw(sql, {1:usuario_id, 2:token})
         // console.log("isAuthenticated Query ---------------------------------- ", this.Global.sql(query));
         let result = await this.Global.builderSelectResponse(query , true);
         return this.Global.checkQueryAll(result);
     }
-    
+
     async updateTokenUser(usuario_id, token, tokenNew, transaccion = null){
         let sql = "update system_usuarios_sesiones set token =:3 where usuario_id = :1 and token = :2;";
-    
+
         let query = knex.raw(sql, {1:usuario_id, 2:token, 3:tokenNew})
         if (transaccion)
             query.transacting(transaccion)
@@ -424,12 +424,12 @@ class Query {
         let result = await this.Global.builderSelectResponse(query , true);
         return this.Global.checkQueryAll(result);
     }
-    
+
     // async closeSession(usuario, token, transaccion = null){
     async closeSession(usuario, transaccion = null){
         // let sql = "DELETE FROM system_usuarios_sesiones WHERE usuario_id= :1 and token = :2 ; ";
         let sql = "DELETE FROM system_usuarios_sesiones WHERE usuario_id= :1; ";
-    
+
         // let query = knex.raw(sql, {1:usuario, 2:token})
         let query = knex.raw(sql, {1:usuario})
         if (transaccion)

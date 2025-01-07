@@ -68,7 +68,7 @@
                 </div>
                 <div *ngIf="(col.prop == 'descripcion_producto')" id="scrollableDiv" class="scroll-descripcion">
                     {{row[col.prop]}}
-                 </div>
+                </div>
 
                 <div class="ajuste-distancia" *ngIf="(col.prop == 'existencia')">
                     <div class="arrow">
@@ -78,7 +78,6 @@
                         *ngIf="row['existencia_minima'] <= row['existencia'] && row['existencia_minima'] > 0"> arrow_upward </mat-icon>
                     </div>
                     {{row[col.prop]}}
-
                 </div>
                 <div class="div_center">
                     <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu" *ngIf="(col.prop == 'opciones')" title="Opciones">
@@ -95,7 +94,7 @@
                         <span>Logs</span>
                       </button>
                     </mat-menu>
-                  </div>
+                </div>
             </ng-template>
         </ngx-datatable-column>
     </ngx-datatable>

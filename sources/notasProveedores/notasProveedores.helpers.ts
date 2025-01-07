@@ -300,6 +300,20 @@ class notasProveedoresHelper {
 
         }else {
 
+            params.row.totalReteFuente = 0;
+            params.row.totalReteIca = 0;
+            params.row.totalReteIva = 0;
+            params.row.totalIva = 0;
+            params.row.reteFuente = 0;
+            params.row.reteIca = 0;
+            params.row.totalNotaConRetenciones = 0;
+
+            let reteFuente = 0;
+            let reteIca = 0;
+            let reteIva = 0;
+            let totalIva = 0;
+            let subtotal = 0;
+
             
             params.row['valor_iva'] = params.row.valorNota * (params.row.porc_iva/100)
             params.row['valorIvaString'] = number_money(String(params.row['valor_iva']))
@@ -308,18 +322,26 @@ class notasProveedoresHelper {
             params.row['valorNotaConIvaString'] = number_money(String(params.row['valor_nota_con_iva']))
             // valorNotaConIvaString
             console.log("params.row ------------------------------ ", params.row);
+            let totalReteFuente = 0
+            let totalReteIca = 0
             
             if (parametros_retencion.sw_rtf == '2' || parametros_retencion.sw_rtf == '3') {
                 if (parametros_cabecera.subtotal >= parseInt(parametros_retencion.base_rtf)) {
-                    params.data.notaTemporal.retencionAnual.retencionFuente = params.row.detalle[0].valorConcepto * (parseFloat(params.row.porc_rtf)/100)
-                    params.data.notaTemporal.retencionAnual.retencionFuenteString = number_money(String(params.data.notaTemporal.retencionAnual.retencionFuente))
+                    for (let item of params.row.detalle) {
+                        console.log("params.row.detalle  -------------------------- ", item);
+                        
+                        params.data.notaTemporal.retencionAnual.retencionFuente += item.valorConcepto * (parseFloat(params.row.porc_rtf)/100)
+                        params.data.notaTemporal.retencionAnual.retencionFuenteString = number_money(String(params.data.notaTemporal.retencionAnual.retencionFuente))
+                    }
                 }
             }
             
             if (parametros_retencion.sw_ica == '2' || parametros_retencion.sw_ica == '3') {
                 if (parametros_cabecera.subtotal >= parseInt(parametros_retencion.base_ica)) {
-                    params.data.notaTemporal.retencionAnual.retencionIca = params.row.detalle[0].valorConcepto * (parseFloat(params.row.porc_ica)/100)
-                    params.data.notaTemporal.retencionAnual.retencionIcaString = number_money(String(params.data.notaTemporal.retencionAnual.retencionIca))
+                    for (let item of params.row.detalle) {
+                        params.data.notaTemporal.retencionAnual.retencionIca += item.valorConcepto * (parseFloat(params.row.porc_ica)/100)
+                        params.data.notaTemporal.retencionAnual.retencionIcaString = number_money(String(params.data.notaTemporal.retencionAnual.retencionIca))
+                    }
                 }
             }
             
@@ -330,6 +352,7 @@ class notasProveedoresHelper {
 
             params.row['valor_total'] = params.row.valorNota + (params.row['valor_iva']) - ( parametros_retencion.retencionFuente + parametros_retencion.retencionIca + parametros_retencion.retencionIva )
             params.row['valorTotalString'] = number_money(String(params.row['valor_total']))
+
             
             if (params.empresaId == '03') {
                 logo = 'logocliente.png'
@@ -338,6 +361,104 @@ class notasProveedoresHelper {
             }else{
                 logo = 'logocliente.png'
             }
+
+            params.row.itemsHtml = `
+                <tr align="center">
+                    <td><p><b>CODIGO PRODUCTO</b></p></td>
+                    <td><p><b>DESCRIPCION</b></p></td>
+                    <td><b>CANTIDAD</b></td>
+                    <td><b>%IVA</b></td>
+                    <td><b>VALOR UND.</b></td>
+                    <td><b>VALOR UND. + IVA</b></td>         
+                    <td><b>VALOR TOTAL + IVA</b></td>                                           
+                </tr>
+            `;
+
+            for (let item of params.row.detalle) {
+                item.descripcion = item.descripcion.toLowerCase();
+        
+                reteFuente = 0;
+                reteIca = 0;
+                reteIva = 0;
+                totalIva = 0;
+        
+                if(!item.cantidad_devuelta) {
+                    item.cantidad_devuelta = 0;
+                }
+        
+                if(item.porc_iva > 0) {
+                    item.porc_iva = item.porc_iva / 100;
+                }else{
+                    item.porc_iva = 0;
+                }
+                totalIva = (item.valorUnitario * (item.cantidad - item.cantidad_devuelta)) * item.porc_iva;
+                subtotal += item.valorUnitario * item.cantidad;
+        
+                // if(params.row.retencionAnual.sw_rtf === '2' || params.row.retencionAnual.sw_rtf === '3') {
+                //     if (item.subtotal >= params.row.retencionAnual.base_rtf) {
+                //         parseFloat(reteFuente = item.valor_concepto * (item.porc_rtf / 100));
+                //     }
+                // }
+                // if(params.row.retencionAnual.sw_ica === '2' || params.row.retencionAnual.sw_ica === '3') {
+                //     if(item.subtotal >= params.row.retencionAnual.base_ica) {
+                //         parseFloat(reteIca = item.valor_concepto * (item.porc_ica / 1000));
+                //     }
+                // }
+                /*  CONDICIONAL COMENTADO EN EL PHP
+                    if($parametros_retencion['sw_reteiva']=='2' ||$parametros_retencion['sw_reteiva']=='3')
+                        if($dtl['iva'] >= $parametros_retencion['base_reteiva'])
+                            $ret_iva = $dtl['iva']*($this->datos['porc_rtiva']/100);
+                */
+                // params.row.totalReteFuente += reteFuente;
+                // params.row.totalReteIca += reteIca;
+                // params.row.totalReteIva += reteIva;
+                params.row.totalIva += totalIva;
+        
+                // item.descripcion.charAt(0) = item.descripcion.charAt(0).toUpperCase();
+        
+                params.row.itemsHtml += `                    
+                    <tr align="center">
+                        <td>${item.codigo_producto}</td>
+                        <td align="left">${item.descripcion}</td>
+                        <td>${item.cantidad}<input type="hidden" name="cantidad0" id="cantidad0" value="40040"></td>
+                        <td class="normal_10AN">${item.porc_iva}</td>
+                        <td class="normal_10AN">${item.valorUnitarioString}</td>                       
+                        <td class="normal_10AN">${item.conceptoUnidadString}</td>     
+                        <td class="normal_10AN">${item.valorConceptoString}</td>                                                                                                                                                                               
+                    </tr>
+                    <tr class="modulo_list_oscuro">
+                        <td style="border-right: 0px;">
+                            <p><b>OBSERVACION:</b></p>                                                                                                                                                                                                                            
+                        </td>
+                        <td colspan="6" style="border-left: 0px; text-align: justify;">
+                            <p>${item.observacion}</p>
+                        </td>                        
+                    </tr>
+                `;
+            }
+
+
+            // if(parametros_retencion.sw_rtf === '2' || params.row.retencionAnual.sw_rtf === '3') {
+            //     if (parseFloat(params.row.subtotal) >= parseFloat(params.row.retencionAnual.base_rtf)) {
+            //         totalReteFuente = parseFloat(subtotal * (params.row.porc_rtf / 100));
+            //     }
+            // }
+            // if(params.row.retencionAnual.sw_ica === '2' || params.row.retencionAnual.sw_ica === '3') {
+            //     if(parseFloat(params.row.subtotal) >= parseFloat(params.row.retencionAnual.base_ica)) {
+            //         totalReteIca = parseFloat(subtotal * (params.row.porc_ica / 1000));
+            //     }
+            // }
+
+            // params.row.totalReteFuenteString = parametros.number_money(String(totalReteFuente));
+            // params.row.totalReteIcaString = parametros.number_money(String(totalReteIca));
+            // params.row.totalReteIvaString = parametros.number_money(String(params.row.totalReteIva));
+            // params.row.totalIvaString = parametros.number_money(String(params.row.totalIva));
+            // // params.row.totalNotaSinRetenciones = parseFloat(params.row.valorNota - params.row.totalReteFuente - params.row.totalReteIca - params.row.totalReteIva - params.row.totalIva);
+            // params.row.totalNotaSinRetenciones = parseFloat(params.row.valorNota - params.row.totalIva);
+            // params.row.totalNotaSinRetencionesString = parametros.number_money(String(params.row.totalNotaSinRetenciones));
+            // // params.row.totalNotaConRetenciones = parseFloat(params.row.valorNota);
+            // params.row.totalNotaConRetenciones = parseFloat(params.row.valorNota - (totalReteFuente + totalReteIca));
+            // params.row.totalNotaConRetencionesString = parametros.number_money(String(params.row.totalNotaConRetenciones));
     
             let documento = {
                 'cabecera': params.data,

@@ -243,7 +243,7 @@ class Query {
 
         const query = await knex.raw(sql, {1:login_id, 2:centro_utilidad_id, 3:empresa_id, 4:empresa_id_perfil})
 
-        console.log("obtenerBodegasUsuario -------------- ", sql);
+        // console.log("obtenerBodegasUsuario -------------- ", sql);
         // console.log("obtenerBodegasEmpresaCentroUtilidad Query ---------------------------------- ", this.Global.sql(query));
         return query;
     };

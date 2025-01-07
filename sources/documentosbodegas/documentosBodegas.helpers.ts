@@ -690,7 +690,10 @@ class documentosBodegasHelpers {
 
             complementos = await this.complementosPdfI002(documento_detalle, parametros, documento_cabecera.payload[0]);
 
-        } else {
+        } else if (parametros.tipo_doc_bodega_id == 'T001') {
+            formatoDocumentoPdf = 'documentoT001.html'
+            complementos = await this.pdFdocumentoT001(documento_detalle, parametros);
+        }else {
             throw { msg: `El documento ${parametros.tipo_doc_bodega_id} no se ecuentra parametrizado.` }
         }
 
@@ -830,6 +833,42 @@ class documentosBodegasHelpers {
         resultado['coordinador_auxiliar'] = detalles[0].coordinador_auxiliar;
         resultado['establecimiento'] = detalles[0].establecimiento;
         resultado['control_interno'] = detalles[0].control_interno;
+        resultado['impuestos'] = valores;
+
+        return resultado;
+    }
+
+    async pdFdocumentoT001(detalle, parametros) {
+        var resultado = {};
+        let lengthDatos = detalle.length
+        let producto
+        let count = 0
+
+        var valores = {
+            valorTotal: 0,
+            porc_iva: 0,
+            ValorSubTotal: 0,
+            IvaProducto: 0,
+            IvaTotal: 0,
+            subtotal: 0,
+            total: 0,
+            valorRetIva: 0,
+            valorRetIca: 0,
+            valorRetFte: 0
+        };
+
+        while (count < lengthDatos) {
+            producto = detalle[count]
+            valores.valorTotal += parseFloat(producto.total_costo);
+            valores.porc_iva = (producto.porcentaje_gravamen / 100) + 1;
+            valores.ValorSubTotal = (producto.total_costo / valores.porc_iva);
+            valores.IvaProducto = producto.total_costo - valores.ValorSubTotal;
+            valores.IvaTotal = valores.IvaTotal + (valores.IvaProducto);
+            valores.subtotal += valores.ValorSubTotal;
+            valores.total = ((((valores.subtotal + valores.IvaTotal) - valores.valorRetFte) - valores.valorRetIca) - valores.valorRetIva);
+            count++
+        }
+
         resultado['impuestos'] = valores;
 
         return resultado;

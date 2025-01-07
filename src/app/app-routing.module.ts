@@ -29,6 +29,7 @@ import { DrAriasComponent } from './component_modules/reportes/dr-arias/dr-arias
 import { ListarProductosComponent } from './component_modules/kardex/listar-productos/listar-productos.component';
 import { DispensacionHcComponent } from './component_modules/dispensacionHc/dispensacion-hc/dispensacion-hc.component';
 import { AutorizacionesProductosComponent } from './component_modules/autorizaciones/autorizaciones-productos/autorizaciones-productos.component';
+import { AutorizacionesAjusteComponent } from './component_modules/autorizaciones/autorizaciones-ajuste/autorizaciones-ajuste.component';
 import { AutorizacionPedidoComponent } from './component_modules/autorizaciones/autorizacion-pedido/autorizacion-pedido.component';
 import { AsignarPedidosComponent } from './component_modules/pedidos/asignar-pedidos/asignar-pedidos.component';
 // import { HomologacionProductosComponent } from './component_modules/kardex/homologacion-productos/homologacion-productos.component';
@@ -130,6 +131,7 @@ const routes: Routes = [
   { path: 'kardex/ListarProductos', canActivate: [AuthGuard], component: ListarProductosComponent, pathMatch: 'full' },
   { path: 'dispensacionHc/DispensacionHc', canActivate: [AuthGuard], component: DispensacionHcComponent, pathMatch: 'full' },
   { path: 'autorizaciones/AutorizacionesProductos', canActivate: [AuthGuard], component: AutorizacionesProductosComponent, pathMatch: 'full' },
+  { path: 'autorizaciones/AutorizacionesAjustes', canActivate: [AuthGuard], component: AutorizacionesAjusteComponent, pathMatch: 'full' },
   { path: 'autorizaciones/AutorizacionesDetalle', canActivate: [AuthGuard], component: AutorizacionPedidoComponent, pathMatch: 'full' },
   { path: 'pedidos/AsignarPedidos', canActivate: [AuthGuard], component: AsignarPedidosComponent, pathMatch: 'full' },
   { path: 'reportes/Sismed', canActivate: [AuthGuard], component: SismedComponent, pathMatch: 'full' },

@@ -36,6 +36,7 @@ import rotulos from '../routes/rotulos.routes';
 import validacionDespachos from '../routes/validacionDespachos.routes';
 import auditoriaPedidos from '../routes/auditoriaPedidos.routes';
 import autorizacionesProductos from '../routes/autorizacionesProductos.routes';
+import autorizacionesAjustes from '../routes/autorizacionesAjuste.routes';
 import facturacionDespachos from '../routes/facturacionDespachos.routes';
 import notasProveedores from '../routes/notasProveedores.routes';
 import trazabilidadPendientesRoutes from '../routes/trazabilidadPendientes.routes'
@@ -202,6 +203,7 @@ export class App {
         this.app.use(_path+'/validacionDespachos', validacionDespachos);
         this.app.use(_path+'/AuditarPedidos', auditoriaPedidos);
         this.app.use(_path+'/AutorizacionesProductos', autorizacionesProductos);
+        this.app.use(_path+'/AutorizacionesAjustes', autorizacionesAjustes);
         this.app.use(_path+'/Despacho', facturacionDespachos);
         this.app.use(_path+'/formulacionExterna', formulacionExterna);
         this.app.use(_path+'/notasProveedores', notasProveedores);

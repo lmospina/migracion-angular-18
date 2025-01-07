@@ -199,6 +199,7 @@ import { DialogUploadFileComponent } from './component_utilities/dialog-file-upl
 import { ListarDespachosComponent } from './component_modules/pedidos/auditar-pedidos/listar-despachos/listar-despachos.component';
 import { AutorizacionesPedidosGeneralComponent } from './component_modules/autorizaciones/autorizaciones-pedidos-general/autorizaciones-pedidos-general.component';
 import { AutorizacionPedidoComponent } from './component_modules/autorizaciones/autorizacion-pedido/autorizacion-pedido.component';
+import { AutorizacionesAjusteComponent } from './component_modules/autorizaciones/autorizaciones-ajuste/autorizaciones-ajuste.component';
 import { FacturacionDespachosComponent } from './component_modules/FacturacionDespachos/despacho/facturacion-despachos/facturacion-despachos.component';
 import { FacturarDespachosComponent } from './component_modules/FacturacionDespachos/despacho/facturar-despachos/facturar-despachos.component';
 import { FacturasGeneradasComponent } from './component_modules/FacturacionDespachos/despacho/facturas-generadas/facturas-generadas.component';
@@ -252,6 +253,7 @@ import { PendientesComponent } from './component_modules/pendientes/pendientes.c
 import { DatosPendientesComponent } from './component_modules/pendientes/datos-pendientes/datos-pendientes.component'
 import { NovedadesEntrega } from './component_modules/pendientes/trazabilidad-pendientes/novedades-entrega/novedades-entrega.component'
 import { CreacionContratoClientesComponent } from './component_modules/ParametrizacionProductosClientes/creacion-contrato-clientes/creacion-contrato-clientes.component';
+import { DetallesDocumentoComponent } from './component_modules/autorizaciones/autorizaciones-ajuste/detallesDocumento/detalles-documento.component';
 
 @NgModule({
   declarations: [
@@ -427,6 +429,8 @@ import { CreacionContratoClientesComponent } from './component_modules/Parametri
     ListarDespachosComponent,
     AutorizacionesPedidosGeneralComponent,
     AutorizacionPedidoComponent,
+    AutorizacionesAjusteComponent,
+    DetallesDocumentoComponent,
     FacturacionDespachosComponent,
     FacturarDespachosComponent,
     FacturasGeneradasComponent,

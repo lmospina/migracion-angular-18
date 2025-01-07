@@ -60,7 +60,7 @@
                 (click)="inputRef4.select()" placeholder="Ingrese cantidad" [(ngModel)]="row.cantida_ingresada"/>
             </div>
             <div *ngIf="(col.name == 'Opciones')" style="text-align: center;">
-                <button mat-icon-button (click)="adicionarProducto(row)" [disabled]="row.cantida_ingresada == 0 || row.cantida_ingresada == null">
+                <button mat-icon-button (click)="adicionarProducto(row)" [disabled]="row.cantida_ingresada == 0 || row.cantida_ingresada == null" title="Adicionar producto">
                     <mat-icon [style.color]="(row.cantida_ingresada == 0 || row.cantida_ingresada == null) ? 'grey' : '#5cb85c'">check_circle_outline</mat-icon>
                 </button>
             </div>

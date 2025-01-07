@@ -19,7 +19,8 @@ export class DocumentosBodegaGeneradosComponent implements OnInit {
     claseDocumento: any = [];
     listaClaseDocumentos = [
         { tipo: 'I', descripcion: " Ingreso " },
-        { tipo: 'E', descripcion: " Egreso " }
+        { tipo: 'E', descripcion: " Egreso " },
+        { tipo: 'T', descripcion: " Translado " }
     ];
     loading: boolean = false;
     colums: any = { ...this.tabla.columnas };

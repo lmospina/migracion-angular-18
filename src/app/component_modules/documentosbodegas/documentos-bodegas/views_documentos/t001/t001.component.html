@@ -12,7 +12,8 @@
     <hr style="width:100%;">
 </div>
 
-<div class="dft_flex dft_column dft_mr_top_10">
+<!-- <div class="dft_flex dft_column dft_mr_top_10 " *ngIf="!doc_tmp_id" [ngClass]="{'disabled-div': doc_tmp_id}"> -->
+<div class="dft_flex dft_column dft_mr_top_10 " *ngIf="!doc_tmp_id">
     <div style="width: 100%; text-align: center;">
 
         <app-dft-select-srch-ngx _width="20%" [value]="valueCentroUtilidad" [config]="config" [data]="listaCentrosUtilidad"
@@ -26,14 +27,31 @@
         <mat-form-field style="width: calc(25% - 5px);" class="dft_mr_right_10">
             <mat-label>Observacion</mat-label>
             <textarea matInput placeholder="Ingresar observacion" [(ngModel)]="valueObservacion" id="observacion" 
-                (ngModelChange)="asignar('valueObservacion', $event)"></textarea>
+                (ngModelChange)="asignar('valueObservacion', $event)" required></textarea>
+        </mat-form-field>
+
+    </div>
+</div>
+
+<div class="dft_flex dft_column dft_mr_top_10 " *ngIf="doc_tmp_id">
+    <div style="width: 100%; text-align: center;">
+
+        <mat-form-field style="width: 20%" class="dft_mr_left_10 dft_mr_rigth_20" >
+            <mat-label>Fecha registro</mat-label>
+            <input matInput placeholder="Fecha registro" id="fecha_reg" [value]="this.fecha_reg" 
+                [disabled]="true" >
+        </mat-form-field>
+
+        <mat-form-field style="width: calc(25% - 5px);" class="dft_mr_left_10 dft_mr_rigth_20">
+            <mat-label>Observacion</mat-label>
+            <textarea matInput [disabled]="true" placeholder="Ingresar observacion" [value]="this.data?.observacion" id="observacion">{{this.data?.observacion}}</textarea>
         </mat-form-field>
 
     </div>
 </div>
 
 <div style="padding-top: 1%; padding-bottom: 1%;">
-    <button class="btn_primary dft_mr_right_10" mat-raised-button (click)="agregarProductos()" [disabled]="this.valueBodegas == undefined || this.valueBodegas == null">
+    <button class="btn_primary dft_mr_right_10" mat-raised-button (click)="agregarProductos()" [disabled]="this.doc_tmp_id <= 0 && !this.valueBodegas || this.valueObservacion == ''">
         <mat-icon>search</mat-icon>
         Agregar Productos
     </button>
@@ -57,20 +75,52 @@
 
     <ngx-datatable-column *ngFor="let col of columnas.cols" class="tabla-interna" [prop]="col.prop" [name]="col.name" [width]="col.width">
         <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value" >
-            <div *ngIf="(col.name != 'Opciones')">
-                {{row[col.prop]}}
+            <div *ngIf="(col.prop == 'codigo_producto')">
+                <button class="buttonEstdos _color_white {{ obtenerTipoProdcucto(row.tipo_producto_id)?.class }}">{{ obtenerTipoProdcucto(row.tipo_producto_id)?.cod }}</button>
+                {{ row.codigo_producto }}
+                <i class="bi bi-lock-fill"style="height: 12px;color: #A93A42;"  *ngIf="(row.estado == '0')"></i>
             </div> 
+            <div *ngIf="(col.name != 'Opciones' && col.prop != 'total_costo' && col.prop != 'codigo_producto' && col.prop != 'cantidad')">
+                {{row[col.prop]}}
+            </div>
+            <div *ngIf="(col.prop == 'cantidad')">
+                <input #inputRef4 step="any" class="_input" type="number" (keypress)="texto.valNum($event, false)" (keypress)="texto.onKeyPressAll($event)" 
+                (click)="inputRef4.select()" placeholder="Ingrese cantidad" [(ngModel)]="row.cantidad"/>
+            </div> 
+            <div *ngIf="(col.prop == 'total_costo')">
+                {{row[col.prop] | currency}}
+            </div> 
+            <div *ngIf="(col.name == 'Opciones')" style="text-align: center;">
+                <button mat-icon-button style="color: #004aad;" (click)="actualizarProducto(row)" title="Actualizar Producto">
+                    <mat-icon>autorenew</mat-icon>
+                </button>
+                <button mat-icon-button style="color: red;" (click)="eliminarProducto(row)" title="Eliminar Producto">
+                    <mat-icon>delete_forever</mat-icon>
+                </button>
+            </div>
         </ng-template>
     </ngx-datatable-column>
 </ngx-datatable>
+
+<div style="position: fixed; bottom: 0; width: 86%; padding-bottom: 1%; text-align: right;" >
+    <!-- <button mat-button type="button" style="background-color: #5cbc5c;" class="_bg_primary _color_white dft_mr_right_5" 
+        [disabled]="!esTemporal()" *ngIf="esTemporal() && listaProductosSeleccionados.length > 0" (click)="generarDocumento()">
+        <span class="glyphicon glyphicon-plus"></span> Crear Documento
+    </button> -->
+    <button class="btn_success dft_mr_right_10" mat-raised-button (click)="generarDocumento()" [disabled]="!esTemporal()"
+        *ngIf="esTemporal() && listaProductosSeleccionados?.length > 0">
+        <mat-icon>done</mat-icon>
+        Crear Documento
+    </button>
+</div>
 
 <div style="text-align: center; padding-top: 1%;">
     <button class="btn_primary dft_mr_right_10" mat-raised-button (click)="atras()">
         <mat-icon>subdirectory_arrow_left</mat-icon>
         Volver
     </button>
-    <!-- <button mat-button type="button" class="_bg_danger _color_white dft_mr_right_10" [disabled]="!esTemporal()"
-        (click)="eliminarTmp()" *ngIf="esTemporal()">
-        <i class="bi bi-trash3-fill"></i> Eliminar Temporal
-    </button> -->
+    <button class="btn_danger dft_mr_right_10" mat-raised-button (click)="eliminarTemporal()" *ngIf="doc_tmp_id > 0">
+        <mat-icon>delete_outline</mat-icon>
+        Eliminar Temporal
+    </button>
 </div>

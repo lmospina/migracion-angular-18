@@ -18,6 +18,9 @@ class AutorizacionesQuery {
         this.Glb = new Global();
     }
 
+    async listarDocumentosAJuste(){
+        
+    }
 
 
     /**

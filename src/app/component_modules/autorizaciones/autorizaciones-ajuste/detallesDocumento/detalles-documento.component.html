@@ -1,0 +1,114 @@
+<div style="width: 100%;">
+    <div style="text-align: center; margin: 10px;">
+        <button mat-icon-button class="close-button" [mat-dialog-close]="true">
+            <mat-icon class="close-icon">close</mat-icon>
+        </button>
+    </div>
+</div>
+
+<div style="width: 100%;">
+
+    <div class="dft_flex_nowrap dft_justify_center dft_align_center">
+        <hr style="width:100%;">
+        <div>
+            <p></p>
+            <mat-chip-list aria-label="Fish selection" style="width: 100%;">
+                <mat-chip style="width: max-content;
+                            display: block;
+                            text-align: center;
+                            min-width: 800px;
+                            background: hsl(223, 61%, 47%);
+                            color: white;">
+                    PREFIJO {{data.prefijo}} | No. TMP # {{data.doc_tmp_id}}</mat-chip>
+            </mat-chip-list>
+            <p></p>
+        </div>
+        <hr style="width:100%;">
+    </div>
+
+    <div style="width: 100%;">
+        <div class="form">
+            <div class="container">
+                <mat-form-field style="width: 22%;" class="dft_mr_right_5 dft_mr_left_5">
+                    <mat-label>Usuario</mat-label>
+                    <input #inputRef6 matInput placeholder="Usuario" [(ngModel)]="usuario" (click)="inputRef6.select()"
+                        readonly>
+                </mat-form-field>
+                <mat-form-field style="width: 15%;" class="dft_mr_right_5 dft_mr_left_5">
+                    <mat-label>Fecha del Temporal</mat-label>
+                    <input #inputRef6 matInput placeholder="Fecha del temporal" [(ngModel)]="fechaDelTemporal"
+                        (click)="inputRef6.select()" readonly>
+                </mat-form-field>
+                <mat-form-field style="width: 28%;" class="dft_mr_right_5 dft_mr_left_5">
+                    <mat-label>Localización</mat-label>
+                    <input #inputRef6 matInput placeholder="Localización del temporal" [(ngModel)]="localizacion"
+                        (click)="inputRef6.select()" readonly>
+                </mat-form-field>
+                <mat-form-field style="width: 32%" class="dft_mr_right_5 dft_mr_left_5">
+                    <mat-label>Observaciones</mat-label>
+                    <textarea matInput [(ngModel)]="data.observaciones" readonly></textarea>
+                </mat-form-field>
+            </div>
+        </div>
+        <div class="form">
+            <div class="container">
+                <mat-form-field style="width: 22%;" class="dft_mr_right_5 dft_mr_left_5">
+                    <mat-label>Coordinador o Auxiliar de establecimiento</mat-label>
+                    <input #inputRef6 matInput placeholder="Coordinador o Auxiliar de establecimiento"
+                        [(ngModel)]="coordinadorAuxiliar" (click)="inputRef6.select()" readonly>
+                </mat-form-field>
+                <mat-form-field style="width: 22%;" class="dft_mr_right_5 dft_mr_left_5">
+                    <mat-label>Aut. Control Interno</mat-label>
+                    <mat-select [(ngModel)]="opcionSeleccionadaCI" class="custom-select-disabled"
+                        [disabled]="autorizadoCI || tipo_usuario != 'usuario_control_interno'" (selectionChange)="asignar($event.value, 'autorizadoCI')">
+                        <mat-option *ngFor="let opcion of autorizacion" [value]="opcion">
+                            {{ opcion.text }}
+                        </mat-option>
+                    </mat-select>
+                </mat-form-field>
+                <mat-form-field style="width: 22%;" class="dft_mr_right_5 dft_mr_left_5">
+                    <mat-label>Auditor gestión control interno</mat-label>
+                    <input #inputRef6 matInput placeholder="Auditor gestión control interno"
+                        [(ngModel)]="controlInterno" (click)="inputRef6.select()" readonly>
+                </mat-form-field>
+                <mat-form-field style="width: 22%;" class="dft_mr_right_5 dft_mr_left_5">
+                    <mat-label>Aut. Jefe Bodega</mat-label>
+                    <mat-select [(ngModel)]="opcionSeleccionadaJF" class="custom-select-disabled"
+                        [disabled]="autorizadoJF || tipo_usuario != 'usuario_jefe_bodega'" (selectionChange)="asignar($event.value, 'autorizadoJF')">
+                        <mat-option *ngFor="let opcion of autorizacion" [value]="opcion">
+                            {{ opcion.text }}
+                        </mat-option>
+                    </mat-select>
+                </mat-form-field>
+            </div>
+        </div>
+        <div style="width: 100%;">
+            <div>
+                <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_
+                    class="material striped" [rows]="listaProductos" [headerHeight]="50"
+                    [columnMode]="tabla.ColumnMode.force" [rowHeight]="32" [limit]="tabla.limit" [footerHeight]="50"
+                    [scrollbarH]="tabla.scrollH">
+                    <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of colums.cols" class="dft_row_width"
+                        [name]="col['name']" [width]="col['width']">
+                        <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex"
+                            let-value="value">
+                            <span *ngIf="col['name'] === 'Codigo Producto'" class="ng-star-inserted"
+                                style="padding:0px; text-align: center;">
+                                {{row[col['prop']]}}
+                            </span>
+                            <span *ngIf="col['name'] !== 'Codigo Producto' && col['name'] !== 'Fecha vencimiento'"
+                                class="ng-star-inserted" style="padding:0px; text-align: center;">
+                                {{row[col['prop']]}}
+                            </span>
+                            <span *ngIf="col['name'] === 'Fecha vencimiento'"
+                                [ngClass]="getFechaVencimientoClass(row[col['prop']])" class="ng-star-inserted"
+                                style="padding:0px; text-align: center;">
+                                {{formatearFecha(row[col['prop']])}}
+                            </span>
+                        </ng-template>
+                    </ngx-datatable-column>
+                </ngx-datatable>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,32 @@
+.div_center {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+}
+
+.icon-button {
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.icon-green {
+    color: #4caf50; /* Verde */
+}
+
+.icon-grey {
+    color: #9e9e9e; /* Gris */
+}
+
+.icon-blue {
+    color: #004aad; /* Gris */
+}
+
+mat-icon {
+    font-size: 24px;
+}

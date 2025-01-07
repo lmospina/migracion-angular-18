@@ -66,7 +66,7 @@ export default class ComunicacionesService {
     }
 
     async getRequest(urlString: string, parametros: object = {}, empresa = undefined) {
-        console.log(parametros)
+        // console.log( parametros)
         return await this.makeRequest(urlString, parametros, empresa)
     }
 
@@ -87,7 +87,7 @@ export default class ComunicacionesService {
     async makeRequest(urlString: string, parametros: any, empresa = undefined, idParam = undefined, method: string = 'GET') {
         var usarObjeto = false
 
-        if(urlString == ApiRoutes.ordenesCompra.cargarArchivoNovedades){
+        if (urlString == ApiRoutes.ordenesCompra.cargarArchivoNovedades) {
             usarObjeto = true
         }
 
@@ -119,7 +119,7 @@ export default class ComunicacionesService {
             parametros.append('usuarioId', usuario?.rol?.usuario_id)
 
             // Se convierte en objeto para evitar errores en la carga de parametros
-            if (usarObjeto){
+            if (usarObjeto) {
                 parametros.forEach((value, key) => {
                     obj[key] = value;
                 });
@@ -136,12 +136,13 @@ export default class ComunicacionesService {
                 response = await await this.http.put<any>(urlString + '/' + idParam, params, { observe: 'response', headers: Constants.headerRequest() }).toPromise();
             else if (method == 'POST')
                 response = await await this.http.post<any>(urlString, params, { observe: 'response', headers: Constants.headerRequest() }).toPromise();
-            else if (method == 'UPLOAD'){
-                response = await await this.http.post<any>(urlString, usarObjeto? obj : parametros, { observe: 'response', headers: { empresa_id: data?.empresa_id } }).toPromise();
+            else if (method == 'UPLOAD') {
+                response = await await this.http.post<any>(urlString, usarObjeto ? obj : parametros, { observe: 'response', headers: { empresa_id: data?.empresa_id } }).toPromise();
             }
-            else
+            else {
+                console.log("LOS PARAMETROS SON LOS CORRECTOS PARA ENVIAR --------------------------------------------------------------", params)
                 response = await await this.http.get<any>(urlString, { params, observe: 'response', headers: Constants.headerRequest() }).toPromise();
-
+            }
             const body = response.body;
             if ((response.status >= 200 && response.status < 400) && !body.error) {
                 this.renovarToken(response.body.newToken);

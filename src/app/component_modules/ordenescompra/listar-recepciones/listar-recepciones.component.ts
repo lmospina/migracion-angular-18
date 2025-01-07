@@ -41,10 +41,10 @@ export class ListarRecepcionesComponent implements OnInit {
 
   constructor(
     private comunicacionesService:ComunicacionesService,
-    private ocService:OrdenesCompraService, 
+    private ocService:OrdenesCompraService,
     private _snackBar: SnackBarService,
     public dialog: NgDialogAnimationService,
-    // public dialog: MatDialog, 
+    // public dialog: MatDialog,
     private texto: Texto,
     public tabla: Tabla,
   ){ }
@@ -93,7 +93,7 @@ export class ListarRecepcionesComponent implements OnInit {
       await this.buscarProductos()
     })
   }
-  
+
   async verificarRecepcion(row){
     const dialogRef = this.dialog.open(FormVerificarRegistroRecepcionComponent,{
       data: row,

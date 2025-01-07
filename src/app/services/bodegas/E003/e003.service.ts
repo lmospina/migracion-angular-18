@@ -21,7 +21,6 @@ export class E003Service {
    * @returns lista de productos agregados
    */
   async obtenerProductosSeleccioados(obj: any) {
-    console.log("vamos en productos seleccionados 2");
 
     var url = ApiRoutes.bodegas.listarProductosAdd;
 

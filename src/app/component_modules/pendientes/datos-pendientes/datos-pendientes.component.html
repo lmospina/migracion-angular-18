@@ -38,37 +38,98 @@
     </button>
 </div>
 
+<div class="horizontal-cards">
+    <mat-card *ngIf="totalDomiciliosPend !== null">
+        <mat-card-title>
+            <span>{{ totalDomiciliosPend }}</span>
+        </mat-card-title>
+        <span>DOMICILIOS PENDIENTES</span>
+    </mat-card>
+    <mat-card *ngIf="totalEntregasFarmaciaPend !== null">
+        <mat-card-title>
+            <span>{{ totalEntregasFarmaciaPend }}</span>
+        </mat-card-title>
+        <span>ENTREGAS EN FARMACIA PENDIENTES</span>
+    </mat-card>
+    <mat-card *ngIf="totalDomicilios !== null">
+        <mat-card-title>
+            <span>{{ totalDomicilios }}</span>
+        </mat-card-title>
+        <span>DOMICILIOS ENTREGADOS</span>
+    </mat-card>
+    <mat-card *ngIf="totalEntregasFarmacia !== null">
+        <mat-card-title>
+            <span>{{ totalEntregasFarmacia }}</span>
+        </mat-card-title>
+        <span>ENTREGAS EN FARMACIA</span>
+    </mat-card>
+</div>
+
+<div class="container" style="justify-content: space-evenly; padding: 8px;">
+    <mat-card class="chart-card">
+        <ngx-charts-bar-vertical [view]="view" [scheme]="colorScheme" [results]="topBarriosDomicilios"
+            [gradient]="gradient" [xAxis]="showXAxis" [yAxis]="showYAxis" [legend]="showLegend"
+            [showXAxisLabel]="showXAxisLabel" [showYAxisLabel]="showYAxisLabel" [xAxisLabel]="xAxisLabel"
+            [yAxisLabel]="yAxisLabel">
+        </ngx-charts-bar-vertical>
+    </mat-card>
+
+    <mat-card class="chart-card">
+        <ngx-charts-bar-vertical [view]="view" [scheme]="colorScheme" [results]="topFarmaciasEntrega"
+            [gradient]="gradient" [xAxis]="showXAxis" [yAxis]="showYAxis" [legend]="showLegend"
+            [showXAxisLabel]="showXAxisLabel" [showYAxisLabel]="showYAxisLabel" [xAxisLabel]="xAxisLabelFarmacias"
+            [yAxisLabel]="yAxisLabelFarmacias">
+        </ngx-charts-bar-vertical>
+    </mat-card>
+</div>
+
 <div class="container">
-    <div class="left-column">
+    <!-- Primera columna -->
+    <div class="column left-column">
         <mat-card *ngIf="totalPendientes !== null">
             <mat-card-title>
                 <span>{{ totalPendientes }}</span>
             </mat-card-title>
-            <span>TOTAL DE PENDIENTES</span>
-        </mat-card>
-        <mat-card *ngIf="totalPacientesPend !== null">
-            <mat-card-title>
-                <span>{{ totalPacientesPend }}</span>
-            </mat-card-title>
-            <span>TOTAL DE ENTREGAS</span>
+            <span>TOTAL PRODUCTOS PENDIENTES</span>
         </mat-card>
         <mat-card *ngIf="totalMedicamentosPend !== null">
             <mat-card-title>
                 <span>{{ totalMedicamentosPend }}</span>
             </mat-card-title>
-            <span>TOTAL DE UNIDADES PENDIENTES</span>
+            <span>TOTAL UNIDADES PENDIENTES</span>
         </mat-card>
         <mat-card *ngIf="totalPacientesPend !== null">
             <mat-card-title>
                 <span>{{ totalPacientesPend }}</span>
             </mat-card-title>
-            <span>TOTAL DE PACIENTES CON PENDIENTES</span>
+            <span>TOTAL PACIENTES CON PENDIENTES</span>
         </mat-card>
     </div>
 
+    <!-- Segunda columna -->
+    <div class="column middle-column">
+        <mat-card *ngIf="totalPendientesEntregados !== null">
+            <mat-card-title>
+                <span>{{ totalPendientesEntregados }}</span>
+            </mat-card-title>
+            <span>TOTAL PRODUCTOS ENTREGADOS</span>
+        </mat-card>
+        <mat-card *ngIf="totalFormulas !== null">
+            <mat-card-title>
+                <span>{{ totalFormulas }}</span>
+            </mat-card-title>
+            <span>TOTAL FORMULAS</span>
+        </mat-card>
+        <mat-card *ngIf="totalFormulasPendientes !== null">
+            <mat-card-title>
+                <span>{{ totalFormulasPendientes }}</span>
+            </mat-card-title>
+            <span>TOTAL FORMULAS CON PENDIENTES</span>
+        </mat-card>
+    </div>
 
-    <!-- Columna derecha con la tabla -->
-    <div class="right-column">
+    <!-- Tercera columna (la tabla) -->
+    <div class="column right-column">
         <mat-card>
             <span style="font-size: 14px; padding: 10px;">MEDICAMENTOS CON MÁS PENDIENTES</span>
             <mat-card-content style="padding: 10px;">
@@ -83,7 +144,7 @@
                             <ng-container [ngSwitch]="col.prop">
                                 <ng-container *ngSwitchDefault>
                                     <span title="row[col.prop]" class="ng-star-inserted"
-                                        style="padding:0px; text-align:center; margin:2px;">
+                                        style="padding: 0px; text-align: center; margin: 2px;">
                                         {{ row[col['prop']] }}
                                     </span>
                                 </ng-container>

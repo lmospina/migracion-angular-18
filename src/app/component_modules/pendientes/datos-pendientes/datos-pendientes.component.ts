@@ -5,6 +5,9 @@ import Texto from '../../../helpers_g/texto';
 import Tabla from '../../../helpers_g/tabla';
 import { TrazabilidadPendientesService } from '../../../services/trazabilidadPendientes/trazabilidadPendientes.service';
 import { SnackBarService } from '../../../services/snackBar/snack-bar.service';
+import { colorSets } from '@swimlane/ngx-charts';
+import { ChangeDetectorRef } from '@angular/core';
+
 
 @Component({
     selector: 'app-datos-pendientes',
@@ -28,13 +31,37 @@ export class DatosPendientesComponent implements OnInit {
     centroUtilidadSeleccionado = "";
     bodegaSeleccionada = "";
     nombreEmpresa = "";
+    totalFormulas: number = 0;
+    totalFormulasPendientes: number = 0;
     totalPendientes: number = 0;
+    totalPendientesEntregados: number = 0;
     totalMedicamentosPend: number = 0;
     totalPacientesPend: number = 0;
+    totalDomiciliosPend: number = 0;
+    totalEntregasFarmaciaPend: number = 0;
+    totalEntregasFarmacia: number = 0;
+    totalDomicilios: number = 0;
     topMedicamentosPend: Array<any> = [];
+    topBarriosDomicilios: Array<any> = [];
+    topFarmaciasEntrega: Array<any> = [];
     columnas: any = { cols: [], allColumns: [] };
     opened_: boolean;
 
+
+    // Configuración gráfico barrios
+    view: [number, number] = [700, 400];
+    showXAxis = true;
+    showYAxis = true;
+    gradient = false;
+    showLegend = true;
+    showXAxisLabel = true;
+    xAxisLabel = 'Barrio';
+    xAxisLabelFarmacias = 'Farmacia';
+    showYAxisLabel = true;
+    yAxisLabel = '# Domicilios pendientes';
+    yAxisLabelFarmacias = '# Entregas pendientes';
+
+    colorScheme = colorSets.find(s => s.name === 'cool');
     @ViewChild('my_table_1', { static: false, read: ElementRef }) my_table_1: ElementRef;
 
     constructor(private comunicacionesService: ComunicacionesService,
@@ -42,6 +69,7 @@ export class DatosPendientesComponent implements OnInit {
         private texto: Texto,
         private _snackBar: SnackBarService,
         private TrazabilidadPendientesService: TrazabilidadPendientesService,
+        private cdr: ChangeDetectorRef
     ) { }
 
     ngOnInit(): void {
@@ -103,6 +131,20 @@ export class DatosPendientesComponent implements OnInit {
         this.nombreBodega = this.texto.recortarTexto(nombreBodega);
     }
 
+    cargarDatosGraficoBarrios(data) {
+        this.topBarriosDomicilios = data
+            .filter(item => item.name !== null)
+            .map(item => ({
+                name: item.name,
+                value: item.value || 0,
+            }));
+    }
+
+    cargarDatosGraficoFarmacias(data) {
+        this.topFarmaciasEntrega = data
+            .filter(item => item.dpto == '017')
+    }
+
     async filtrarBusqueda() {
 
         if (this.empresaSeleccionada == "") {
@@ -119,16 +161,24 @@ export class DatosPendientesComponent implements OnInit {
             }
 
             var topMedicamentos = await this.TrazabilidadPendientesService.get('obtenerTopMedicamentos', obj)
+            var topBarriosDomicilios = await this.TrazabilidadPendientesService.get('obtenerTopBarriosDomicilio', obj)
+            var topFarmaciasDomicilios = await this.TrazabilidadPendientesService.get('obtenerTopFarmaciasDomicilio', obj)
             var contarPendientes = await this.TrazabilidadPendientesService.get('contarPendientes', obj)
 
+            this.totalFormulas = contarPendientes.payload.payload[0].total_formulas
+            this.totalFormulasPendientes = contarPendientes.payload.payload[0].total_formulas_pendientes
             this.topMedicamentosPend = topMedicamentos.payload.payload
             this.totalPendientes = contarPendientes.payload.payload[0].total_pendientes
+            this.totalPendientesEntregados = contarPendientes.payload.payload[0].total_entregados
             this.totalMedicamentosPend = contarPendientes.payload.payload[0].total_unidades
             this.totalPacientesPend = contarPendientes.payload.payload[0].total_pacientes
+            this.totalDomiciliosPend = contarPendientes.payload.payload[0].total_domicilios_pdte
+            this.totalDomicilios = contarPendientes.payload.payload[0].total_entregas_domicilios
+            this.totalEntregasFarmaciaPend = contarPendientes.payload.payload[0].total_entrega_farmacia_pdte
+            this.totalEntregasFarmacia = contarPendientes.payload.payload[0].total_entregas_farmacia
 
-            console.log( this.totalPendientes)
-            console.log( this.totalMedicamentosPend)
-            console.log( this.totalPacientesPend)
+            this.cargarDatosGraficoBarrios(topBarriosDomicilios.payload.payload)
+            this.cargarDatosGraficoFarmacias(topFarmaciasDomicilios.payload.payload)
 
             this.comunicacionesService.hideLoader();
             this.inicializarTabla()

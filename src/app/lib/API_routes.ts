@@ -74,6 +74,8 @@ const ApiRoutes = {
         generarPDfUltimaEntrega: ruta('generarPDfUltimaEntrega', pendientes),
         contarPendientes: ruta('contarPendientes', pendientes),
         obtenerTopMedicamentos: ruta('obtenerTopMedicamentos', pendientes),
+        obtenerTopBarriosDomicilio: ruta('obtenerTopBarriosDomicilio', pendientes),
+        obtenerTopFarmaciasDomicilio: ruta('obtenerTopFarmaciasDomicilio', pendientes),
         obtenerNovedadesEntrega: ruta('obtenerNovedadesEntrega', pendientes)
     },
     ordenesCompra : {

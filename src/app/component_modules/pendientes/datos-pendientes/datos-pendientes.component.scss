@@ -1,24 +1,51 @@
 .container {
     display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    padding: 10px;
+    /* Flexbox para dividir el espacio */
+    gap: 16px;
+    /* Espacio entre columnas */
+
+    .column {
+        padding: 3px;
+        box-sizing: border-box;
+    }
+
+    .left-column,
+    .middle-column {
+        flex: 1;
+        max-width: 22.5%;
+    }
+
+    .right-column {
+        flex: 2.5;
+        max-width: 55%;
+    }
 }
 
-.left-column {
+
+.left-column, .middle-column {
     width: 30%;
     display: flex;
     flex-direction: column;
-    gap: 13px; /* Espacio entre cada tarjeta */
+    gap: 13px;
 }
 
-.left-column mat-card{
+.left-column mat-card {
     text-align: center;
     background: #004aad;
     color: white;
 }
 
-.left-column mat-card span{
+.middle-column mat-card {
+    text-align: center;
+    background: #004aad;
+    color: white;
+}
+
+.left-column mat-card span {
+    text-align: center;
+}
+
+.middle-column mat-card span {
     text-align: center;
 }
 
@@ -28,7 +55,52 @@
 
 }
 
-.right-column {
-    width: 67%;
+.middle-column mat-card-title {
+    font-size: 28px;
+    font-weight: bold;
+
 }
 
+
+.horizontal-cards {
+    display: flex;
+    justify-content: space-around;
+    /* Opcional: ajusta los espacios entre tarjetas */
+    align-items: center;
+    /* Alinea verticalmente si las tarjetas tienen alturas diferentes */
+    flex-wrap: wrap;
+    /* Permite que las tarjetas se muevan a otra fila si el espacio es insuficiente */
+    margin-top: 20px;
+    /* Añade separación del bloque superior */
+}
+
+.horizontal-cards mat-card {
+    background: #2bb9f2;
+    color: white;
+    flex: 1 1 20%;
+    /* Cada tarjeta ocupa el 20% del ancho disponible y se ajusta según el tamaño */
+    margin: 10px;
+    /* Espacio entre tarjetas */
+    text-align: center;
+    /* Centra el contenido del texto */
+}
+
+.horizontal-cards mat-card-title {
+    font-size: 28px;
+    font-weight: bold;
+
+}
+
+.chart-container {
+    width: 100%;
+    max-width: 600px;
+    margin: auto;
+    padding: 20px;
+}
+
+.chart-card {
+    align-items: center;
+    flex: 1;
+    max-width: 47%;
+    min-width: 300px;
+}

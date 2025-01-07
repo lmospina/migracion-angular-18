@@ -25,6 +25,8 @@ import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatStepperModule } from '@angular/material/stepper';
 import { ReactiveFormsModule } from '@angular/forms';
 import { NgxGalleryModule } from '@kolkov/ngx-gallery';
+import { NgxChartsModule } from '@swimlane/ngx-charts';
+
 // import { CsvModule } from '@ctrl/ngx-csv';
 
 // Component Utilities
@@ -505,6 +507,7 @@ import { CreacionContratoClientesComponent } from './component_modules/Parametri
     MatStepperModule ,
     ReactiveFormsModule,
     NgxGalleryModule,
+    NgxChartsModule,
     // CsvModule,
   ],
   providers: [{
@@ -512,7 +515,7 @@ import { CreacionContratoClientesComponent } from './component_modules/Parametri
         useValue: {}
     },
     MatSnackBar,
-    { provide: HTTP_INTERCEPTORS, useClass: RequestInterceptorService, multi: true }
+    { provide: HTTP_INTERCEPTORS, useClass: RequestInterceptorService, multi: true },
   ],
   bootstrap: [AppComponent]
 })

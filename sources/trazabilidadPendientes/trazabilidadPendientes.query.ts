@@ -51,6 +51,9 @@ class Query {
                 HF.PACIENTE_ID as afiliado_id,
                 HF.tipo_id_paciente,
                 HF.evolucion_id,
+                null as horario_entrega_farmacia,
+                null as dias_entrega_farmacia,
+                null as direccion_farmacia,
                 (
                     select
                         d.PRIMER_APELLIDO || ' ' || d.SEGUNDO_APELLIDO || ' ' || d.PRIMER_NOMBRE || ' ' || d.SEGUNDO_NOMBRE
@@ -140,12 +143,10 @@ class Query {
                 df.franja_horaria_entrega,
                 df.direccion_domicilio,
                 df.id as id_domicilio,
-                CASE
-                    WHEN df.id IS NULL THEN 'FARMACIA'
-                    ELSE 'DOMICILIO'
-                END AS lugar_entrega,
                 df.telefono_domicilio,
-                df.barrio_domicilio,
+                byvc.latitud,
+                byvc.longitud,
+                byvc.barrio as barrio_domicilio,
                 CASE
 			        WHEN EXISTS (
 			            SELECT 1
@@ -252,6 +253,7 @@ class Query {
                 left join firma_paciente fp on HF.evolucion_id = fp.evolucion_id and HF.tipo_id_paciente = fp.tipo_id_paciente and HF.paciente_id = fp.paciente_id
                 left join domicilios_formula df on tdp.detalles_domicilio = df.id
                 left join ventas_ordenes_pedido_multiple_clientes vopmc on tdp.pedido_duana = vopmc.id_orden_pedido_destino
+                left join barrios_y_veredas_cali byvc on  df.id_barrio_domicilio = byvc.id
             WHERE
                 CAST(HP.fecha_registro AS DATE) BETWEEN
                     COALESCE(NULLIF('${obj.fechaInicial}', '')::DATE, DATE '1900-01-01')
@@ -298,6 +300,9 @@ class Query {
                 a.PACIENTE_ID as afiliado_id,
                 a.tipo_id_paciente,
                	a.evolucion_id,
+                a.franja_horaria_entrega as horario_entrega_farmacia,
+                a.dias_entrega as dias_entrega_farmacia,
+                a.direccion as direccion_farmacia,
                 (
                     select
                         d.PRIMER_APELLIDO || ' ' || d.SEGUNDO_APELLIDO || ' ' || d.PRIMER_NOMBRE || ' ' || d.SEGUNDO_NOMBRE
@@ -367,12 +372,10 @@ class Query {
                 df.franja_horaria_entrega,
                 df.direccion_domicilio,
                 df.id as id_domicilio,
-                CASE
-                    WHEN df.id IS NULL THEN 'FARMACIA'
-                    ELSE 'DOMICILIO'
-                END AS lugar_entrega,
                 df.telefono_domicilio,
-                df.barrio_domicilio,
+                byvc.latitud,
+                byvc.longitud,
+                byvc.barrio as barrio_domicilio,
                 CASE
 			        WHEN EXISTS (
 			            SELECT 1
@@ -463,6 +466,7 @@ class Query {
                 left join firma_paciente fp on a.evolucion_id = fp.evolucion_id and a.tipo_id_paciente = fp.tipo_id_paciente and a.paciente_id = fp.paciente_id
                 left join domicilios_formula df on tdp.detalles_domicilio = df.id
                 left join ventas_ordenes_pedido_multiple_clientes vopmc on tdp.pedido_duana = vopmc.id_orden_pedido_destino
+                left join barrios_y_veredas_cali byvc on  df.id_barrio_domicilio = byvc.id
             where
                 CAST(b.fecha_registro AS DATE) BETWEEN
                     COALESCE(NULLIF('${obj.fechaInicial}', '')::DATE, DATE '1900-01-01')
@@ -518,6 +522,9 @@ class Query {
                 ead.paciente_id as afiliado_id,
 	            ead.tipo_id_paciente,
                 NULL AS evolucion_id,
+                a.franja_horaria_entrega as horario_entrega_farmacia,
+                a.dias_entrega as dias_entrega_farmacia,
+                a.direccion as direccion_farmacia,
                 ead.primer_apellido || ' ' || ead.segundo_apellido || ' ' || ead.primer_nombre || ' ' || ead.segundo_nombre as paciente,
                 c.codigo_medicamento,
                 fc_descripcion_producto_alterno_pendientes(c.codigo_medicamento) as producto,
@@ -579,12 +586,10 @@ class Query {
                 df.franja_horaria_entrega,
                 df.direccion_domicilio,
                 df.id as id_domicilio,
-                CASE
-                    WHEN df.id IS NULL THEN 'FARMACIA'
-                    ELSE 'DOMICILIO'
-                END AS lugar_entrega,
                 df.telefono_domicilio,
-                df.barrio_domicilio,
+                byvc.latitud,
+                byvc.longitud,
+                byvc.barrio as barrio_domicilio,
                 CASE
 			        WHEN EXISTS (
 			            SELECT 1
@@ -654,6 +659,7 @@ class Query {
                 left join esm_firma_paciente fp on a.formula_id  = fp.formula_id and a.paciente_id = fp.paciente_id
                 left join domicilios_formula df on tdp.detalles_domicilio = df.id
                 left join ventas_ordenes_pedido_multiple_clientes vopmc on tdp.pedido_duana = vopmc.id_orden_pedido_destino
+                left join barrios_y_veredas_cali byvc on  df.id_barrio_domicilio = byvc.id
             where
                 d.sw_ocultar = '0'
                 AND CAST(c.fecha_registro AS DATE) BETWEEN
@@ -712,8 +718,14 @@ class Query {
         const sql = `
         select
         count(distinct a.afiliado_id) as total_pacientes,
+        count(distinct a.formula_id) as total_formulas,
+	    COUNT(DISTINCT CASE WHEN sw_estado = '0' THEN a.formula_id ELSE NULL END) AS total_formulas_pendientes,
         SUM(CASE WHEN sw_estado = '0' THEN 1 ELSE 0 END) AS total_pendientes,
     	SUM(CASE WHEN sw_estado = '1' THEN 1 ELSE 0 END) AS total_entregados,
+        SUM(CASE WHEN is_domicilio = true and sw_estado = '0' THEN 1 ELSE 0 END) AS total_domicilios_pdte,
+        SUM(CASE WHEN is_domicilio = FALSE  and sw_estado = '0' THEN 1 ELSE 0 END) AS total_entrega_farmacia_pdte,
+        SUM(CASE WHEN is_domicilio = true and sw_estado = '1' THEN 1 ELSE 0 END) AS total_entregas_domicilios,
+        SUM(CASE WHEN is_domicilio = FALSE  and sw_estado = '1' THEN 1 ELSE 0 END) AS total_entregas_farmacia,
         COALESCE(SUM(a.cantidad), 0) AS total_unidades
         from (
             select
@@ -735,7 +747,8 @@ class Query {
                     HF.NUMERO_FORMULA as formula_id,
                     HF.PACIENTE_ID as afiliado_id,
                     HP.cantidad as cantidad,
-                    HP.sw_estado
+                    HP.sw_estado,
+                    HP.sw_domicilio AS is_domicilio
                 FROM
                     HC_PENDIENTES_POR_DISPENSAR AS HP
                     INNER JOIN HC_FORMULACION_ANTECEDENTES AS HF ON (
@@ -782,7 +795,8 @@ class Query {
                     c.NUMERO_FORMULA as formula_id,
                     a.PACIENTE_ID as afiliado_id,
                     b.cantidad,
-                    b.sw_estado
+                    b.sw_estado,
+                    b.sw_domicilio AS is_domicilio
                 from
                     dispensacion_estados as a
                     inner join HC_PENDIENTES_POR_DISPENSAR as b on (
@@ -817,7 +831,8 @@ class Query {
                     a.formula_id,
                     ead.afiliado_id,
                     c.cantidad,
-                    c.sw_estado
+                    c.sw_estado,
+                    c.sw_domicilio AS is_domicilio
                 from
                     esm_formula_externa a
                     INNER JOIN esm_pendientes_por_dispensar c ON a.formula_id = c.formula_id
@@ -863,6 +878,443 @@ class Query {
         `
         const query = knex.raw(sql);
         console.log("Totales pendientes Query ------------------------ ", query.toString());
+        return await this.Glb.rawSelectResponse(query);
+    }
+
+    async obtenerTopFarmaciasDomicilio(obj: any, transaccion = null) {
+        const sql = ` select
+            COUNT(a.bodegas)::INTEGER as value,
+            a.bodegas as name,
+            a.dpto
+        from
+            (
+            select
+                *
+            from
+                (
+                select
+                    distinct HP.codigo_medicamento,
+                    (
+                    select
+                        descripcion
+                    from
+                        bodegas
+                    where
+                        l.empresa_id = empresa_id
+                        and l.centro_utilidad = centro_utilidad
+                        and l.bodega = bodega
+                            ) as bodegas,
+                    (
+                    select
+                        departamento
+                    from
+                        bodegas
+                    where
+                        l.empresa_id = empresa_id
+                        and l.centro_utilidad = centro_utilidad
+                        and l.bodega = bodega
+                            ) as dpto,
+                    HF.NUMERO_FORMULA as formula_id,
+                    tdp.detalles_domicilio,
+                    byvc.id as id_barrio,
+                    case
+                        when byvc.ciudad is null then byvc.barrio
+                        else byvc.barrio || ' - ' || byvc.ciudad
+                    end as barrio
+                from
+                    HC_PENDIENTES_POR_DISPENSAR as HP
+                inner join HC_FORMULACION_ANTECEDENTES as HF on
+                    (
+                                HF.EVOLUCION_ID = HP.EVOLUCION_ID
+                        and HP.CODIGO_MEDICAMENTO = HF.CODIGO_MEDICAMENTO
+                            )
+                inner join bodegas_doc_numeraciones l on
+                    l.bodegas_doc_id = HP.bodegas_doc_id
+                inner join bodegas_documentos e on
+                    e.bodegas_doc_id = HP.bodegas_doc_id
+                    and e.numeracion = HP.numeracion
+                inner join hc_formulacion_despachos_medicamentos_pendientes k on
+                    HF.evolucion_id = k.evolucion_id
+                    and case
+                        when '' != '' then k.BODEGAS_DOC_ID = (
+                        select
+                            t.bodegas_doc_id
+                        from
+                            bodegas_doc_numeraciones as t
+                        where
+                            t.empresa_id = 'FD'
+                            and (case
+                                when '' = '' then true
+                                else t.centro_utilidad = ''
+                            end)
+                                and (case
+                                    when '' = '' then true
+                                    else t.bodega = ''
+                                end)
+                                )
+                        else true
+                    end
+                left join tramites_dispensacion_pendientes tdp on
+                    HP.codigo_medicamento = tdp.codigo_medicamento
+                    and HF.NUMERO_FORMULA = tdp.formula_id
+                left join domicilios_formula df on
+                    tdp.detalles_domicilio = df.id
+                left join barrios_y_veredas_cali byvc on
+                    df.id_barrio_domicilio = byvc.id
+                where
+                    cast(HP.fecha_registro as DATE) between
+                                coalesce(nullif('${obj.fechaInicial}', '')::DATE, DATE '1900-01-01')
+                                and coalesce(nullif('${obj.fechaFinal}', '')::DATE, DATE '2999-12-31')
+                    and cast(e.fecha_registro as DATE) between
+                                coalesce(nullif('${obj.fechaInicial}', '')::DATE, DATE '1900-01-01')
+                                and coalesce(nullif('${obj.fechaFinal}', '')::DATE, DATE '2999-12-31')
+                    and HP.sw_estado = '0'
+            union
+                select
+                    distinct b.codigo_medicamento,
+                    (
+                    select
+                        descripcion
+                    from
+                        bodegas
+                    where
+                        a.empresa_id = empresa_id
+                        and a.centro_utilidad = centro_utilidad
+                        and a.bodega = bodega
+                            ) as bodegas,
+                    (
+                    select
+                        departamento
+                    from
+                        bodegas
+                    where
+                        a.empresa_id = empresa_id
+                        and a.centro_utilidad = centro_utilidad
+                        and a.bodega = bodega
+                            ) as dpto,
+                    c.NUMERO_FORMULA as formula_id,
+                    tdp.detalles_domicilio,
+                    byvc.id as id_barrio,
+                    case
+                        when byvc.ciudad is null then byvc.barrio
+                        else byvc.barrio || ' - ' || byvc.ciudad
+                    end as barrio
+                from
+                    dispensacion_estados as a
+                inner join HC_PENDIENTES_POR_DISPENSAR as b on
+                    (
+                                a.evolucion_id = b.evolucion_id
+                        and b.sw_estado not in ('2')
+                            and b.bodegas_doc_id is null
+                            --and todo_pendiente =1
+                            )
+                inner join HC_FORMULACION_ANTECEDENTES as c on
+                    (c.evolucion_id = b.evolucion_id
+                        and c.codigo_medicamento = b.codigo_medicamento)
+                left join tramites_dispensacion_pendientes tdp on
+                    b.codigo_medicamento = tdp.codigo_medicamento
+                    and c.NUMERO_FORMULA = tdp.formula_id
+                left join domicilios_formula df on
+                    tdp.detalles_domicilio = df.id
+                left join barrios_y_veredas_cali byvc on
+                    df.id_barrio_domicilio = byvc.id
+                where
+                    cast(b.fecha_registro as DATE) between
+                                coalesce(nullif('${obj.fechaInicial}', '')::DATE, DATE '1900-01-01')
+                                and coalesce(nullif('${obj.fechaFinal}', '')::DATE, DATE '2999-12-31')
+                    and case
+                        when 'FD' is not null then a.empresa_id = 'FD'
+                        else true
+                    end
+                    and (case
+                        when '' = '' then true
+                        else a.centro_utilidad = ''
+                    end)
+                    and (case
+                        when '' = '' then true
+                        else a.bodega = ''
+                    end)
+                    and b.sw_estado = '0'
+            union
+                select
+                    c.codigo_medicamento,
+                    (
+                    select
+                        descripcion
+                    from
+                        bodegas
+                    where
+                        a.empresa_id = empresa_id
+                        and a.centro_utilidad = centro_utilidad
+                        and a.bodega = bodega
+                            ) as bodegas,
+                    (
+                    select
+                        departamento
+                    from
+                        bodegas
+                    where
+                        a.empresa_id = empresa_id
+                        and a.centro_utilidad = centro_utilidad
+                        and a.bodega = bodega
+                            ) as dpto,
+                    a.formula_id,
+                    tdp.detalles_domicilio,
+                    byvc.id as id_barrio,
+                    case
+                        when byvc.ciudad is null then byvc.barrio
+                        else byvc.barrio || ' - ' || byvc.ciudad
+                    end as barrio
+                from
+                    esm_formula_externa a
+                inner join esm_pendientes_por_dispensar c on
+                    a.formula_id = c.formula_id
+                inner join eps_afiliados_datos ead on
+                    a.paciente_id = ead.afiliado_id
+                    and a.tipo_id_paciente = ead.afiliado_tipo_id
+                inner join public.esm_formula_externa_medicamentos d on
+                    c.formula_id = d.formula_id
+                    and c.codigo_medicamento = d.codigo_producto
+                left join tramites_dispensacion_pendientes tdp on
+                    c.codigo_medicamento = tdp.codigo_medicamento
+                    and a.formula_id = tdp.formula_id
+                left join domicilios_formula df on
+                    tdp.detalles_domicilio = df.id
+                left join barrios_y_veredas_cali byvc on
+                    df.id_barrio_domicilio = byvc.id
+                where
+                    d.sw_ocultar = '0'
+                    and cast(c.fecha_registro as DATE) between
+                            coalesce(nullif('${obj.fechaInicial}', '')::DATE, DATE '1900-01-01')
+                            and coalesce(nullif('${obj.fechaFinal}', '')::DATE, DATE '2999-12-31')
+                    and c.sw_estado <= '1'
+                    and case
+                        when 'FD' is not null then a.empresa_id = 'FD'
+                        else true
+                    end
+                    and (case
+                        when '' = '' then true
+                        else a.centro_utilidad = ''
+                    end)
+                    and (case
+                        when '' = '' then true
+                        else a.bodega = ''
+                    end)
+                    and c.esm_pendiente_dispensacion_id in (
+                    select
+                        distinct on
+                        (esm.codigo_medicamento) esm.esm_pendiente_dispensacion_id
+                    from
+                        (
+                        select
+                            _a.*
+                        from
+                            esm_pendientes_por_dispensar as _a
+                        where
+                            _a.formula_id = a.formula_id
+                        order by
+                            _a.bodegas_doc_id desc,
+                            _a.fecha_registro desc
+                                    ) as esm
+                    order by
+                        esm.codigo_medicamento
+                            )
+                    and c.sw_estado = '0'
+                    ) as a
+            order by
+                a.bodegas,
+                a.formula_id
+                ) as a
+        group by
+            a.bodegas,
+            a.dpto
+        order by
+            value desc
+        limit 10;`
+
+        const query = knex.raw(sql);
+        console.log("Top entregas en farmacia Query ------------------------ ", query.toString());
+        return await this.Glb.rawSelectResponse(query);
+    }
+
+    async obtenerTopBarriosDomicilio(obj: any, transaccion = null) {
+        const sql = `
+        select COUNT(a.id_barrio)::INTEGER AS value, a.barrio as name
+        from(
+            select
+            *
+            from
+            (
+                SELECT
+                    DISTINCT HP.codigo_medicamento,
+                    (
+                        select
+                            descripcion
+                        from
+                            bodegas
+                        where
+                            l.empresa_id = empresa_id
+                            and l.centro_utilidad = centro_utilidad
+                            and l.bodega = bodega
+                    ) as bodegas,
+                    HF.NUMERO_FORMULA as formula_id,
+                    tdp.detalles_domicilio,
+                    byvc.id as id_barrio,
+                    CASE
+		                WHEN byvc.ciudad IS NULL THEN byvc.barrio
+		                ELSE byvc.barrio || ' - ' || byvc.ciudad
+		            END AS barrio
+                FROM
+                    HC_PENDIENTES_POR_DISPENSAR AS HP
+                    INNER JOIN HC_FORMULACION_ANTECEDENTES AS HF ON (
+                        HF.EVOLUCION_ID = HP.EVOLUCION_ID
+                        and HP.CODIGO_MEDICAMENTO = HF.CODIGO_MEDICAMENTO
+                    )
+                    INNER JOIN bodegas_doc_numeraciones l ON l.bodegas_doc_id = HP.bodegas_doc_id
+                    INNER join bodegas_documentos e on e.bodegas_doc_id = HP.bodegas_doc_id
+                    and e.numeracion = HP.numeracion
+                    INNER JOIN hc_formulacion_despachos_medicamentos_pendientes k ON HF.evolucion_id = k.evolucion_id
+                    AND CASE
+                        WHEN '${obj.centroUtilidad}' != '' then k.BODEGAS_DOC_ID = (
+                            SELECT
+                                t.bodegas_doc_id
+                            FROM
+                                bodegas_doc_numeraciones AS t
+                            WHERE
+                                t.empresa_id = '${obj.empresa}'
+                                AND (CASE WHEN '${obj.centroUtilidad}' = '' THEN true ELSE t.centro_utilidad = '${obj.centroUtilidad}' END)
+                                AND (CASE WHEN '${obj.bodega}' = '' THEN true ELSE t.bodega = '${obj.bodega}' END)
+                        )
+                        ELSE TRUE
+                    end
+                    LEFT JOIN tramites_dispensacion_pendientes tdp ON HP.codigo_medicamento = tdp.codigo_medicamento
+                            AND HF.NUMERO_FORMULA = tdp.formula_id
+                    left join domicilios_formula df on tdp.detalles_domicilio = df.id
+	                left join barrios_y_veredas_cali byvc on  df.id_barrio_domicilio = byvc.id
+                WHERE
+                    CAST(HP.fecha_registro AS DATE) BETWEEN
+                        COALESCE(NULLIF('${obj.fechaInicial}', '')::DATE, DATE '1900-01-01')
+                        AND COALESCE(NULLIF('${obj.fechaFinal}', '')::DATE, DATE '2999-12-31')
+                    AND CAST(e.fecha_registro AS DATE) BETWEEN
+                        COALESCE(NULLIF('${obj.fechaInicial}', '')::DATE, DATE '1900-01-01')
+                        AND COALESCE(NULLIF('${obj.fechaFinal}', '')::DATE, DATE '2999-12-31')
+                    AND HP.sw_estado = '0'
+                union
+                select
+                    distinct b.codigo_medicamento,
+                    (
+                        select
+                            descripcion
+                        from
+                            bodegas
+                        where
+                            a.empresa_id = empresa_id
+                            and a.centro_utilidad = centro_utilidad
+                            and a.bodega = bodega
+                    ) as bodegas,
+                    c.NUMERO_FORMULA as formula_id,
+                    tdp.detalles_domicilio,
+                    byvc.id as id_barrio,
+                    CASE
+		                WHEN byvc.ciudad IS NULL THEN byvc.barrio
+		                ELSE byvc.barrio || ' - ' || byvc.ciudad
+		            END AS barrio
+                from
+                    dispensacion_estados as a
+                    inner join HC_PENDIENTES_POR_DISPENSAR as b on (
+                        a.evolucion_id = b.evolucion_id
+                        and b.sw_estado not in ('2')
+                        and b.bodegas_doc_id is null --and todo_pendiente =1
+                    )
+                    inner join HC_FORMULACION_ANTECEDENTES as c on (c.evolucion_id = b.evolucion_id and c.codigo_medicamento = b.codigo_medicamento)
+                    LEFT JOIN tramites_dispensacion_pendientes tdp ON b.codigo_medicamento = tdp.codigo_medicamento
+                            AND c.NUMERO_FORMULA = tdp.formula_id
+                    left join domicilios_formula df on tdp.detalles_domicilio = df.id
+	                left join barrios_y_veredas_cali byvc on  df.id_barrio_domicilio = byvc.id
+                where
+                    CAST(b.fecha_registro AS DATE) BETWEEN
+                        COALESCE(NULLIF('${obj.fechaInicial}', '')::DATE, DATE '1900-01-01')
+                        AND COALESCE(NULLIF('${obj.fechaFinal}', '')::DATE, DATE '2999-12-31')
+                    AND CASE
+                        WHEN '${obj.empresa}' IS NOT NULL THEN a.empresa_id = '${obj.empresa}'
+                        ELSE TRUE
+                    END
+                    AND (CASE WHEN '${obj.centroUtilidad}' = '' THEN true ELSE a.centro_utilidad = '${obj.centroUtilidad}' END)
+                    AND (CASE WHEN '${obj.bodega}' = '' THEN true ELSE a.bodega = '${obj.bodega}' END)
+                    and b.sw_estado = '0'
+                union
+                select
+                    c.codigo_medicamento,
+                    (
+                        select
+                            descripcion
+                        from
+                            bodegas
+                        where
+                            a.empresa_id = empresa_id
+                            and a.centro_utilidad = centro_utilidad
+                            and a.bodega = bodega
+                    ) as bodegas,
+                    a.formula_id,
+                    tdp.detalles_domicilio,
+                    byvc.id as id_barrio,
+                    CASE
+		                WHEN byvc.ciudad IS NULL THEN byvc.barrio
+		                ELSE byvc.barrio || ' - ' || byvc.ciudad
+		            END AS barrio
+                from
+                    esm_formula_externa a
+                    INNER JOIN esm_pendientes_por_dispensar c ON a.formula_id = c.formula_id
+                    INNER JOIN eps_afiliados_datos ead ON a.paciente_id = ead.afiliado_id
+                    AND a.tipo_id_paciente = ead.afiliado_tipo_id
+                    INNER JOIN public.esm_formula_externa_medicamentos d ON c.formula_id = d.formula_id
+                    and c.codigo_medicamento = d.codigo_producto
+                    LEFT JOIN tramites_dispensacion_pendientes tdp ON c.codigo_medicamento  = tdp.codigo_medicamento
+                            AND a.formula_id  = tdp.formula_id
+                    left join domicilios_formula df on tdp.detalles_domicilio = df.id
+	                left join barrios_y_veredas_cali byvc on  df.id_barrio_domicilio = byvc.id
+                where
+                    d.sw_ocultar = '0'
+                    AND CAST(c.fecha_registro AS DATE) BETWEEN
+                    COALESCE(NULLIF('${obj.fechaInicial}', '')::DATE, DATE '1900-01-01')
+                    AND COALESCE(NULLIF('${obj.fechaFinal}', '')::DATE, DATE '2999-12-31')
+                    and c.sw_estado <= '1'
+                    AND CASE
+                        WHEN '${obj.empresa}' IS NOT NULL THEN a.empresa_id = '${obj.empresa}'
+                        ELSE TRUE
+                    END
+                    AND (CASE WHEN '${obj.centroUtilidad}' = '' THEN true ELSE a.centro_utilidad = '${obj.centroUtilidad}' END)
+                    AND (CASE WHEN '${obj.bodega}' = '' THEN true ELSE a.bodega = '${obj.bodega}' END)
+                    AND c.esm_pendiente_dispensacion_id in (
+                        SELECT
+                            DISTINCT ON (esm.codigo_medicamento) esm.esm_pendiente_dispensacion_id
+                        FROM
+                            (
+                                SELECT
+                                    _a.*
+                                FROM
+                                    esm_pendientes_por_dispensar as _a
+                                where
+                                    _a.formula_id = a.formula_id
+                                ORDER BY
+                                    _a.bodegas_doc_id DESC,
+                                    _a.fecha_registro DESC
+                            ) as esm
+                        ORDER BY
+                            esm.codigo_medicamento
+                    )
+                    and c.sw_estado = '0'
+            ) as a
+            order by
+            a.bodegas,
+            a.formula_id
+        ) as a
+        group by a.barrio
+        ORDER by value DESC
+        LIMIT 10;
+        `
+        const query = knex.raw(sql);
+        console.log("Top medicamentos pendientes Query ------------------------ ", query.toString());
         return await this.Glb.rawSelectResponse(query);
     }
 

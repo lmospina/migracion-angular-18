@@ -41,6 +41,20 @@ class TrazabilidadPendientesHelper {
         return result;
     }
 
+    async obtenerTopBarriosDomicilio(obj: any) {
+        console.log(obj)
+        const result = await this.query.obtenerTopBarriosDomicilio(obj);
+        if (result.error) throw { error: true, msg: 'Error al obtener top barrios' };
+        return result;
+    }
+
+    async obtenerTopFarmaciasDomicilio(obj: any) {
+        console.log(obj)
+        const result = await this.query.obtenerTopFarmaciasDomicilio(obj);
+        if (result.error) throw { error: true, msg: 'Error al obtener top farmacias' };
+        return result;
+    }
+
     async obtenerNovedadesEntrega(obj: any) {
         console.log(obj)
         const result = await this.query.obtenerNovedadesEntrega(obj);

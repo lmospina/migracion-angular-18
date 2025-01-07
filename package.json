@@ -27,6 +27,7 @@
     "@kolkov/ngx-gallery": "^2.0.1",
     "@ng-bootstrap/ng-bootstrap": "^13.0.0",
     "@popperjs/core": "^2.11.5",
+    "@swimlane/ngx-charts": "^19.1.0",
     "@swimlane/ngx-datatable": "^20.0.0",
     "@types/cors": "^2.8.12",
     "@types/html-pdf": "^3.0.0",

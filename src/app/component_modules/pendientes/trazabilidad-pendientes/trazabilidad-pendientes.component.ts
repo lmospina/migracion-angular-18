@@ -31,6 +31,15 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
         { viewValue: "Pendiente", value: "0" },
         { viewValue: "Entregado", value: "1" }
     ];
+    opcionTipoBusqueda = [
+        { viewValue: "Documento del paciente", value: "0", filterRow: "afiliado_id" },
+        { viewValue: "Nombre del paciente", value: "1", filterRow: "paciente" },
+        { viewValue: "Número Formula", value: "2", filterRow: "formula_papel" },
+        { viewValue: "Pedido Duana", value: "3", filterRow: "pedido_duana" },
+        { viewValue: "Pedido Cosmitet", value: "4", filterRow: "pedido_farmacia" },
+        { viewValue: "Orden compra", value: "5", filterRow: "orden_compra" },
+        { viewValue: "Traslado", value: "6", filterRow: "traslado_id" },
+    ];
     empresas = [{
         empresa_id: "FD",
         razon_social: "FARMACIAS DUANA",
@@ -45,6 +54,7 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
     empresaSeleccionada = "";
     centroUtilidadSeleccionado = "";
     bodegaSeleccionada = "";
+    tipoBusquedaSeleccionado = "";
     listadoPendientes: Array<any> = [];
     listadoPendientesCSV: Array<any> = []; //SOLUCION TEMPORAL A PENDIENTES ENTREGADOS PERO NO DESPACHADOS AL PACIENTE
     filtradosPendientes: Array<any> = [];
@@ -107,10 +117,14 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
     filtrarTabla() {
         const valorFiltroPaciente = this.filtroPaciente.toLowerCase().trim(); // Asegurarse que afiliado_ID sea un string
 
-        this.filtradosPendientes = this.listadoPendientes.filter(item =>
-            item.paciente.toLowerCase().includes(valorFiltroPaciente) ||
-            item.afiliado_id.toString() == valorFiltroPaciente
-        );
+        const filterRow = this.opcionTipoBusqueda.find(
+            (opcion) => opcion.value === this.tipoBusquedaSeleccionado
+        )?.filterRow;
+
+        this.filtradosPendientes = this.listadoPendientes.filter((item) => {
+            const valorCampo = item[filterRow]?.toString()?.toLowerCase() || ''; // Obtener el valor del campo
+            return valorCampo.includes(valorFiltroPaciente); // Comparar con el filtro
+        });
     }
 
     obtenerFecha(type: String, event: any) {
@@ -153,26 +167,6 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
         this.nombreBodega = this.texto.recortarTexto(nombreBodega);
     }
 
-    agruparPorCodigo(datos) {
-        const agrupado = {};
-
-        // Agrupar los objetos por código mientras se mantiene el orden
-        datos.forEach(obj => {
-            if (!agrupado[obj.codigo]) {
-                agrupado[obj.codigo] = [];
-            }
-            agrupado[obj.codigo].push(obj);
-        });
-
-        // Combinar los grupos en un solo array respetando el orden de fechas
-        const resultado = [];
-        Object.keys(agrupado).forEach(codigo => {
-            resultado.push(...agrupado[codigo]);
-        });
-
-        return resultado;
-    }
-
     async filtrarBusqueda() {
 
         if (this.empresaSeleccionada == "") {
@@ -187,7 +181,6 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
                 bodega: this.bodegaSeleccionada,
                 estadoFormula: this.estadoFormulaSeleccionado,
             }
-
             var pendientes = await this.TrazabilidadPendientesService.listarPendientes(obj)
 
             this.listadoPendientes = pendientes.payload.filter(pendiente => pendiente.departamento === '017');
@@ -224,15 +217,20 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
             bodegas: "FARMACIA",
             afiliado_id: "DOC. PACIENTE",
             paciente: "PACIENTE",
-            direccion_domicilio: "DIRECCION",
-            barrio_domicilio: "BARRIO",
+            latitud: "LATITUD",
+            longitud: "LONGITUD",
             telefono_domicilio: "TELEFONO",
-            lugar_entrega: "ENTREGA EN",
+            entrega: "ENTREGA EN",
             formula_papel: "FORMULA",
             producto: "PRODUCTO",
             cantidad: "CANTIDAD",
-            dias_entrega: "DIAS ENTREGA",
-            franja_horaria_entrega: "FRANJA HORARIA ENTR.",
+            dias_entrega: "DIAS ENTREGA DOMICILIO",
+            franja_horaria_entrega: "FRANJA HORARIA ENTR. DOMICILIO",
+            barrio_domicilio: "BARRIO",
+            direccion_domicilio: "DIRECCION",
+            dias_entrega_farmacia: "DIAS ENTREGA FARMACIA",
+            horario_entrega_farmacia: "FRANJA HORARIA ENTR. FARMACIA",
+            direccion_farmacia: "DIRECCION FARMACIA",
             fecha_pendiente: "FECHA PENDIENTE",
             fecha_registro2: "FECHA ENTREGA",
             pedido_duana: "PED. DUANA",
@@ -275,15 +273,20 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
             bodegas: "FARMACIA",
             afiliado_id: "DOC. PACIENTE",
             paciente: "PACIENTE",
-            direccion_domicilio: "DIRECCION",
-            barrio_domicilio: "BARRIO",
+            latitud: "LATITUD",
+            longitud: "LONGITUD",
             telefono_domicilio: "TELEFONO",
-            lugar_entrega: "ENTREGA EN",
+            entrega: "ENTREGA EN",
             formula_papel: "FORMULA",
             producto: "PRODUCTO",
             cantidad: "CANTIDAD",
             dias_entrega: "DIAS ENTREGA",
             franja_horaria_entrega: "FRANJA HORARIA ENTR.",
+            dias_entrega_farmacia: "DIAS ENTREGA FARMACIA",
+            barrio_domicilio: "BARRIO",
+            direccion_domicilio: "DIRECCION",
+            horario_entrega_farmacia: "FRANJA HORARIA ENTR. FARMACIA",
+            direccion_farmacia: "DIRECCION FARMACIA",
             fecha_pendiente: "FECHA PENDIENTE",
             fecha_registro2: "FECHA ENTREGA",
             pedido_duana: "PED. DUANA",

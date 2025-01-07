@@ -15,6 +15,12 @@ router.route('/contarPendientes')
 router.route('/obtenerTopMedicamentos')
     .get((req: any, res: any) => tcWrapper(TrazabilidadPendientes.obtenerTopMedicamentos, wrap, req, res)());
 
+router.route('/obtenerTopBarriosDomicilio')
+    .get((req: any, res: any) => tcWrapper(TrazabilidadPendientes.obtenerTopBarriosDomicilio, wrap, req, res)());
+
+    router.route('/obtenerTopFarmaciasDomicilio')
+    .get((req: any, res: any) => tcWrapper(TrazabilidadPendientes.obtenerTopFarmaciasDomicilio, wrap, req, res)());
+
 router.route('/obtenerNovedadesEntrega')
     .get((req: any, res: any) => tcWrapper(TrazabilidadPendientes.obtenerNovedadesEntrega, wrap, req, res)());
 

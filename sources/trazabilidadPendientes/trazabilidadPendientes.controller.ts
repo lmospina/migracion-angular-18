@@ -44,6 +44,22 @@ export default class trazabilidadPendientesController {
         res.send(this.Glb.r({error: false, payload:response}));
     }
 
+    async obtenerTopBarriosDomicilio(req: Request, res: Response) {
+        let data: any = req.query
+
+        let response = await this.Helper.obtenerTopBarriosDomicilio(data);
+        console.log("Aqui estoy enviando la respuesta", res.send)
+        res.send(this.Glb.r({error: false, payload:response}));
+    }
+
+    async obtenerTopFarmaciasDomicilio(req: Request, res: Response) {
+        let data: any = req.query
+
+        let response = await this.Helper.obtenerTopFarmaciasDomicilio(data);
+        console.log("Aqui estoy enviando la respuesta", res.send)
+        res.send(this.Glb.r({error: false, payload:response}));
+    }
+
     async obtenerNovedadesEntrega(req: Request, res: Response) {
         let data: any = req.query
 

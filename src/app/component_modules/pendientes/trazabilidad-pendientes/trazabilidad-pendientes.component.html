@@ -1,8 +1,8 @@
 <app-dft-titulo-modulo titulo="Trazabilidad Pendientes"></app-dft-titulo-modulo>
 
 <div class="dft_flex dft_align_flex">
-    <app-dft-date-picker _typeFecha="_fechaInicial" class="dft_mr_right_5"
-    [fechaSeleccionada]="miFechaInicial" (valueChange)="obtenerFecha('I', $event)"></app-dft-date-picker>
+    <app-dft-date-picker _typeFecha="_fechaInicial" class="dft_mr_right_5" [fechaSeleccionada]="miFechaInicial"
+        (valueChange)="obtenerFecha('I', $event)"></app-dft-date-picker>
     <app-dft-date-picker _typeFecha="_fechaFinal" class="dft_mr_right_5"
         (valueChange)="obtenerFecha('F', $event)"></app-dft-date-picker>
     <mat-form-field appearance="legacy" class="dft_mr_right_5">
@@ -50,10 +50,18 @@
     </button>
 </div>
 
-<div style="display: flex; align-items: center; justify-content: flex-end;">
+<!-- <div style="display: flex; align-items: center; justify-content: flex-end;">
     <div>
+        <mat-form-field appearance="legacy" class="dft_mr_right_5">
+            <mat-label>Buscar por:</mat-label>
+            <mat-select [(ngModel)]="tipoBusquedaSeleccionado">
+                <mat-option *ngFor="let opcion of opcionTipoBusqueda" [value]="opcion.value" (data)="opcionTipoBusqueda">
+                    {{opcion.viewValue}}
+                </mat-option>
+            </mat-select>
+        </mat-form-field>
         <mat-form-field appearance="outline" style="margin-bottom: 0px !important; margin-right: 10px;">
-            <mat-label>Buscar Paciente</mat-label>
+            <mat-label>Buscar</mat-label>
             <input matInput placeholder="Buscar" (keydown.enter)="filtrarTabla()" [(ngModel)]="filtroPaciente" (input)="filtrarTabla()">
             <mat-icon class="cursor-pointer" matSuffix (click)="filtrarTabla()">search</mat-icon>
         </mat-form-field>
@@ -71,7 +79,45 @@
             </mat-menu>
         </button>
     </div>
+</div> -->
+
+<div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
+    <!-- Primer div al lado izquierdo -->
+    <div style="flex-grow: 1;">
+        <mat-form-field appearance="legacy" class="dft_mr_right_5">
+            <mat-label>Buscar por:</mat-label>
+            <mat-select [(ngModel)]="tipoBusquedaSeleccionado">
+                <mat-option *ngFor="let opcion of opcionTipoBusqueda" [value]="opcion.value"
+                    (data)="opcionTipoBusqueda">
+                    {{opcion.viewValue}}
+                </mat-option>
+            </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" style="margin-bottom: 0px !important; margin-right: 10px;">
+            <mat-label>Buscar</mat-label>
+            <input matInput placeholder="Buscar" (keydown.enter)="filtrarTabla()" [(ngModel)]="filtroPaciente"
+                (input)="filtrarTabla()">
+            <mat-icon class="cursor-pointer" matSuffix (click)="filtrarTabla()">search</mat-icon>
+        </mat-form-field>
+    </div>
+
+    <!-- Segundo div al lado derecho -->
+    <div class="material" style="position: relative; direction: rtl;">
+        <button mat-stroked-button [matMenuTriggerFor]="menu"
+            style="width: 38px !important; min-width: unset !important;" color="primary" title="Columnas disponibles">
+            <mat-icon style="margin-right: -10px;">visibility</mat-icon>
+            <mat-menu #menu="matMenu">
+                <ul>
+                    <li *ngFor="let col of columnas.allColumns">
+                        <input type="checkbox" [id]="col.name" (click)="toggle(col)" [checked]="isChecked(col)" />
+                        <label class="colnamestatic" [attr.for]="col.name">{{ col.name }}</label>
+                    </li>
+                </ul>
+            </mat-menu>
+        </button>
+    </div>
 </div>
+
 
 
 <div [ngStyle]="{'padding-bottom': '50px'}">
@@ -85,7 +131,8 @@
 
                     <ng-container *ngSwitchCase="'paciente'">
                         <span style="display: flex; align-items: center;">
-                            <mat-icon class="error" title="Paciente con más pendientes" *ngIf="countPatientOccurrences()[row.paciente] > 1 && row.sw_estado == 'PENDIENTE'">library_books</mat-icon>
+                            <mat-icon class="error" title="Paciente con más pendientes"
+                                *ngIf="countPatientOccurrences()[row.paciente] > 1 && row.sw_estado == 'PENDIENTE'">library_books</mat-icon>
                             {{ row.afiliado_id }} - {{ row[col.prop] }}
                         </span>
                     </ng-container>
@@ -101,19 +148,34 @@
 
                     <ng-container *ngSwitchCase="'producto'">
                         <span style="display: flex;align-items: center;">
-                            <button class="buttonEstdos _color_white {{ tabla.obtenerTipoProdcucto(row.tipo_producto_id)?.class }}"
-                            style="margin-right: 3px;">{{tabla.obtenerTipoProdcucto(row.tipo_producto_id)?.cod}}</button>
+                            <button
+                                class="buttonEstdos _color_white {{ tabla.obtenerTipoProdcucto(row.tipo_producto_id)?.class }}"
+                                style="margin-right: 3px;">{{tabla.obtenerTipoProdcucto(row.tipo_producto_id)?.cod}}</button>
                             <mat-icon class="error" title="Producto con novedad de entrega"
                                 *ngIf="row.tiene_novedad_entrega && row.sw_estado === 'ENTREGADO'">error</mat-icon>
                             {{ row[col.prop] }}
                         </span>
                     </ng-container>
 
+                    <ng-container *ngSwitchCase="'direccion_domicilio'">
+                        <div class="div_center">
+                            <span style="white-space: pre-wrap; display: flex; align-items: center;">
+                                {{ row.entrega === 'FARMACIA'
+                                ? (row.direccion_farmacia ?? '')
+                                : (row[col['prop']] ?? '') }}
+                            </span>
+                        </div>
+                    </ng-container>
+
                     <ng-container *ngSwitchCase="'dias_entrega'">
                         <div class="div_center">
-                            <span style="white-space: pre-wrap; display: flex;align-items: center;">
-                                <mat-icon class='gray-icon'title="Domicilio" *ngIf="row.id_domicilio!=null">motorcycle</mat-icon>
-                                {{ row[col['prop']] }} / {{ row.franja_horaria_entrega }}
+                            <span style="white-space: pre-wrap; display: flex; align-items: center;">
+                                <mat-icon class="gray-icon" title="Domicilio" *ngIf="row.entrega === 'DOMICILIO'">
+                                    motorcycle
+                                </mat-icon>
+                                {{ row.entrega === 'FARMACIA'
+                                ? (row.dias_entrega_farmacia ?? '') + ' / ' + (row.horario_entrega_farmacia ?? '')
+                                : (row[col['prop']] ?? '') + ' / ' + (row.franja_horaria_entrega ?? '') }}
                             </span>
                         </div>
                     </ng-container>
@@ -126,8 +188,10 @@
 
                     <ng-container *ngSwitchCase="'pedido_duana'">
                         <div class="div_center">
-                            <span style="display: inline; line-height: 1.2;" *ngIf="row.pedido_multiple==null">{{ row[col.prop] }}</span>
-                            <span style="display: inline; line-height: 1.2;" *ngIf="row.pedido_multiple!=null">{{ row[col.prop] }} - {{ row.pedido_multiple }}</span>
+                            <span style="display: inline; line-height: 1.2;" *ngIf="row.pedido_multiple==null">{{
+                                row[col.prop] }}</span>
+                            <span style="display: inline; line-height: 1.2;" *ngIf="row.pedido_multiple!=null">{{
+                                row[col.prop] }} - {{ row.pedido_multiple }}</span>
                             <button
                                 class="buttonEstdos _color_white {{ tabla.obtenerEstadoPedido(row.estado_pedido_duana)?.class }}">
                                 {{ tabla.obtenerEstadoPedido(row.estado_pedido_duana)?.cod }}

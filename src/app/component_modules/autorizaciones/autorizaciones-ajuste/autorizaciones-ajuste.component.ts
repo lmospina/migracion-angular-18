@@ -117,7 +117,7 @@ export class AutorizacionesAjusteComponent implements OnInit {
             centro_utilidad: this.dataUsuario.centro_utilidad_id
         }
 
-        const tipoUsuario = await this.srvc.get('obtenerPermisoAutorizacionAjuste', obj);
+        let tipoUsuario = await this.srvc.get('obtenerPermisoAutorizacionAjuste', obj);
 
         let tipoPermisoUsuario = tipoUsuario.payload[0].tipo_usuario_descripcion
         return tipoPermisoUsuario

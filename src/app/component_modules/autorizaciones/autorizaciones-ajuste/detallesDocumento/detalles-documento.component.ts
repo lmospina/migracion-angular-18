@@ -1,4 +1,4 @@
-import { Component, OnInit, Inject, ViewChild, QueryList, ContentChildren, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, Inject, ViewChild, QueryList, ContentChildren, ChangeDetectorRef, ElementRef } from '@angular/core';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { ColumnMode, DataTableColumnDirective } from '@swimlane/ngx-datatable';
 import Texto from 'src/app/helpers_g/texto';
@@ -17,6 +17,7 @@ import { AutorizacionesAjusteService } from 'src/app/services/autorizaciones/aut
 })
 export class DetallesDocumentoComponent implements OnInit {
 
+    columnas: any = { ...this.tabla.columnas };
     listaProductos: any = [];
     coordinadorAuxiliar: string = '';
     controlInterno: string = '';
@@ -50,7 +51,7 @@ export class DetallesDocumentoComponent implements OnInit {
     // --------------------------------------  METODO DE LISTA EXPANDIBLE  --------------------------------------
     // ----------------------------------------------------------------------------------------------------------
     @ContentChildren(DataTableColumnDirective) columnDirectives: QueryList<DataTableColumnDirective>;
-    @ViewChild('myTable_', { static: true }) table: any;
+    @ViewChild('my_table_1', { static: false, read: ElementRef }) my_table_1: ElementRef;
 
     /**
      * cierra el modal y retorna el di del temporal
@@ -73,8 +74,19 @@ export class DetallesDocumentoComponent implements OnInit {
 
         this.opcionSeleccionadaCI = this.autorizadoCI? this.autorizacion[0] : this.autorizacion[1]
         this.opcionSeleccionadaJF = this.autorizadoJF? this.autorizacion[0] : this.autorizacion[1]
+        this.ngAfterViewInit()
         this.tabla.resizeTable(300);
-        this.inicializarTabla()
+        this.inicializarTabla();
+    }
+
+    ngAfterViewInit(): void {
+        const item1 = this.my_table_1?.nativeElement;
+        if (item1) {
+            new ResizeObserver((entries) => {
+                this.columnas.cols = this.tabla.responseTabla(this.columnas.cols, entries);
+            }).observe(item1);
+        }
+
     }
 
     getFechaVencimientoClass(fecha: string) {

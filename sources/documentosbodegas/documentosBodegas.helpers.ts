@@ -650,11 +650,18 @@ class documentosBodegasHelpers {
         var complementos = null;
 
         if (parametros.tipo_doc_bodega_id == 'E003') {
-            formatoDocumentoPdf = parametros.tipo_pdf + '.html'
+            if(parametros.tipo_pdf == 'GENERAL'){
+                formatoDocumentoPdf = 'documentoE003.html'
+            }else{
+                formatoDocumentoPdf = parametros.tipo_pdf + '.html'
+            }
             complementos = await this.pdFdocumentoE003(documento_detalle, parametros);
         }else if (parametros.tipo_doc_bodega_id == 'I003') {
-            // formatoDocumentoPdf = 'documentoI003.html'
-            formatoDocumentoPdf = parametros.tipo_pdf + '.html'
+            if(parametros.tipo_pdf == 'GENERAL'){
+                formatoDocumentoPdf = 'documentoI003.html'
+            }else{
+                formatoDocumentoPdf = parametros.tipo_pdf + '.html'
+            }
             complementos = await this.pdFdocumentoI003(documento_detalle, parametros);
         }else if (parametros.tipo_doc_bodega_id == 'E007') {
             formatoDocumentoPdf = 'documentoE007.html'
@@ -803,6 +810,7 @@ class documentosBodegasHelpers {
         resultado['control_interno'] = detalles[0].control_interno;
         resultado['impuestos'] = valores;
         resultado['logo'] = logo;
+        resultado['tipo_diferencia'] = 'S';
 
         return resultado;
     }
@@ -852,6 +860,7 @@ class documentosBodegasHelpers {
         resultado['control_interno'] = detalles[0].control_interno;
         resultado['impuestos'] = valores;
         resultado['logo'] = logo;
+        resultado['tipo_diferencia'] = 'F';
 
         return resultado;
     }

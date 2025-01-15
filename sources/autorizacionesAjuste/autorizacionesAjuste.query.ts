@@ -79,18 +79,18 @@ export default class autorizacionesAjusteQry {
 
     }
 
-    async obtenerPermisoAutorizacionAjuste(obj: any, transaccion = null){
+    async obtenerPermisoAutorizacionAjuste(obj: any, transaccion = null) {
         const query = knex('userpermisos_autorizacion_ajustes_inventarios')
-        .select(knex.raw(`
+            .select(knex.raw(`
             CASE
                 WHEN tipo_usuario = '0' THEN 'usuario_control_interno'
                 WHEN tipo_usuario = '1' THEN 'usuario_jefe_bodega'
             END as tipo_usuario_descripcion`))
-        .where({
-          empresa_id: obj.empresa_id,
-          centro_utilidad: obj.centro_utilidad,
-          usuario_id: obj.usuario
-        });
+            .where({
+                empresa_id: obj.empresa_id,
+                centro_utilidad: obj.centro_utilidad,
+                usuario_id: obj.usuario
+            });
 
         if (transaccion) query.transacting(transaccion);
 
@@ -112,6 +112,38 @@ export default class autorizacionesAjusteQry {
         console.log("\n\nQuery ->   ", query.toString());
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.query({ result, transaccion });
+
+    }
+
+    async consultarItemsDocumento(parametros, transaccion: any = null) {
+        var sql = ` select
+            "invD"."item_id",
+            "invD"."codigo_producto",
+            "invD"."total_costo",
+            "invenPro"."tipo_producto_id",
+            fc_descripcion_producto("invD"."codigo_producto") as descripcion,
+            "invD"."cantidad",
+            "invD"."fecha_vencimiento",
+            "invD"."lote",
+            "invD"."cantidad_sistema" as "cantidad_disponible",
+            "invD"."observacion_cambio" as "justificacion"
+        from
+            "inv_bodegas_movimiento_tmp_d" as "invD"
+        inner join
+            "inventarios_productos" as "invenPro"
+                on "invD"."codigo_producto" = "invenPro"."codigo_producto"
+        where
+            "invD"."doc_tmp_id" = :1
+            and "invD"."usuario_id" = :2`;
+
+        var query = knex.raw(sql, { 1: parametros.doc_tmp_id, 2: parametros.usuario_id });
+
+        if (transaccion)
+            query.transacting(transaccion);
+        console.log("consulta en consultar_detalle_documento >>> ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al obtener el detalle del documento.', null, null, transaccion);
+
 
     }
 

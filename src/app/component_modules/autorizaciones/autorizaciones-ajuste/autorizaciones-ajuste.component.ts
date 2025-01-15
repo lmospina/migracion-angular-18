@@ -152,13 +152,14 @@ export class AutorizacionesAjusteComponent implements OnInit {
       * @returns {void}
     */
     async detallesDocumento(informacionDocumento) {
+        console.log("INFORMACION DEL DOCUMENTO", informacionDocumento)
 
         let obj = {
             doc_tmp_id: informacionDocumento.doc_tmp_id,
             usuario_id: informacionDocumento.usuario_id
         }
 
-        const productos = await this.srvc.getBodDoc('listarProductosAdd', obj);
+        var productos = await this.srvc.get('consultarItemsDocumento', obj);
 
         informacionDocumento = { ...informacionDocumento, productos: productos.payload, permiso_autorizacion_ajuste: this.tipoPermisoUsuario }
 

@@ -48,5 +48,16 @@ export default class AutorizacionesAjusteController {
         res.send(this.apHlp.query.Glb.r({payload}));
     }
 
+    async consultarItemsDocumento(req:Request, res:Response){
+        let data:any = req.query;
+        console.log('data :::::::::::', data);
+        let validacion = this.apHlp.query.Glb.validarCampos(data, [{op: 'empresaId', txt: 'empresa'}]);
+        if(validacion) throw {msg: validacion};
+
+        let payload =await this.apHlp.query.consultarItemsDocumento(data)
+
+        res.send(this.apHlp.query.Glb.r({payload}));
+    }
+
 
 }

@@ -55,6 +55,16 @@ export default  class AutorizacionesAjusteHlp {
         }
     }
 
-
+    async consultarItemsDocumento(parametros){
+        let trx = await this.query.knex.transaction();
+        try {
+            await this.query.consultarItemsDocumento(parametros);
+            trx.commit()
+        }catch (error) {
+            trx.rollback();
+            console.log("\n\n\n\n\n\n\n error ---- >>> ", error);
+            throw error;
+        }
+    }
 
 }

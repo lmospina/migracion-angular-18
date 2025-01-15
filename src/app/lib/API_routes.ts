@@ -492,8 +492,8 @@ const ApiRoutes = {
         newDocTemporal: ruta('newDocTemporal', T001),
         addItemDocTemporal: ruta('addItemDocTemporal', T001),
         listarProductosTemporal: ruta('listarProductosTemporal', T001),
-        actualizarProductoTemporal: ruta('actualizarProductoTemporal', T001),        
-        eliminarProductoTemporal: ruta('eliminarProductoTemporal', T001),        
+        actualizarProductoTemporal: ruta('actualizarProductoTemporal', T001),
+        eliminarProductoTemporal: ruta('eliminarProductoTemporal', T001),
         eliminarDocumentoTemporal: ruta('eliminarDocumentoTemporal', T001),
         crearDocumento: ruta('crearDocumento', T001),
     },
@@ -545,7 +545,8 @@ const ApiRoutes = {
     autorizacionesAjustes: {
         obtenerDocumentosPorAutorizar: ruta('obtenerDocumentosPorAutorizar', autorizacionesAjustes),
         obtenerPermisoAutorizacionAjuste: ruta('obtenerPermisoAutorizacionAjuste', autorizacionesAjustes),
-        autorizarDocumento: ruta('autorizarDocumento', autorizacionesAjustes)
+        autorizarDocumento: ruta('autorizarDocumento', autorizacionesAjustes),
+        consultarItemsDocumento: ruta('consultarItemsDocumento', autorizacionesAjustes)
     },
 
 

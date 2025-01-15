@@ -790,7 +790,6 @@ class DocumentosBodegasQuery {
      * @returns lista de los productos guardados en el temporal del documento
      */
     async listarProductosAdd(obj, transaccion = null) {
-
         var sql = ` select
                         "invD"."item_id",
                         "invD"."codigo_producto",
@@ -1128,8 +1127,8 @@ class DocumentosBodegasQuery {
             nombre,
             l.centro_utilidad_destino,
             l.bodega_destino,
-           	case 
-           		when l.fecha_confirmacion is null then 'SIN CONFIRMAR' 
+           	case
+           		when l.fecha_confirmacion is null then 'SIN CONFIRMAR'
            		else 'COMFIRMADO'
            	end as comfirmacion,
             m.descripcion as nombre_bodega_destino
@@ -1203,7 +1202,7 @@ class DocumentosBodegasQuery {
             left join inv_bodegas_movimiento_traslados l on (
             	y.empresa_id = l.empresa_id
             	and y.prefijo = l.prefijo
-            	and y.numero = l.numero             	
+            	and y.numero = l.numero
             )
             left join bodegas as m on (
                 l.empresa_id = m.empresa_id
@@ -1611,7 +1610,7 @@ class DocumentosBodegasQuery {
 
     async newDocTemp(obj: any, transaccion = null) {
         obj.observacion = ('observacion' in obj) ? obj.observacion : '';
-       
+
         // let sql = `INSERT INTO inv_bodegas_movimiento_tmp
         //         (doc_tmp_id, usuario_id, bodegas_doc_id, fecha_registro, observacion)
         //     VALUES ( (SELECT (COALESCE(MAX(doc_tmp_id),0) + 1) as doc_tmp_id FROM inv_bodegas_movimiento_tmp),${obj.usuarioId}, ${obj.bodegasDocId}, now(), ' ${obj.observacion}') returning doc_tmp_id`
@@ -2981,7 +2980,7 @@ class DocumentosBodegasQuery {
                and aa.estado in ('2','8')
                order by a.solicitud_prod_a_bod_ppal_id, aa.fecha
         ) as na on e.solicitud_prod_a_bod_ppal_id = na.solicitud_prod_a_bod_ppal_id
-        left join ventas_ordenes_pedido_multiple_clientes as vopmc on vopmc.id_orden_pedido_origen = j.solicitud_prod_a_bod_ppal_id or vopmc.id_orden_pedido_final = j.solicitud_prod_a_bod_ppal_id	
+        left join ventas_ordenes_pedido_multiple_clientes as vopmc on vopmc.id_orden_pedido_origen = j.solicitud_prod_a_bod_ppal_id or vopmc.id_orden_pedido_final = j.solicitud_prod_a_bod_ppal_id
         left join tramites_dispensacion_pendientes as tdp on tdp.pedido_farmacia = vopmc.id_orden_pedido_origen
         left join domicilios_formula as df on df.id = tdp.detalles_domicilio
         left join barrios_y_veredas_cali byvc on df.id_barrio_domicilio = byvc.id

@@ -435,3 +435,8 @@ return ret;
 2025-01-15 09:01:30 [INFO]: PDF creado correctamente: 5nuG9o0AYY_01-15-2025.pdf
 2025-01-15 09:01:31 [INFO]: PDF creado en memoria
 2025-01-15 09:01:31 [INFO]: Proceso de generación de PDF completado correctamente
+2025-01-15 16:03:46 [INFO]: Ruta Assets : ./src/assets
+2025-01-15 16:03:46 [INFO]: HTML creado correctamente: oe1aJbtscT_01-15-2025.html
+2025-01-15 16:03:46 [INFO]: PDF creado correctamente: oe1aJbtscT_01-15-2025.pdf
+2025-01-15 16:03:46 [INFO]: PDF creado en memoria
+2025-01-15 16:03:46 [INFO]: Proceso de generación de PDF completado correctamente

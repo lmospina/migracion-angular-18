@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { DocumentosBodegaGeneradosService } from 'src/app/services/bodegas/documentos-bodega-generados/documentos-bodega-generados.service';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 import Tabla from '../../../../helpers_g/tabla';
@@ -31,7 +31,7 @@ export class DocumentosBodegaGeneradosComponent implements OnInit {
         private service: DocumentosBodegaGeneradosService,
         private _snackBar: SnackBarService,
         public tabla: Tabla,
-
+        private cdr: ChangeDetectorRef
     ) { }
 
     /**
@@ -85,11 +85,10 @@ export class DocumentosBodegaGeneradosComponent implements OnInit {
         this.loading = false;
         if (this._snackBar.valError(listado_documentos_generados)) return;
         this.listadoDocumentosGenerados = listado_documentos_generados.payload;
+        this.cdr.detectChanges();
         this.inicializarTabla();
-
-
     }
-    async generarPDfDocumentoBodega(row) {
+    async generarPDfDocumentoBodega(row, tipoPdf) {
         console.log("aqui andamos generarPDfDocumentoBodega >>>> ", row);
 
         var tipoEngreso = {
@@ -106,6 +105,7 @@ export class DocumentosBodegaGeneradosComponent implements OnInit {
             tipo_doc_bodega_id: row.tipo_doc_bodega_id,
             numero_doc_cliente: row.numero_doc_cliente,
             prefijo_doc_cliente: row.prefijo_doc_cliente,
+            tipo_pdf: tipoPdf
         }
 
         let documento_bodega_pdf = await this.service.post('generarPDfDocumentoBodega', obj);
@@ -190,7 +190,6 @@ export class DocumentosBodegaGeneradosComponent implements OnInit {
         window.open(namePdf, '_blank')
 
     }
-
     ngOnInit(): void {
         this.tabla.resizeTable(600);
     }

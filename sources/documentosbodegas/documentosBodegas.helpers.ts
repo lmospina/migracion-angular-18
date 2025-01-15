@@ -650,10 +650,11 @@ class documentosBodegasHelpers {
         var complementos = null;
 
         if (parametros.tipo_doc_bodega_id == 'E003') {
-            formatoDocumentoPdf = 'documentoE003.html'
+            formatoDocumentoPdf = parametros.tipo_pdf + '.html'
             complementos = await this.pdFdocumentoE003(documento_detalle, parametros);
         }else if (parametros.tipo_doc_bodega_id == 'I003') {
-            formatoDocumentoPdf = 'documentoI003.html'
+            // formatoDocumentoPdf = 'documentoI003.html'
+            formatoDocumentoPdf = parametros.tipo_pdf + '.html'
             complementos = await this.pdFdocumentoI003(documento_detalle, parametros);
         }else if (parametros.tipo_doc_bodega_id == 'E007') {
             formatoDocumentoPdf = 'documentoE007.html'
@@ -762,6 +763,7 @@ class documentosBodegasHelpers {
         let producto
         let count = 0
         let detalles = await this.E003Query.getDocumentoAjuste(parametros)
+        let logo = await this.Global.imgageToBase64(process.cwd() + '/src/assets/img/logoDuanaInformes.png');
 
         var valores = {
             valorTotal: 0,
@@ -773,7 +775,10 @@ class documentosBodegasHelpers {
             total: 0,
             valorRetIva: 0,
             valorRetIca: 0,
-            valorRetFte: 0
+            valorRetFte: 0,
+            total_cantidades: 0,
+            total_costos: 0,
+            total_valores_unitarios: 0
         };
 
         while (count < lengthDatos) {
@@ -785,6 +790,10 @@ class documentosBodegasHelpers {
             valores.IvaTotal = valores.IvaTotal + (valores.IvaProducto);
             valores.subtotal += valores.ValorSubTotal;
             valores.total = ((((valores.subtotal + valores.IvaTotal) - valores.valorRetFte) - valores.valorRetIca) - valores.valorRetIva);
+            valores.total_cantidades += producto.cantidad
+            valores.total_costos += producto.total_costo
+            valores.total_valores_unitarios += producto.valor_unitario
+
             count++
         }
 
@@ -793,6 +802,7 @@ class documentosBodegasHelpers {
         resultado['establecimiento'] = detalles[0].establecimiento;
         resultado['control_interno'] = detalles[0].control_interno;
         resultado['impuestos'] = valores;
+        resultado['logo'] = logo;
 
         return resultado;
     }
@@ -803,6 +813,7 @@ class documentosBodegasHelpers {
         let producto
         let count = 0
         let detalles = await this.I003Query.getDocumentoAjuste(parametros)
+        let logo = await this.Global.imgageToBase64(process.cwd() + '/src/assets/img/logoDuanaInformes.png');
 
         var valores = {
             valorTotal: 0,
@@ -814,7 +825,10 @@ class documentosBodegasHelpers {
             total: 0,
             valorRetIva: 0,
             valorRetIca: 0,
-            valorRetFte: 0
+            valorRetFte: 0,
+            total_cantidades: 0,
+            total_costos: 0,
+            total_valores_unitarios: 0
         };
 
         while (count < lengthDatos) {
@@ -826,6 +840,9 @@ class documentosBodegasHelpers {
             valores.IvaTotal = valores.IvaTotal + (valores.IvaProducto);
             valores.subtotal += valores.ValorSubTotal;
             valores.total = ((((valores.subtotal + valores.IvaTotal) - valores.valorRetFte) - valores.valorRetIca) - valores.valorRetIva);
+            valores.total_cantidades += producto.cantidad
+            valores.total_costos += producto.total_costo
+            valores.total_valores_unitarios += producto.valor_unitario
             count++
         }
 
@@ -834,6 +851,7 @@ class documentosBodegasHelpers {
         resultado['establecimiento'] = detalles[0].establecimiento;
         resultado['control_interno'] = detalles[0].control_interno;
         resultado['impuestos'] = valores;
+        resultado['logo'] = logo;
 
         return resultado;
     }

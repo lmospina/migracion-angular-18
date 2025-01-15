@@ -1,0 +1,196 @@
+<HTML>
+
+<head>
+    <title>Reporte de Diferencias</title>
+    <style>
+        body {
+            font-family: sans_serif, Verdana, helvetica, Arial;
+            margin: 15px;
+        }
+
+        p {
+            font-size: 11px;
+            text-align: center;
+        }
+
+        d {
+            font-size: 11px;
+        }
+
+        .header-table,
+        .data-table {
+            font-size: 10px;
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+        }
+
+        .footer-table {
+            font-size: 10px;
+            width: 100%;
+            border-spacing: 45px 5px;
+            margin-top: 40px;
+        }
+
+        .header-table td,
+        .footer-table td {
+            padding: 4px;
+            text-align: center;
+        }
+
+        .data-table th,
+        .data-table td {
+            border: 1px solid black;
+            padding: 4px;
+            text-align: center;
+        }
+
+        .header-table {
+            margin-bottom: 15px;
+        }
+
+        .data-table th {
+            background-color: #f2f2f2;
+        }
+
+        .title-table {
+            width: 100%;
+            margin-bottom: 20px;
+            border-collapse: collapse;
+        }
+
+        .title-table td {
+            border: 1px solid black;
+            text-align: center;
+            padding: 4px;
+            vertical-align: middle;
+        }
+
+        .title-table .left,
+        .title-table .right {
+            width: 20%;
+        }
+
+        .title-table .center {
+            width: 60%;
+        }
+
+        .title-table img {
+            max-width: 60%;
+            height: auto;
+        }
+    </style>
+</head>
+
+<body>
+
+    <table class="title-table">
+        <tr>
+            <td class="left">
+                <img src="{{:cabecera.logo}}" alt="Logo Duana">
+            </td>
+            <td class="center">
+                <b>
+                    <p>GESTIÓN CONTROL INTERNO</p>
+                </b>
+                <b>
+                    <p>REPORTE DE DIFERENCIAS EN SELECTIVO Y SOLICITUD AJUSTE DE INVENTARIO</p>
+                </b>
+            </td>
+            <td class="right">
+                <p><b>GCI – FT – 15</b></p>
+                <p><b>VERSIÓN 6</b></p>
+            </td>
+        </tr>
+    </table>
+
+    <table class="header-table">
+        <tr>
+            <td width="20%"><b>FECHA DE REPORTE: </b></td>
+            <td width="30%" style="border-bottom: 1px solid black;">{{:cabecera.fecha_registro}}</td>
+            <td width="20%"><b>NOMBRE ESTABLECIMIENTO: </b></td>
+            <td width="30%" style="border-bottom: 1px solid black;">{{:cabecera.establecimiento}}</td>
+        </tr>
+    </table>
+
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ITEM</th>
+                <th>CODIGO</th>
+                <th>DESCRIPCIÓN PRODUCTO</th>
+                <th>PRESENTACIÓN</th>
+                <th>LABORATORIO</th>
+                <th>LOTE</th>
+                <th>V/CTO</th>
+                <th>CANTIDAD SISTEMA</th>
+                <th>CONTEO FÍSICO</th>
+                <th>DIFERENCIA</th>
+                <th>TIPO</th>
+                <th>MOTIVO JUSTIFICACIÓN</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{for detalle}}
+            <tr>
+                <td>{{:#index + 1}}</td>
+                <td>{{:codigo_producto}}</td>
+                <td>{{:descripcion}}</td>
+                <td>{{:presentacion}}</td>
+                <td>{{:laboratorio}}</td>
+                <td>{{:lote}}</td>
+                <td>{{:fecha_vencimiento}}</td>
+                <td>{{:cantidad_sistema}}</td>
+                <td>{{:cantidad}}</td>
+                <td>{{:diferencia}}</td>
+                <td>{{:tipo_diferencia}}</td>
+                <td>{{:observacion_cambio}}</td>
+            </tr>
+            {{/for}}
+        </tbody>
+    </table>
+
+    <d>
+        <b>MOTIVO DE LA JUSTIFICACION SERVICIOS FARMACEUTICOS Y DROGUERIAS:</b><br>
+        A - Trocado por digitación, B - Trocado por dispensación, C - Doble ingreso,<br>
+        D - Novedad en recepción de pedidos, E - Dispensado no facturado, F - Facturado no dispensado,<br>
+        G - Devolución no ingresada, H - Traslado no legalizado.
+    </d>
+    <br>
+    <br>
+    <d>
+        <b>MOTIVO DE LA JUSTIFICACION BODEGAS:</b><br>
+        A - Trocado por digitación, B - Trocado por alistamiento y despacho, C - Doble ingreso,<br>
+        D - Novedad en despacho, E - Despachado no facturado, F - Facturado no despachado,<br>
+        G - Devolución no ingresada.
+    </d>
+    <br>
+    <br>
+    <d><b>TIPO DE DIFERENCIA: </b> (S) SOBRANTE, (F) FALTANTE</d>
+
+
+    <table class="footer-table">
+        <tr>
+            <td style="border-bottom: 1px solid black;" colspan="2"></td>
+            <td style="border-bottom: 1px solid black;" colspan="2"></td>
+            <td style="border-bottom: 1px solid black;" colspan="2"></td>
+        </tr>
+        <tr>
+            <td colspan="2" width="20%"><b>FUNCIONARIO QUE REALIZA EL SELECTIVO</b></td>
+            <td colspan="2" width="20%"><b>NOMBRE JEFE DEL PROCESO</b></td>
+            <td colspan="2" width="20%"><b>NOMBRE FUNCIONARIO GESTION CONTROL INTERNO</b></td>
+        </tr>
+        <tr>
+            <td width="5%"><b>CARGO:</b></td>
+            <td width="20%" style="border-bottom: 1px solid black;"></td>
+            <td width="5%"><b>CARGO:</b></td>
+            <td width="20%" style="border-bottom: 1px solid black;"></td>
+            <td width="5%"><b>CARGO:</b></td>
+            <td width="20%" style="border-bottom: 1px solid black;"></td>
+        </tr>
+    </table>
+
+
+</body>
+
+</HTML>

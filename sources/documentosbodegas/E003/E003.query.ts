@@ -1,4 +1,4 @@
-import knex from '../../../config/db_connection';
+                                                           import knex from '../../../config/db_connection';
 import Error from '../../../global_helpers/error/error.helpers';
 import Global from '../../../global_helpers/global.helpers';
 

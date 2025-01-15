@@ -1131,7 +1131,10 @@ class DocumentosBodegasQuery {
            		when l.fecha_confirmacion is null then 'SIN CONFIRMAR'
            		else 'COMFIRMADO'
            	end as comfirmacion,
-            m.descripcion as nombre_bodega_destino
+            m.descripcion as nombre_bodega_destino,
+            EXTRACT(DAY FROM y.fecha_registro) as dia_fecha_registro,
+            EXTRACT(MONTH FROM y.fecha_registro) as mes_fecha_registro,
+            EXTRACT(YEAR FROM y.fecha_registro) as ano_fecha_registro
         from
             (
                 (
@@ -1225,31 +1228,71 @@ class DocumentosBodegasQuery {
 
 
     async consultar_detalle_documento(parametros, transaccion: any = null) {
+        console.log("PARAMETRO DETALLES DE DOCUMENTOS---------------------------",parametros)
         var sql = `select
             "a"."codigo_producto",
             "a"."lote",
             "a"."cantidad"::integer,
+            "a"."cantidad_sistema"::integer,
+            ("a"."cantidad_sistema" - "a"."cantidad") as diferencia,
             to_char("a"."fecha_vencimiento",
-            'dd-mm-yyyy') as fecha_vencimiento,
+                    'dd-mm-yyyy') as fecha_vencimiento,
             fc_descripcion_producto("b"."codigo_producto") as nombre,
             "a"."total_costo",
             "a"."valor_unitario",
+            "a"."observacion_cambio",
             "a"."porcentaje_gravamen",
-            STRING_AGG(param.torre, ', ') AS torre
+            "ip"."descripcion",
+            "clas"."descripcion" as laboratorio,
+            (coalesce(ip.contenido_unidad_venta, '') || ' ' || coalesce(uni.descripcion, '') || ' | ' || coalesce(ipre.descripcion, '') || ' X ' || coalesce(ip.cantidad, '')) as presentacion,
+            STRING_AGG(param.torre, ', ') as torre
         from
             "inv_bodegas_movimiento_d" as "a"
         inner join
-            "inventarios_productos" as "b"
-                on "a"."codigo_producto" = "b"."codigo_producto"
+                    "inventarios_productos" as "b"
+                        on
+            "a"."codigo_producto" = "b"."codigo_producto"
         left join
-            "param_torreproducto" as "param"
-                on "param"."codigo_producto" = "a"."codigo_producto"
-                and "param"."empresa_id" = "a"."empresa_id"
+                    "param_torreproducto" as "param"
+                        on
+            "param"."codigo_producto" = "a"."codigo_producto"
+            and "param"."empresa_id" = "a"."empresa_id"
+        left join
+                    "inventarios_productos" as "ip" on
+            "ip"."codigo_producto" = "b"."codigo_producto"
+        left join unidades uni on
+            (ip.unidad_id = uni.unidad_id)
+        left join inv_presentacioncomercial ipre on
+            (ip.presentacioncomercial_id = ipre.presentacioncomercial_id)
+        join inv_subclases_inventarios subcla on
+            (ip.grupo_id = subcla.grupo_id)
+            and (ip.clase_id = subcla.clase_id)
+            and (ip.subclase_id = subcla.subclase_id)
+        join inv_clases_inventarios clas on
+            (subcla.grupo_id = clas.grupo_id)
+            and (subcla.clase_id = clas.clase_id)
         where
-            "a"."empresa_id" = :1
-            and "a"."prefijo" = :2
-            and "a"."numero" = :3
-            group by 1, 2, 3, 4, 5, 6, 7, 8
+            "a"."empresa_id" = '${parametros.empresaId}'
+            and "a"."prefijo" = '${parametros.prefijo}'
+            and "a"."numero" = '${parametros.numero}'
+        group by
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            ip.descripcion,
+            ip.contenido_unidad_venta,
+            uni.descripcion,
+            ipre.descripcion,
+            ip.cantidad,
+            clas.descripcion
         order by
             torre asc`;
 

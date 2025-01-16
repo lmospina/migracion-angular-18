@@ -435,3 +435,47 @@ return ret;
 2025-01-15 09:01:30 [INFO]: PDF creado correctamente: 5nuG9o0AYY_01-15-2025.pdf
 2025-01-15 09:01:31 [INFO]: PDF creado en memoria
 2025-01-15 09:01:31 [INFO]: Proceso de generación de PDF completado correctamente
+2025-01-15 16:03:46 [INFO]: Ruta Assets : ./src/assets
+2025-01-15 16:03:46 [INFO]: HTML creado correctamente: oe1aJbtscT_01-15-2025.html
+2025-01-15 16:03:46 [INFO]: PDF creado correctamente: oe1aJbtscT_01-15-2025.pdf
+2025-01-15 16:03:46 [INFO]: PDF creado en memoria
+2025-01-15 16:03:46 [INFO]: Proceso de generación de PDF completado correctamente
+2025-01-15 16:47:16 [INFO]: Ruta Assets : ./src/assets
+2025-01-15 16:47:17 [INFO]: HTML creado correctamente: 5ejZVuuV6k_01-15-2025.html
+2025-01-15 16:47:17 [INFO]: PDF creado correctamente: 5ejZVuuV6k_01-15-2025.pdf
+2025-01-15 16:47:17 [INFO]: PDF creado en memoria
+2025-01-15 16:47:17 [INFO]: Proceso de generación de PDF completado correctamente
+2025-01-15 16:48:46 [INFO]: Ruta Assets : ./src/assets
+2025-01-15 16:48:46 [INFO]: HTML creado correctamente: LwJLYQp7fi_01-15-2025.html
+2025-01-15 16:48:46 [INFO]: PDF creado correctamente: LwJLYQp7fi_01-15-2025.pdf
+2025-01-15 16:48:47 [INFO]: PDF creado en memoria
+2025-01-15 16:48:47 [INFO]: Proceso de generación de PDF completado correctamente
+2025-01-15 16:50:43 [INFO]: Ruta Assets : ./src/assets
+2025-01-15 16:50:43 [INFO]: HTML creado correctamente: 5EdRa5ih6H_01-15-2025.html
+2025-01-15 16:50:43 [INFO]: PDF creado correctamente: 5EdRa5ih6H_01-15-2025.pdf
+2025-01-15 16:50:43 [INFO]: PDF creado en memoria
+2025-01-15 16:50:43 [INFO]: Proceso de generación de PDF completado correctamente
+2025-01-15 16:57:04 [INFO]: Ruta Assets : ./src/assets
+2025-01-15 16:57:05 [INFO]: HTML creado correctamente: kNOnWT4ER6_01-15-2025.html
+2025-01-15 16:57:05 [INFO]: PDF creado correctamente: kNOnWT4ER6_01-15-2025.pdf
+2025-01-15 16:57:05 [INFO]: PDF creado en memoria
+2025-01-15 16:57:05 [INFO]: Proceso de generación de PDF completado correctamente
+2025-01-15 16:57:23 [ERROR]: Error en generatePdf: JsRender Error: Template './sources/documentosbodegas/reports/GENERAL.html' not found at './sources/documentosbodegas/reports/GENERAL.html'. Use path relative to '/home/desarrollo/projects/angular/moduloAutorizacionAjuste'.
+2025-01-15 16:57:29 [ERROR]: Error en generatePdf: JsRender Error: Template './sources/documentosbodegas/reports/GENERAL.html' not found at './sources/documentosbodegas/reports/GENERAL.html'. Use path relative to '/home/desarrollo/projects/angular/moduloAutorizacionAjuste'.
+2025-01-15 16:58:13 [ERROR]: Error en generatePdf: JsRender Error: Template './sources/documentosbodegas/reports/GENERAL.html' not found at './sources/documentosbodegas/reports/GENERAL.html'. Use path relative to '/home/desarrollo/projects/angular/moduloAutorizacionAjuste'.
+2025-01-15 16:58:34 [INFO]: Ruta Assets : ./src/assets
+2025-01-15 16:58:34 [INFO]: HTML creado correctamente: UwkLefHWgG_01-15-2025.html
+2025-01-15 16:58:34 [INFO]: PDF creado correctamente: UwkLefHWgG_01-15-2025.pdf
+2025-01-15 16:58:34 [INFO]: PDF creado en memoria
+2025-01-15 16:58:34 [INFO]: Proceso de generación de PDF completado correctamente
+2025-01-15 16:58:41 [ERROR]: Error en generatePdf: JsRender Error: Template './sources/documentosbodegas/reports/GENERAL.html' not found at './sources/documentosbodegas/reports/GENERAL.html'. Use path relative to '/home/desarrollo/projects/angular/moduloAutorizacionAjuste'.
+2025-01-15 17:01:55 [INFO]: Ruta Assets : ./src/assets
+2025-01-15 17:01:56 [INFO]: HTML creado correctamente: MUYrqScPvi_01-15-2025.html
+2025-01-15 17:01:56 [INFO]: PDF creado correctamente: MUYrqScPvi_01-15-2025.pdf
+2025-01-15 17:01:56 [INFO]: PDF creado en memoria
+2025-01-15 17:01:56 [INFO]: Proceso de generación de PDF completado correctamente
+2025-01-15 17:02:02 [INFO]: Ruta Assets : ./src/assets
+2025-01-15 17:02:02 [INFO]: HTML creado correctamente: wFyPkyzt3Z_01-15-2025.html
+2025-01-15 17:02:02 [INFO]: PDF creado correctamente: wFyPkyzt3Z_01-15-2025.pdf
+2025-01-15 17:02:02 [INFO]: PDF creado en memoria
+2025-01-15 17:02:02 [INFO]: Proceso de generación de PDF completado correctamente

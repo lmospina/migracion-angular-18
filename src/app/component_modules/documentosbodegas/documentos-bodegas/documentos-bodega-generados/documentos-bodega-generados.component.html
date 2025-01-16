@@ -44,13 +44,13 @@
                         <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] === 'Acciones')"
                             style="padding:0px; text-align: center;">
                             <button mat-icon-button style="color: #2a4fc6; text-align: center;"
-                                *ngIf="row.tipo_doc_bodega_id !== 'I003' && row.tipo_doc_bodega_id !== 'E003' && row.tipo_doc_bodega_id !== 'ABC1' && row.tipo_doc_bodega_id !== 'ASC1'"
+                            *ngIf="!['EAV', 'EAA', 'EAS', 'SINV', 'ABC', 'ASC', 'IAE', 'IAF', 'ASF', 'AED', 'ASD', 'AVD', 'AAD'].includes(row.prefijo)"
                                 (click)="generarPDfDocumentoBodega(row, 'GENERAL')" title="ver PDF">
                                 <i class="bi bi-file-earmark-pdf-fill"></i>
                             </button>
 
                             <button mat-icon-button style="color: #2a4fc6; text-align: center;"
-                                *ngIf="row.tipo_doc_bodega_id === 'I003' || row.tipo_doc_bodega_id === 'E003' || row.tipo_doc_bodega_id === 'ABC1' || row.tipo_doc_bodega_id === 'ASC1'"
+                                *ngIf="['EAV', 'EAA', 'EAS', 'SINV', 'ABC', 'ASC', 'IAE', 'IAF', 'ASF', 'AED', 'ASD', 'AVD', 'AAD'].includes(row.prefijo)"
                                 [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu" title="ver PDF">
                                 <i class="bi bi-file-earmark-pdf-fill"></i>
                             </button>

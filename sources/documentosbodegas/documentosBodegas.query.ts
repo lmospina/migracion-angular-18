@@ -1234,7 +1234,7 @@ class DocumentosBodegasQuery {
             "a"."lote",
             "a"."cantidad"::integer,
             "a"."cantidad_sistema"::integer,
-            ("a"."cantidad_sistema" - "a"."cantidad") as diferencia,
+            ABS(FLOOR("a"."cantidad_sistema" - "a"."cantidad")) AS diferencia,
             to_char("a"."fecha_vencimiento",
                     'dd-mm-yyyy') as fecha_vencimiento,
             fc_descripcion_producto("b"."codigo_producto") as nombre,

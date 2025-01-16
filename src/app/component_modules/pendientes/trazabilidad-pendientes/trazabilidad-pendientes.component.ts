@@ -368,6 +368,7 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
             })
 
         } else if (opcion == 4) {
+            console.log("OBJ IMPRIMIR PDF", obj)
             this.comunicacionesService.showLoader();
             this.ultimaEntregaPDF(obj)
             this.comunicacionesService.hideLoader();
@@ -391,7 +392,8 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
                 evolucion_id: data.evolucion_id,
                 tipoPacienteId: data.tipo_id_paciente,
                 pacienteId: data.afiliado_id,
-                pendientes: 0
+                pendientes: 0,
+                direccion: data.direccion_domicilio? data.direccion_domicilio : data.direccion_farmacia + " Farmacia"
             }
             let medicamentos_PDF = await this.DispensarHCService.get('listarMedicamentosDispensados', obj);
 

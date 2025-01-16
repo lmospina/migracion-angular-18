@@ -113,8 +113,6 @@ class TrazabilidadPendientesHelper {
 
     async generarPDfUltimaEntrega(obj: any) {
 
-        console.log(obj)
-
         var dataPDF: any = {};
         var date = new Date();
         dataPDF.fecha_impresion = date.getFullYear() + '-' + ("0" + (date.getMonth() + 1)).slice(-2) + '-' + ("0" + date.getDate()).slice(-2) + '  (' + ("0" + date.getHours()).slice(-2) + ':' + ("0" + date.getMinutes()).slice(-2) + ':' + ("0" + date.getSeconds()).slice(-2) + ')';
@@ -128,7 +126,7 @@ class TrazabilidadPendientesHelper {
         //Obtener cabecera formula
 
         let cabecera = await this.query.obtenerCabeceraFormula(obj.formula_id)
-        dataPDF.formula = cabecera[0];
+        dataPDF.formula = {...cabecera[0], direccion: obj.direccion_domicilio? obj.direccion_domicilio : obj.direccion_farmacia + " Farmacia"};
 
         //Obtener ultimos pendientesç
 

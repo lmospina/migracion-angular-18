@@ -1668,7 +1668,7 @@ class dispensacionHCHelper {
             reporte: "Medicamentos_dispensados",
             serverUrl: obj.serverUrl,
             productosDispensados: productosDispensados,
-            detalle: detalleCabecera[0],
+            detalle: {...detalleCabecera[0], direccion: obj.direccion},
             firma: firma,
             profesional: profesional,
             usuarioImprime: obj.usuarioId

@@ -810,7 +810,7 @@ class documentosBodegasHelpers {
         resultado['control_interno'] = detalles[0].control_interno;
         resultado['impuestos'] = valores;
         resultado['logo'] = logo;
-        resultado['tipo_diferencia'] = 'S';
+        resultado['tipo_diferencia'] = 'F';
 
         return resultado;
     }
@@ -860,7 +860,7 @@ class documentosBodegasHelpers {
         resultado['control_interno'] = detalles[0].control_interno;
         resultado['impuestos'] = valores;
         resultado['logo'] = logo;
-        resultado['tipo_diferencia'] = 'F';
+        resultado['tipo_diferencia'] = 'S';
 
         return resultado;
     }

@@ -169,13 +169,10 @@
 
                     <ng-container *ngSwitchCase="'dias_entrega'">
                         <div class="div_center">
-                            <span style="white-space: pre-wrap; display: flex; align-items: center;">
+                            <span style="white-space: pre-wrap; align-items: center;">
                                 <mat-icon class="gray-icon" title="Domicilio" *ngIf="row.entrega === 'DOMICILIO'">
                                     motorcycle
                                 </mat-icon>
-                                {{ row.entrega === 'FARMACIA'
-                                ? (row.dias_entrega_farmacia ?? '') + ' / ' + (row.horario_entrega_farmacia ?? '')
-                                : (row[col['prop']] ?? '') + ' / ' + (row.franja_horaria_entrega ?? '') }}
                             </span>
                         </div>
                     </ng-container>

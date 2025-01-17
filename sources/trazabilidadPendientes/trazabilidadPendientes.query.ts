@@ -595,7 +595,7 @@ class Query {
 			            SELECT 1
 			            FROM novedades_entrega ne
 			            WHERE ne.codigo_medicamento = c.codigo_medicamento
-			              AND CAST(ne.formula_id AS VARCHAR) = a.formula_papel
+			              AND ne.formula_id = a.formula_id
 			        ) THEN true
 			        ELSE false
 			    END AS tiene_novedad_entrega
@@ -655,7 +655,7 @@ class Query {
                 AND tdp.empresa_id_traslado = ibmtf.empresa_id
 			    AND tdp.prefijo_traslado = ibmtf.prefijo
                 LEFT JOIN inv_bodegas_movimiento_tmp_despachos_farmacias AS ibmdf ON spbp.solicitud_prod_a_bod_ppal_id = ibmdf.solicitud_prod_a_bod_ppal_id
-                LEFT JOIN novedades_entrega AS ne ON c.codigo_medicamento = ne.codigo_medicamento AND a.formula_id = ne.formula_id
+                LEFT JOIN novedades_entrega AS ne ON c.codigo_medicamento = ne.codigo_medicamento AND c.formula_id = ne.formula_id
                 left join esm_firma_paciente fp on a.formula_id  = fp.formula_id and a.paciente_id = fp.paciente_id
                 left join domicilios_formula df on tdp.detalles_domicilio = df.id
                 left join ventas_ordenes_pedido_multiple_clientes vopmc on tdp.pedido_duana = vopmc.id_orden_pedido_destino
@@ -1501,7 +1501,7 @@ class Query {
         if (transaccion) query.transacting(transaccion);
         // console.log("Query de obtenerTraslados", query.toString());
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
-        return this.Glb.checkQueryAll(result, 'Error al obtener los traslados', null, null, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al obtener las novedades', null, null, transaccion);
     }
 
     async listarPedidosDuana(transaccion = null) {

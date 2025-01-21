@@ -221,10 +221,14 @@
                     <p>SOLICITUD AJUSTE PRODUCTO NO CONFORME MEDICAMENTOS Y DISPOSITIVOS MEDICOS</p>
                 </b>
             </td>
+
             <td class="right">
+                {{if cabecera.empresa_id !== 'EC' && cabecera.empresa_id !== 'FD'}}
                 <p><b>GCI – FT – 08</b></p>
                 <p><b>VERSIÓN 8</b></p>
+                {{/if}}
             </td>
+
         </tr>
     </table>
 

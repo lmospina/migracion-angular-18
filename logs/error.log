@@ -64,3 +64,1403 @@ return ret;
 2025-01-15 16:57:29 [ERROR]: Error en generatePdf: JsRender Error: Template './sources/documentosbodegas/reports/GENERAL.html' not found at './sources/documentosbodegas/reports/GENERAL.html'. Use path relative to '/home/desarrollo/projects/angular/moduloAutorizacionAjuste'.
 2025-01-15 16:58:13 [ERROR]: Error en generatePdf: JsRender Error: Template './sources/documentosbodegas/reports/GENERAL.html' not found at './sources/documentosbodegas/reports/GENERAL.html'. Use path relative to '/home/desarrollo/projects/angular/moduloAutorizacionAjuste'.
 2025-01-15 16:58:41 [ERROR]: Error en generatePdf: JsRender Error: Template './sources/documentosbodegas/reports/GENERAL.html' not found at './sources/documentosbodegas/reports/GENERAL.html'. Use path relative to '/home/desarrollo/projects/angular/moduloAutorizacionAjuste'.
+2025-01-20 08:13:16 [ERROR]: Error en generatePdf: JsRender Error: Syntax error
+Unmatched or missing {{/if}}, in template:
+<html>
+
+<head>
+    <title>Solicitud ajuste producto</title>
+    <style>
+        @media print {
+            @page {
+                size: landscape;
+                /* Configura la impresión en orientación horizontal */
+                margin: 1cm;
+                /* Opcional: ajusta los márgenes */
+            }
+
+            body {
+                -webkit-print-color-adjust: exact;
+                /* Asegura la impresión de colores (para navegadores basados en WebKit) */
+            }
+
+            p {
+                font-size: 9px;
+                text-align: center;
+            }
+
+            d {
+                font-size: 9px;
+            }
+
+            f {
+                font-size: 6px;
+            }
+
+            a {
+                font-size: 6px;
+            }
+
+            thead a {
+                font-weight: normal;
+                text-decoration: none;
+            }
+
+            .header-table,
+            .data-table {
+                font-size: 9px;
+                width: 100%;
+                border-collapse: collapse;
+                margin-bottom: 15px;
+            }
+
+            .footer-table {
+                font-size: 9px;
+                width: 100%;
+                border-spacing: 45px 5px;
+                margin-top: 40px;
+            }
+
+            .header-table td,
+            .footer-table td {
+                padding: 4px;
+                text-align: center;
+            }
+
+            .data-table th,
+            .data-table td {
+                border: 1px solid black;
+                padding: 4px;
+                text-align: center;
+            }
+
+            .data-table td f {
+                display: block;
+                text-align: left !important;
+                margin: 0;
+            }
+
+            .header-table {
+                margin-bottom: 15px;
+            }
+
+            .data-table th {
+                background-color: #f2f2f2;
+            }
+
+            .title-table {
+                width: 100%;
+                margin-bottom: 20px;
+                border-collapse: collapse;
+            }
+
+            .title-table td {
+                border: 1px solid black;
+                text-align: center;
+                padding: 4px;
+                vertical-align: middle;
+            }
+
+            .title-table .left,
+            .title-table .right {
+                width: 20%;
+            }
+
+            .title-table .center {
+                width: 60%;
+            }
+
+            .title-table img {
+                max-width: 60%;
+                height: auto;
+            }
+        }
+
+        body {
+            font-family: sans_serif, Verdana, helvetica, Arial;
+            margin: 15px;
+        }
+
+        p {
+            font-size: 11px;
+            text-align: center;
+        }
+
+        d {
+            font-size: 11px;
+        }
+
+        f {
+            font-size: 10px;
+        }
+
+        a {
+            font-size: 9px;
+        }
+
+        thead a {
+            font-weight: normal;
+            text-decoration: none;
+        }
+
+        .header-table,
+        .data-table {
+            font-size: 10px;
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+        }
+
+        .footer-table {
+            font-size: 11px;
+            width: 100%;
+            border-spacing: 45px 5px;
+            margin-top: 40px;
+        }
+
+        .header-table td,
+        .footer-table td {
+            padding: 4px;
+            text-align: center;
+        }
+
+        .data-table th,
+        .data-table td {
+            border: 1px solid black;
+            padding: 4px;
+            text-align: center;
+        }
+
+        .data-table td f {
+            display: block;
+            text-align: left !important;
+            margin: 0;
+        }
+
+        .header-table {
+            margin-bottom: 15px;
+        }
+
+        .data-table th {
+            background-color: #f2f2f2;
+        }
+
+        .title-table {
+            width: 100%;
+            margin-bottom: 20px;
+            border-collapse: collapse;
+        }
+
+        .title-table td {
+            border: 1px solid black;
+            text-align: center;
+            padding: 4px;
+            vertical-align: middle;
+        }
+
+        .title-table .left,
+        .title-table .right {
+            width: 20%;
+        }
+
+        .title-table .center {
+            width: 60%;
+        }
+
+        .title-table img {
+            max-width: 60%;
+            height: auto;
+        }
+    </style>
+</head>
+
+<body>
+
+    <table class=\"title-table\">
+        <tr>
+            <td class=\"left\">
+                <img src=\"{{:cabecera.logo}}\" alt=\"Logo Duana\">
+            </td>
+            <td class=\"center\">
+                <b>
+                    <p>GESTIÓN CONTROL INTERNO</p>
+                </b>
+                <b>
+                    <p>SOLICITUD AJUSTE PRODUCTO NO CONFORME MEDICAMENTOS Y DISPOSITIVOS MEDICOS</p>
+                </b>
+            </td>
+            <td class=\"right\" {{if cabecera.empresa_id !== \'EC\' && cabecera.empresa_id !== \'FD\'}}>
+                <p><b>GCI – FT – 08</b></p>
+                <p><b>VERSIÓN 8</b></p>
+            </td>
+        </tr>
+    </table>
+
+    <table class=\"header-table\">
+        <tr>
+            <td width=\"5%\"><b>FECHA: </b></td>
+            <td width=\"20%\" style=\"border-bottom: 1px solid black;\">{{:cabecera.fecha_registro}}</td>
+            <td width=\"10%\"><b>VENCIDO: </b></td>
+            <td width=\"5%\" style=\"border: 1px solid black;\"></td>
+            <td width=\"10%\"><b>AVERIADO: </b></td>
+            <td width=\"5%\" style=\"border: 1px solid black;\"></td>
+            <td width=\"10%\"><b>DETERIORADO: </b></td>
+            <td width=\"5%\" style=\"border: 1px solid black;\"></td>
+            <td width=\"10%\"><b>PROBLEMA TECNICO: </b></td>
+            <td width=\"5%\" style=\"border: 1px solid black;\"></td>
+        </tr>
+    </table>
+
+    <table class=\"data-table\">
+        <thead>
+            <tr>
+                <th>ITEM</th>
+                <th>BODEGA/FARMACIA</th>
+                <th>CODIGO DEL PRODUCTO</th>
+                <th>DESCRIPCIÓN PRODUCTO</th>
+                <th>PRESENTACIÓN FARMACEUTICA</th>
+                <th>LABORATORIO</th>
+                <th>CANTIDAD</th>
+                <th>LOTE</th>
+                <th>FECHA DE CADUCIDAD<br><a>(DD-MM-AA)</a></th>
+                <th>CODIGO CAUSA DEL NO CONFORME</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{for detalle}}
+            <tr>
+                <td>{{:#index + 1}}</td>
+                <td>{{:~root.cabecera.establecimiento}}</td>
+                <td>{{:codigo_producto}}</td>
+                <td>{{:descripcion}}</td>
+                <td>{{:presentacion}}</td>
+                <td>{{:laboratorio}}</td>
+                <td>{{:cantidad}}</td>
+                <td>{{:lote}}</td>
+                <td>{{:fecha_vencimiento}}</td>
+                <td>{{:observacion_cambio}}</td>
+            </tr>
+            {{/for}}
+        </tbody>
+        <tfoot>
+            <table>
+                <table class=\"data-table\">
+                    <tr>
+                        <td rowspan=\"4\" width=\"20%\">
+                            <f><b>CÓDIGOS PARA IDENTIFICAR CAUSAS POR VENCIMIENTO, AVERIAS Y DETERIORO</b></f>
+                        </td>
+                        <td>
+                            <f><b>MOTIVO JUSTIFICACION VENCIDOS:</b> <b>V1.</b> BAJA ROTACIÓN <b>V2.</b> RECIBIDO
+                                VENCIDO <b>V4.</b> NO REPORTADO O IDENTIFICADO
+                                <b>V5.</b> OTRO CONCEPTO (NOMBRAR EL CONCEPTO)
+                            </f>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <f><b>MOTIVO JUSTIFICACION AVERIADOS:</b> <b>A1.</b> MANIPULACION AL DISPENSAR <b>A2.</b>
+                                MANIPULACION AL ALMACENAR O SURTIR
+                                <b>A3.</b> RECIBIDO AVERIADO <b>A4.</b> OTRO CONCEPTO (NOMBRAR EL CONCEPTO)
+                            </f>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <f><b>MOTIVO JUSTIFICACION DETERIORADOS:</b> <b>D1.</b> MAL ALMACENAJE <b>D2.</b>
+                                CONTAMINACION CON OTROS MEDIOS <b>D3.</b> PERDIDA CADENA DE FRIO
+                                <b>D4.</b> OTRO CONCEPTO (NOMBRAR EL CONCEPTO)
+                            </f>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <f><b>MOTIVO JUSTIFICACION PROBLEMA TECNICO:</b> <b>P1.</b> REGISTRO SANITARIO VENCIDO
+                                <b>P2.</b> PROBLEMA DE FABRICACION O CALIDAD
+                                <b>P3.</b> SOLICITUD DEVOLUCION DEL FABRICANTE <b>P4.</b> REACCIONES ADVERSAS AL USUARIO
+                                <b>P5.</b> OTRO CONCEPTO (NOMBRAR EL CONCEPTO)
+                            </f>
+                        </td>
+                    </tr>
+
+                </table>
+                <table class=\"data-table\">
+                    <tr>
+                        <td>
+                            <f><b>NOTA:</b> LOS MOTIVOS<b> V2, V3, A3, D3 </b>SE REQUIERE NOMBRAR LOS DOCUMENTOS DE
+                                REMISIONES E INGRESOS, FACTURAS , GUIAS DE TRANSPORTADORA Y NUMEROS DE CASOS EN MESA DE
+                                AYUDA
+                            </f>
+                        </td>
+                    </tr>
+                </table>
+            </table>
+        </tfoot>
+    </table>
+
+    <table class=\"footer-table\">
+        <tr>
+            <td style=\"border-bottom: 1px solid black;\" colspan=\"2\"></td>
+            <td style=\"border-bottom: 1px solid black;\" colspan=\"2\"></td>
+        </tr>
+        <tr>
+            <td colspan=\"2\" width=\"20%\"><b>NOMBRE FUNCIONARIO GESTION CONTROL INTERNO</b></td>
+            <td colspan=\"2\" width=\"20%\"><b>NOMBRE FUNCIONARIO QUE SOLICITA EL AJUSTE
+                </b></td>
+        </tr>
+    </table>
+
+
+</body>
+
+</html>
+
+2025-01-20 08:20:40 [ERROR]: Error en generatePdf: JsRender Error: Syntax error
+Unmatched or missing {{/if}}, in template:
+<html>
+
+<head>
+    <title>Solicitud ajuste producto</title>
+    <style>
+        @media print {
+            @page {
+                size: landscape;
+                /* Configura la impresión en orientación horizontal */
+                margin: 1cm;
+                /* Opcional: ajusta los márgenes */
+            }
+
+            body {
+                -webkit-print-color-adjust: exact;
+                /* Asegura la impresión de colores (para navegadores basados en WebKit) */
+            }
+
+            p {
+                font-size: 9px;
+                text-align: center;
+            }
+
+            d {
+                font-size: 9px;
+            }
+
+            f {
+                font-size: 6px;
+            }
+
+            a {
+                font-size: 6px;
+            }
+
+            thead a {
+                font-weight: normal;
+                text-decoration: none;
+            }
+
+            .header-table,
+            .data-table {
+                font-size: 9px;
+                width: 100%;
+                border-collapse: collapse;
+                margin-bottom: 15px;
+            }
+
+            .footer-table {
+                font-size: 9px;
+                width: 100%;
+                border-spacing: 45px 5px;
+                margin-top: 40px;
+            }
+
+            .header-table td,
+            .footer-table td {
+                padding: 4px;
+                text-align: center;
+            }
+
+            .data-table th,
+            .data-table td {
+                border: 1px solid black;
+                padding: 4px;
+                text-align: center;
+            }
+
+            .data-table td f {
+                display: block;
+                text-align: left !important;
+                margin: 0;
+            }
+
+            .header-table {
+                margin-bottom: 15px;
+            }
+
+            .data-table th {
+                background-color: #f2f2f2;
+            }
+
+            .title-table {
+                width: 100%;
+                margin-bottom: 20px;
+                border-collapse: collapse;
+            }
+
+            .title-table td {
+                border: 1px solid black;
+                text-align: center;
+                padding: 4px;
+                vertical-align: middle;
+            }
+
+            .title-table .left,
+            .title-table .right {
+                width: 20%;
+            }
+
+            .title-table .center {
+                width: 60%;
+            }
+
+            .title-table img {
+                max-width: 60%;
+                height: auto;
+            }
+        }
+
+        body {
+            font-family: sans_serif, Verdana, helvetica, Arial;
+            margin: 15px;
+        }
+
+        p {
+            font-size: 11px;
+            text-align: center;
+        }
+
+        d {
+            font-size: 11px;
+        }
+
+        f {
+            font-size: 10px;
+        }
+
+        a {
+            font-size: 9px;
+        }
+
+        thead a {
+            font-weight: normal;
+            text-decoration: none;
+        }
+
+        .header-table,
+        .data-table {
+            font-size: 10px;
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+        }
+
+        .footer-table {
+            font-size: 11px;
+            width: 100%;
+            border-spacing: 45px 5px;
+            margin-top: 40px;
+        }
+
+        .header-table td,
+        .footer-table td {
+            padding: 4px;
+            text-align: center;
+        }
+
+        .data-table th,
+        .data-table td {
+            border: 1px solid black;
+            padding: 4px;
+            text-align: center;
+        }
+
+        .data-table td f {
+            display: block;
+            text-align: left !important;
+            margin: 0;
+        }
+
+        .header-table {
+            margin-bottom: 15px;
+        }
+
+        .data-table th {
+            background-color: #f2f2f2;
+        }
+
+        .title-table {
+            width: 100%;
+            margin-bottom: 20px;
+            border-collapse: collapse;
+        }
+
+        .title-table td {
+            border: 1px solid black;
+            text-align: center;
+            padding: 4px;
+            vertical-align: middle;
+        }
+
+        .title-table .left,
+        .title-table .right {
+            width: 20%;
+        }
+
+        .title-table .center {
+            width: 60%;
+        }
+
+        .title-table img {
+            max-width: 60%;
+            height: auto;
+        }
+    </style>
+</head>
+
+<body>
+
+    <table class=\"title-table\">
+        <tr>
+            <td class=\"left\">
+                <img src=\"{{:cabecera.logo}}\" alt=\"Logo Duana\">
+            </td>
+            <td class=\"center\">
+                <b>
+                    <p>GESTIÓN CONTROL INTERNO</p>
+                </b>
+                <b>
+                    <p>SOLICITUD AJUSTE PRODUCTO NO CONFORME MEDICAMENTOS Y DISPOSITIVOS MEDICOS</p>
+                </b>
+            </td>
+            <td class=\"right\" {{if :cabecera.empresa_id !== \'EC\' && :cabecera.empresa_id !== \'FD\'}}>
+                <p><b>GCI – FT – 08</b></p>
+                <p><b>VERSIÓN 8</b></p>
+            </td>
+        </tr>
+    </table>
+
+    <table class=\"header-table\">
+        <tr>
+            <td width=\"5%\"><b>FECHA: </b></td>
+            <td width=\"20%\" style=\"border-bottom: 1px solid black;\">{{:cabecera.fecha_registro}}</td>
+            <td width=\"10%\"><b>VENCIDO: </b></td>
+            <td width=\"5%\" style=\"border: 1px solid black;\"></td>
+            <td width=\"10%\"><b>AVERIADO: </b></td>
+            <td width=\"5%\" style=\"border: 1px solid black;\"></td>
+            <td width=\"10%\"><b>DETERIORADO: </b></td>
+            <td width=\"5%\" style=\"border: 1px solid black;\"></td>
+            <td width=\"10%\"><b>PROBLEMA TECNICO: </b></td>
+            <td width=\"5%\" style=\"border: 1px solid black;\"></td>
+        </tr>
+    </table>
+
+    <table class=\"data-table\">
+        <thead>
+            <tr>
+                <th>ITEM</th>
+                <th>BODEGA/FARMACIA</th>
+                <th>CODIGO DEL PRODUCTO</th>
+                <th>DESCRIPCIÓN PRODUCTO</th>
+                <th>PRESENTACIÓN FARMACEUTICA</th>
+                <th>LABORATORIO</th>
+                <th>CANTIDAD</th>
+                <th>LOTE</th>
+                <th>FECHA DE CADUCIDAD<br><a>(DD-MM-AA)</a></th>
+                <th>CODIGO CAUSA DEL NO CONFORME</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{for detalle}}
+            <tr>
+                <td>{{:#index + 1}}</td>
+                <td>{{:~root.cabecera.establecimiento}}</td>
+                <td>{{:codigo_producto}}</td>
+                <td>{{:descripcion}}</td>
+                <td>{{:presentacion}}</td>
+                <td>{{:laboratorio}}</td>
+                <td>{{:cantidad}}</td>
+                <td>{{:lote}}</td>
+                <td>{{:fecha_vencimiento}}</td>
+                <td>{{:observacion_cambio}}</td>
+            </tr>
+            {{/for}}
+        </tbody>
+        <tfoot>
+            <table>
+                <table class=\"data-table\">
+                    <tr>
+                        <td rowspan=\"4\" width=\"20%\">
+                            <f><b>CÓDIGOS PARA IDENTIFICAR CAUSAS POR VENCIMIENTO, AVERIAS Y DETERIORO</b></f>
+                        </td>
+                        <td>
+                            <f><b>MOTIVO JUSTIFICACION VENCIDOS:</b> <b>V1.</b> BAJA ROTACIÓN <b>V2.</b> RECIBIDO
+                                VENCIDO <b>V4.</b> NO REPORTADO O IDENTIFICADO
+                                <b>V5.</b> OTRO CONCEPTO (NOMBRAR EL CONCEPTO)
+                            </f>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <f><b>MOTIVO JUSTIFICACION AVERIADOS:</b> <b>A1.</b> MANIPULACION AL DISPENSAR <b>A2.</b>
+                                MANIPULACION AL ALMACENAR O SURTIR
+                                <b>A3.</b> RECIBIDO AVERIADO <b>A4.</b> OTRO CONCEPTO (NOMBRAR EL CONCEPTO)
+                            </f>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <f><b>MOTIVO JUSTIFICACION DETERIORADOS:</b> <b>D1.</b> MAL ALMACENAJE <b>D2.</b>
+                                CONTAMINACION CON OTROS MEDIOS <b>D3.</b> PERDIDA CADENA DE FRIO
+                                <b>D4.</b> OTRO CONCEPTO (NOMBRAR EL CONCEPTO)
+                            </f>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <f><b>MOTIVO JUSTIFICACION PROBLEMA TECNICO:</b> <b>P1.</b> REGISTRO SANITARIO VENCIDO
+                                <b>P2.</b> PROBLEMA DE FABRICACION O CALIDAD
+                                <b>P3.</b> SOLICITUD DEVOLUCION DEL FABRICANTE <b>P4.</b> REACCIONES ADVERSAS AL USUARIO
+                                <b>P5.</b> OTRO CONCEPTO (NOMBRAR EL CONCEPTO)
+                            </f>
+                        </td>
+                    </tr>
+
+                </table>
+                <table class=\"data-table\">
+                    <tr>
+                        <td>
+                            <f><b>NOTA:</b> LOS MOTIVOS<b> V2, V3, A3, D3 </b>SE REQUIERE NOMBRAR LOS DOCUMENTOS DE
+                                REMISIONES E INGRESOS, FACTURAS , GUIAS DE TRANSPORTADORA Y NUMEROS DE CASOS EN MESA DE
+                                AYUDA
+                            </f>
+                        </td>
+                    </tr>
+                </table>
+            </table>
+        </tfoot>
+    </table>
+
+    <table class=\"footer-table\">
+        <tr>
+            <td style=\"border-bottom: 1px solid black;\" colspan=\"2\"></td>
+            <td style=\"border-bottom: 1px solid black;\" colspan=\"2\"></td>
+        </tr>
+        <tr>
+            <td colspan=\"2\" width=\"20%\"><b>NOMBRE FUNCIONARIO GESTION CONTROL INTERNO</b></td>
+            <td colspan=\"2\" width=\"20%\"><b>NOMBRE FUNCIONARIO QUE SOLICITA EL AJUSTE
+                </b></td>
+        </tr>
+    </table>
+
+
+</body>
+
+</html>
+
+2025-01-20 08:23:49 [ERROR]: Error en generatePdf: JsRender Error: Syntax error
+Unmatched or missing {{/if}}, in template:
+<html>
+
+<head>
+    <title>Solicitud ajuste producto</title>
+    <style>
+        @media print {
+            @page {
+                size: landscape;
+                /* Configura la impresión en orientación horizontal */
+                margin: 1cm;
+                /* Opcional: ajusta los márgenes */
+            }
+
+            body {
+                -webkit-print-color-adjust: exact;
+                /* Asegura la impresión de colores (para navegadores basados en WebKit) */
+            }
+
+            p {
+                font-size: 9px;
+                text-align: center;
+            }
+
+            d {
+                font-size: 9px;
+            }
+
+            f {
+                font-size: 6px;
+            }
+
+            a {
+                font-size: 6px;
+            }
+
+            thead a {
+                font-weight: normal;
+                text-decoration: none;
+            }
+
+            .header-table,
+            .data-table {
+                font-size: 9px;
+                width: 100%;
+                border-collapse: collapse;
+                margin-bottom: 15px;
+            }
+
+            .footer-table {
+                font-size: 9px;
+                width: 100%;
+                border-spacing: 45px 5px;
+                margin-top: 40px;
+            }
+
+            .header-table td,
+            .footer-table td {
+                padding: 4px;
+                text-align: center;
+            }
+
+            .data-table th,
+            .data-table td {
+                border: 1px solid black;
+                padding: 4px;
+                text-align: center;
+            }
+
+            .data-table td f {
+                display: block;
+                text-align: left !important;
+                margin: 0;
+            }
+
+            .header-table {
+                margin-bottom: 15px;
+            }
+
+            .data-table th {
+                background-color: #f2f2f2;
+            }
+
+            .title-table {
+                width: 100%;
+                margin-bottom: 20px;
+                border-collapse: collapse;
+            }
+
+            .title-table td {
+                border: 1px solid black;
+                text-align: center;
+                padding: 4px;
+                vertical-align: middle;
+            }
+
+            .title-table .left,
+            .title-table .right {
+                width: 20%;
+            }
+
+            .title-table .center {
+                width: 60%;
+            }
+
+            .title-table img {
+                max-width: 60%;
+                height: auto;
+            }
+        }
+
+        body {
+            font-family: sans_serif, Verdana, helvetica, Arial;
+            margin: 15px;
+        }
+
+        p {
+            font-size: 11px;
+            text-align: center;
+        }
+
+        d {
+            font-size: 11px;
+        }
+
+        f {
+            font-size: 10px;
+        }
+
+        a {
+            font-size: 9px;
+        }
+
+        thead a {
+            font-weight: normal;
+            text-decoration: none;
+        }
+
+        .header-table,
+        .data-table {
+            font-size: 10px;
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+        }
+
+        .footer-table {
+            font-size: 11px;
+            width: 100%;
+            border-spacing: 45px 5px;
+            margin-top: 40px;
+        }
+
+        .header-table td,
+        .footer-table td {
+            padding: 4px;
+            text-align: center;
+        }
+
+        .data-table th,
+        .data-table td {
+            border: 1px solid black;
+            padding: 4px;
+            text-align: center;
+        }
+
+        .data-table td f {
+            display: block;
+            text-align: left !important;
+            margin: 0;
+        }
+
+        .header-table {
+            margin-bottom: 15px;
+        }
+
+        .data-table th {
+            background-color: #f2f2f2;
+        }
+
+        .title-table {
+            width: 100%;
+            margin-bottom: 20px;
+            border-collapse: collapse;
+        }
+
+        .title-table td {
+            border: 1px solid black;
+            text-align: center;
+            padding: 4px;
+            vertical-align: middle;
+        }
+
+        .title-table .left,
+        .title-table .right {
+            width: 20%;
+        }
+
+        .title-table .center {
+            width: 60%;
+        }
+
+        .title-table img {
+            max-width: 60%;
+            height: auto;
+        }
+    </style>
+</head>
+
+<body>
+
+    <table class=\"title-table\">
+        <tr>
+            <td class=\"left\">
+                <img src=\"{{:cabecera.logo}}\" alt=\"Logo Duana\">
+            </td>
+            <td class=\"center\">
+                <b>
+                    <p>GESTIÓN CONTROL INTERNO</p>
+                </b>
+                <b>
+                    <p>SOLICITUD AJUSTE PRODUCTO NO CONFORME MEDICAMENTOS Y DISPOSITIVOS MEDICOS</p>
+                </b>
+            </td>
+            <td class=\"right\" {{if :cabecera.bodega !== \'EC\' && :cabecera.bodega !== \'FD\'}}>
+                <p><b>GCI – FT – 08</b></p>
+                <p><b>VERSIÓN 8</b></p>
+            </td>
+        </tr>
+    </table>
+
+    <table class=\"header-table\">
+        <tr>
+            <td width=\"5%\"><b>FECHA: </b></td>
+            <td width=\"20%\" style=\"border-bottom: 1px solid black;\">{{:cabecera.fecha_registro}}</td>
+            <td width=\"10%\"><b>VENCIDO: </b></td>
+            <td width=\"5%\" style=\"border: 1px solid black;\"></td>
+            <td width=\"10%\"><b>AVERIADO: </b></td>
+            <td width=\"5%\" style=\"border: 1px solid black;\"></td>
+            <td width=\"10%\"><b>DETERIORADO: </b></td>
+            <td width=\"5%\" style=\"border: 1px solid black;\"></td>
+            <td width=\"10%\"><b>PROBLEMA TECNICO: </b></td>
+            <td width=\"5%\" style=\"border: 1px solid black;\"></td>
+        </tr>
+    </table>
+
+    <table class=\"data-table\">
+        <thead>
+            <tr>
+                <th>ITEM</th>
+                <th>BODEGA/FARMACIA</th>
+                <th>CODIGO DEL PRODUCTO</th>
+                <th>DESCRIPCIÓN PRODUCTO</th>
+                <th>PRESENTACIÓN FARMACEUTICA</th>
+                <th>LABORATORIO</th>
+                <th>CANTIDAD</th>
+                <th>LOTE</th>
+                <th>FECHA DE CADUCIDAD<br><a>(DD-MM-AA)</a></th>
+                <th>CODIGO CAUSA DEL NO CONFORME</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{for detalle}}
+            <tr>
+                <td>{{:#index + 1}}</td>
+                <td>{{:~root.cabecera.establecimiento}}</td>
+                <td>{{:codigo_producto}}</td>
+                <td>{{:descripcion}}</td>
+                <td>{{:presentacion}}</td>
+                <td>{{:laboratorio}}</td>
+                <td>{{:cantidad}}</td>
+                <td>{{:lote}}</td>
+                <td>{{:fecha_vencimiento}}</td>
+                <td>{{:observacion_cambio}}</td>
+            </tr>
+            {{/for}}
+        </tbody>
+        <tfoot>
+            <table>
+                <table class=\"data-table\">
+                    <tr>
+                        <td rowspan=\"4\" width=\"20%\">
+                            <f><b>CÓDIGOS PARA IDENTIFICAR CAUSAS POR VENCIMIENTO, AVERIAS Y DETERIORO</b></f>
+                        </td>
+                        <td>
+                            <f><b>MOTIVO JUSTIFICACION VENCIDOS:</b> <b>V1.</b> BAJA ROTACIÓN <b>V2.</b> RECIBIDO
+                                VENCIDO <b>V4.</b> NO REPORTADO O IDENTIFICADO
+                                <b>V5.</b> OTRO CONCEPTO (NOMBRAR EL CONCEPTO)
+                            </f>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <f><b>MOTIVO JUSTIFICACION AVERIADOS:</b> <b>A1.</b> MANIPULACION AL DISPENSAR <b>A2.</b>
+                                MANIPULACION AL ALMACENAR O SURTIR
+                                <b>A3.</b> RECIBIDO AVERIADO <b>A4.</b> OTRO CONCEPTO (NOMBRAR EL CONCEPTO)
+                            </f>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <f><b>MOTIVO JUSTIFICACION DETERIORADOS:</b> <b>D1.</b> MAL ALMACENAJE <b>D2.</b>
+                                CONTAMINACION CON OTROS MEDIOS <b>D3.</b> PERDIDA CADENA DE FRIO
+                                <b>D4.</b> OTRO CONCEPTO (NOMBRAR EL CONCEPTO)
+                            </f>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <f><b>MOTIVO JUSTIFICACION PROBLEMA TECNICO:</b> <b>P1.</b> REGISTRO SANITARIO VENCIDO
+                                <b>P2.</b> PROBLEMA DE FABRICACION O CALIDAD
+                                <b>P3.</b> SOLICITUD DEVOLUCION DEL FABRICANTE <b>P4.</b> REACCIONES ADVERSAS AL USUARIO
+                                <b>P5.</b> OTRO CONCEPTO (NOMBRAR EL CONCEPTO)
+                            </f>
+                        </td>
+                    </tr>
+
+                </table>
+                <table class=\"data-table\">
+                    <tr>
+                        <td>
+                            <f><b>NOTA:</b> LOS MOTIVOS<b> V2, V3, A3, D3 </b>SE REQUIERE NOMBRAR LOS DOCUMENTOS DE
+                                REMISIONES E INGRESOS, FACTURAS , GUIAS DE TRANSPORTADORA Y NUMEROS DE CASOS EN MESA DE
+                                AYUDA
+                            </f>
+                        </td>
+                    </tr>
+                </table>
+            </table>
+        </tfoot>
+    </table>
+
+    <table class=\"footer-table\">
+        <tr>
+            <td style=\"border-bottom: 1px solid black;\" colspan=\"2\"></td>
+            <td style=\"border-bottom: 1px solid black;\" colspan=\"2\"></td>
+        </tr>
+        <tr>
+            <td colspan=\"2\" width=\"20%\"><b>NOMBRE FUNCIONARIO GESTION CONTROL INTERNO</b></td>
+            <td colspan=\"2\" width=\"20%\"><b>NOMBRE FUNCIONARIO QUE SOLICITA EL AJUSTE
+                </b></td>
+        </tr>
+    </table>
+
+
+</body>
+
+</html>
+
+2025-01-20 08:24:19 [ERROR]: Error en generatePdf: JsRender Error: Syntax error
+Unmatched or missing {{/if}}, in template:
+<html>
+
+<head>
+    <title>Solicitud ajuste producto</title>
+    <style>
+        @media print {
+            @page {
+                size: landscape;
+                /* Configura la impresión en orientación horizontal */
+                margin: 1cm;
+                /* Opcional: ajusta los márgenes */
+            }
+
+            body {
+                -webkit-print-color-adjust: exact;
+                /* Asegura la impresión de colores (para navegadores basados en WebKit) */
+            }
+
+            p {
+                font-size: 9px;
+                text-align: center;
+            }
+
+            d {
+                font-size: 9px;
+            }
+
+            f {
+                font-size: 6px;
+            }
+
+            a {
+                font-size: 6px;
+            }
+
+            thead a {
+                font-weight: normal;
+                text-decoration: none;
+            }
+
+            .header-table,
+            .data-table {
+                font-size: 9px;
+                width: 100%;
+                border-collapse: collapse;
+                margin-bottom: 15px;
+            }
+
+            .footer-table {
+                font-size: 9px;
+                width: 100%;
+                border-spacing: 45px 5px;
+                margin-top: 40px;
+            }
+
+            .header-table td,
+            .footer-table td {
+                padding: 4px;
+                text-align: center;
+            }
+
+            .data-table th,
+            .data-table td {
+                border: 1px solid black;
+                padding: 4px;
+                text-align: center;
+            }
+
+            .data-table td f {
+                display: block;
+                text-align: left !important;
+                margin: 0;
+            }
+
+            .header-table {
+                margin-bottom: 15px;
+            }
+
+            .data-table th {
+                background-color: #f2f2f2;
+            }
+
+            .title-table {
+                width: 100%;
+                margin-bottom: 20px;
+                border-collapse: collapse;
+            }
+
+            .title-table td {
+                border: 1px solid black;
+                text-align: center;
+                padding: 4px;
+                vertical-align: middle;
+            }
+
+            .title-table .left,
+            .title-table .right {
+                width: 20%;
+            }
+
+            .title-table .center {
+                width: 60%;
+            }
+
+            .title-table img {
+                max-width: 60%;
+                height: auto;
+            }
+        }
+
+        body {
+            font-family: sans_serif, Verdana, helvetica, Arial;
+            margin: 15px;
+        }
+
+        p {
+            font-size: 11px;
+            text-align: center;
+        }
+
+        d {
+            font-size: 11px;
+        }
+
+        f {
+            font-size: 10px;
+        }
+
+        a {
+            font-size: 9px;
+        }
+
+        thead a {
+            font-weight: normal;
+            text-decoration: none;
+        }
+
+        .header-table,
+        .data-table {
+            font-size: 10px;
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+        }
+
+        .footer-table {
+            font-size: 11px;
+            width: 100%;
+            border-spacing: 45px 5px;
+            margin-top: 40px;
+        }
+
+        .header-table td,
+        .footer-table td {
+            padding: 4px;
+            text-align: center;
+        }
+
+        .data-table th,
+        .data-table td {
+            border: 1px solid black;
+            padding: 4px;
+            text-align: center;
+        }
+
+        .data-table td f {
+            display: block;
+            text-align: left !important;
+            margin: 0;
+        }
+
+        .header-table {
+            margin-bottom: 15px;
+        }
+
+        .data-table th {
+            background-color: #f2f2f2;
+        }
+
+        .title-table {
+            width: 100%;
+            margin-bottom: 20px;
+            border-collapse: collapse;
+        }
+
+        .title-table td {
+            border: 1px solid black;
+            text-align: center;
+            padding: 4px;
+            vertical-align: middle;
+        }
+
+        .title-table .left,
+        .title-table .right {
+            width: 20%;
+        }
+
+        .title-table .center {
+            width: 60%;
+        }
+
+        .title-table img {
+            max-width: 60%;
+            height: auto;
+        }
+    </style>
+</head>
+
+<body>
+
+    <table class=\"title-table\">
+        <tr>
+            <td class=\"left\">
+                <img src=\"{{:cabecera.logo}}\" alt=\"Logo Duana\">
+            </td>
+            <td class=\"center\">
+                <b>
+                    <p>GESTIÓN CONTROL INTERNO</p>
+                </b>
+                <b>
+                    <p>SOLICITUD AJUSTE PRODUCTO NO CONFORME MEDICAMENTOS Y DISPOSITIVOS MEDICOS</p>
+                </b>
+            </td>
+            <td class=\"right\" {{if :cabecera.bodega !== \'EC\' && :cabecera.bodega !== \'FD\'}}>
+                <p><b>GCI – FT – 08</b></p>
+                <p><b>VERSIÓN 8</b></p>
+            </td>
+        </tr>
+    </table>
+
+    <table class=\"header-table\">
+        <tr>
+            <td width=\"5%\"><b>FECHA: </b></td>
+            <td width=\"20%\" style=\"border-bottom: 1px solid black;\">{{:cabecera.fecha_registro}}</td>
+            <td width=\"10%\"><b>VENCIDO: </b></td>
+            <td width=\"5%\" style=\"border: 1px solid black;\"></td>
+            <td width=\"10%\"><b>AVERIADO: </b></td>
+            <td width=\"5%\" style=\"border: 1px solid black;\"></td>
+            <td width=\"10%\"><b>DETERIORADO: </b></td>
+            <td width=\"5%\" style=\"border: 1px solid black;\"></td>
+            <td width=\"10%\"><b>PROBLEMA TECNICO: </b></td>
+            <td width=\"5%\" style=\"border: 1px solid black;\"></td>
+        </tr>
+    </table>
+
+    <table class=\"data-table\">
+        <thead>
+            <tr>
+                <th>ITEM</th>
+                <th>BODEGA/FARMACIA</th>
+                <th>CODIGO DEL PRODUCTO</th>
+                <th>DESCRIPCIÓN PRODUCTO</th>
+                <th>PRESENTACIÓN FARMACEUTICA</th>
+                <th>LABORATORIO</th>
+                <th>CANTIDAD</th>
+                <th>LOTE</th>
+                <th>FECHA DE CADUCIDAD<br><a>(DD-MM-AA)</a></th>
+                <th>CODIGO CAUSA DEL NO CONFORME</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{for detalle}}
+            <tr>
+                <td>{{:#index + 1}}</td>
+                <td>{{:~root.cabecera.establecimiento}}</td>
+                <td>{{:codigo_producto}}</td>
+                <td>{{:descripcion}}</td>
+                <td>{{:presentacion}}</td>
+                <td>{{:laboratorio}}</td>
+                <td>{{:cantidad}}</td>
+                <td>{{:lote}}</td>
+                <td>{{:fecha_vencimiento}}</td>
+                <td>{{:observacion_cambio}}</td>
+            </tr>
+            {{/for}}
+        </tbody>
+        <tfoot>
+            <table>
+                <table class=\"data-table\">
+                    <tr>
+                        <td rowspan=\"4\" width=\"20%\">
+                            <f><b>CÓDIGOS PARA IDENTIFICAR CAUSAS POR VENCIMIENTO, AVERIAS Y DETERIORO</b></f>
+                        </td>
+                        <td>
+                            <f><b>MOTIVO JUSTIFICACION VENCIDOS:</b> <b>V1.</b> BAJA ROTACIÓN <b>V2.</b> RECIBIDO
+                                VENCIDO <b>V4.</b> NO REPORTADO O IDENTIFICADO
+                                <b>V5.</b> OTRO CONCEPTO (NOMBRAR EL CONCEPTO)
+                            </f>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <f><b>MOTIVO JUSTIFICACION AVERIADOS:</b> <b>A1.</b> MANIPULACION AL DISPENSAR <b>A2.</b>
+                                MANIPULACION AL ALMACENAR O SURTIR
+                                <b>A3.</b> RECIBIDO AVERIADO <b>A4.</b> OTRO CONCEPTO (NOMBRAR EL CONCEPTO)
+                            </f>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <f><b>MOTIVO JUSTIFICACION DETERIORADOS:</b> <b>D1.</b> MAL ALMACENAJE <b>D2.</b>
+                                CONTAMINACION CON OTROS MEDIOS <b>D3.</b> PERDIDA CADENA DE FRIO
+                                <b>D4.</b> OTRO CONCEPTO (NOMBRAR EL CONCEPTO)
+                            </f>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <f><b>MOTIVO JUSTIFICACION PROBLEMA TECNICO:</b> <b>P1.</b> REGISTRO SANITARIO VENCIDO
+                                <b>P2.</b> PROBLEMA DE FABRICACION O CALIDAD
+                                <b>P3.</b> SOLICITUD DEVOLUCION DEL FABRICANTE <b>P4.</b> REACCIONES ADVERSAS AL USUARIO
+                                <b>P5.</b> OTRO CONCEPTO (NOMBRAR EL CONCEPTO)
+                            </f>
+                        </td>
+                    </tr>
+
+                </table>
+                <table class=\"data-table\">
+                    <tr>
+                        <td>
+                            <f><b>NOTA:</b> LOS MOTIVOS<b> V2, V3, A3, D3 </b>SE REQUIERE NOMBRAR LOS DOCUMENTOS DE
+                                REMISIONES E INGRESOS, FACTURAS , GUIAS DE TRANSPORTADORA Y NUMEROS DE CASOS EN MESA DE
+                                AYUDA
+                            </f>
+                        </td>
+                    </tr>
+                </table>
+            </table>
+        </tfoot>
+    </table>
+
+    <table class=\"footer-table\">
+        <tr>
+            <td style=\"border-bottom: 1px solid black;\" colspan=\"2\"></td>
+            <td style=\"border-bottom: 1px solid black;\" colspan=\"2\"></td>
+        </tr>
+        <tr>
+            <td colspan=\"2\" width=\"20%\"><b>NOMBRE FUNCIONARIO GESTION CONTROL INTERNO</b></td>
+            <td colspan=\"2\" width=\"20%\"><b>NOMBRE FUNCIONARIO QUE SOLICITA EL AJUSTE
+                </b></td>
+        </tr>
+    </table>
+
+
+</body>
+
+</html>
+

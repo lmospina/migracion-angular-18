@@ -765,12 +765,14 @@ class documentosBodegasHelpers {
     }
 
     async pdFdocumentoE003(detalle, parametros) {
+
         var resultado = {};
         let lengthDatos = detalle.length
         let producto
         let count = 0
         let detalles = await this.E003Query.getDocumentoAjuste(parametros)
-        let logo = await this.Global.imgageToBase64(process.cwd() + '/src/assets/img/logoDuanaInformes.png');
+        var tipoLogo = detalles[0].empresa_id == 'EC' || detalles[0].empresa_id == 'FD' ? "logoCosmitetInformes" : "logoDuanaInformes"
+        let logo = await this.Global.imgageToBase64(process.cwd() + `/src/assets/img/${tipoLogo}.png`);
 
         var valores = {
             valorTotal: 0,
@@ -821,7 +823,8 @@ class documentosBodegasHelpers {
         let producto
         let count = 0
         let detalles = await this.I003Query.getDocumentoAjuste(parametros)
-        let logo = await this.Global.imgageToBase64(process.cwd() + '/src/assets/img/logoDuanaInformes.png');
+        var tipoLogo = detalles[0].empresa_id == 'EC' || detalles[0].empresa_id == 'FD' ? "logoCosmitetInformes" : "logoDuanaInformes"
+        let logo = await this.Global.imgageToBase64(process.cwd() + `/src/assets/img/${tipoLogo}.png`);
 
         var valores = {
             valorTotal: 0,

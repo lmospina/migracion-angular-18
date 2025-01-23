@@ -320,7 +320,7 @@ export class DepachoMultiple implements OnInit, AfterViewInit {
     this.loading = true
     let obj = {
       tipo_id: this.valueClientes.tipo_id_tercero,
-      tercero_id: this.valueClientes.tercero_id,
+      tercero_id: this.valueClientes.tercero_id.trim(),
       termino_busqueda: terminoBusqueda,
       estadoValidarDespachos: 1,
       page: this.paginaActual,

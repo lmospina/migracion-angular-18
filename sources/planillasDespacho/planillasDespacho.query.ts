@@ -776,6 +776,7 @@ class PlanillasDespachoQuery {
         let formato = 'yyyy-MM-dd'; // Cambia el formato según tus necesidades
         fechas.setMonth(fechas.getMonth()-1)
         const formatoFechas = format(fechas, formato);
+
         
         var columnas = [
             knex.raw(" '1' as tipo"),
@@ -805,7 +806,7 @@ class PlanillasDespachoQuery {
         ];
     
     
-        if (obj.estadoListarValidacionDespachos != 1) {
+        if (obj.estadoListarValidacionDespachos != '1') {
             columnas.push("h.cantidad_cajas");
             columnas.push("h.cantidad_neveras");
             columnas.push("h.cantidad_bolsas");
@@ -814,7 +815,7 @@ class PlanillasDespachoQuery {
         var query = knex.select(columnas)
                 .from("inv_bodegas_movimiento_despachos_clientes as a")
                 .innerJoin("ventas_ordenes_pedidos as b", "b.pedido_cliente_id", "a.pedido_cliente_id");
-        if (obj.estadoListarValidacionDespachos == 1) {
+        if (obj.estadoListarValidacionDespachos == '1') {
             query.leftJoin(knex.raw("( SELECT f.prefijo, f.numero FROM aprobacion_despacho_planillas_d f\
                                                UNION SELECT g.prefijo, g.numero FROM aprobacion_despacho_planillas g) as h"), function () {
     
@@ -842,8 +843,6 @@ class PlanillasDespachoQuery {
                         a.pedido_cliente_id :: varchar " + Cnts.db.LIKE + "'%" + obj.termino_busqueda + "%')"));
         });
         query.orderBy('a.fecha_registro', 'desc')
-        // .limit(elementosPorPagina).
-        // offset(offset);
 
         // console.log("documentosDespachosPorCliente Query ---------------------------------- ", query.toString())
         let result = await this.Glb.builderSelectResponse(query ,true)

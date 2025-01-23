@@ -151,8 +151,6 @@
                             <button
                                 class="buttonEstdos _color_white {{ tabla.obtenerTipoProdcucto(row.tipo_producto_id)?.class }}"
                                 style="margin-right: 3px;">{{tabla.obtenerTipoProdcucto(row.tipo_producto_id)?.cod}}</button>
-                            <mat-icon class="error" title="Producto con novedad de entrega"
-                                *ngIf="row.tiene_novedad_entrega && row.sw_estado === 'ENTREGADO'">error</mat-icon>
                             {{ row[col.prop] }}
                         </span>
                     </ng-container>
@@ -173,6 +171,8 @@
                                 <mat-icon class="gray-icon" title="Domicilio" *ngIf="row.entrega === 'DOMICILIO'">
                                     motorcycle
                                 </mat-icon>
+                                <mat-icon class="error"  [title]="row.novedad_entrega"
+                                *ngIf="row.tiene_novedad_entrega && row.sw_estado === 'ENTREGADO'">error</mat-icon>
                             </span>
                         </div>
                     </ng-container>

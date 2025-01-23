@@ -29,7 +29,8 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
     fechaInicial = this.miFechaInicial;
     opcionEstadoFormula = [
         { viewValue: "Pendiente", value: "0" },
-        { viewValue: "Entregado", value: "1" }
+        { viewValue: "Entregado", value: "1" },
+        { viewValue: "Con novedades", value: "2" }
     ];
     opcionTipoBusqueda = [
         { viewValue: "Documento del paciente", value: "0", filterRow: "afiliado_id" },
@@ -173,6 +174,7 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
             this._snackBar.open("Indique la empresa para realizar la búsqueda.", 'w');
         } else {
             this.comunicacionesService.showLoader();
+
             var obj = {
                 fechaInicial: this.fechaInicial,
                 fechaFinal: this.fechaFinal,
@@ -183,7 +185,7 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
             }
             var pendientes = await this.TrazabilidadPendientesService.listarPendientes(obj)
 
-            this.listadoPendientes = pendientes.payload.filter(pendiente => pendiente.departamento === '017');
+            this.listadoPendientes = pendientes.payload;
             this.filtradosPendientes = this.listadoPendientes
             this.comunicacionesService.hideLoader();
             this.inicializarTabla()
@@ -208,7 +210,7 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
 
         var pendientes = await this.TrazabilidadPendientesService.listarPendientes(obj)
 
-        var pendientesFiltrados = pendientes.payload.filter(pendiente => pendiente.departamento === '017');
+        var pendientesFiltrados = pendientes.payload;
         this.listadoPendientesCSV = pendientesFiltrados
         this.comunicacionesService.hideLoader();
 

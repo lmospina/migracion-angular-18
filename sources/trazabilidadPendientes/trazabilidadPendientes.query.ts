@@ -15,8 +15,9 @@ class Query {
     }
 
     async listarPendientes(obj: any, transaccion = null) {
+
         console.log("OBJ DE LISTAR PENDIENTES °°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°", obj)
-        const sql = `
+        let baseQuery = `
         select
         *
         from
@@ -46,14 +47,23 @@ class Query {
                         and l.centro_utilidad = centro_utilidad
                         and l.bodega = bodega
                 ) as departamento,
+                (
+                    select
+                        sw_topes
+                    from
+                        centros_utilidad
+                    where
+                        l.empresa_id = empresa_id
+                        and l.centro_utilidad = centro_utilidad
+                ) as sw_topes,
                 HF.NUMERO_FORMULA as formula_id,
                 cast(HF.NUMERO_FORMULA as text) as formula_papel,
                 HF.PACIENTE_ID as afiliado_id,
                 HF.tipo_id_paciente,
                 HF.evolucion_id,
-                null as horario_entrega_farmacia,
-                null as dias_entrega_farmacia,
-                null as direccion_farmacia,
+                dest.franja_horaria_entrega as horario_entrega_farmacia,
+                dest.dias_entrega as dias_entrega_farmacia,
+                dest.direccion as direccion_farmacia,
                 (
                     select
                         d.PRIMER_APELLIDO || ' ' || d.SEGUNDO_APELLIDO || ' ' || d.PRIMER_NOMBRE || ' ' || d.SEGUNDO_NOMBRE
@@ -147,6 +157,7 @@ class Query {
                 byvc.latitud,
                 byvc.longitud,
                 byvc.barrio as barrio_domicilio,
+                ne.novedad_entrega,
                 CASE
 			        WHEN EXISTS (
 			            SELECT 1
@@ -162,6 +173,7 @@ class Query {
                     HF.EVOLUCION_ID = HP.EVOLUCION_ID
                     and HP.CODIGO_MEDICAMENTO = HF.CODIGO_MEDICAMENTO
                 )
+                left join dispensacion_estados as dest on HF.evolucion_id = dest.evolucion_id
                 INNER JOIN hc_formulacion_despachos_medicamentos_pendientes k ON HF.evolucion_id = k.evolucion_id
                 AND CASE
                     WHEN '${obj.centroUtilidad}' != '' then k.BODEGAS_DOC_ID = (
@@ -249,7 +261,16 @@ class Query {
 			    AND tdp.prefijo_traslado = ibmtf.prefijo
                 LEFT JOIN pacientes pcte ON HF.PACIENTE_ID = pcte.paciente_id
                 LEFT JOIN inv_bodegas_movimiento_tmp_despachos_farmacias AS ibmdf ON spbp.solicitud_prod_a_bod_ppal_id = ibmdf.solicitud_prod_a_bod_ppal_id
-                LEFT JOIN novedades_entrega AS ne ON HP.codigo_medicamento = ne.codigo_medicamento AND HF.NUMERO_FORMULA = ne.formula_id
+                --LEFT JOIN novedades_entrega AS ne ON HP.codigo_medicamento = ne.codigo_medicamento AND HF.NUMERO_FORMULA = ne.formula_id
+                LEFT JOIN (
+				    SELECT DISTINCT ON (codigo_medicamento, formula_id)
+				        codigo_medicamento,
+				        formula_id,
+				        novedad_entrega
+				    FROM novedades_entrega
+				    ORDER BY codigo_medicamento, formula_id, fecha_registro DESC -- Trae la más reciente
+				) ne ON ne.codigo_medicamento = HP.codigo_medicamento
+				    AND ne.formula_id = HF.NUMERO_FORMULA
                 left join firma_paciente fp on HF.evolucion_id = fp.evolucion_id and HF.tipo_id_paciente = fp.tipo_id_paciente and HF.paciente_id = fp.paciente_id
                 left join domicilios_formula df on tdp.detalles_domicilio = df.id
                 left join ventas_ordenes_pedido_multiple_clientes vopmc on tdp.pedido_duana = vopmc.id_orden_pedido_destino
@@ -265,10 +286,19 @@ class Query {
                     CASE
                         WHEN '${obj.estadoFormula}' = '1' THEN HP.sw_estado = '1'
                         WHEN '${obj.estadoFormula}' = '0' THEN HP.sw_estado = '0'
-                        WHEN '${obj.estadoFormula}' = '2' THEN HP.sw_estado = '2'
+                        WHEN '${obj.estadoFormula}' = '2' THEN HP.sw_estado = '1'
                         ELSE TRUE
                     END
                 )
+                and (
+                    select
+                        sw_topes
+                    from
+                        centros_utilidad
+                    where
+                        l.empresa_id = empresa_id
+                        and l.centro_utilidad = centro_utilidad
+                ) = '1'
             union
             select
                 distinct b.codigo_medicamento,
@@ -295,6 +325,15 @@ class Query {
                         and a.centro_utilidad = centro_utilidad
                         and a.bodega = bodega
                 ) as departamento,
+                 (
+                    select
+                        sw_topes
+                    from
+                        centros_utilidad
+                    where
+                        a.empresa_id = empresa_id
+                        and a.centro_utilidad = centro_utilidad
+                ) as sw_topes,
                 c.NUMERO_FORMULA as formula_id,
                 cast(c.NUMERO_FORMULA as text) as formula_papel,
                 a.PACIENTE_ID as afiliado_id,
@@ -376,6 +415,7 @@ class Query {
                 byvc.latitud,
                 byvc.longitud,
                 byvc.barrio as barrio_domicilio,
+                ne.novedad_entrega,
                 CASE
 			        WHEN EXISTS (
 			            SELECT 1
@@ -462,7 +502,16 @@ class Query {
 			    AND tdp.prefijo_traslado = ibmtf.prefijo
                 LEFT JOIN pacientes pcte ON a.PACIENTE_ID = pcte.paciente_id
                 LEFT JOIN inv_bodegas_movimiento_tmp_despachos_farmacias AS ibmdf ON spbp.solicitud_prod_a_bod_ppal_id = ibmdf.solicitud_prod_a_bod_ppal_id
-                LEFT JOIN novedades_entrega AS ne ON b.codigo_medicamento = ne.codigo_medicamento AND c.NUMERO_FORMULA = ne.formula_id
+                --LEFT JOIN novedades_entrega AS ne ON b.codigo_medicamento = ne.codigo_medicamento AND c.NUMERO_FORMULA = ne.formula_id
+                LEFT JOIN (
+				    SELECT DISTINCT ON (codigo_medicamento, formula_id)
+				        codigo_medicamento,
+				        formula_id,
+				        novedad_entrega
+				    FROM novedades_entrega
+				    ORDER BY codigo_medicamento, formula_id, fecha_registro DESC -- Trae la más reciente
+				) ne ON ne.codigo_medicamento = b.codigo_medicamento
+				    AND ne.formula_id = c.NUMERO_FORMULA
                 left join firma_paciente fp on a.evolucion_id = fp.evolucion_id and a.tipo_id_paciente = fp.tipo_id_paciente and a.paciente_id = fp.paciente_id
                 left join domicilios_formula df on tdp.detalles_domicilio = df.id
                 left join ventas_ordenes_pedido_multiple_clientes vopmc on tdp.pedido_duana = vopmc.id_orden_pedido_destino
@@ -484,13 +533,22 @@ class Query {
                             when '${obj.estadoFormula}' = '0' then b.sw_estado = '0'
                             else (
                                 case
-                                    when '${obj.estadoFormula}' = '2' then b.sw_estado = '2'
+                                    when '${obj.estadoFormula}' = '2' then b.sw_estado = '1'
                                     else true
                                 end
                             )
                         end
                     )
                 end
+                and (
+                    select
+                        sw_topes
+                    from
+                        centros_utilidad
+                    where
+                        a.empresa_id = empresa_id
+                        and a.centro_utilidad = centro_utilidad
+                ) = '1'
             union
             select
                 c.codigo_medicamento,
@@ -517,6 +575,15 @@ class Query {
                         and a.centro_utilidad = centro_utilidad
                         and a.bodega = bodega
                 ) as departamento,
+                (
+                    select
+                        sw_topes
+                    from
+                        centros_utilidad
+                    where
+                        a.empresa_id = empresa_id
+                        and a.centro_utilidad = centro_utilidad
+                ) as sw_topes,
                 a.formula_id,
                 CAST (a.formula_papel AS text) as formula_papel,
                 ead.paciente_id as afiliado_id,
@@ -590,6 +657,7 @@ class Query {
                 byvc.latitud,
                 byvc.longitud,
                 byvc.barrio as barrio_domicilio,
+                ne.novedad_entrega,
                 CASE
 			        WHEN EXISTS (
 			            SELECT 1
@@ -655,7 +723,16 @@ class Query {
                 AND tdp.empresa_id_traslado = ibmtf.empresa_id
 			    AND tdp.prefijo_traslado = ibmtf.prefijo
                 LEFT JOIN inv_bodegas_movimiento_tmp_despachos_farmacias AS ibmdf ON spbp.solicitud_prod_a_bod_ppal_id = ibmdf.solicitud_prod_a_bod_ppal_id
-                LEFT JOIN novedades_entrega AS ne ON c.codigo_medicamento = ne.codigo_medicamento AND c.formula_id = ne.formula_id
+                --LEFT JOIN novedades_entrega AS ne ON c.codigo_medicamento = ne.codigo_medicamento AND c.formula_id = ne.formula_id
+                LEFT JOIN (
+				    SELECT DISTINCT ON (codigo_medicamento, formula_id)
+				        codigo_medicamento,
+				        formula_id,
+				        novedad_entrega
+				    FROM novedades_entrega
+				    ORDER BY codigo_medicamento, formula_id, fecha_registro DESC -- Trae la más reciente
+				) ne ON ne.codigo_medicamento = c.codigo_medicamento
+				    AND ne.formula_id = c.formula_id
                 left join esm_firma_paciente fp on a.formula_id  = fp.formula_id and a.paciente_id = fp.paciente_id
                 left join domicilios_formula df on tdp.detalles_domicilio = df.id
                 left join ventas_ordenes_pedido_multiple_clientes vopmc on tdp.pedido_duana = vopmc.id_orden_pedido_destino
@@ -697,19 +774,35 @@ class Query {
                             when '${obj.estadoFormula}' = '0' then c.sw_estado = '0'
                             else (
                                 case
-                                    when '${obj.estadoFormula}' = '2' then c.sw_estado = '2'
+                                    when '${obj.estadoFormula}' = '2' then c.sw_estado = '1'
                                     else true
                                 end
                             )
                         end
                     )
                 end
+                and (
+                    select
+                        sw_topes
+                    from
+                        centros_utilidad
+                    where
+                        a.empresa_id = empresa_id
+                        and a.centro_utilidad = centro_utilidad
+                ) = '1'
         ) as a
-        order by
-        a.fecha_pendiente DESC;
         `;
 
-        const query = knex.raw(sql);
+        if (obj.estadoFormula == "2") {
+            baseQuery += ` where a.tiene_novedad_entrega = true`;
+        }
+
+        const queryFinal = `
+            ${baseQuery}
+            order by a.fecha_pendiente DESC;
+        `;
+
+        const query = knex.raw(queryFinal);
         console.log("listarPendientes Query ------------------------ ", query.toString());
         return await this.Glb.rawSelectResponse(query);
     }
@@ -1463,6 +1556,7 @@ class Query {
             a.bodegas,
             a.formula_id
         ) as a
+        where a.departamento = '017' --Para que la consulta funcione solo con magisterio, ferrocarriles, puertos cali, jamundí
         group by a.producto, a.codigo_medicamento
         ORDER by veces_pedido DESC
         LIMIT 20;

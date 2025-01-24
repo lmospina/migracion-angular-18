@@ -650,20 +650,20 @@ class documentosBodegasHelpers {
         var complementos = null;
 
         if (parametros.tipo_doc_bodega_id == 'E003') {
-            if(parametros.tipo_pdf == 'GENERAL'){
+            if (parametros.tipo_pdf == 'GENERAL') {
                 formatoDocumentoPdf = 'documentoE003.html'
-            }else{
+            } else {
                 formatoDocumentoPdf = parametros.tipo_pdf + '.html'
             }
             complementos = await this.pdFdocumentoE003(documento_detalle, parametros);
-        }else if (parametros.tipo_doc_bodega_id == 'I003') {
-            if(parametros.tipo_pdf == 'GENERAL'){
+        } else if (parametros.tipo_doc_bodega_id == 'I003') {
+            if (parametros.tipo_pdf == 'GENERAL') {
                 formatoDocumentoPdf = 'documentoI003.html'
-            }else{
+            } else {
                 formatoDocumentoPdf = parametros.tipo_pdf + '.html'
             }
             complementos = await this.pdFdocumentoI003(documento_detalle, parametros);
-        }else if (parametros.tipo_doc_bodega_id == 'E007') {
+        } else if (parametros.tipo_doc_bodega_id == 'E007') {
             formatoDocumentoPdf = 'documentoE007.html'
             complementos = await this.pdFdocumentoEgreso(parametros);
         }
@@ -701,7 +701,7 @@ class documentosBodegasHelpers {
         } else if (parametros.tipo_doc_bodega_id == 'T001') {
             formatoDocumentoPdf = 'documentoT001.html'
             complementos = await this.pdFdocumentoT001(documento_detalle, parametros);
-        }else {
+        } else {
             throw { msg: `El documento ${parametros.tipo_doc_bodega_id} no se ecuentra parametrizado.` }
         }
 
@@ -771,7 +771,11 @@ class documentosBodegasHelpers {
         let producto
         let count = 0
         let detalles = await this.E003Query.getDocumentoAjuste(parametros)
-        var tipoLogo = detalles[0].empresa_id == 'EC' || detalles[0].empresa_id == 'FD' ? "logoCosmitetInformes" : "logoDuanaInformes"
+        var tipoLogo = parametros.tipo_pdf == 'GCF_FT_57_V1'
+            ? (detalles[0].empresa_id == 'EC' || detalles[0].empresa_id == 'FD'
+                ? "logoCosmitetInformes"
+                : "logoDuanaInformes")
+            : "logoDuanaInformes";
         let logo = await this.Global.imgageToBase64(process.cwd() + `/src/assets/img/${tipoLogo}.png`);
 
         var valores = {
@@ -823,7 +827,11 @@ class documentosBodegasHelpers {
         let producto
         let count = 0
         let detalles = await this.I003Query.getDocumentoAjuste(parametros)
-        var tipoLogo = detalles[0].empresa_id == 'EC' || detalles[0].empresa_id == 'FD' ? "logoCosmitetInformes" : "logoDuanaInformes"
+        var tipoLogo = parametros.tipo_pdf == 'GCF_FT_57_V1'
+            ? (detalles[0].empresa_id == 'EC' || detalles[0].empresa_id == 'FD'
+                ? "logoCosmitetInformes"
+                : "logoDuanaInformes")
+            : "logoDuanaInformes";
         let logo = await this.Global.imgageToBase64(process.cwd() + `/src/assets/img/${tipoLogo}.png`);
 
         var valores = {

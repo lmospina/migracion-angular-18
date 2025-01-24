@@ -55,7 +55,7 @@
                                 <i class="bi bi-file-earmark-pdf-fill"></i>
                             </button>
                             <mat-menu #menu="matMenu">
-                                <button mat-menu-item *ngIf="['EAV', 'EAA', 'EAS', 'SINV', 'ABC', 'ASC'].includes(row.prefijo)"
+                                <button mat-menu-item *ngIf="['EAV', 'EAA', 'EAS', 'SINV', 'ABC', 'ASC', 'AVD', 'AAD'].includes(row.prefijo)"
                                 (click)="generarPDfDocumentoBodega(row, 'GCF_FT_57_V1')">
                                     <span>GCF_FT_57_V1</span>
                                 </button>

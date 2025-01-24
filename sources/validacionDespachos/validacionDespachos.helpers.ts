@@ -344,7 +344,7 @@ class RotulosHelper {
         var parametros = {
             empresa_id: obj.empresaId,
             tipo_id: obj.tipo_id,
-            tercero_id: obj.tercero_id,
+            tercero_id: obj.tercero_id.trim(),
             termino_busqueda: (obj.termino_busqueda === undefined) ? '' : obj.termino_busqueda,
             estadoListarValidacionDespachos: (obj.estadoValidarDespachos === undefined) ? 0 : obj.estadoValidarDespachos,
             page: obj.page,

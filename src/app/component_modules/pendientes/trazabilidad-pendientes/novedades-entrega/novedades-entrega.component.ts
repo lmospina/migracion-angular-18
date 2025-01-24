@@ -52,7 +52,7 @@ export class NovedadesEntrega implements OnInit {
         console.log(this.data)
         var obj = {
             codigo_medicamento: this.data.codigo_medicamento,
-            formula_id: this.data.formula_papel
+            formula_id: this.data.from_hc_pendiente? this.data.formula_papel : this.data.formula_id
         }
         console.log(obj)
         var novedadesEntrega = await this.TrazabilidadPendientesService.get('obtenerNovedadesEntrega', obj)

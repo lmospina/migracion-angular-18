@@ -217,7 +217,7 @@ class TercerosQuery {
                     ORDER BY a.nombre_tercero ";
         
         let query =  knex.raw(sql, parametros)
-        // console.log("Query de listarClientesCiudad ---------------------- ", query.toString());
+        console.log("Query de listarClientesCiudad ---------------------- ", query.toString());
         let result = await this.Glb.builderSelectResponse(query);
         return this.Glb.checkQueryAll(result);
     }

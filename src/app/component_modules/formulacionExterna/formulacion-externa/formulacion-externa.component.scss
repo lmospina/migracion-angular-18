@@ -1,0 +1,79 @@
+.search-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-top: 20px;
+}
+
+.input-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+mat-form-field {
+    width: 200px;
+    margin-bottom: 0 !important;
+}
+
+.toggle-group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.toggle-switch {
+    display: inline-block;
+    width: 40px;
+    height: 20px;
+    background: #45a92c;
+    border-radius: 10px;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.5s;
+}
+
+.toggle-switch span {
+    display: block;
+    width: 18px;
+    height: 18px;
+    background: white;
+    border-radius: 50%;
+    position: absolute;
+    top: 1px;
+    left: 2px;
+    transition: all 0.5s;
+}
+
+input:checked+.toggle-switch {
+    background: #ff8100;
+}
+
+input:checked+.toggle-switch span {
+    left: calc(100% - 18px - 2px);
+}
+
+.search-button {
+    background-color: #5cbc5c;
+    color: white;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+
+:host ::ng-deep .tabla-formulas .datatable-header .datatable-header-cell {
+    white-space: normal !important;
+    overflow: visible !important;
+    word-wrap: break-word !important;
+    display: block !important;
+    font-size: 13px !important;
+    padding: 0.8rem 0.2rem !important;
+    line-height: 1.2;
+    display: flex !important;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}

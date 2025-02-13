@@ -20,6 +20,9 @@ router.route('/buscarFormulas')
 router.route('/listarFarmaciasApoyo')
     .get((req: any, res: any) => tcWrapper(formulacionExterna.listarFarmaciasApoyo, wrap, req, res)());
 
+router.route('/obtenerRangos')
+    .get((req: any, res: any) => tcWrapper(formulacionExterna.obtenerRangos, wrap, req, res)())
+
 router.route('/listarMedicamentosPendientesPorDispensar')
     .get((req: any, res: any) => tcWrapper(formulacionExterna.listarMedicamentosPendientesPorDispensar, wrap, req, res)());
 

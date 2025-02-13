@@ -17,12 +17,12 @@ class Query {
     async esFormulaFarmaciaApoyo(obj: any) {
 
     let sql = `select
-                    pfa.pendientes_farmacias_apoyo_id, 
-                    pfa.evolucion_id, 
-                    pfa.farmacia_apoyo, 
-                    pfa.empresa_id, 
-                    pfa.centro_utilidad, 
-                    pfa.bodega, 
+                    pfa.pendientes_farmacias_apoyo_id,
+                    pfa.evolucion_id,
+                    pfa.farmacia_apoyo,
+                    pfa.empresa_id,
+                    pfa.centro_utilidad,
+                    pfa.bodega,
                     ufa2.usuario_id
                 from
                     pendientes_farmacias_apoyo as pfa
@@ -72,7 +72,7 @@ class Query {
                     where
                         usuario_id = :1
                         and estado = '1';`
-                        
+
         const query = knex.raw(sql, { 1: obj.usuarioId });
         if (transaccion) query.transacting(transaccion);
         console.log("Query de esUsuarioFarmaciaApoyo", query.toString());
@@ -81,9 +81,9 @@ class Query {
     }
 
     /**
-     * 
-     * @param obj 
-     * @returns 
+     *
+     * @param obj
+     * @returns
      */
 
     async listarFarmaciasApoyo(obj) {
@@ -186,23 +186,23 @@ class Query {
         var columnas = [
             "fe_medicamento_id",
             "esm_pendiente_dispensacion_id",
-            "codigo_medicamento AS codigo_producto", 
-            knex.raw("SUM(numero_unidades) AS cantidad"), 
-            "sw_autorizado", 
+            "codigo_medicamento AS codigo_producto",
+            knex.raw("SUM(numero_unidades) AS cantidad"),
+            "sw_autorizado",
             knex.raw("case when cod_principio_activo is null then subclase_id else cod_principio_activo end as principio_activo"),
-    //        "cod_principio_activo AS principio_activo", 
+    //        "cod_principio_activo AS principio_activo",
             knex.raw("fc_descripcion_producto_alterno(codigo_medicamento) AS molecula"),
             knex.raw("(select COALESCE(sum(cantidad_despachada), 0) from esm_dispensacion_medicamentos_tmp where formula_id = " + obj.numero_formula + " and codigo_producto = a.codigo_medicamento) as cantidad_despachada"),
             knex.raw("SUM(numero_unidades) - (select COALESCE(sum(cantidad_despachada), 0) from esm_dispensacion_medicamentos_tmp where formula_id = " + obj.numero_formula + " and codigo_formulado = a.codigo_medicamento) as cantidad_pendiente")
         ];
 
         var subQuery =  knex.select([
-                "fem.fe_medicamento_id", 
+                "fem.fe_medicamento_id",
                 "dc.codigo_medicamento",
                 "fem.sw_autorizado",
                 "med.cod_principio_activo",
                 "ip.subclase_id",
-                "dc.esm_pendiente_dispensacion_id",        
+                "dc.esm_pendiente_dispensacion_id",
                 knex.raw("SUM(dc.cantidad) AS numero_unidades")
             ])
         .from("esm_pendientes_por_dispensar AS dc")
@@ -250,7 +250,7 @@ class Query {
             knex.raw("to_char(fecha_vencimiento, 'yyyy-mm-dd') AS fecha_vencimiento"),
             "lote",
             knex.raw("fc_descripcion_producto_alterno(codigo_producto) as descripcion_prod"),
-            "sw_entregado_off",            
+            "sw_entregado_off",
         ];
 
 
@@ -408,7 +408,7 @@ class Query {
         console.log("Query de obtenerLotesDeProducto", query.toString());
         let result = await this.Glb.builderSelectResponse(query);
         return this.Glb.checkQueryAll(result);
-        
+
     }
 
     async verificarLoteEstaInsertado(obj, transaccion = null)
@@ -517,7 +517,7 @@ class Query {
             "med.cod_principio_activo",
             knex.raw("CASE WHEN x.codigo_medicamento IS NOT NULL THEN 'style=\"width:100%;background:#00FF40;\" ' ELSE ''END as color"),
             knex.raw("COALESCE(inv.cantidad_max_formulacion,0)as cantidad_max_formulacion")
-        ];  
+        ];
 
         var subQueryColumnas = [
             knex.raw("SUM(a.cantidad) as total"),
@@ -748,13 +748,13 @@ class Query {
     }
 
     /**
-     * 
+     *
      * @param numeroDocumento numero del documento
-     * @param producto detalle del producto 
+     * @param producto detalle del producto
      * @param fin variable que indica que ya no hay mas productos a insertar
      * @param sql consolidado de la consulta SQL
-     * @param transaccion 
-     * @returns 
+     * @param transaccion
+     * @returns
      */
     async insertarMovimientoBodegaDetalle(numeroDocumento, producto, fin, sql, transaccion = null) {
 
@@ -779,7 +779,7 @@ class Query {
                 '${ producto.codigo_producto }',
                 ${ producto.cantidad_despachada },
                 '${ producto.fecha_vencimiento }',
-                '${ producto.lote }',                
+                '${ producto.lote }',
                 (select costo from inventarios where codigo_producto= '${producto.codigo_producto}' and empresa_id =  '${producto.empresa_id}')
             );\n`
             // select('costo').from('inventarios').where('codigo_producto', obj.codigo_producto).andWhere('empresa_id', obj.empresa_id)
@@ -838,15 +838,15 @@ class Query {
     }
 
     /**
-     * 
+     *
      * @param producto detalle del producto
      * @param sql consolidado de la consulta SQL
      * @param fin vatiable que indica si ya no hay mas productos para guardar
-     * @param transaccion 
-     * @returns 
+     * @param transaccion
+     * @returns
      */
     async actualizarExistenciasBodegasLotesFv(producto, sql, fin, transaccion = null) {
-        
+
 
         if (fin == false) {
             console.log("sql actualizarExistenciasBodegasLotesFv >>>>>>>>>>>> 1 ", sql);
@@ -855,12 +855,12 @@ class Query {
                         existencias_bodegas_lote_fv
                     set
                         existencia_actual = existencia_actual - ${producto.cantidad_despachada}
-                    where 
-                        empresa_id = '${producto.empresa_id}' and 
-                        centro_utilidad = '${producto.centro_utilidad}' and 
-                        bodega = '${producto.bodega}' and 
-                        codigo_producto = '${producto.codigo_producto}' and 
-                        fecha_vencimiento = '${producto.fecha_vencimiento}' and 
+                    where
+                        empresa_id = '${producto.empresa_id}' and
+                        centro_utilidad = '${producto.centro_utilidad}' and
+                        bodega = '${producto.bodega}' and
+                        codigo_producto = '${producto.codigo_producto}' and
+                        fecha_vencimiento = '${producto.fecha_vencimiento}' and
                         lote = '${producto.lote}' returning codigo_producto;\n`
 
             return sql;
@@ -989,14 +989,14 @@ class Query {
         return this.Glb.checkQueryAll(result, 'Error al listar los meciamentos pendientes sin dispensar.', null, null, transaccion);
 
     }
-    
+
     /**
-     * 
+     *
      * @param producto detalle de producto
      * @param sql consolidado de la consulta SQL
      * @param fin variable que indica que ya no hay mas pendientes
-     * @param transaccion  
-     * @returns 
+     * @param transaccion
+     * @returns
      */
     async actualizarEstadoPendienteAEntregado(producto, sql, fin, transaccion = null) {
 
@@ -1019,12 +1019,12 @@ class Query {
     }
 
     /**
-     * 
+     *
      * @param producto detalle de producto
      * @param sql consolidado de la consulta SQL
      * @param fin variable que indica que ya no hay mas pendientes
-     * @param transaccion 
-     * @returns 
+     * @param transaccion
+     * @returns
      */
     async insertarPendientesPorDispensar(producto, sql, fin, transaccion = null) {
         if (fin == false) {
@@ -1083,7 +1083,7 @@ class Query {
         let query = knex('esm_formula_externa')
             .select(['formula_id', subQueryA, subQueryB])
             .where('formula_id', obj.formula_id);
-            
+
         if (transaccion) query.transacting(transaccion);
         console.log("\n\nQuery de validarDomicilios ->   ", query.toString());
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
@@ -1091,9 +1091,9 @@ class Query {
     }
 
     async handleDomicilios(obj, transaccion = null)
-    {   
+    {
 
-        console.log(        
+        console.log(
         "\nobj.tieneDomicilios >>> ", obj.tieneDomicilios,
         "\nobj.sw_domicilio >>> ", obj.sw_domicilio,
         "\nobj.generoPendientes >>>", obj .generoPendientes,
@@ -1252,7 +1252,7 @@ class Query {
         return this.Glb.query({ result, transaccion });
     }
 
-    async obtenerAfiliado(obj, transaccion = null) 
+    async obtenerAfiliado(obj, transaccion = null)
     {
         var columnas = [
             "p.paciente_id",
@@ -1296,7 +1296,17 @@ class Query {
             // return this.Glb.checkQueryAll(result, 'No se encontro al paciente.', null, null, transaccion);
     }
 
-    async obtenerEstructurasPlanes(obj, transaccion = null) 
+    async obtenerRangos(transaccion = null){
+        var query = knex.select(["rango_id", "valor_cuota_moderadora"])
+        .from("cuota_moderadora_rango as e")
+
+        if (transaccion) query.transacting(transaccion);
+        console.log("\n\nQuery de obtenerRangos ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al obtener los  rangos.', null, null, transaccion);
+    }
+
+    async obtenerEstructurasPlanes(obj, transaccion = null)
     {
         var query = knex.select(["plan_id", "nombre_tbl", "descripcion", "estado"])
             .from("estructura_planes as e")
@@ -1309,14 +1319,14 @@ class Query {
     }
 
     /**
-     * 
+     *
      * @param plan detalle del plan
-     * @param obj objeto que contiene la identificacion y su tipo 
-     * @param plan_final indica que es el ultimo plan 
+     * @param obj objeto que contiene la identificacion y su tipo
+     * @param plan_final indica que es el ultimo plan
      * @param fin variable que indica que ya no hay mas planes
      * @param sql consolidado de la consulta SQL
-     * @param transaccion 
-     * @returns 
+     * @param transaccion
+     * @returns
      */
     async obtenerAfiliadosExternos(plan, obj, plan_final, fin, sql, transaccion = null)
     {
@@ -1325,8 +1335,8 @@ class Query {
             var subquery = (plan_final ==false) ?` union `:";";
             plan.plan_id =(plan_final ==false)?plan.plan_id:296;
 
-            sql += `select 
-                        afiliado_id as paciente_id, 
+            sql += `select
+                        afiliado_id as paciente_id,
                         afiliado_tipo_id as tipo_id_paciente,
                         primer_nombre || ' ' || segundo_nombre as nombres,
                         primer_apellido || ' ' || segundo_apellido as apellidos,
@@ -1336,7 +1346,7 @@ class Query {
                         '${plan.descripcion}' as plan_descripcion,
                         tipo_afiliado_id,
                         rango
-                    from interfaces_planes.${plan.nombre_tbl} 
+                    from interfaces_planes.${plan.nombre_tbl}
                     where afiliado_id = '${obj.identificacion}' and afiliado_tipo_id = '${obj.tipo_busqueda}'
                     ${subquery} \n`;
 

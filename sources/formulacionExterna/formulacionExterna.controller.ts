@@ -50,9 +50,9 @@ export default class formulacionExternaController {
         let campos = [
             {op: 'usuarioId', txt: 'usuario'},
         ];
-        
+
         let validacion = this.Glb.validarCampos(data, campos);
-        if(validacion) throw {msg: validacion};        
+        if(validacion) throw {msg: validacion};
         let response = await this.FeHelper.buscarFormulas(data);
         res.send(this.Glb.r({error: false, payload:response}));
     }
@@ -65,17 +65,23 @@ export default class formulacionExternaController {
         res.send(this.Glb.r({error: false, payload:response}));
     }
 
+    async obtenerRangos(req:Request, res:Response){
+
+        let response = await this.FeHelper.FeQuery.obtenerRangos();
+        res.send(this.Glb.r({error: false, payload:response}));
+    }
+
     async listarMedicamentosPendientesPorDispensar (req:Request, res:Response)
     {
         console.log("\n\n\n -->> req.query <<--  \n\n\n ");
-        
+
         let data:any = req.query;
         let campos = [
             {op: 'numero_formula', txt: 'numero formula'},
         ];
-        
+
         let validacion = this.Glb.validarCampos(data, campos);
-        if(validacion) throw {msg: validacion};       
+        if(validacion) throw {msg: validacion};
 
         let response = await this.FeHelper.FeQuery.listarMedicamentosPendientesPorDispensar(data);
         res.send(this.Glb.r({error: false, payload:response}));
@@ -83,37 +89,37 @@ export default class formulacionExternaController {
 
     async obtenerDispensacionMedicamentosTmp (req:Request, res:Response)
     {
-        
+
         let data:any = req.query;
         let response = await this.FeHelper.FeQuery.obtenerDispensacionMedicamentosTmp(data);
         res.send(this.Glb.r({error: false, payload:response}));
     }
-  
+
     async eliminarDispensacionMedicamentoTmp (req:Request, res:Response)
     {
-        
+
         let data:any = req.body;
         let campos = [
             {op: 'esm_dispen_tmp_id', txt: 'id del temporal de dispensacion'},
         ];
-        
+
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
         let response = await this.FeHelper.FeQuery.eliminarDispensacionMedicamentoTmp(data);
         res.send(this.Glb.r({error: false, payload:response}));
     }
-    
+
     async obtenerLotesDeProducto (req:Request, res:Response)
     {
-        
+
         let data:any = req.query;
 
         console.log("data de obtenerLotesDeProducto >>> ", data);
-        
+
         // let campos = [
         //     {op: 'esm_dispen_tmp_id', txt: 'id del temporal de dispensacion'},
         // ];
-        
+
         // let validacion = this.Glb.validarCampos(data, campos);
         // if(validacion) throw {msg: validacion};
         let response = await this.FeHelper.obtenerLotesDeProducto(data);
@@ -127,13 +133,13 @@ export default class formulacionExternaController {
         let campos = [
             {op: 'usuarioId', txt: 'usuario'},
         ];
-        
+
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
         let response = await this.FeHelper.insertarDispensacionMedicamentoTmp(data);
         res.send(this.Glb.r({error: false, payload:response}));
     }
-    
+
     async verificarLoteEstaInsertado(req:Request, res:Response)
     {
         let data:any = req.query;
@@ -144,13 +150,13 @@ export default class formulacionExternaController {
             {op: 'fecha_vencimiento', txt: 'fecha de vencimiento'},
             {op: 'lote', txt: 'lote'},
         ];
-        
+
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
         let response = await this.FeHelper.FeQuery.verificarLoteEstaInsertado(data);
         res.send(this.Glb.r({error: false, payload:response}));
     }
-    
+
     async updateAutorizacionPorMedicamento(req:Request, res:Response)
     {
         let data:any = req.body;
@@ -159,13 +165,13 @@ export default class formulacionExternaController {
             {op: 'fe_medicamento_id', txt: 'id del medicamento'},
             {op: 'observacion_autorizacion', txt: 'observacion de autorizacion'},
         ];
-        
+
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
         let response = await this.FeHelper.FeQuery.updateAutorizacionPorMedicamento(data);
         res.send(this.Glb.r({error: false, payload:response}));
     }
-    
+
     async inactivarPendiente(req:Request, res:Response)
     {
         let data:any = req.body;
@@ -173,7 +179,7 @@ export default class formulacionExternaController {
         let campos = [
             {op: 'esm_pendiente_dispensacion_id', txt: 'id del pendiente'},
         ];
-        
+
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
         let response = await this.FeHelper.FeQuery.inactivarPendiente(data);
@@ -193,7 +199,7 @@ export default class formulacionExternaController {
         let response = await this.FeHelper.FeQuery.buscarProductosPorPrincipioActivo(data);
         res.send(this.Glb.r({error: false, payload:response}));
     }
-   
+
     async cambiarCodigoPendiente(req:Request, res:Response)
     {
         let data:any = req.body;
@@ -209,7 +215,7 @@ export default class formulacionExternaController {
         let response = await this.FeHelper.cambiarCodigoPendiente(data);
         res.send(this.Glb.r({error: false, payload:response}));
     }
-    
+
     async generarEntrega(req:Request, res:Response)
     {
         let data:any = req.body;
@@ -221,7 +227,7 @@ export default class formulacionExternaController {
         let response = await this.FeHelper.generarEntrega(data);
         res.send(this.Glb.r({error: false, payload:response}));
     }
-    
+
     async generarEntregaPendientes(req:Request, res:Response)
     {
         let data:any = req.body;
@@ -236,7 +242,7 @@ export default class formulacionExternaController {
         let response = await this.FeHelper.generarEntregaPendientes(data);
         res.send(this.Glb.r({error: false, payload:response}));
     }
-    
+
     async guardarNuevaCantidadPendiente(req:Request, res:Response)
     {
         let data:any = req.body;
@@ -266,8 +272,8 @@ export default class formulacionExternaController {
         if(validacion) throw {msg: validacion};
         let response = await this.FeHelper.FeQuery.insertarLlamadaPacientes(data);
         res.send(this.Glb.r({error: false, payload:response}));
-    } 
-    
+    }
+
     async listarLlamadasPacientes(req:Request, res:Response)
     {
         let data:any = req.query;
@@ -279,8 +285,8 @@ export default class formulacionExternaController {
         if(validacion) throw {msg: validacion};
         let response = await this.FeHelper.FeQuery.listarLlamadasPacientes(data);
         res.send(this.Glb.r({error: false, payload:response}));
-    } 
-   
+    }
+
     async asignarPendientesFarmaciaApoyo(req:Request, res:Response)
     {
         let data:any = req.body;
@@ -293,7 +299,7 @@ export default class formulacionExternaController {
         if(validacion) throw {msg: validacion};
         let response = await this.FeHelper.asignarPendientesFarmaciaApoyo(data);
         res.send(this.Glb.r({error: false, payload:response}));
-    } 
+    }
 
     async obtenerAfiliado(req:Request, res:Response)
     {
@@ -307,8 +313,8 @@ export default class formulacionExternaController {
         if(validacion) throw {msg: validacion};
         let response = await this.FeHelper.obtenerAfiliado(data);
         res.send(this.Glb.r({error: false, payload:response}));
-    } 
-    
+    }
+
     async obtenerProfesionales(req:Request, res:Response)
     {
         let data:any = req.query;
@@ -320,8 +326,8 @@ export default class formulacionExternaController {
         if(validacion) throw {msg: validacion};
         let response = await this.FeHelper.FeQuery.obtenerProfesionales(data);
         res.send(this.Glb.r({error: false, payload:response}));
-    } 
+    }
 
-    
+
 
 }

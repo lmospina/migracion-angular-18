@@ -15,22 +15,117 @@ legend {
     width: 100%;
     padding: 0;
     margin-bottom: 20px;
-    font-size: 21px;
+    font-size: 18px;
     line-height: 40px;
     color: #999999;
     border: 0;
     border-bottom: 1px solid #e5e5e5;
-  }
+}
+
+.input-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.input-group.space-between {
+    justify-content: space-between;
+}
 
 
-  fieldset {
+.informacion-paciente {
+    display: flex;
+    gap: 20px;
+    justify-content: space-between;
+    padding: 10px;
+    background-color: #f3f3f3;
+    border-radius: 5px;
+    margin-bottom: 10px;
+}
+.informacion-paciente label {
+    font-size: 14px;
+    color: #333;
+}
+
+
+fieldset {
     padding: 0;
     margin: 0;
     border: 0;
-  }
+}
 
+.button {
+    background-color: #5cbc5c;
+    color: white;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
 
+.button-container {
+    display: flex;
+    justify-content: flex-end; /* Alinea el contenido a la derecha */
+}
 
-  ._bg_primary:disabled{
+.toggle-container {
+    display: flex;
+    align-items: center;
+}
+
+.toggle-checkbox {
+    display: none;
+}
+
+.toggle-switch {
+    display: flex;
+    align-items: center;
+    position: relative;
+    padding: 5px;
+    border-radius: 1em;
+    border: 1px solid #999999;
+    background: #ff8100;
+    transition: background 0.5s ease-in-out;
+    cursor: pointer;
+}
+
+.toggle-switch.domicilio {
+    background: #45a92c;
+}
+
+.toggle-slider {
+    width: 2em;
+    height: 2em;
+    background: white;
+    border-radius: 1em;
+    border: 1px solid #999999;
+    position: absolute;
+    top: 0px;
+    left: 0px;
+    transition: left 0.5s ease-in-out;
+}
+
+.toggle-switch.domicilio .toggle-slider {
+    left: calc(100% - 2em + 2px);
+}
+
+.toggle-label {
+    color: white;
+    font-size: 14px;
+    transition: margin 0.5s ease-in-out;
+}
+
+.true {
+    margin-right: 2em;
+    margin-left: 0.5em;
+}
+
+.false {
+    margin-left: 2em;
+    margin-right: 0.5em;
+}
+
+._bg_primary:disabled {
     background-color: #999999;
-  }
+}

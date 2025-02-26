@@ -23,6 +23,9 @@ router.route('/listarFarmaciasApoyo')
 router.route('/obtenerRangos')
     .get((req: any, res: any) => tcWrapper(formulacionExterna.obtenerRangos, wrap, req, res)())
 
+router.route('/listarTiposPlanes')
+    .get((req: any, res: any) => tcWrapper(formulacionExterna.listarTiposPlanes, wrap, req, res)())
+
 router.route('/listarMedicamentosPendientesPorDispensar')
     .get((req: any, res: any) => tcWrapper(formulacionExterna.listarMedicamentosPendientesPorDispensar, wrap, req, res)());
 
@@ -73,6 +76,19 @@ router.route('/obtenerAfiliado')
 
 router.route('/obtenerProfesionales')
     .get((req: any, res: any) => tcWrapper(formulacionExterna.obtenerProfesionales, wrap, req, res)());
+
+router.route('/obtenerMunicipios')
+    .get((req: any, res: any) => tcWrapper(formulacionExterna.obtenerMunicipios, wrap, req, res)());
+
+router.route('/obtenerFormulasHC')
+    .get((req: any, res: any) => tcWrapper(formulacionExterna.obtenerFormulasHc, wrap, req, res)());
+
+router.route('/consultaExisteFormula')
+    .get((req: any, res: any) => tcWrapper(formulacionExterna.consultaExisteFormula, wrap, req, res)());
+
+router.route('/insertarFormulaTmp')
+    .post((req: any, res: any) => tcWrapper(formulacionExterna.insertarFormulaTmp, wrap, req, res)());
+
 
 router.route('*')
     .get((req: any, res: any) => res.send('Ruta inexistente'));

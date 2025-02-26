@@ -701,6 +701,9 @@ const ApiRoutes = {
     formulacionExterna: {
         esUsuarioFarmaciaApoyo: ruta('esUsuarioFarmaciaApoyo', formulacionExterna),
         esFormulaFarmaciaApoyo: ruta('esFormulaFarmaciaApoyo', formulacionExterna),
+        obtenerRangos: ruta('obtenerRangos', formulacionExterna),
+        listarTiposPlanes: ruta('listarTiposPlanes', formulacionExterna),
+        obtenerFarmaciasSystemModulo: ruta('obtenerFarmaciasSystemModulo', formulacionExterna),
         buscarFormulas: ruta('buscarFormulas', formulacionExterna),
         listarFarmaciasApoyo: ruta('listarFarmaciasApoyo', formulacionExterna),
         listarMedicamentosPendientesPorDispensar: ruta('listarMedicamentosPendientesPorDispensar', formulacionExterna),
@@ -719,8 +722,11 @@ const ApiRoutes = {
         listarLlamadasPacientes: ruta('listarLlamadasPacientes', formulacionExterna),
         asignarPendientesFarmaciaApoyo: ruta('asignarPendientesFarmaciaApoyo', formulacionExterna),
         obtenerAfiliado: ruta('obtenerAfiliado', formulacionExterna),
+        consultaExisteFormula: ruta('consultaExisteFormula', formulacionExterna),
         obtenerProfesionales: ruta('obtenerProfesionales', formulacionExterna),
-
+        obtenerMunicipios: ruta('obtenerMunicipios', formulacionExterna),
+        obtenerFormulasHc: ruta('obtenerFormulasHc', formulacionExterna),
+        insertarFormulaTmp: ruta('insertarFormulaTmp', formulacionExterna)
     },
 
     notasProveedores: {

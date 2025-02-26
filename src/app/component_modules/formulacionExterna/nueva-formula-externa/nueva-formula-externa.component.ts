@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormulacionExternaService } from 'src/app/services/formulacionExterna/formulacion-externa.service';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 import Tabla from '../../../helpers_g/tabla';
@@ -10,33 +10,48 @@ import Tabla from '../../../helpers_g/tabla';
 })
 export class NuevaFormulaExternaComponent implements OnInit {
     tiposBusqueda: any = [];
-    tipo_busqueda: any = [];
+    tipoBusquedaSeleccionado: any = [];
     listaTipoFormula: any = [];
     tiposFormula: any = [];
     afiliado: any = [];
     listaProfesionales: any = [];
+    listaFormulasHc: any = [];
+
     listaMunicipios: any = [];
     columns: any = { ...this.tabla.columnas };
     listaMedicamentosSolicitados: any = [];
-    planesBusqueda: any = [];
+    listaTiposPlanes: any = [];
     rangosPlan: any = [];
-    
+
     loading: boolean = false;
-    identificacion_busqueda: string = '29221444';
-    plan_busqueda: string;
+    identificacion_busqueda: string = '25471010';
     sw_domicilio: boolean = false;
-    numero_formula: number;
+    swMipress: boolean = false;
+    swContingencia: boolean = true;
+    mostrarFormulario: boolean = false;
+    esPacienteHc: boolean = false;
+    numeroFormula: number;
     numero_recetario: string = '';
-    nombrePaciente: string = 'LUZ ALEYDA GONZALES';
-    planPaciente: string = 'ASOCIACION INDIGENA DEL CAUCA';
+    nombrePaciente: string = '';
+    identificacionPaciente: string = '';
+    planSeleccionado: any = {};
+    planPaciente: string = '';
     cuotaModeradora: number = 0;
     tipoFormula: any = '';
     rango: any = '';
-    profesional: any = '';
-    municipio: any = '';
+    numeroRecetario: any = '';
     numeroAutorizacion: any = '';
-
+    tipoFormulaSeleccionado: string = '';
+    rangoPlanSeleccionado: string = '';
+    profesionalSeleccionado: any = '';
+    municipioSeleccionado: any = '';
+    formulaHcSeleccionada: any = '';
     fecha: string = '';
+
+    buscarProfesionales = (term: string) => this.busqueda(term, 'profesionales');
+    buscarMunicipios = (term: string) => this.busqueda(term, 'municipios');
+    buscarFormulasHc = (term: string) => this.busqueda(term, 'formulasHc');
+
 
     config = { ctrl: this };
 
@@ -44,7 +59,7 @@ export class NuevaFormulaExternaComponent implements OnInit {
     constructor(
         private service: FormulacionExternaService,
         private _snackBar: SnackBarService,
-        public tabla: Tabla,
+        public tabla: Tabla
     ) { }
 
     /**
@@ -54,12 +69,23 @@ export class NuevaFormulaExternaComponent implements OnInit {
     */
     asignar(model: string, event: any) {
         console.log(`asignar: \n model: ${model} \n event: ${event} `);
+        console.log(event)
         this[model] = event;
     }
 
     onChangeDomicilio() {
         this.sw_domicilio = !this.sw_domicilio;
         console.log("sw_domicilio >>>>> ", this.sw_domicilio);
+    };
+
+    onChangeMipress() {
+        this.swMipress = !this.swMipress;
+        console.log("sw_domicilio >>>>> ", this.swMipress);
+    };
+
+    onChangeContingencia() {
+        this.swContingencia = !this.swContingencia;
+        console.log("sw_domicilio >>>>> ", this.swContingencia);
     };
 
 
@@ -71,7 +97,14 @@ export class NuevaFormulaExternaComponent implements OnInit {
         let listadoTipoDocumento = await this.service.getHC('listarTipoDocumento', {});
         if (this._snackBar.valError(listadoTipoDocumento)) return;
         this.tiposBusqueda = listadoTipoDocumento.payload;
-        this.tipo_busqueda = this.tiposBusqueda[1];
+        this.tipoBusquedaSeleccionado = this.tiposBusqueda[1];
+    }
+
+    async listarPlanes() {
+        let listadoPlanes = await this.service.get('listarTiposPlanes', {});
+        if (this._snackBar.valError(listadoPlanes)) return;
+        this.listaTiposPlanes = listadoPlanes.payload;
+        this.listaTiposPlanes.push({ plan_id: 0, descripcion: 'COSMITET' });
     }
 
     async listarTipoFormula() {
@@ -82,14 +115,85 @@ export class NuevaFormulaExternaComponent implements OnInit {
         this.tipoFormula = this.listaTipoFormula[0];
     }
 
+    async listarRangos() {
+        let listaRangos = await this.service.get('obtenerRangos', {});
+        console.log(listaRangos)
+        if (this._snackBar.valError(listaRangos)) return;
+        this.rangosPlan = listaRangos.payload;
+        console.log(this.rangosPlan)
+
+    }
+
+    async listarTiposPlanes() {
+        let listarTiposPlanes = await this.service.get('listarTiposPlanes', {});
+
+        if (this._snackBar.valError(listarTiposPlanes)) return;
+        this.rangosPlan = listarTiposPlanes.payload;
+        console.log(this.rangosPlan)
+
+    }
+
+    validarCamposCabecera() {
+        let errores = [];
+
+        // Validar que los campos requeridos no estén vacíos
+        if (!this.fecha) {
+            errores.push("El campo 'fecha' está vacío.");
+        }
+        if (!this.numeroFormula || this.numeroFormula.toString().length < 4 || this.numeroFormula.toString().length > 14) {
+            errores.push("El campo 'Número de Fórmula' debe tener entre 4 y 14 dígitos.");
+        }
+        if (!this.tipoFormula) {
+            errores.push("El campo 'Tipo de Fórmula' está vacío.");
+        }
+        if (!this.numeroRecetario && this.tipoFormulaSeleccionado == '11') {
+            errores.push("El campo 'Número de Recetario' está vacío.");
+        }
+        if (!this.rangoPlanSeleccionado) {
+            errores.push("El campo 'Rango del Plan' está vacío.");
+        }
+        if (!this.profesionalSeleccionado) {
+            errores.push("El campo 'Profesional' está vacío.");
+        }
+        if (!this.municipioSeleccionado) {
+            errores.push("El campo 'Municipio' está vacío.");
+        }
+        if(this.esPacienteHc && !this.formulaHcSeleccionada){
+            errores.push("El campo 'Formula Cosmitet' está vacío.");
+        }
+
+        if(this.numeroFormula != this.formulaHcSeleccionada && this.tipoFormulaSeleccionado == '11'){
+            errores.push("El campo 'Formula Cosmitet' está vacío.");
+        }
+
+        // Si mipress es true, validar que numeroAutorizacion no esté vacío
+        if (this.swMipress && !this.numeroAutorizacion) {
+            errores.push("El campo 'Número de Autorización' es obligatorio cuando Mipress está activado.");
+        }
+
+        // Mostrar errores en el snackBar si existen
+        if (errores.length > 0) {
+            errores.forEach(error => {
+                this._snackBar.valError({ error: true, msg: error });
+            });
+            return false;
+        }
+
+        return true;
+    }
+
+
     async obtenerAfiliado() {
+
+        this.esPacienteHc = this.planSeleccionado.plan_id == 0?  true :  false
+
         var obj = {
-            tipo_busqueda: this.tipo_busqueda.id,
+            tipo_busqueda: this.tipoBusquedaSeleccionado.id,
             identificacion: this.identificacion_busqueda,
+            ...this.planSeleccionado
         }
 
         console.log("obj de obtenerAfiliado >>>>>>>>>> ", obj);
-
 
         let obtenerAfiliado = await this.service.get('obtenerAfiliado', obj);
         console.log("obtenerAfiliado >>>>>> ", obtenerAfiliado);
@@ -99,21 +203,128 @@ export class NuevaFormulaExternaComponent implements OnInit {
             this._snackBar.open('Afiliado en estado retirado', "e");
             return;
         }
-        this.afiliado = obtenerAfiliado.payload;
-        this.afiliado[0].identificacion = this.afiliado.tipo_id_paciente + " " + this.afiliado.paciente_id;
-        this.afiliado[0].nombre_completo = this.afiliado.nombres + ' ' + this.afiliado.apellidos;
+        this.afiliado = obtenerAfiliado.payload[0];
+        // this.afiliado[0].identificacion = this.afiliado[0].tipo_id_paciente + " " + this.afiliado[0].paciente_id;
+        //this.afiliado[0].nombre_completo = this.afiliado[0].nombres + ' ' + this.afiliado[0].apellidos;
+
+        this.nombrePaciente = this.afiliado.nombres + ' ' + this.afiliado.apellidos;
+        this.identificacionPaciente = this.afiliado.tipo_id_paciente + " " + this.afiliado.paciente_id;
+        this.planPaciente = this.afiliado.plan_descripcion
+
+        let resultado = this.rangosPlan.find(item => item.rango_id === this.afiliado.rango);
+
+        this.cuotaModeradora = resultado ? parseFloat(resultado.valor_cuota_moderadora) : null;
+        this.rangoPlanSeleccionado = this.afiliado.rango
         this.sw_domicilio = false;
+        this.mostrarFormulario = true;
+
     }
 
-    async buscarProfesional(nombre_profesional) {
-        var obj = {
-            termino_busqueda: nombre_profesional
+    async guardarFormulaExternaTmp() {
+        //VERIFICACON DE CAMPOS
+        let camposCompletos = this.validarCamposCabecera()
+        var existeFormula = false
+
+        if (camposCompletos) {
+            let obj = {
+                tipo_id_paciente: this.tipoBusquedaSeleccionado.id,
+                paciente_id: this.identificacion_busqueda,
+                formula_papel: this.numeroFormula
+            }
+            let respuestaConsulta = await this.service.get('consultaExisteFormula', obj)
+            existeFormula = respuestaConsulta.payload
+            console.log("EXISTE FORMULA >>>>>>>>>>>>>>>>>>", respuestaConsulta)
+            if(!existeFormula){
+
+
+                let objCabecera = {
+                    formula_papel: this.numeroFormula,
+                    empresa_id: '',
+                    fecha_formula: this.fecha,
+                    tipo_formula: this.tipoFormula.id,
+                    tipo_id_tercero: this.profesionalSeleccionado.tipo_id_tercero,
+                    tercero_id: this.profesionalSeleccionado.id,
+                    plan_id: this.planSeleccionado.plan_id,
+                    rango: this.planSeleccionado.plan_id == 0 ? 0 : this.rangoPlanSeleccionado,
+                    tipo_afiliado_id: this.afiliado.tipo_id_paciente,
+                    paciente_id: this.afiliado.paciente_id,
+                    centro_utilidad: '',
+                    bodega: '',
+                    tipo_pais_id: this.municipioSeleccionado.tipo_pais_id? this.municipioSeleccionado.tipo_pais_id: null,
+                    tipo_dpto_id: this.municipioSeleccionado.tipo_dpto_id? this.municipioSeleccionado.tipo_dpto_id: null,
+                    tipo_mpio_id: this.municipioSeleccionado.id? this.municipioSeleccionado.id: null,
+                    numero_recetario: this.numeroRecetario? this.numeroRecetario : null,
+                }
+
+                let respuestaInsertarFormulaTmp = await this.service.post('insertarFormulaTmp', objCabecera)
+                console.log(respuestaInsertarFormulaTmp)
+
+                // formula_papel: formula_papel,
+                // empresa_id: empresa_id,
+                // fecha_formula: fecha_formula,
+                // tipo_formula: tipo_formula,
+                // tipo_id_tercero: tipo_id_tercero,
+                // tercero_id: tercero_id,
+                // tipo_id_paciente: tipo_id_paciente,
+                // paciente_id: paciente_id,
+                // plan_id: plan_id,
+                // rango: rango,
+                // tipo_afiliado_id: tipo_afiliado_id,
+                // centro_utilidad: centro_utilidad,
+                // bodega: bodega,
+                // tipo_pais_id: tipo_pais_id,
+                // tipo_dpto_id: tipo_dpto_id,
+                // tipo_mpio_id: tipo_mpio_id,
+                // sw_domicilio: sw_domicilio,
+                // contigencia: contigencia,
+                // numero_recetario: numero_recetario,
+                // mipres: mipres,
+                // numero_autorizacion: numero_autorizacion,
+                // valor_cuota_moderadora: valor_cuota_mipres
+            }else{
+
+            }
         }
 
+        //CONSULTA EXISTENCIA
+        //GUARDAR TEMPORAL
+    }
 
-        let listaProfesionales = await this.service.get('obtenerProfesionales', obj);
+    async busqueda(terminoBusqueda, tipoBusqueda) {
+        var obj = {}
+
+        if (tipoBusqueda == "profesionales") {
+            obj = {
+                termino_busqueda: terminoBusqueda.toUpperCase()
+            }
+
+            let listaProfesionales = await this.service.get('obtenerProfesionales', obj);
+            this.listaProfesionales = listaProfesionales.payload
+            return this.listaProfesionales;
+        } else if (tipoBusqueda == "municipios") {
+            obj = {
+                termino_busqueda: terminoBusqueda.toUpperCase(),
+            }
+
+            let listaMunicipios = await this.service.get('obtenerMunicipios', obj);
+            this.listaMunicipios = listaMunicipios.payload
+            return this.listaMunicipios;
+        } else if (tipoBusqueda == "formulasHc"){
+
+            obj = {
+                termino_busqueda: terminoBusqueda,
+                tipo_id_paciente: this.tipoBusquedaSeleccionado.id,
+                paciente_id: this.identificacion_busqueda
+            }
+            console.log(obj)
+            let listaFormulasHc = await this.service.get('obtenerFormulasHc', obj);
+            this.listaFormulasHc = listaFormulasHc.payload
+            return this.listaFormulasHc
+
+        }
 
     }
+
 
     inicializarTabla() {
         let columns: any = [];
@@ -131,10 +342,11 @@ export class NuevaFormulaExternaComponent implements OnInit {
 
     }
 
-
     ngOnInit(): void {
         this.listarTipoDocumento();
         this.listarTipoFormula();
+        this.listarRangos();
+        this.listarPlanes()
     }
 
 }

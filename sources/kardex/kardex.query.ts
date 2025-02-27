@@ -113,7 +113,8 @@ class Query {
     async listarHomologacionProductos(obj: any){
         let sql = `select
                     "a".*,
-                    "b"."torre"
+                    "b"."torre",
+                    b.torre  ||'-'|| b.picking as ubicacion
                 from
                     "homologacion_medipol" as "a"
                 inner join

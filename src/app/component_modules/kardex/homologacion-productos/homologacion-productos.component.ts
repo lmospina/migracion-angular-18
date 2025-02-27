@@ -53,7 +53,7 @@ export class HomologacionProductosComponent implements OnInit, AfterViewInit {
     let columns:any = [
         {name: 'Producto Medipol', prop: 'descripcion_medipol', porcent: 40},
         {name: 'Producto Duana', prop: 'descripcion_duana', porcent: 40},
-        {name: 'Ubicación', prop: 'torre', porcent: 10}
+        {name: 'Ubicación', prop: 'ubicacion', porcent: 10}
     ];
     this.productosH.cols = columns;
   }

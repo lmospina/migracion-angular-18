@@ -1385,7 +1385,8 @@ class Query {
                 a.*,
                 b.nombre,
                 c.fecha_registro,
-                c.cantidad
+                c.cantidad,
+                a.torre  ||'-'|| a.picking as ubicacion
             from
                 param_torreproducto as a
             inner join system_usuarios as b

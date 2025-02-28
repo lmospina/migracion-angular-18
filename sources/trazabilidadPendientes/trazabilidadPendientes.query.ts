@@ -155,6 +155,7 @@ class Query {
                 df.id as id_domicilio,
                 df.telefono_domicilio,
                 byvc.barrio as barrio_domicilio,
+                byvc."lat/long" as latitud_longitud,
                 ne.novedad_entrega,
                 CASE
 			        WHEN EXISTS (
@@ -418,6 +419,7 @@ class Query {
                 df.id as id_domicilio,
                 df.telefono_domicilio,
                 byvc.barrio as barrio_domicilio,
+                byvc."lat/long" as latitud_longitud,
                 ne.novedad_entrega,
                 CASE
 			        WHEN EXISTS (
@@ -665,6 +667,7 @@ class Query {
                 df.id as id_domicilio,
                 df.telefono_domicilio,
                 byvc.barrio as barrio_domicilio,
+                byvc."lat/long" as latitud_longitud,
                 ne.novedad_entrega,
                 CASE
 			        WHEN EXISTS (

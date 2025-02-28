@@ -219,8 +219,7 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
             bodegas: "FARMACIA",
             afiliado_id: "DOC. PACIENTE",
             paciente: "PACIENTE",
-            latitud: "LATITUD",
-            longitud: "LONGITUD",
+            latitud_longitud: "LATITUD-LONGITUD",
             telefono_domicilio: "TELEFONO",
             entrega: "ENTREGA EN",
             formula_papel: "FORMULA",
@@ -240,7 +239,6 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
             orden_compra: "ORDEN COMPRA",
             traslado_id: "TRASLADO",
             en_farmacia: "OBSERVACION",
-            sw_estado: "ESTADO"
         };
 
         const datosTransformados = this.listadoPendientes.map(item => {
@@ -248,6 +246,7 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
             Object.keys(headerMapping).forEach(key => {
                 nuevoItem[headerMapping[key]] = item[key];
             });
+            nuevoItem["ESTADO"] = "PENDIENTE";
             return nuevoItem;
         });
 
@@ -256,6 +255,7 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
             Object.keys(headerMapping).forEach(key => {
                 nuevoItem[headerMapping[key]] = item[key];
             });
+            nuevoItem["ESTADO"] = "ENTREGADO";
             return nuevoItem;
         });
 
@@ -275,8 +275,7 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
             bodegas: "FARMACIA",
             afiliado_id: "DOC. PACIENTE",
             paciente: "PACIENTE",
-            latitud: "LATITUD",
-            longitud: "LONGITUD",
+            latitud_longitud: "LATITUD-LONGITUD",
             telefono_domicilio: "TELEFONO",
             entrega: "ENTREGA EN",
             formula_papel: "FORMULA",

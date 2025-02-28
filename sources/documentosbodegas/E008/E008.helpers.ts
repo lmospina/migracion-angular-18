@@ -624,7 +624,7 @@ class E008Helper {
         * IMPORTANTE: En caso de no enviarse el itemId , pero si el codigoProducto auditara todo el codigo
         * @returns {response {error: bool, payload: any[]}}
     */
-    async auditarProductoDocumentoTemporalClientes(docTmpId, usuarioSeparador, codigoProducto, itemId, numeroPedido, auditado, justificacion){
+    async auditarProductoDocumentoTemporalClientes(docTmpId, usuarioSeparador, codigoProducto, itemId, numeroPedido, auditado, justificacion, numero_caja=null){
         let producto:any = await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.pscsQry.consultarDetallePedidoClientes(numeroPedido, null, {codigoProducto: true, terminoBusqueda:codigoProducto});
         if(producto.length == 0 || producto.length > 1) throw {msg: 'Error al validar producto detalle'};
         await this.auditarProductoDocumentoTemporal(docTmpId, usuarioSeparador, codigoProducto, itemId, numeroPedido, auditado, justificacion, producto[0]);
@@ -1492,6 +1492,67 @@ class E008Helper {
          console.log("response final: ",JSON.stringify(response));
          return response
     }
+
+
+    async validarCajaProducto(params) {
+
+        try {
+            console.log("estamos aqui en validarCajaProducto  >>> ", params);
+
+            // se obtiene le numero de la caja para que continue en consecutivo
+            let rotuloMayor = await this.e008Qry.consultarNumeroMayorRotulo({ numero_pedido: params.numero_pedido, tipo_contenedor: params.tipo, tipo_pedido: params.tipo_pedido });
+            console.log("rotuloMayor >>> ", rotuloMayor);
+
+            var numeroSiguiente = rotuloMayor[0].numero_caja+1;
+
+            console.log("numeroSiguiente >>>> ", numeroSiguiente);
+            console.log("params.numero_caja >>>> ", params.numero_caja);
+            console.log("(numeroSiguiente < params.numero_caja) >>>> ", (numeroSiguiente < params.numero_caja));
+            
+            if (numeroSiguiente < params.numero_caja){throw { msg: `El número debe ser consecutivo, el número siguiente debe ser ${numeroSiguiente}` };}
+
+            //Se consultar la existencia del rotulo de la caja en la
+            let rotulos_cajas = await this.e008Qry.consultar_rotulo_caja(params);
+            console.log("rotulos_cajas >>> ", rotulos_cajas);
+
+            var rotulo_caja = rotulos_cajas.filter(rotulo => rotulo.tipo == params.tipo);
+            console.log("rotulo_caja >>> ", rotulo_caja);
+
+
+            if (rotulo_caja.length>0) {
+                var caja_valida=(rotulo_caja.caja_cerrada !== '0') ? true : false;
+                console.log("se encontro la caja");
+                return {caja_valida};
+            }
+
+            var parametros = {
+                documento_temporal_id: params.documento_temporal_id,
+                numero_pedido: params.numero_pedido,
+                nombre_cliente: params.nombre_cliente,
+                direccion_cliente: params.direccion_cliente,
+                cantidad: 0,
+                ruta: '',
+                contenido: '',
+                numero_caja: params.numero_caja,
+                usuario_id: params.usuarioId,
+                tipo: params.tipo,
+                tipoPedido: params.tipo_pedido,
+                sede: ''
+            };
+
+            console.log("que tenemos de parametros >>> ", parametros);
+            // throw { msg: `ALV!!!!!!!!!!!!!!!!!!!!!`};
+            await this.e008Qry.generar_rotulo_caja(parametros);            
+
+
+            return {caja_valida:true};
+            ;
+        } catch (err) {
+            console.log("Error en validarCajaProducto: ", err);
+            throw { msg: "Error al validar la caja" };
+        }
+    }
+
 
 
 }

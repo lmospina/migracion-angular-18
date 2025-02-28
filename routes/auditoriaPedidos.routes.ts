@@ -82,6 +82,12 @@ router.route('/reportePlanillaDespachoPedido')
 router.route('/crearTemporalDocumentoDespacho')
     .post((req:any, res:any) => tcWrapper(auditoriaPedidos.crearTemporalDocumentoDespacho, wrap, req, res)());
 
+router.route('/validarCajaProducto')
+    .get((req:any, res:any) => tcWrapper(auditoriaPedidos.validarCajaProducto, wrap, req, res)());
+
+router.route('/actualizarCajaDeTemporales')
+    .post((req:any, res:any) => tcWrapper(auditoriaPedidos.actualizarCajaDeTemporales, wrap, req, res)());
+
 
 
 

@@ -508,6 +508,7 @@ const ApiRoutes = {
     },
 
 
+
     auditoriapedidos : {
         consultarDocumentosTemporalesClientes: ruta('consultarDocumentosTemporalesClientes', auditarPedidos),
         consultarDocumentosTemporalesFarmacias: ruta('consultarDocumentosTemporalesFarmacias', auditarPedidos),
@@ -533,6 +534,8 @@ const ApiRoutes = {
         reportePlanillaDespachoPedido: ruta('reportePlanillaDespachoPedido',auditarPedidos),
         sincronizarDocumentoDespacho: ruta('sincronizarDocumentoDespacho',auditarPedidos),
         crearTemporalDocumentoDespacho: ruta('crearTemporalDocumentoDespacho',auditarPedidos),
+        validarCajaProducto: ruta('validarCajaProducto',auditarPedidos),
+        actualizarCajaDeTemporales: ruta('actualizarCajaDeTemporales',auditarPedidos),
 
     },
 

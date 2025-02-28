@@ -160,22 +160,22 @@
                 <tr>
                    <th class='title'>Producto</th>
                    <th class='title valoresClientes' >Cant</th>
+                   <th class='title valoresClientes' >% GRAV</th>
+                   <th class='title valoresClientes'>V/U sin Iva</th>
+                   <!-- th class='title valoresClientes'>V/u+iva -->
+                   <th class='title valoresClientes'>Total</th>
                    <th class='title valoresClientes' >C#</th>
-                    <th class='title valoresClientes' >% GRAV</th>
-                    <th class='title valoresClientes'>V/U sin Iva</th>
-                    <!-- th class='title valoresClientes'>V/u+iva -->
-                    <th class='title valoresClientes'>Total</th>
                 </tr>
                 {{for detalle}}
 
                     <tr>
                       <td>{{:codigo_producto}}- {{:nombre}}</td>
                       <td width='60' class="valoresClientes">{{:cantidad}}</td>
-                      <td width='20' class="valoresClientes">{{:numero_caja}}</td>
                       <td width='70' class="valoresClientes">{{:porcentaje_gravamen}}</td>
                       <td width='70' class="valoresClientes">{{:valor_unitario}}</td>
                       <!-- td width='70' class="valoresClientes">{{:valor_unitario_iva}}</td -->
                       <td width='80' class="valoresClientes">{{:valor_total_iva}}</td>
+                      <td width='20' class="valoresClientes">{{:numero_caja}}</td>
                     </tr>
 
                     <tr>

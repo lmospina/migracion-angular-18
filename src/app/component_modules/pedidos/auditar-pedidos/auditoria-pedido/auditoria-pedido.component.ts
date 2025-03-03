@@ -96,6 +96,7 @@ export class AuditoriaPedidoComponent implements OnInit {
             {name: 'Existencia Producto', prop: 'existencia_actual', width: 100},
             {name: 'Existencia Lote', prop: 'existencia_bodega', width: 100},
             {name: 'Lote', prop: 'lote', width: 100},
+            {name: 'Contenedor', prop: 'tipo_numero_caja', width: 100},
             {name: 'Fecha Vencimiento', prop: 'fecha_vencimiento', width: 100},
             {name: 'Opciones', width: 100},
         ];
@@ -200,6 +201,7 @@ export class AuditoriaPedidoComponent implements OnInit {
             },
             height: 'auto',
             width: '60%',
+            maxHeight: '80vh',
             panelClass:'icon-outside',
             animation: { to: 'bottom' },
             disableClose: true

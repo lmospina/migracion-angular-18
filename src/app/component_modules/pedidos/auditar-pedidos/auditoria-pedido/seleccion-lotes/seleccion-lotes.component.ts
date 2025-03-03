@@ -22,6 +22,7 @@ export class SeleccionLotesComponent implements OnInit {
     tiposContenedores = [
             { id: '0', descripcion: 'Caja' },
             { id: '1', descripcion: 'Nevera' },
+            { id: '2', descripcion: 'Bolsa' },
     ]
 
     constructor(
@@ -98,6 +99,7 @@ export class SeleccionLotesComponent implements OnInit {
         let misExistencias = [];
         console.log('lotes ::::::::::', lotes)
         console.log('this.productos ::::::::::', this.productos)
+        var numer_item:0;
         misExistencias = JSON.parse(JSON.stringify(this.productos)).map(item => {
             console.log('entro ::', item);
             return {
@@ -245,6 +247,7 @@ export class SeleccionLotesComponent implements OnInit {
         lote.replica = true;
         lote.item_id = null;
         lote.cantidad = '';
+        lote.lote_seleccionado = '';
         let _lotes = [...this.pedido.disponibilidad.existenciasProductos];
         _lotes.splice(idx + 1, 0, lote);
         this.pedido.disponibilidad.existenciasProductos = _lotes;
@@ -283,11 +286,12 @@ export class SeleccionLotesComponent implements OnInit {
 
         const temporales = this.pedido.disponibilidad.existenciasProductos.filter(producto => producto.lote_seleccionado == true);
 
-        await this.service.post('actualizarCajaDeTemporales', {
+       var actualizarCajaDeTemporales =  await this.service.post('actualizarCajaDeTemporales', {
             temporales,
             numero_caja: this.numero,
             tipo: this.tipo_contenedor.id,
         });
+        if(this._snackBar.valError(actualizarCajaDeTemporales)) return;
 
         await this.consultarDisponibilidadProducto();
         
@@ -310,7 +314,7 @@ export class SeleccionLotesComponent implements OnInit {
         }
         
         this.pedido.disponibilidad.existenciasProductos = this.pedido.disponibilidad.existenciasProductos.map(producto => {
-            if (producto.lote === row.lote && continuar) { // busca el lote en el array 
+            if ( producto.item_id == row.item_id && continuar) { // busca el lote en el array 
                 var lote_seleccionado = ('lote_seleccionado' in producto && producto.lote_seleccionado == true) ? false : true ; // Modificamos el lote_seleccionado
               return { ...producto, lote_seleccionado }; // agrega el lote_seleccionado al arrau
             }

@@ -1375,7 +1375,7 @@ class E008Query {
 
         var query = knex.raw(sql);
 
-        // console.log("generar_rotulo_caja Query ---------------------------------- ", this.Glb.sql(query))
+        // console.log("actualizarCajaDeTemporales Query ---------------------------------- ", this.Glb.sql(query))
         let result = await this.Glb.builderSelectResponse(query, true)
         return this.Glb.checkQueryAll(result);
     }

@@ -935,7 +935,9 @@ class E008Helper {
                 local_prod: 'NA',
                 total_costo_pedido: '0',
                 valor_unitario: '0',
-                item_id_compras: item.itemId
+                item_id_compras: item.itemId,
+                numero_caja: item.numero_caja,
+                tipo_caja: item.tipo_caja,
             });
         });
         if(await dsbsHlp.dsbsQry.ingresarBodegaMovimientoTmpProductosAutomatico(productosInsert, obj.trx) != obj.productos?.length) { obj.trx.rollback(); throw { msg: `Error al ingresar productos al temporal automatico.` } }
@@ -1056,7 +1058,9 @@ class E008Helper {
                 valor_unitario: _prod.valorUnitario,
                 total_costo: _prod.totalCosto,
                 total_costo_pedido: _prod.total_costo_pedido,
-                local_prod: ''
+                local_prod: '',
+                numero_caja: _prod.numero_caja,
+                tipo_caja: _prod.tipo_caja,
             };
         }), obj.trx) != productos.length) { obj.trx.rollback(); throw { msg: 'Error al insertar los productos en la separacion automatica' } }
 

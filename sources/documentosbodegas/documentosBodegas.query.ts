@@ -3597,7 +3597,8 @@ class DocumentosBodegasQuery {
                     b.centro_utilidad,
                     c.existencia_actual,
                     d.existencia::integer AS existencia_bodega,
-                    b.numero_caja
+                    b.numero_caja,
+                    (b.numero_caja ||' - ' || case b.tipo_caja when'0' then 'caja' when '1' then 'nevera' else 'bolsa' end) as tipo_numero_caja
             FROM inv_bodegas_movimiento_tmp a
             INNER JOIN inv_bodegas_movimiento_tmp_d b ON a.doc_tmp_id = b.doc_tmp_id
             AND a.usuario_id = b.usuario_id
@@ -3626,7 +3627,8 @@ class DocumentosBodegasQuery {
                             '' AS centro_utilidad,
                             0 AS existencia_actual,
                             0 AS existencia_bodega,
-                            0 AS numero_caja
+                            0 AS numero_caja,
+                            null as tipo_numero_caja
             FROM inv_bodegas_movimiento_tmp a
             INNER JOIN inv_bodegas_movimiento_tmp_justificaciones_pendientes b ON a.doc_tmp_id = b.doc_tmp_id
             AND a.usuario_id = b.usuario_id
@@ -3715,7 +3717,8 @@ class DocumentosBodegasQuery {
 
     // Audita el Documento Temporal 0 = false ; 1 = true
     async auditarMovimientoBodegaTemporal(docTmpId, usuarioSeparador, auditado: boolean, transaccion = null) {
-        let sql = ` UPDATE  inv_bodegas_movimiento_tmp_d SET auditado = :1,  numero_caja = coalesce((select  numero_caja from inv_bodegas_movimiento_tmp_d as ibmtd WHERE ibmtd.doc_tmp_id = 135265 and ibmtd.usuario_id = 1350), 1) WHERE doc_tmp_id = ${docTmpId} and usuario_id = ${usuarioSeparador};`;
+        // let sql = ` UPDATE  inv_bodegas_movimiento_tmp_d SET auditado = :1,  numero_caja = coalesce((select  numero_caja from inv_bodegas_movimiento_tmp_d as ibmtd WHERE ibmtd.doc_tmp_id = ${docTmpId} and ibmtd.usuario_id =  ${usuarioSeparador}), 1) WHERE doc_tmp_id = ${docTmpId} and usuario_id = ${usuarioSeparador};`;
+        let sql = ` UPDATE  inv_bodegas_movimiento_tmp_d SET auditado = :1 WHERE doc_tmp_id = ${docTmpId} and usuario_id = ${usuarioSeparador};`;
         let query = knex.raw(sql, { 1: auditado ? 1 : 0 });
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);

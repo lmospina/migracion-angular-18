@@ -818,14 +818,16 @@ class PlanillasDespachoQuery {
         if (obj.estadoListarValidacionDespachos == '1') {
             // prod innerjoin
             // prueba leftjoin
-            query.innerJoin(knex.raw("( SELECT f.prefijo, f.numero FROM aprobacion_despacho_planillas_d f\
+            query.leftJoin(knex.raw("( SELECT f.prefijo, f.numero FROM aprobacion_despacho_planillas_d f\
                                                UNION SELECT g.prefijo, g.numero FROM aprobacion_despacho_planillas g) as h"), function () {
     
                 this.on("h.prefijo", "a.prefijo")
                         .on("h.numero", "a.numero");
             });
         } else {
-            query.innerJoin(knex.raw("( SELECT f.prefijo, f.numero, f.cantidad_cajas, f.cantidad_neveras, f.cantidad_bolsas FROM aprobacion_despacho_planillas_d f\
+            // prod innerjoin
+            // prueba leftjoin
+            query.leftJoin(knex.raw("( SELECT f.prefijo, f.numero, f.cantidad_cajas, f.cantidad_neveras, f.cantidad_bolsas FROM aprobacion_despacho_planillas_d f\
                                                UNION SELECT g.prefijo, g.numero, g.cantidad_cajas, g.cantidad_neveras, g.cantidad_bolsas FROM aprobacion_despacho_planillas g) as h"), function () {
     
                 this.on("h.prefijo", "a.prefijo")

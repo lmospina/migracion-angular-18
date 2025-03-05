@@ -662,7 +662,7 @@ class PlanillasDespachoHelper {
 
         resultado.forEach(async element => {
 
-            let mensajeAdd = transportadoraId == 99 || 100 || 1 ? parametrosSms.mensaje_farmacia : parametrosSms.mensaje
+            let mensajeAdd = transportadoraId == 99 || 100 ? parametrosSms.mensaje_farmacia : parametrosSms.mensaje
 
             let mensaje = `Duana le informa Sr(a) ${element.primer_nombre} ${element.primer_apellido}`+ mensajeAdd
             

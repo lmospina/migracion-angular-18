@@ -595,8 +595,23 @@ class PlanillasDespachoHelper {
         let trx = trxn ? trxn : await this.pdQuery.knex.transaction();
         glob.trx = trx;
         var estado = '2'// 0 = Anulada, 1 = Activa, 2 = Desachada
+        let validaEfc = false
 
         let documentos_planilla = await this.pdQuery.consultaDocumentoPlatillasDespacho(obj.planilla_id, '')
+        
+        for (const item of documentos_planilla) {
+            if (item.prefijo !== 'EFC') {
+                validaEfc = false; // En cuanto encuentre uno que no sea 'EFC', retorna false
+                break;
+            }else {
+                validaEfc = true;
+            }
+        }
+
+
+        if (validaEfc) {
+            let resultado = await this.__trazabilidadPacientes(documentos_planilla, obj.transportador_id)
+        }
 
         let result = await this.__despachar_documentos_planilla(documentos_planilla, trx)
 
@@ -606,6 +621,86 @@ class PlanillasDespachoHelper {
         if(!trxn) trx.commit();
 
         return
+    }
+
+    /**
+     * Descripcion: Toma un array de documentos de la planilla y 
+     * devuelve un array de formulas con sus respectivos pacientes
+     * @param {any[]} obj array de documentos de la planilla
+     * @returns {Promise<{formula_id: number, paciente_id: number}[]>}
+     */
+    async __trazabilidadPacientes(obj: any, transportadoraId = null){
+        const data = Array.isArray(obj) ? obj : obj.arreglo || [];
+        
+        const numerosPedidos = data.map(item => Number(item.numero_pedido)).filter(num => !isNaN(num));
+        
+        let result = await this.pdQuery.listarFormulasPorPedido(numerosPedidos)
+        if (result.length == 0) {
+            return 
+        }
+        
+        const resultado = await this.filtrarPorDocumentoUnico(result);
+
+        let resultSms = await this.notificacionSms(resultado, transportadoraId)
+
+        return resultSms
+    }
+
+    /**
+     * +Descripcion: Envia un sms a los pacientes que se encuentran en el array de objetos que se le pasa como parametro
+     * @param {any[]} obj array de objetos con los pacientes a los que se les va a enviar el sms
+     * @returns {Promise<any[]>}
+     */
+    async notificacionSms(obj: any, transportadoraId: any){
+
+        let result = await this.pdQuery.obtenerParametrosSms()
+        let parametrosSms = result[0]
+        let responseSms
+        let password = await this.Glb.decryptPassword(parametrosSms.contrasena)
+        
+        let resultado = await this.validarYFormatearTelefonos(obj);
+
+        resultado.forEach(async element => {
+
+            let mensajeAdd = transportadoraId == 99 || 100 || 1 ? parametrosSms.mensaje_farmacia : parametrosSms.mensaje
+
+            let mensaje = `Duana le informa Sr(a) ${element.primer_nombre} ${element.primer_apellido}`+ mensajeAdd
+            
+            responseSms = await this.Glb.envioSMS(parametrosSms.url_api, parametrosSms.usuario, password, parametrosSms.remitente, element.celular_telefono, mensaje);
+
+            await this.pdQuery.insertarLogSMS({formula_id: element.formula_id, celular: element.celular_telefono, respuesta_servicio: responseSms})         
+        });
+        
+        return responseSms
+    }
+
+    /**
+     * Valida y formatea los números de teléfono de un array de objetos
+     * @param {any[]} arr array de objetos con un campo "celular_telefono"
+     * @returns {Promise<any[]>} array de objetos con el campo "celular_telefono" formateado con "57" al comienzo
+     */
+    async validarYFormatearTelefonos(arr: any[]): Promise<any[]> {
+        return arr.map(item => ({
+            ...item,
+            celular_telefono: [`57${item.celular_telefono}`] // Agrega "57" a todos los números
+        }));
+    }
+
+    /**
+     * Descripcion: Filtra un array de formulas con sus respectivos pacientes y devuelve un array sin duplicados
+     * @param {any[]} arr array de formulas con sus respectivos pacientes
+     * @returns {Promise<{formula_id: number, paciente_id: number}[]>}
+     */
+    async filtrarPorDocumentoUnico(arr){
+        const map = new Map();
+
+        for (const item of arr) {
+            if (!map.has(item.paciente_id)) {
+                map.set(item.paciente_id, item);
+            }
+        }
+
+        return Array.from(map.values());
     }
 
     async __despachar_documentos_planilla(documentos_planilla, trx = null){

@@ -77,7 +77,8 @@ const ApiRoutes = {
         obtenerTopMedicamentos: ruta('obtenerTopMedicamentos', pendientes),
         obtenerTopBarriosDomicilio: ruta('obtenerTopBarriosDomicilio', pendientes),
         obtenerTopFarmaciasDomicilio: ruta('obtenerTopFarmaciasDomicilio', pendientes),
-        obtenerNovedadesEntrega: ruta('obtenerNovedadesEntrega', pendientes)
+        obtenerNovedadesEntrega: ruta('obtenerNovedadesEntrega', pendientes),
+        envioSms: ruta('envioSms', pendientes)
     },
     ordenesCompra : {
         listarRecepciones: ruta('obtenerRegistrosRecepcion', ordenesC),

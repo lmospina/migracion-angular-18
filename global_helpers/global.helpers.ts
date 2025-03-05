@@ -17,9 +17,16 @@ import logger from './logger';
 
 import { subDays, format as format_date, isWeekend } from 'date-fns';
 import Holidays from "date-holidays";
+import fetch from 'node-fetch';
+import crypto from 'crypto';
+import dotenv from 'dotenv';
 
+dotenv.config(); // Cargar variables de entorno
+const SECRET_KEY = process.env.SECRET_KEY || '3b6f9e8a1c2d4f5a7e9b0c1d2e3f4a5b'; // 32 caracteres
+const IV_KEY = process.env.IV_KEY || '8f4e2d1c9b6a7f3e';
 
 class Global {
+    
     Settings: any;
     // htmlPdf: any;
     jsrender: any = () => { require('jsrender'); };
@@ -145,6 +152,77 @@ class Global {
         return t;
     }
     //DUSOFT VIEJO
+
+    /**
+     * Encripta un texto usando AES-256-CBC
+     * @param text Texto a encriptar
+     * @returns Texto encriptado en base64
+     */
+    async encryptPassword(text: string): Promise<string> {
+        const iv = Buffer.from(IV_KEY, 'utf-8');
+        const cipher = crypto.createCipheriv('aes-256-cbc', Buffer.from(SECRET_KEY, 'utf-8'), iv);
+        let encrypted = cipher.update(text, 'utf-8', 'hex');
+        encrypted += cipher.final('hex');
+        return encrypted;
+    }
+
+    /**
+     * Desencripta un texto en base64 usando AES-256-CBC
+     * @param encryptedText Texto encriptado en base64
+     * @returns Texto desencriptado
+     */
+    async decryptPassword(encryptedText: string): Promise<string> {
+        const iv = Buffer.from(IV_KEY, 'utf-8');
+        const decipher = crypto.createDecipheriv('aes-256-cbc', Buffer.from(SECRET_KEY, 'utf-8'), iv);
+        let decrypted = decipher.update(encryptedText, 'hex', 'utf-8');
+        decrypted += decipher.final('utf-8');
+        return decrypted;
+    }
+
+    /**
+     * Envía un SMS utilizando la API de 360nrs.com
+     * @param {string} apiUrl - URL de la API de 360NRS para enviar el SMS
+     * @param {string} username - Usuario de la cuenta en 360nrs.com
+     * @param {string} password - Contraseña de la cuenta en 360nrs.com
+     * @param {string} from - Número de teléfono que envía el SMS
+     * @param {string[]} to - Números de teléfono que recibirán el SMS
+     * @param {string} message - Contenido del SMS
+     * @returns {Promise<any>} - Promesa que se resuelve con el resultado de la API
+     */
+    async envioSMS(apiUrl: string, username: string, password: string, from: string, to: string[], message: string): Promise<any> {
+        logger.info(`Iniciando el envío de SMS a ${to.join(', ')}`);
+        
+        logger.info(`Api utilizada: ${apiUrl}`);
+
+        // Codifica las credenciales en Base64 para la autenticación
+        const authHeader = 'Basic ' + Buffer.from(`${username}:${password}`).toString('base64');
+        logger.info('Credenciales codificadas correctamente.');
+        try {
+            // Log del payload antes de enviar la solicitud
+            logger.info(`Payload del SMS: ${JSON.stringify({ from, to, message })}`);
+        
+            // Realiza la petición HTTP para enviar el SMS
+            const response = await fetch(apiUrl, {
+                method: 'POST',
+                headers: {
+                    'Authorization': authHeader,
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ from, to, message }),
+            });
+        
+            logger.info(`Solicitud enviada a la API: ${apiUrl}`);
+        
+            // Convierte la respuesta en JSON y la retorna
+            const data = await response.json();
+            logger.info(`Respuesta de la API: ${JSON.stringify(data)}`);
+        
+            return data;
+        } catch (error) {
+            logger.error(`Error al enviar el SMS: ${error}`);
+            throw { msg: error };
+        }
+    }
 
     /**
      *

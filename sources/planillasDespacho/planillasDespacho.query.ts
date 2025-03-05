@@ -816,7 +816,9 @@ class PlanillasDespachoQuery {
                 .from("inv_bodegas_movimiento_despachos_clientes as a")
                 .innerJoin("ventas_ordenes_pedidos as b", "b.pedido_cliente_id", "a.pedido_cliente_id");
         if (obj.estadoListarValidacionDespachos == '1') {
-            query.leftJoin(knex.raw("( SELECT f.prefijo, f.numero FROM aprobacion_despacho_planillas_d f\
+            // prod innerjoin
+            // prueba leftjoin
+            query.innerJoin(knex.raw("( SELECT f.prefijo, f.numero FROM aprobacion_despacho_planillas_d f\
                                                UNION SELECT g.prefijo, g.numero FROM aprobacion_despacho_planillas g) as h"), function () {
     
                 this.on("h.prefijo", "a.prefijo")
@@ -930,7 +932,7 @@ class PlanillasDespachoQuery {
                         .on("h.numero", "a.numero");
             });
         } else {
-            query.innerJoin(knex.raw("( SELECT f.prefijo, f.numero, f.cantidad_cajas, f.cantidad_neveras, f.cantidad_bolsas, f.id_aprobacion_planillas FROM aprobacion_despacho_planillas_d f\
+            query.leftJoin(knex.raw("( SELECT f.prefijo, f.numero, f.cantidad_cajas, f.cantidad_neveras, f.cantidad_bolsas, f.id_aprobacion_planillas FROM aprobacion_despacho_planillas_d f\
                                                UNION SELECT g.prefijo, g.numero, g.cantidad_cajas, g.cantidad_neveras, g.cantidad_bolsas, g.id_aprobacion_planillas FROM aprobacion_despacho_planillas g) as h"), function () {
     
                 this.on("h.prefijo", "a.prefijo")
@@ -1564,10 +1566,67 @@ class PlanillasDespachoQuery {
         if (transaccion) 
             query.transacting(transaccion)
 
-        console.log("modificarPlanilla Query ---------------------------------- ", this.Glb.sql(query));
+        // console.log("modificarPlanilla Query ---------------------------------- ", this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query, true, transaccion)
         return await this.Glb.checkQueryAll(result, 'Error al actualizar el documento', null, null, transaccion)
     }
+
+
+    /**
+     * Consulta las formulas de los pedidos pasados como parametro
+     * @param {any} numerosPedidos - numeros de pedidos a consultar
+     * @returns {Promise<any[]>} - lista de formulas encontradas
+     */
+    async listarFormulasPorPedido(numerosPedidos: number[]) {
+        var columnas = [
+            "tdp.formula_id",
+            knex.raw("coalesce(tdp.pedido_duana, tdp.pedido_farmacia) as numero_pedido"),
+            "p.celular_telefono",
+            "p.primer_nombre",
+            "p.primer_apellido",
+            "p.paciente_id"
+        ];
+    
+        var query = knex.select(columnas)
+            .from("tramites_dispensacion_pendientes as tdp")
+            .leftJoin("esm_formula_externa as efe", "tdp.formula_id", "efe.formula_id")
+            .leftJoin("dispensacion_estados as de", "tdp.formula_id", "de.formula_id")
+            .leftJoin("pacientes as p", function () {
+                this.on("efe.paciente_id", "p.paciente_id")
+                    .andOn("efe.tipo_id_paciente", "p.tipo_id_paciente")
+                    .orOn("de.paciente_id", "p.paciente_id")
+                    .andOn("de.tipo_id_paciente", "p.tipo_id_paciente");
+            })
+            .whereIn("tdp.pedido_farmacia", numerosPedidos)
+            .orWhereIn("tdp.pedido_duana", numerosPedidos);
+    
+        // console.log("listarFormulasConPaciente Query ---------------------------------- ", this.Glb.sql(query));
+        let result = await this.Glb.builderSelectResponse(query, true);
+        return this.Glb.checkQueryAll(result);
+    }
+    
+    async obtenerParametrosSms(){
+        var query = knex("parametros_sms").where('id', 1);
+
+        // console.log("obtenerParametrosSms Query ---------------------------------- ", this.Glb.sql(query));
+        let result = await this.Glb.builderSelectResponse(query, true);
+        return this.Glb.checkQueryAll(result);
+    }
+
+    async insertarLogSMS(obj: any) {
+        var query = knex('logs_sms')
+            .returning('id')
+            .insert({
+                formula_id: obj.formula_id,
+                celular: obj.celular,
+                respuesta_servicio: obj.respuesta_servicio
+            });    
+    
+        let result = await this.Glb.builderSelectResponse(query, true);
+        return this.Glb.checkQueryAll(result);
+    }
+    
+
 
 }
 export default PlanillasDespachoQuery;

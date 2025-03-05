@@ -16,6 +16,7 @@ import { DispensarFormulangService } from '../../../services/dispensacionHc/disp
 import { NovedadesEntrega } from './novedades-entrega/novedades-entrega.component';
 import * as XLSX from 'xlsx';
 import { DftDatePickerComponent } from 'src/app/component_utilities/dft-date-picker/dft-date-picker.component';
+import { DialogConfirmarComponent } from 'src/app/component_utilities/dialog-confirmar/dialog-confirmar.component';
 
 @Component({
     selector: 'app-trazabilidad-pendientes',
@@ -184,6 +185,12 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
                 estadoFormula: this.estadoFormulaSeleccionado,
             }
             var pendientes = await this.TrazabilidadPendientesService.listarPendientes(obj)
+
+            pendientes.payload.forEach(element => {
+                element.numero_pedido = element.pedido_farmacia ? element.pedido_farmacia : element.pedido_duana
+                element.paciente_id = element.afiliado_id
+                element.celular_telefono = element.telefono_domicilio
+            });
 
             this.listadoPendientes = pendientes.payload;
             this.filtradosPendientes = this.listadoPendientes
@@ -382,6 +389,16 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
                 height: '40%',
                 disableClose: false,
             })
+        }else if (opcion == 6) {
+            const dialogRef = this.dialog.open(DialogConfirmarComponent, {
+                data: {title: 'Mensaje del Sistema', mensaje: 'Desea enviar SMS?'},
+            });
+            
+            dialogRef.afterClosed().subscribe(async result => {
+                if(result === true){
+                    await this.envioSms(obj)
+                }
+            })
         }
     }
 
@@ -530,6 +547,16 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
 
         this.columnas.cols = columns;
         this.columnas.allColumns = columns;
+    }
+
+    async envioSms(obj){
+        this.TrazabilidadPendientesService.comunicacionesService.showLoader()
+        let arreglo = []
+        arreglo.push(obj)
+        let result = await this.TrazabilidadPendientesService.post("envioSms", {arreglo})
+        this.TrazabilidadPendientesService.comunicacionesService.hideLoader()
+        if(this._snackBar.valError(result)) return
+        this._snackBar.open('Se envio el sms correctamente', 's')
     }
 
 }

@@ -581,30 +581,31 @@ class formulacionExternaHelper {
 
             // Obtener usuario con permiso de contingencia
             let usuarioContingencia = await this.FeQuery.obtenerUsuarioContigencia(obj);
-            console.log("PASO 1 >>>>>>>>>>>>>>>>>>", )
+            console.log("\n\n\n\n\n\nPASO 1 >>>>>>>>>>>>>>>>>>", usuarioContingencia)
             permisoContigencia = usuarioContingencia[0]?.contingencia || false;
-
+            console.log("\n\n\n\n\n\nPASO 2 >>>>>>>>>>>>>>>>>>", permisoContigencia)
             // Consultar prioridad del sistema
             let prioridad_system_modulo = await this.__obtenerFarmaciasSystemModulo(obj.empresaId, obj.bodegaId);
             permisoContigencia = prioridad_system_modulo ? prioridad_system_modulo : permisoContigencia;
 
-            console.log("Permiso de contingencia >>> ", permisoContigencia);
+            console.log("\n\n\n\n\n\nPermiso de contingencia >>> ", permisoContigencia);
 
             // Obtener información de la fórmula en HC - no es necesario si se valida antes que sean la misma formula que selecciona
-            // let formulaHc = await this.FeQuery.obtenerFormulaHC(obj.formula_papel, obj.tipo_id_tercero, obj.paciente_id, transaccion);
+            let formulaHc = await this.FeQuery.obtenerFormulaHC(obj.formula_papel, obj.tipo_id_tercero, obj.paciente_id, transaccion);
 
             // Validaciones de contingencia
-            // if (obj.contigencia && !permisoContigencia) {
-            //     throw { msg: 'Este usuario no está autorizado para gestionar fórmulas externas con contingencia.' };
-            // } else if (!obj.contigencia && !formulaHc) {
-            //     throw { msg: 'Esta fórmula no existe en dispensación HC o el paciente no cuenta con esta fórmula. Verifique el número de la fórmula.' };
-            // } else {
-            //     continuar = true;
-            // }
+            if (obj.contigencia && !permisoContigencia) {
+                throw { msg: 'Este usuario no está autorizado para gestionar fórmulas externas con contingencia.' };
+            } else if (!obj.contigencia && !formulaHc) {
+                throw { msg: 'Esta fórmula no existe en dispensación HC o el paciente no cuenta con esta fórmula. Verifique el número de la fórmula.' };
+            } else {
+                continuar = true;
+            }
 
-            // // Verificar si la fórmula ya existe
-            // let existeFormulaTmp = await this.FeQuery.consultaExisteFormula(obj.tipo_id_paciente, obj.paciente_id, obj.formula_papel, transaccion);
-            // if (existeFormulaTmp.existe) {
+            // Verificar si la fórmula ya existe
+            let existeFormulaTmp = await this.FeQuery.consultaExisteFormula(obj, transaccion);
+            console.log("PASO 3 >>>>>>>>>>>>>>>>>>", existeFormulaTmp)
+            // if (existeFormulaTmp) {
             //     throw { msg: `El usuario ya cuenta con la fórmula ${obj.formula_papel}` };
             // }
 

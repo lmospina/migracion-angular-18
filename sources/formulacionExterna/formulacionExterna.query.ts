@@ -1328,6 +1328,24 @@ class Query {
         return existe;
     }
 
+    async consultaExisteFormulaTmp(obj, transaccion = null) {
+        var query = knex.select(["fe.usuario_id", "fe.tmp_formula_papel", "su.nombre"])
+            .from("esm_formula_externa_tmp as fe")
+            .innerJoin("system_usuarios as su", function () {
+                this.on("fe.usuario_id", "su.usuario_id")
+            }).where("fe.tipo_id_paciente", obj.tipo_id_paciente).andWhere("fe.paciente_id", obj.paciente_id);
+
+        if (transaccion) query.transacting(transaccion);
+
+        console.log("\n\nQuery de consultaExisteFormula ->   ", query.toString());
+
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+
+        let existe = result.length > 0;
+
+        return existe;
+    }
+
     /**
      *
      * @param plan detalle del plan
@@ -1508,6 +1526,24 @@ class Query {
 
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.query({ result, transaccion });
+    }
+
+    async obtenerFormulaHC(numero_formula, tipo_id_paciente, paciente_id, transaccion = null) {
+        let query = knex
+            .select('*')
+            .from('hc_formulacion_antecedentes as hfa')
+            .innerJoin('hc_evoluciones as he', 'he.evolucion_id', 'hfa.evolucion_id')
+            .where('hfa.numero_formula', numero_formula)
+            .where('hfa.tipo_id_paciente', tipo_id_paciente)
+            .where('hfa.paciente_id', paciente_id)
+            .where('he.estado_formula', '1');  // Solo registros con estado activo
+
+        if (transaccion) query.transacting(transaccion);
+
+        console.log("Query en obtenerFormulaHC ->", query.toString());
+
+        let result = await query;
+        return result;
     }
 
 

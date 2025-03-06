@@ -26,7 +26,7 @@ const SECRET_KEY = process.env.SECRET_KEY || '3b6f9e8a1c2d4f5a7e9b0c1d2e3f4a5b';
 const IV_KEY = process.env.IV_KEY || '8f4e2d1c9b6a7f3e';
 
 class Global {
-    
+
     Settings: any;
     // htmlPdf: any;
     jsrender: any = () => { require('jsrender'); };
@@ -191,7 +191,7 @@ class Global {
      */
     async envioSMS(apiUrl: string, username: string, password: string, from: string, to: string[], message: string): Promise<any> {
         logger.info(`Iniciando el envío de SMS a ${to.join(', ')}`);
-        
+
         logger.info(`Api utilizada: ${apiUrl}`);
 
         // Codifica las credenciales en Base64 para la autenticación
@@ -200,7 +200,7 @@ class Global {
         try {
             // Log del payload antes de enviar la solicitud
             logger.info(`Payload del SMS: ${JSON.stringify({ from, to, message })}`);
-        
+
             // Realiza la petición HTTP para enviar el SMS
             const response = await fetch(apiUrl, {
                 method: 'POST',
@@ -210,13 +210,13 @@ class Global {
                 },
                 body: JSON.stringify({ from, to, message }),
             });
-        
+
             logger.info(`Solicitud enviada a la API: ${apiUrl}`);
-        
+
             // Convierte la respuesta en JSON y la retorna
             const data = await response.json();
             logger.info(`Respuesta de la API: ${JSON.stringify(data)}`);
-        
+
             return data;
         } catch (error) {
             logger.error(`Error al enviar el SMS: ${error}`);
@@ -229,7 +229,7 @@ class Global {
      * @param obj
      * @returns
      */
-    async generatePdf(obj: any, options = null) {
+    async generatePdf(obj: any, options: any = {}) {
         if (!options) options = null;
 
         return Promise.resolve().then(() => {
@@ -241,6 +241,7 @@ class Global {
             let promesa_1;
             let promesa_2;
             let promesa_3;
+            options.timeout = 60000;
 
             console.log(obj);
 
@@ -256,7 +257,7 @@ class Global {
                             reject(err); return;
                         }
 
-                        
+
                         logger.info(`HTML creado correctamente: ${namePdf}.html`);
                         console.log(`\nHtml creado correctamente! ${namePdf}` + '.html');
                         resolve(namePdf);

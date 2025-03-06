@@ -1580,6 +1580,11 @@ class PlanillasDespachoQuery {
      * @returns {Promise<any[]>} - lista de formulas encontradas
      */
     async listarFormulasPorPedido(numerosPedidos: number[]) {
+        // Obtener la fecha actual menos 60 días en formato 'YYYY-MM-DD'
+        const fechaLimite = new Date();
+        fechaLimite.setDate(fechaLimite.getDate() - 60);
+        const fechaFormateada = fechaLimite.toISOString().split("T")[0]; // Formato 'YYYY-MM-DD'
+    
         var columnas = [
             "tdp.formula_id",
             knex.raw("coalesce(tdp.pedido_duana, tdp.pedido_farmacia) as numero_pedido"),
@@ -1591,8 +1596,14 @@ class PlanillasDespachoQuery {
     
         var query = knex.select(columnas)
             .from("tramites_dispensacion_pendientes as tdp")
-            .leftJoin("esm_formula_externa as efe", "tdp.formula_id", "efe.formula_id")
-            .leftJoin("dispensacion_estados as de", "tdp.formula_id", "de.formula_id")
+            .leftJoin("esm_formula_externa as efe", function () {
+                this.on("tdp.formula_id", "efe.formula_id")
+                    .andOn("efe.fecha_registro", ">=", knex.raw("?", [fechaFormateada])); // Filtro de fecha
+            })
+            .leftJoin("dispensacion_estados as de", function () {
+                this.on("tdp.formula_id", "de.formula_id")
+                    .andOn("de.fecha_registro", ">=", knex.raw("?", [fechaFormateada])); // Filtro de fecha
+            })
             .leftJoin("pacientes as p", function () {
                 this.on("efe.paciente_id", "p.paciente_id")
                     .andOn("efe.tipo_id_paciente", "p.tipo_id_paciente")
@@ -1603,6 +1614,7 @@ class PlanillasDespachoQuery {
             .orWhereIn("tdp.pedido_duana", numerosPedidos);
     
         // console.log("listarFormulasConPaciente Query ---------------------------------- ", this.Glb.sql(query));
+    
         let result = await this.Glb.builderSelectResponse(query, true);
         return this.Glb.checkQueryAll(result);
     }

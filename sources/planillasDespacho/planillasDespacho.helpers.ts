@@ -610,7 +610,7 @@ class PlanillasDespachoHelper {
 
 
         if (validaEfc) {
-            let resultado = await this.__trazabilidadPacientes(documentos_planilla, obj.transportador_id)
+            let resultado = await this.__trazabilidadPacientes(documentos_planilla, obj.transportador_id, false)
         }
 
         let result = await this.__despachar_documentos_planilla(documentos_planilla, trx)
@@ -629,7 +629,7 @@ class PlanillasDespachoHelper {
      * @param {any[]} obj array de documentos de la planilla
      * @returns {Promise<{formula_id: number, paciente_id: number}[]>}
      */
-    async __trazabilidadPacientes(obj: any, transportadoraId = null){
+    async __trazabilidadPacientes(obj: any, transportadoraId = null, smsSolo = false) {
         const data = Array.isArray(obj) ? obj : obj.arreglo || [];
         
         const numerosPedidos = data.map(item => Number(item.numero_pedido)).filter(num => !isNaN(num));
@@ -641,7 +641,14 @@ class PlanillasDespachoHelper {
         
         const resultado = await this.filtrarPorDocumentoUnico(result);
 
-        let resultSms = await this.notificacionSms(resultado, transportadoraId)
+        let resultSms
+        
+        if (smsSolo) {
+            const resultadoByPaciente = resultado.find(item => item.paciente_id === data[0].paciente_id);
+            resultSms = await this.notificacionSms(resultadoByPaciente, transportadoraId)
+        }else{
+            resultSms = await this.notificacionSms(resultado, transportadoraId)
+        }
 
         return resultSms
     }

@@ -250,7 +250,7 @@ class Global {
 
             if (obj.makeHtml) {
                 promesa_1 = new Promise((resolve, reject) => {
-                    fs.writeFile(`${Settings.rutaAssets}/documents_generated/generals/${namePdf}.html`, html, (err) => {
+                    fs.writeFile(`${Settings.rutaAssets}/tmp/${namePdf}.html`, html, (err) => {
                         if (err) {
                             logger.error(`Error creando HTML: ${err}`);
                             console.log("promesa_1 ---------------- ", err);
@@ -269,7 +269,7 @@ class Global {
             console.log('despues :::::::::::::::::', `${Settings.rutaAssets}/documents_generated/generals`);
 
             promesa_2 = new Promise((resolve, reject) => {
-                htmlPdf.create(html, options).toFile(`${Settings.rutaAssets}/documents_generated/generals/${namePdf}.pdf`, (err, res) => {
+                htmlPdf.create(html, options).toFile(`${Settings.rutaAssets}/tmp/${namePdf}.pdf`, (err, res) => {
                     if (err) {
                         logger.error(`Error creando PDF: ${err}`);
                         respuesta = { error: true, payload: err };

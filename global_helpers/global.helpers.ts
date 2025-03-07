@@ -270,12 +270,19 @@ class Global {
             promesa_2 = new Promise((resolve, reject) => {
                 htmlPdf.create(html, options).toFile(`${Settings.rutaAssets}/documents_generated/generals/${namePdf}.pdf`, (err, res) => {
                     if (err) {
-                        console.error(' Error creando PDF:', JSON.stringify(err, null, 2));
-                        console.error(' Stacktrace:', err.stack ? err.stack : 'No disponible');
-                        console.error(' HTML enviado:', html.slice(0, 500)); // Muestra una parte del HTML por si es muy grande
+                        console.error('Error creando PDF:', err);
+                        console.error(' Tipo de error:', typeof err);
+
+                        if (err instanceof Error) {
+                            console.error(' Stacktrace:\n', err.stack);
+                        } else {
+                            console.error(' Error no es una instancia de Error:', JSON.stringify(err, null, 2));
+                        }
+
+                        console.error(' HTML enviado (primeros 500 caracteres):', html.slice(0, 500));
                         console.error(' Opciones de generación:', options);
 
-                        logger.error(`Error creando PDF: ${JSON.stringify(err, null, 2)}`);
+                        logger.error(`Error creando PDF: ${err instanceof Error ? err.stack : JSON.stringify(err, null, 2)}`);
                         respuesta = { error: true, payload: err };
                         reject(respuesta);
                     } else {

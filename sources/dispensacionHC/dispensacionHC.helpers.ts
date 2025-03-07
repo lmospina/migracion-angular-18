@@ -1664,7 +1664,7 @@ class dispensacionHCHelper {
         }
 
         var pdf = await this.__generarPdf({
-            archivoHtml: 'medicamentosDispensadosHc.html',
+            archivoHtml: 'medicamentosDispensados.html',
             reporte: "Medicamentos_dispensados",
             serverUrl: obj.serverUrl,
             productosDispensados: productosDispensados,

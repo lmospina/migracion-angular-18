@@ -270,17 +270,23 @@ class Global {
             promesa_2 = new Promise((resolve, reject) => {
                 htmlPdf.create(html, options).toFile(`${Settings.rutaAssets}/documents_generated/generals/${namePdf}.pdf`, (err, res) => {
                     if (err) {
-                        logger.error(`Error creando PDF: ${err}`);
+                        console.error(' Error creando PDF:', JSON.stringify(err, null, 2));
+                        console.error(' Stacktrace:', err.stack ? err.stack : 'No disponible');
+                        console.error(' HTML enviado:', html.slice(0, 500)); // Muestra una parte del HTML por si es muy grande
+                        console.error(' Opciones de generación:', options);
+
+                        logger.error(`Error creando PDF: ${JSON.stringify(err, null, 2)}`);
                         respuesta = { error: true, payload: err };
                         reject(respuesta);
                     } else {
                         respuesta = { error: false, payload: { namePdf: namePdf + '.pdf' } };
-                        console.log(`\nPDF creado correctamente! ${namePdf}` + '.pdf');
-                        logger.info(`PDF creado correctamente: ${namePdf}.pdf`);
+                        console.log(` PDF creado correctamente: ${namePdf}.pdf`);
+                        logger.info(` PDF creado correctamente: ${namePdf}.pdf`);
                         resolve(respuesta);
                     }
                 });
             });
+
 
             promesa_3 = new Promise<Buffer>((resolve, reject) => {
                 htmlPdf.create(html, options).toBuffer((err, buffer) => {

@@ -3,39 +3,39 @@
 <head>
     <title>&nbsp;</title>
     <style>
-        /* div.watermark {
+        div.watermark {
             display: block;
             position: fixed;
             z-index: -1;
             width: 100%;
             height: 100%;
-        } */
+        }
 
-        /* div.content>*:first-child,
+        div.content>*:first-child,
         x:-moz-any-link {
             margin-top: 0;
-        } */
+        }
 
         /* ff only */
-        /* div.watermark,
+        div.watermark,
         x:-moz-any-link {
             z-index: auto;
-        } */
+        }
 
         /* ff only */
-        /* div.watermark,
+        div.watermark,
         x:-moz-any-link,
         x:default {
             z-index: -1;
-        } */
+        }
 
         /* ff3 only */
 
-        /* div.watermark {
+        div.watermark {
             position: absolute;
             left: 0;
             width: 100%;
-        } */
+        }
 
         /* watermark position */
         /* horizontal */
@@ -303,13 +303,13 @@
             font-weight: bold;
         }
 
-        /* div.watermark {
+        div.watermark {
             display: block;
             position: fixed;
             z-index: -1;
             width: 100%;
             height: 100%;
-        } */
+        }
 
         div.content>*:first-child,
         x:-moz-any-link {
@@ -331,11 +331,11 @@
 
         /* ff3 only */
 
-        /* div.watermark {
+        div.watermark {
             position: absolute;
             left: 0;
             width: 100%;
-        } */
+        }
 
         /* watermark position */
         /* horizontal */
@@ -366,10 +366,10 @@
         }
     </style>
     <link href="{{:datos.serverUrl}}stylesheets/DispensacionHc/style.css" rel=stylesheet type=text/css>
-    <!-- <link href="{{:datos.serverUrl}}stylesheets/DispensacionHc/style-print.css" rel=stylesheet type=text/css
-        media="print"> -->
+    <link href="{{:datos.serverUrl}}stylesheets/DispensacionHc/style-print.css" rel=stylesheet type=text/css
+        media="print">
 
-    <!-- <script>
+    <script>
 
 
         var imprimir = function () {
@@ -378,7 +378,7 @@
             window.print();
 
         }
-    </script> -->
+    </script>
 
 </head>
 
@@ -434,6 +434,9 @@
                 <table width="100%" class="label" border='0'
                     style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:8px">
                     <tr>
+                        <!--  <td width="13%" ><U>FECHA ENTREGA</U></td>
+
+                        <td width="13%" ><U>CODIGO</U></td> -->
                         <td><U>MEDICAMENTO</U></td>
                         <td width="5%"><U>CANT</U></td>
                         <td width="13%"><U>FECHA VENC</U></td>
@@ -463,13 +466,13 @@
     <table width="100%" class="label" border='0'
         style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:9px">
         <tr class="label" valign="bottom">
-            <!-- {{if datos.firma.documentoFirmado == false}}
+            {{if datos.firma.documentoFirmado == false}}
             <td align="LEFT" height="50">________________________________________</td>
             {{else}}
 
             <td align="LEFT" height="50"><img src={{:datos.firma.dataurl}} alt="" height="100"></td>
 
-            {{/if}} -->
+            {{/if}}
         </tr>
         <tr class="label">
             <td align="LEFT">FIRMA PACIENTE</td>
@@ -486,7 +489,7 @@
         </tr>
 
     </table>
-    <!-- <div id="btnImprimir"><input type="button" name="imprimir" value="Imprimir" onclick="imprimir()"></div> -->
+    <div id="btnImprimir"><input type="button" name="imprimir" value="Imprimir" onclick="imprimir()"></div>
 </BODY>
 
 </HTML>

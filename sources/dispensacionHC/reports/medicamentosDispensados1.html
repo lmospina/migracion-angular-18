@@ -1,0 +1,120 @@
+<html>
+
+<head>
+    <style>
+        body {
+            font-family: sans_serif, Verdana, helvetica, Arial;
+            font-size: 10px;
+            /* color: #000000; */
+            color: #000000;
+            font-weight: bold;
+            margin-left: 0px;
+            margin-top: 0px;
+        }
+
+        table {
+            font-family: sans_serif, Verdana, helvetica, Arial;
+            font-size: 10px;
+            color: #000000;
+        }
+    </style>
+</head>
+
+<body>
+    <br>
+    <p>DATOS FORMULA -- ENTREGA DE MEDICAMENTOS iii </p>
+
+    <table width="100%" border='0'>
+        <tr>
+            <td align="center">
+                <table width="100%" class="label" border='0'
+                    style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:8px">
+                    <tr>
+                        <td><b>FECHA DE REGISTRO:</b></td>
+                        <td>{{:datos.detalle.fecha_registro}}</td>
+
+                        <td><b>FECHA DE FORMULA:</b></td>
+                        <td>{{:datos.detalle.fecha_formulacion}}</td>
+
+                        <td><b>NUMERO DE DESPACHO:</b></td>
+                        <td>{{:datos.detalle.numero_formula }}</td>
+                    </tr>
+                    <tr>
+                        <td><b>IDENTIFICACION:</b></td>
+                        <td> {{:datos.detalle.tipo_id_paciente}} {{:datos.detalle.paciente_id}} </td>
+
+                        <td><b>NOMBRE COMPLETO: </b></td>
+                        <td>{{:datos.detalle.nombres}} {{:datos.detalle.apellidos}}</td>
+
+                        <td align="left"><b>DIRECCION ENTREGA:</td>
+                        <td align="left">{{:datos.detalle.direccion}}</td>
+                    </tr>
+                    <tr>
+                        <td><b>TIPO FORMULA:</b></td>
+                        <td>{{:datos.detalle.descripcion_tipo_formula}}</td>
+                        <td><b>NUMERO RECETARIO:</b></td>
+                        <td>{{:datos.detalle.numero_recetario}}</td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+
+    {{for datos.productosDispensados[0]}}
+    <p>MEDICAMENTOS DISPENSADOS FECHA. {{:fecha_entrega}} -ENTREGA {{:entrega}} </p>
+    {{/for}}
+
+    <table width="100%" cellspacing="2">
+        <tr>
+            <td align="center">
+                <table width="100%" class="label" border='0'
+                    style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:8px">
+                    <tr>
+                        <td><b><U>MEDICAMENTO</U></b></td>
+                        <td width="5%"><b><U>CANT</U></b></td>
+                        <td width="13%"><b><U>FECHA VENC</U></b></td>
+                        <td width="13%"><b><U>LOTE</U></b></td>
+                    </tr>
+
+                    {{for datos.productosDispensados}}
+                    <tr>
+                        <td>{{:descripcion_prod}}</td>
+                        <td>{{:numero_unidades}}</td>
+                        <td>{{:fecha_vencimiento}}</td>
+                        <td>{{:lote}}</td>
+                        <td>{{:total}}</td>
+                    </tr>
+                    {{/for}}
+                </table>
+            </td>
+        </tr>
+    </table>
+
+    <div align='right'>Digitado por: {{:datos.detalle.nombre}} </div>
+
+    <table width="100%" class="label" border='0'
+        style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:9px">
+        <tr class="label" valign="bottom">
+            {{if datos.firma.documentoFirmado == false}}
+            <td align="LEFT" height="50">________________________________________</td>
+            {{else}}
+            <td align="LEFT" height="50"><img src={{:datos.firma.dataurl}} alt="" height="100"></td>
+            {{/if}}
+        </tr>
+        <tr class="label">
+            <td align="LEFT">FIRMA PACIENTE</td>
+
+        </tr>
+        <tr class="label">
+            <td align="LEFT"></td>
+        </tr>
+    </table>
+    <br>
+    <table width="100%" class="label" style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:9px">
+        <tr align='right'>
+            <td align="rigth" style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:9px"></td>
+        </tr>
+    </table>
+</body>
+
+</html>

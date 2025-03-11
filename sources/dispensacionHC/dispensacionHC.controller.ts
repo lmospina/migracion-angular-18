@@ -8,13 +8,13 @@ export default class dispensacionHCController {
 
     Error: any;
     Glb: Global;
-    chHelper: HcHelper;
+    hcHelper: HcHelper;
     
 
     constructor() {
         this.Error = new Error();
         this.Glb = new Global();
-        this.chHelper = new HcHelper();
+        this.hcHelper = new HcHelper();
 
     }
 
@@ -22,7 +22,7 @@ export default class dispensacionHCController {
 
         let data:any = req.query;
 
-        let response = await this.chHelper.hcQuery.listarFarmaciasApoyo(data);
+        let response = await this.hcHelper.hcQuery.listarFarmaciasApoyo(data);
         res.send(this.Glb.r({error: false, payload:response}));
     }
 
@@ -35,7 +35,7 @@ export default class dispensacionHCController {
         ];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-        let response = await this.chHelper.hcQuery.listarTipoDocumento(data);
+        let response = await this.hcHelper.hcQuery.listarTipoDocumento(data);
         res.send(this.Glb.r({error: false, payload:response}));
 
         
@@ -50,7 +50,7 @@ export default class dispensacionHCController {
         
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-        let response = await this.chHelper.esUsuarioFarmaciaApoyo(data);
+        let response = await this.hcHelper.esUsuarioFarmaciaApoyo(data);
         
         res.send(this.Glb.r({error: false, payload:response}));
         
@@ -66,7 +66,7 @@ export default class dispensacionHCController {
         
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-        let response = await this.chHelper.esFormulaFarmaciaApoyo(data);
+        let response = await this.hcHelper.esFormulaFarmaciaApoyo(data);
         res.send(this.Glb.r({error: false, payload:response}));
         
     }
@@ -98,7 +98,7 @@ export default class dispensacionHCController {
         
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-        let response = await this.chHelper.listarFormulas(data);
+        let response = await this.hcHelper.listarFormulas(data);
         res.send(this.Glb.r({error: false, payload:response}));
 
         // console.log("data >>>>>>> ", data);
@@ -115,7 +115,7 @@ export default class dispensacionHCController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
 
-        let response = await this.chHelper.hcQuery.listarMedicamentosFormulados(data);
+        let response = await this.hcHelper.hcQuery.listarMedicamentosFormulados(data);
         res.send(this.Glb.r({error: false, payload:response}));
     }
     
@@ -127,7 +127,7 @@ export default class dispensacionHCController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
 
-        let response = await this.chHelper.hcQuery.consultarProductoTemporal(data,1);
+        let response = await this.hcHelper.hcQuery.consultarProductoTemporal(data,1);
         res.send(this.Glb.r({error: false, payload:response}));
     }
     
@@ -143,7 +143,7 @@ export default class dispensacionHCController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
 
-        let response = await this.chHelper.eliminarTemporalFormula(data);
+        let response = await this.hcHelper.eliminarTemporalFormula(data);
         res.send(this.Glb.r({error: false, payload:response}));
     }
     
@@ -156,7 +156,7 @@ export default class dispensacionHCController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
 
-        let response = await this.chHelper.hcQuery.cantidadProductoTemporal(data);
+        let response = await this.hcHelper.hcQuery.cantidadProductoTemporal(data);
         res.send(this.Glb.r({error: false, payload:response}));
     }
    
@@ -172,7 +172,28 @@ export default class dispensacionHCController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
 
-        let response = await this.chHelper.existenciasBodegas(data);
+        let response = await this.hcHelper.existenciasBodegas(data);
+
+        if (response.status == 204) {
+            res.status(201).send(this.Glb.r({error:false,msg: 'Este medicamento fue despachado hace menos de 25 dias.', payload:response}));
+        } else {
+            res.send(this.Glb.r({error: false, payload:response}));
+        }
+    }
+    
+    async validarTiempoDispensacion(req:Request, res:Response){
+        let data:any = req.query;        
+        let campos = [
+            {op: 'evolucion_id', txt: 'evolucion'},
+            {op: 'codigo_producto', txt: 'codigo producto'},
+            {op: 'codigoFormaFarmacologica', txt: 'codigo de forma farmacologica'},
+            {op: 'tipoPacienteId', txt: 'tipo de documento del paciente'},
+            {op: 'pacienteId', txt: 'documento del paciente'},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+
+        let response = await this.hcHelper.validarTiempoDispensacion(data);
 
         // console.log("response >>> ", response);
         if (response.status == 204) {
@@ -199,7 +220,7 @@ export default class dispensacionHCController {
             producto: data.codigo_producto,
             autorizado: '1'
         };        
-        let response = await this.chHelper.hcQuery.autorizarDispensacionMedicamento(parametros);
+        let response = await this.hcHelper.hcQuery.autorizarDispensacionMedicamento(parametros);
         res.send(this.Glb.r({error: false, payload:response}));
     }
     
@@ -215,7 +236,7 @@ export default class dispensacionHCController {
             evolucion_id: data.evolucion_id,
             pendieteReal: true
         }; 
-        let response = await this.chHelper.hcQuery.listarMedicamentosPendientesPorDispensar(parametros);
+        let response = await this.hcHelper.hcQuery.listarMedicamentosPendientesPorDispensar(parametros);
         res.send(this.Glb.r({error: false, payload:response}));
     }
     
@@ -230,14 +251,14 @@ export default class dispensacionHCController {
         if(validacion) throw {msg: validacion};
 
 
-        let response = await this.chHelper.temporalLotes(data);
+        let response = await this.hcHelper.temporalLotes(data);
         res.send(this.Glb.r({error: false, payload: {response: response, msg:'Se almacena el temporal satisfactoriamente'}}));
     }
    
     async listarTipoFormula(req:Request, res:Response){
         let data:any = req.query;
 
-        let response = await this.chHelper.hcQuery.listarTipoFormula(data);
+        let response = await this.hcHelper.hcQuery.listarTipoFormula(data);
         res.send(this.Glb.r({error: false, payload:response}));
     }
   
@@ -253,7 +274,7 @@ export default class dispensacionHCController {
         console.log("data -*-**-*-*-*-*--**--**-*->>>>>> ", data);
         
 
-        let response = await this.chHelper.guardarTodoPendiente(data);
+        let response = await this.hcHelper.guardarTodoPendiente(data);
         res.send(this.Glb.r({error: false, payload:response}));
     }
    
@@ -270,8 +291,7 @@ export default class dispensacionHCController {
 
         console.log("dispensacionNormal - data XD>>>XD>>>XD>>>XD>>>XD>>>XD>>>XD>>>XD>>> ", data);
         
-
-        let response = await this.chHelper.dispensacionNormal(data);
+        let response = await this.hcHelper.dispensacionNormal(data);
         res.send(this.Glb.r({error: false, payload:response}));
     }
     
@@ -286,7 +306,7 @@ export default class dispensacionHCController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
 
-        let response = await this.chHelper.dispensacionPendientes(data);
+        let response = await this.hcHelper.dispensacionPendientes(data);
         res.send(this.Glb.r({error: false, payload:response}));
     }
 
@@ -303,7 +323,7 @@ export default class dispensacionHCController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
 
-        let response = await this.chHelper.hcQuery.listarFormulasPendientes(data);
+        let response = await this.hcHelper.hcQuery.listarFormulasPendientes(data);
         res.send(this.Glb.r({error: false, payload:response}));
         // res.send(this.Glb.r({error: false, payload:{}}));
     }
@@ -321,7 +341,7 @@ export default class dispensacionHCController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
 
-        let response = await this.chHelper.descartarProductoPendiente(data);
+        let response = await this.hcHelper.descartarProductoPendiente(data);
         res.send(this.Glb.r({error: false, payload:response}));
         // res.send(this.Glb.r({error: false, payload:{}}));
     }
@@ -337,7 +357,7 @@ export default class dispensacionHCController {
         // let validacion = this.Glb.validarCampos(data, campos);
         // if(validacion) throw {msg: validacion};
 
-        let response = await this.chHelper.hcQuery.listarFormulasDomicilios(data);
+        let response = await this.hcHelper.hcQuery.listarFormulasDomicilios(data);
         res.send(this.Glb.r({error: false, payload:response}));
     }
 
@@ -354,7 +374,7 @@ export default class dispensacionHCController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
         
-        let response = await this.chHelper.consultarMovimientoFormulasPaciente(data);
+        let response = await this.hcHelper.consultarMovimientoFormulasPaciente(data);
         res.send(this.Glb.r({error: false, payload:response}));
     }
    
@@ -373,7 +393,7 @@ export default class dispensacionHCController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
         
-        let response = await this.chHelper.hcQuery.cancelarDomicilioJustify(data);
+        let response = await this.hcHelper.hcQuery.cancelarDomicilioJustify(data);
         res.send(this.Glb.r({error: false, payload:response}));
         // res.send(this.Glb.r({error: false, payload:{}}));
     }
@@ -391,7 +411,7 @@ export default class dispensacionHCController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
         
-        let response = await this.chHelper.asignarPendientesFarmaciaApoyo(data);
+        let response = await this.hcHelper.asignarPendientesFarmaciaApoyo(data);
         res.send(this.Glb.r({error: false, payload:response}));
         // res.send(this.Glb.r({error: false, payload:{}}));
     }
@@ -399,7 +419,7 @@ export default class dispensacionHCController {
     async obtenerBodegasFD (req:Request, res:Response){
         let data:any = req.query;
         
-        let response = await this.chHelper.hcQuery.obtenerBodegasFD(data);
+        let response = await this.hcHelper.hcQuery.obtenerBodegasFD(data);
         res.send(this.Glb.r({error: false, payload:response}));
         // res.send(this.Glb.r({error: false, payload:{}}));
     }
@@ -423,7 +443,7 @@ export default class dispensacionHCController {
        
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-        let response = await this.chHelper.registrarEvento(data);
+        let response = await this.hcHelper.registrarEvento(data);
         res.send(this.Glb.r({error: false, payload:response}));
 
     }
@@ -441,7 +461,7 @@ export default class dispensacionHCController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
 
-        let response = await this.chHelper.ajustarNumeroEntregaFormula(data);
+        let response = await this.hcHelper.ajustarNumeroEntregaFormula(data);
         res.send(this.Glb.r({error: false, payload:response}));
 
     }
@@ -460,7 +480,7 @@ export default class dispensacionHCController {
         if(validacion) throw {msg: validacion};
         
         data.serverUrl = this.Glb.getReqReferer(req);
-        let response = await this.chHelper.generarPDfPendientes(data);
+        let response = await this.hcHelper.generarPDfPendientes(data);
         res.send(this.Glb.r({error: false, payload:response}));
 
     }
@@ -477,14 +497,14 @@ export default class dispensacionHCController {
         if(validacion) throw {msg: validacion};
         
         data.serverUrl = this.Glb.getReqReferer(req);
-        let response = await this.chHelper.listarMedicamentosDispensados(data);
+        let response = await this.hcHelper.listarMedicamentosDispensados(data);
         res.send(this.Glb.r({error: false, payload:response}));
 
     }
     
     async listarTodoMedicamentosDispensados(req:Request, res:Response)
     {
-        let data:any = req.query;
+        let data:any = req.body;
         let campos = [
             {op: 'evolucion_id', txt: 'evolucion'},
 
@@ -494,7 +514,33 @@ export default class dispensacionHCController {
         if(validacion) throw {msg: validacion};
         
         data.serverUrl = this.Glb.getReqReferer(req);
-        let response = await this.chHelper.listarTodoMedicamentosDispensados(data);
+        let response = await this.hcHelper.listarTodoMedicamentosDispensados(data);
+        res.send(this.Glb.r({error: false, payload:response}));
+
+    }
+    
+    async buscarBarrios(req:Request, res:Response)
+    {
+        let data:any = req.query;
+        // let campos = [
+        //     {op: 'evolucion_id', txt: 'evolucion'},
+        // ];
+
+        let response = await this.hcHelper.hcQuery.buscarBarrios(data);
+        res.send(this.Glb.r({error: false, payload:response}));
+
+    }
+
+    async listarMedicamentosBloqueados(req:Request, res:Response)
+    {
+        let data:any = req.query;
+        let campos = [
+            {op: 'evolucionId', txt: 'evolucion'},
+
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};        
+        let response = await this.hcHelper.hcQuery.listarMedicamentosBloqueados(data);
         res.send(this.Glb.r({error: false, payload:response}));
 
     }

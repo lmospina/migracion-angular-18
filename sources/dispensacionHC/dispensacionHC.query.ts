@@ -210,11 +210,20 @@ class Query {
         return this.Glb.checkQueryAll(result);
     }
 
-    async listarFormulas(obj: any) {
-        console.log("obj en listarFormulas >>> ", obj);
+    async listarFormulas(obj: any, transaccion = null) {
+        const selectPrincipal = [
+            knex.raw(`(CASE WHEN (a.estado_afiliado_id != 'RE') THEN '1' ELSE '0' END) as sw_entrega_med`),
+            knex.raw(`COALESCE(i.plan_id, 0) as plan_id`),
+            "i.plan_descripcion",
+            "c.numero_recetario",
+            // "c.prefijo_empresa",
+            knex.raw(`(CASE c.prefijo_empresa WHEN 'SAS' then 'CSSP' ELSE 'COS' END ) as prefijo_empresas`),
+            "a.*",
+            "c.sw_sincronizacion_dispensacion"
+        ];
 
 
-        var columnas_0 = [
+        const selectSubQuery = [        
             knex.raw(`(SELECT plan_atencion FROM eps_afiliados where afiliado_tipo_id=a.tipo_id_paciente AND afiliado_id=a.paciente_id ORDER BY fecha_ultima_actualizacion DESC, eps_afiliacion_id DESC LIMIT 1) as plan_atencion`),
             knex.raw(`(SELECT tipo_afiliado_atencion FROM eps_afiliados where afiliado_tipo_id=a.tipo_id_paciente AND afiliado_id=a.paciente_id ORDER BY fecha_ultima_actualizacion DESC, eps_afiliacion_id DESC LIMIT 1) as tipo_afiliado_atencion`),
             knex.raw(`(SELECT rango_afiliado_atencion FROM eps_afiliados where afiliado_tipo_id=a.tipo_id_paciente AND afiliado_id=a.paciente_id ORDER BY fecha_ultima_actualizacion DESC, eps_afiliacion_id DESC LIMIT 1) as rango_afiliado_atencion`),
@@ -222,7 +231,7 @@ class Query {
             knex.raw("'0' AS tipo_formula"),
             "a.tipo_formula as transcripcion_medica",
             knex.raw("CASE WHEN (a.tipo_formula='0' or a.tipo_formula ='2') THEN 'FORMULACION' ELSE 'TRANSCRIPCION' END AS descripcion_tipo_formula"),
-            knex.raw("TO_CHAR(a.fecha_registro,'YYYY-MM-DD') AS fecha_registro"),
+            knex.raw("TO_CHAR(a.fecha_registro,'YYYY-MM-DD') AS fecha_registro"),        
             "a.tipo_id_paciente",
             "a.paciente_id",
             knex.raw("TO_CHAR(a.fecha_registro,'YYYY-MM-DD') AS registro"),
@@ -253,322 +262,266 @@ class Query {
             "a.numero_total_entregas",
             "a.numero_entrega_actual",
             knex.raw(`
-            CASE WHEN (SELECT count(distinct(usuario_id)) as usuario_id FROM hc_dispensacion_medicamentos_tmp WHERE evolucion_id = a.evolucion_id) = 1
-                THEN (
-                    CASE WHEN(SELECT count(distinct(usuario_id)) as usuario_id FROM hc_dispensacion_medicamentos_tmp WHERE evolucion_id = a.evolucion_id and usuario_id = ${obj.usuarioId}) = 1
-                        THEN '0'                                  
-                        ELSE '1' END
-                )
-            WHEN (SELECT count(distinct(usuario_id)) as usuario_id FROM hc_dispensacion_medicamentos_tmp WHERE evolucion_id = a.evolucion_id) = 0
-                THEN '0'
-            END AS formula_en_proceso`),
+                CASE WHEN (SELECT count(distinct(usuario_id)) as usuario_id FROM hc_dispensacion_medicamentos_tmp WHERE evolucion_id = a.evolucion_id) = 1
+                    THEN (
+                        CASE WHEN(SELECT count(distinct(usuario_id)) as usuario_id FROM hc_dispensacion_medicamentos_tmp WHERE evolucion_id = a.evolucion_id and usuario_id = ${obj.usuarioId}) = 1
+                            THEN '0'                                  
+                            ELSE '1' END
+                    )
+                WHEN (SELECT count(distinct(usuario_id)) as usuario_id FROM hc_dispensacion_medicamentos_tmp WHERE evolucion_id = a.evolucion_id) = 0
+                    THEN '0'
+                END AS formula_en_proceso`),
             knex.raw(`
-            CASE WHEN (SELECT count(distinct(usuario_id)) as usuario_id FROM hc_dispensacion_medicamentos_tmp WHERE evolucion_id = a.evolucion_id) = 1
-                THEN (
-                    CASE WHEN (SELECT count(distinct(usuario_id)) as usuario_id FROM hc_dispensacion_medicamentos_tmp WHERE evolucion_id = a.evolucion_id and usuario_id = ${obj.usuarioId}) = 1
+                CASE WHEN (SELECT count(distinct(usuario_id)) as usuario_id FROM hc_dispensacion_medicamentos_tmp WHERE evolucion_id = a.evolucion_id) = 1
+                    THEN (
+                        CASE WHEN (SELECT count(distinct(usuario_id)) as usuario_id FROM hc_dispensacion_medicamentos_tmp WHERE evolucion_id = a.evolucion_id and usuario_id = ${obj.usuarioId}) = 1
+                            THEN (
+                                CASE WHEN (a.sw_finalizado = '0' OR a.sw_finalizado is NULL) 
+                                    THEN (
+                                        CASE WHEN (a.sw_pendiente = '0' OR a.sw_pendiente is NULL OR a.sw_pendiente = '1')
+                                            THEN (
+                                                CASE WHEN (TO_CHAR(a.fecha_minima_entrega,'YYYY-MM-DD') <= TO_CHAR(now(),'YYYY-MM-DD') and TO_CHAR(now(),'YYYY-MM-DD') <= TO_CHAR(a.fecha_maxima_entrega,'YYYY-MM-DD'))
+                                                    THEN '0'
+                                                WHEN (TO_CHAR(now(),'YYYY-MM-DD') > TO_CHAR(a.fecha_maxima_entrega,'YYYY-MM-DD'))
+                                                    THEN '1'
+                                                    ELSE '2' END
+                                            )
+                                        WHEN (a.sw_pendiente = '2')
+                                            THEN '4' END
+                                    )
+        
+                                WHEN (a.sw_finalizado = '1')
+                                    THEN (
+                                        CASE WHEN (a.sw_pendiente = '0' OR a.sw_pendiente is NULL) THEN '3'
+                                        WHEN (a.sw_pendiente = '1') THEN '3'
+                                        WHEN (a.sw_pendiente = '2') THEN '4' END
+                                    ) END
+                            )
+                            ELSE '5' END
+                    )
+                WHEN (SELECT count(distinct(usuario_id)) as usuario_id FROM hc_dispensacion_medicamentos_tmp WHERE evolucion_id = a.evolucion_id) = 0
+                
+                    THEN (
+                        CASE WHEN (a.sw_finalizado = '0' OR a.sw_finalizado is NULL)
+                            THEN (
+                                CASE WHEN (a.sw_pendiente = '0' OR a.sw_pendiente is NULL OR a.sw_pendiente = '1')
+                                    THEN(
+                                        CASE WHEN (TO_CHAR(a.fecha_minima_entrega,'YYYY-MM-DD') <= TO_CHAR(now(),'YYYY-MM-DD') and TO_CHAR(now(),'YYYY-MM-DD') <= TO_CHAR(a.fecha_maxima_entrega,'YYYY-MM-DD'))
+                                            THEN '0'
+        
+                                        WHEN (TO_CHAR(now(),'YYYY-MM-DD') > TO_CHAR(a.fecha_maxima_entrega,'YYYY-MM-DD'))
+                                            THEN '1'
+                                        ELSE '2' END
+                                    )
+                                WHEN a.sw_pendiente = '2' THEN '4' END
+                            )
+                        WHEN (a.sw_finalizado = '1')
+                            THEN (
+                                CASE WHEN (a.sw_pendiente = '0' OR a.sw_pendiente is NULL)
+                                    THEN '3'
+                                WHEN (a.sw_pendiente = '1')
+                                    THEN '3'
+                                WHEN (a.sw_pendiente = '2')
+                                    THEN '4' END
+                            ) END
+                    )
+                END AS estado_entrega`),
+        
+            knex.raw(`CASE WHEN (
+                                        SELECT count(distinct(usuario_id)) as usuario_id
+                                        FROM hc_dispensacion_medicamentos_tmp
+                                        WHERE evolucion_id = a.evolucion_id) = 1 THEN (
+                            CASE WHEN (
+                                        SELECT count(distinct(usuario_id)) as usuario_id
+                                        FROM hc_dispensacion_medicamentos_tmp
+                                        WHERE evolucion_id = a.evolucion_id and usuario_id = '${obj.usuarioId}') = 1 THEN (
+                    CASE WHEN a.sw_finalizado = '0' OR a.sw_finalizado is NULL
                         THEN (
-                            CASE WHEN (a.sw_finalizado = '0' OR a.sw_finalizado is NULL) 
-                                THEN (
-                                    CASE WHEN (a.sw_pendiente = '0' OR a.sw_pendiente is NULL OR a.sw_pendiente = '1')
-                                        THEN (
-                                            CASE WHEN (TO_CHAR(a.fecha_minima_entrega,'YYYY-MM-DD') <= TO_CHAR(now(),'YYYY-MM-DD') and TO_CHAR(now(),'YYYY-MM-DD') <= TO_CHAR(a.fecha_maxima_entrega,'YYYY-MM-DD'))
-                                                THEN '0'
-                                            WHEN (TO_CHAR(now(),'YYYY-MM-DD') > TO_CHAR(a.fecha_maxima_entrega,'YYYY-MM-DD'))
-                                                THEN '1'
-                                                ELSE '2' END
-                                        )
-                                    WHEN (a.sw_pendiente = '2')
-                                        THEN '4' END
-                                )
-
-                            WHEN (a.sw_finalizado = '1')
-                                THEN (
-                                    CASE WHEN (a.sw_pendiente = '0' OR a.sw_pendiente is NULL) THEN '3'
-                                    WHEN (a.sw_pendiente = '1') THEN '3'
-                                    WHEN (a.sw_pendiente = '2') THEN '4' END
-                                ) END
-                        )
-                        ELSE '5' END
-                )
-            WHEN (SELECT count(distinct(usuario_id)) as usuario_id FROM hc_dispensacion_medicamentos_tmp WHERE evolucion_id = a.evolucion_id) = 0
-            
-                THEN (
-                    CASE WHEN (a.sw_finalizado = '0' OR a.sw_finalizado is NULL)
+                            CASE 
+                                WHEN a.sw_pendiente = '0' OR a.sw_pendiente is NULL  OR a.sw_pendiente = '1' THEN(
+                                    CASE WHEN TO_CHAR(a.fecha_minima_entrega,'YYYY-MM-DD') <= TO_CHAR(now(),'YYYY-MM-DD')
+                                    and TO_CHAR(now(),'YYYY-MM-DD') <= TO_CHAR(a.fecha_maxima_entrega,'YYYY-MM-DD') THEN 'Activa'
+                                    WHEN TO_CHAR(now(),'YYYY-MM-DD') > TO_CHAR(a.fecha_maxima_entrega,'YYYY-MM-DD') THEN 'Refrendar'
+                                    ELSE 'Falta ' || EXTRACT(DAY FROM  a.fecha_minima_entrega - timestamp 'now()')+1 || ' Dias' END
+                                    )
+                                WHEN a.sw_pendiente = '2' THEN 'Todo pendiente' END
+                            ) 
+                    WHEN a.sw_finalizado = '1'
                         THEN (
-                            CASE WHEN (a.sw_pendiente = '0' OR a.sw_pendiente is NULL OR a.sw_pendiente = '1')
-                                THEN(
-                                    CASE WHEN (TO_CHAR(a.fecha_minima_entrega,'YYYY-MM-DD') <= TO_CHAR(now(),'YYYY-MM-DD') and TO_CHAR(now(),'YYYY-MM-DD') <= TO_CHAR(a.fecha_maxima_entrega,'YYYY-MM-DD'))
-                                        THEN '0'
-
-                                    WHEN (TO_CHAR(now(),'YYYY-MM-DD') > TO_CHAR(a.fecha_maxima_entrega,'YYYY-MM-DD'))
-                                        THEN '1'
-                                    ELSE '2' END
-                                )
-                            WHEN a.sw_pendiente = '2' THEN '4' END
-                        )
-                    WHEN (a.sw_finalizado = '1')
+                            CASE 
+                                WHEN a.sw_pendiente = '0' OR a.sw_pendiente is NULL THEN 'Tto finalizo' 
+                                WHEN a.sw_pendiente = '1' THEN 'Tratamiento finalizado' 
+                                WHEN a.sw_pendiente = '2' THEN 'Todo pendiente' END
+                            ) 
+                    END ) ELSE (SELECT nombre FROM system_usuarios WHERE usuario_id = (
+                                            SELECT distinct(usuario_id) as usuario_id 
+                                            FROM hc_dispensacion_medicamentos_tmp 
+                                            WHERE evolucion_id = a.evolucion_id )) END )
+                    WHEN (
+                            SELECT count(distinct(usuario_id)) as usuario_id 
+                            FROM hc_dispensacion_medicamentos_tmp 
+                            WHERE evolucion_id = a.evolucion_id) = 0 THEN (
+                        CASE WHEN a.sw_finalizado = '0' OR a.sw_finalizado is NULL
                         THEN (
-                            CASE WHEN (a.sw_pendiente = '0' OR a.sw_pendiente is NULL)
-                                THEN '3'
-                            WHEN (a.sw_pendiente = '1')
-                                THEN '3'
-                            WHEN (a.sw_pendiente = '2')
-                                THEN '4' END
-                        ) END
-                )
-            END AS estado_entrega`),
-            knex.raw(`CASE
-                WHEN (
-                    SELECT
-                        count(distinct (usuario_id)) as usuario_id
-                    FROM
-                        hc_dispensacion_medicamentos_tmp
-                    WHERE
-                        evolucion_id = a.evolucion_id
-                ) = 1 THEN (
-                    CASE
-                        WHEN (
-                            SELECT
-                                count(distinct (usuario_id)) as usuario_id
-                            FROM
-                                hc_dispensacion_medicamentos_tmp
-                            WHERE
-                                evolucion_id = a.evolucion_id
-                                and usuario_id = ${obj.usuarioId}
-                        ) = 1 THEN (
-                            CASE
-                                WHEN a.sw_finalizado = '0'
-                                OR a.sw_finalizado is NULL THEN (
-                                    CASE
-                                        WHEN a.sw_pendiente = '0'
-                                        OR a.sw_pendiente is NULL
-                                        OR a.sw_pendiente = '1' THEN (
-                                            CASE
-                                                WHEN TO_CHAR(a.fecha_minima_entrega, 'YYYY-MM-DD') <= TO_CHAR(now(), 'YYYY-MM-DD')
-                                                and TO_CHAR(now(), 'YYYY-MM-DD') <= TO_CHAR(a.fecha_maxima_entrega, 'YYYY-MM-DD') THEN 'Activa'
-                                                WHEN TO_CHAR(now(), 'YYYY-MM-DD') > TO_CHAR(a.fecha_maxima_entrega, 'YYYY-MM-DD') THEN 'Refrendar'
-                                                ELSE 'Falta ' || EXTRACT(
-                                                    DAY
-                                                    FROM
-                                                        a.fecha_minima_entrega - timestamp 'now()'
-                                                ) + 1 || ' Dias'
-                                            END
-                                        )
-                                        WHEN a.sw_pendiente = '2' THEN 'Todo pendiente'
-                                    END
-                                )
-                                WHEN a.sw_finalizado = '1' THEN (
-                                    CASE
-                                        WHEN a.sw_pendiente = '0'
-                                        OR a.sw_pendiente is NULL THEN 'Tto finalizo'
-                                        WHEN a.sw_pendiente = '1' THEN 'Tratamiento finalizado'
-                                        WHEN a.sw_pendiente = '2' THEN 'Todo pendiente'
-                                    END
-                                )
-                            END
-                        )
-                        ELSE (
-                            SELECT
-                                nombre
-                            FROM
-                                system_usuarios
-                            WHERE
-                                usuario_id = (
-                                    SELECT
-                                        distinct (usuario_id) as usuario_id
-                                    FROM
-                                        hc_dispensacion_medicamentos_tmp
-                                    WHERE
-                                        evolucion_id = a.evolucion_id
-                                )
-                        )
-                    END
-                )
-                WHEN (
-                    SELECT
-                        count(distinct (usuario_id)) as usuario_id
-                    FROM
-                        hc_dispensacion_medicamentos_tmp
-                    WHERE
-                        evolucion_id = a.evolucion_id
-                ) = 0 THEN (
-                    CASE
-                        WHEN a.sw_finalizado = '0'
-                        OR a.sw_finalizado is NULL THEN (
-                            CASE
-                                WHEN a.sw_pendiente = '0'
-                                OR a.sw_pendiente is NULL
-                                OR a.sw_pendiente = '1' THEN (
-                                    CASE
-                                        WHEN TO_CHAR(a.fecha_minima_entrega, 'YYYY-MM-DD') <= TO_CHAR(now(), 'YYYY-MM-DD')
-                                        and TO_CHAR(now(), 'YYYY-MM-DD') <= TO_CHAR(a.fecha_maxima_entrega, 'YYYY-MM-DD') THEN 'Activa'
-                                        WHEN TO_CHAR(now(), 'YYYY-MM-DD') > TO_CHAR(a.fecha_maxima_entrega, 'YYYY-MM-DD') THEN 'Refrendar'
-                                        ELSE 'Falta ' || EXTRACT(
-                                            DAY
-                                            FROM
-                                                a.fecha_minima_entrega - timestamp 'now()'
-                                        ) + 1 || ' Dias'
-                                    END
-                                )
-                                WHEN a.sw_pendiente = '2' THEN 'Todo pendiente'
-                            END
-                        )
-                        WHEN a.sw_finalizado = '1' THEN (
-                            CASE
-                                WHEN a.sw_pendiente = '0'
-                                OR a.sw_pendiente is NULL THEN 'Tto finalizo'
-                                WHEN a.sw_pendiente = '1' THEN 'Tto finalizo'
-                                WHEN a.sw_pendiente = '2' THEN 'Todo pendiente'
-                            END
-                        )
-                    END
-                )
-            END AS descripcion_estado_entrega`),
-            "a.sw_pendiente as sw_estado",
-            knex.raw(`(select count(hppd.*) from dispensacion_estados de inner join hc_pendientes_por_dispensar hppd on hppd.evolucion_id = de.evolucion_id where de.evolucion_id =  a.evolucion_id) as cantidad_pendientes`),
-            knex.raw(`(select distinct hppd.fecha_pendiente from dispensacion_estados de inner join hc_pendientes_por_dispensar hppd on hppd.evolucion_id = de.evolucion_id where de.evolucion_id =  a.evolucion_id order by fecha_pendiente desc limit 1) as fecha_pendiente`),
+                            CASE 
+                                WHEN a.sw_pendiente = '0' OR a.sw_pendiente is NULL  OR a.sw_pendiente = '1' THEN(
+                                    CASE WHEN TO_CHAR(a.fecha_minima_entrega,'YYYY-MM-DD') <= TO_CHAR(now(),'YYYY-MM-DD')
+                                    and TO_CHAR(now(),'YYYY-MM-DD') <= TO_CHAR(a.fecha_maxima_entrega,'YYYY-MM-DD') THEN 'Activa'
+                                    WHEN TO_CHAR(now(),'YYYY-MM-DD') > TO_CHAR(a.fecha_maxima_entrega,'YYYY-MM-DD') THEN 'Refrendar'
+                                    ELSE 'Falta ' || EXTRACT(DAY FROM  a.fecha_minima_entrega - timestamp 'now()')+1 || ' Dias' END
+                                    )
+                                WHEN a.sw_pendiente = '2' THEN 'Todo pendiente' END
+                            ) 
+                    WHEN a.sw_finalizado = '1'
+                        THEN (
+                            CASE 
+                                WHEN a.sw_pendiente = '0' OR a.sw_pendiente is NULL THEN 'Tto finalizo' 
+                                WHEN a.sw_pendiente = '1' THEN 'Tto finalizo' 
+                                WHEN a.sw_pendiente = '2' THEN 'Todo pendiente' END
+                            ) 
+                    END ) END  AS descripcion_estado_entrega`),
+        
+                "a.sw_pendiente as sw_estado",
+                knex.raw(`(select count(hppd.*) from dispensacion_estados de inner join hc_pendientes_por_dispensar hppd on hppd.evolucion_id = de.evolucion_id where de.evolucion_id =  a.evolucion_id) as cantidad_pendientes`),
+                knex.raw(`(select distinct hppd.fecha_pendiente from dispensacion_estados de inner join hc_pendientes_por_dispensar hppd on hppd.evolucion_id = de.evolucion_id where de.evolucion_id =  a.evolucion_id order by fecha_pendiente desc limit 1) as fecha_pendiente`),
+        
         ];
 
-        columnas_0.push('j.direccion_domicilio');
-        columnas_0.push('j.telefono_domicilio');
-        columnas_0.push('j.observacion as observacion_domicilio');
+        selectSubQuery.push(knex.raw('case when j.id is not null THEN true ELSE false end as tieneDomicilio'));
+        selectSubQuery.push('j.direccion_domicilio');
+        selectSubQuery.push('j.telefono_domicilio');
+        selectSubQuery.push('b.celular_telefono');
+        selectSubQuery.push('j.observacion as observacion_domicilio');
 
-        var query_0 = knex.column(columnas_0)
-            .from("dispensacion_estados as a")
-            .innerJoin("pacientes as b", function () {
-                this.on("a.tipo_id_paciente", "b.tipo_id_paciente")
-                    .on("a.paciente_id", "b.paciente_id");
-            })
-            .leftJoin("inv_tipos_bloqueos AS f", function () {
-                this.on("b.tipo_bloqueo_id", "f.tipo_bloqueo_id")
-                    .on(knex.raw("f.estado='1'"));
-            })
-            .leftJoin("medico_formula AS e", function () {
-                this.on("a.medico_id", "e.tercero_id")
-                    .on("a.evolucion_id", "e.evolucion_id");
-            });
+        selectSubQuery.push('byvc.id as id_barrio');
+        selectSubQuery.push('byvc.barrio as descripcion_barrio');
+        selectSubQuery.push('byvc.comuna');
+        selectSubQuery.push('byvc.nivel_de_riesgo');
 
-        if (obj.domicilio) {
+        const subQuery = knex.distinct(selectSubQuery)
+        .from("dispensacion_estados AS a")
+        .innerJoin("pacientes AS b", function () {
+            this.on("a.tipo_id_paciente", "b.tipo_id_paciente")
+                .on("a.paciente_id", "b.paciente_id");
+        }).leftJoin("inv_tipos_bloqueos AS f", function () {
+            this.on("b.tipo_bloqueo_id", "f.tipo_bloqueo_id")
+                .on(knex.raw("f.estado='1'"));
+        }).leftJoin("medico_formula AS e", function () {
+            this.on("a.medico_id", "e.tercero_id")
+                .on("a.evolucion_id", "e.evolucion_id");
+        });
 
-            query_0.innerJoin("domicilios_formula AS j", function () {
+        if (obj.domicilio){
+            
+            subQuery.innerJoin("domicilios_formula AS j", function () {
                 this.on("a.formula_id", "j.formula_id").on(knex.raw("(j.estado != '1' and j.estado != '2' and j.estado != '4')"));
             });
         } else {
-            query_0.leftJoin("domicilios_formula AS j", function () {
+            subQuery.leftJoin("domicilios_formula AS j", function () {
                 this.on("a.formula_id", "j.formula_id").on(knex.raw("(j.estado != '1' and j.estado != '2' and j.estado != '4')"));
             });
         }
 
         if (obj.citas) {
-
-            query_0.innerJoin("citas_formula AS j", function () {
+            
+            subQuery.innerJoin("citas_formula AS j", function () {
                 this.on("a.formula_id", "j.formula_id");
             });
         }
+        
+        subQuery.leftJoin('barrios_y_veredas_cali as byvc', function(){
+            this.on('byvc.id', 'j.id_barrio_domicilio');
+        })
 
         if ((obj.tipoBusqueda === '0' || obj.tipoBusqueda === '1' || obj.tipoBusqueda === '2' || obj.tipoBusqueda === '3') && obj.filtroBusqueda !== "") {
-            query_0.andWhere(knex.raw("a.formula_id = " + obj.filtroBusqueda))
+            subQuery.andWhere(knex.raw("a.formula_id = " + obj.filtroBusqueda))
                 .andWhere(knex.raw("a.tipo_formula = '" + obj.tipoBusqueda + "'"));
         }
-        else if ((obj.tipoBusqueda !== '0' && obj.tipoBusqueda !== '1' && obj.tipoBusqueda !== '2' && obj.tipoBusqueda !== '3' && obj.tipoBusqueda !== 'EV') && obj.filtroBusqueda !== "" && obj.filtroBusqueda !== undefined) {
-            console.log("\n\n\n\n\n\n\n\n\n!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!RELLYYYY!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!\n\n\n\n\n\n\n\n\n ");
 
+        subQuery.as("a");
 
-            //  query_0.andWhere(knex.raw("a.fecha_registro between '"  + obj.fechaInicial+ " 00:00:00' and '" + obj.fechaFinal + " 23:59:59'"))
-            query_0.andWhere(knex.raw("a.tipo_id_paciente = '" + obj.tipoBusqueda + "'"))
-                .andWhere(knex.raw("a.paciente_id::varchar = '" + obj.filtroBusqueda + "'"));
+        const query = knex.select(selectPrincipal)
+        .from(subQuery)
+        .innerJoin("planes_rangos AS h", function () {
+            this.on("a.plan_atencion", "h.plan_id")
+                .on("a.tipo_afiliado_atencion", "h.tipo_afiliado_id")
+                .on("a.rango_afiliado_atencion", "h.rango");
+        })
+        .innerJoin("planes AS i", "h.plan_id", "i.plan_id")
+        .innerJoin("hc_evoluciones AS c", "c.evolucion_id", "a.evolucion_id");
+       
+        query.where(knex.raw("c.estado_formula = '1'"))
+
+        if (obj.fechaInicial !== "" && obj.fechaFinal !== "" && obj.filtroBusqueda === "" || obj.filtroBusqueda === "") {
+            query.andWhere(knex.raw("a.fecha_registro between '" + obj.fechaInicial + "' and '" + obj.fechaFinal + "'"));
         }
+        
+        else if ((obj.tipoBusqueda === '0' || obj.tipoBusqueda === '1' || obj.tipoBusqueda === '2' || obj.tipoBusqueda === '3') && obj.filtroBusqueda !== "") {
+            query.andWhere(knex.raw("a.numero_formula = " + obj.filtroBusqueda))
+                .andWhere(knex.raw("a.transcripcion_medica = '" + obj.tipoBusqueda + "'"));
+        }
+
         else if (obj.tipoBusqueda === 'EV' && obj.filtroBusqueda !== "") {
-            query_0.andWhere(knex.raw("a.evolucion_id = " + obj.filtroBusqueda));
+            query.andWhere("a.evolucion_id", obj.filtroBusqueda);
+    
         }
 
-        query_0.as("a");
-
-        const columnas_1 = [
-            knex.raw(`(CASE WHEN (a.estado_afiliado_id != 'RE') THEN '1' ELSE '0' END) as sw_entrega_med`),
-            knex.raw(`COALESCE(i.plan_id, 0) as plan_id`),
-            "i.plan_descripcion",
-            "c.numero_recetario",
-            knex.raw(`(CASE c.prefijo_empresa WHEN 'SAS' then 'CSSP' ELSE 'COS' END ) as prefijo_empresas`),
-            "*"
-        ];
-
-        var query_1 = knex.column(columnas_1)
-            .from(query_0).as("a")
-            .innerJoin("planes_rangos AS h", function () {
-                this.on("a.plan_atencion", "h.plan_id")
-                    .on("a.tipo_afiliado_atencion", "h.tipo_afiliado_id")
-                    .on("a.rango_afiliado_atencion", "h.rango");
-            })
-            .innerJoin("planes AS i", "h.plan_id", "i.plan_id")
-            .innerJoin("hc_evoluciones AS c", "c.evolucion_id", "a.evolucion_id");
-            query_1.andWhere(knex.raw("c.estado_formula = '1'"));
-
-
-        if ((obj.tipoBusqueda === '0' || obj.tipoBusqueda === '1' || obj.tipoBusqueda === '2' || obj.tipoBusqueda === '3') && obj.filtroBusqueda !== "") {
-            query_1.andWhere(knex.raw("a.formula_id = " + obj.filtroBusqueda))
-                .andWhere(knex.raw("a.tipo_formula = '" + obj.tipoBusqueda + "'"));
-        } else if (obj.tipoBusqueda === 'EV') {
-            query_1.andWhere(knex.raw("a.evolucion_id = " + obj.filtroBusqueda));
-        }
-        else if ((obj.tipoBusqueda !== '0' && obj.tipoBusqueda !== '1' && obj.tipoBusqueda !== '2' && obj.tipoBusqueda !== '3' && obj.tipoBusqueda !== 'EV') && obj.filtroBusqueda !== "") {
-
-            query_1.andWhere(knex.raw("a.fecha_registro between '" + obj.fechaInicial + " 00:00:00' and '" + obj.fechaFinal + " 23:59:59'"))
-            query_1.andWhere(knex.raw("a.tipo_id_paciente = '" + obj.tipoBusqueda + "'"))
+        if (obj.tipoBusqueda !== 'EV' && !(obj.tipoBusqueda === '0' || obj.tipoBusqueda === '1' || obj.tipoBusqueda === '2' || obj.tipoBusqueda === '3')) {
+            query.andWhere(knex.raw("a.fecha_registro between '" + obj.fechaInicial + "' and '" + obj.fechaFinal + "'"))
+                .andWhere("a.tipo_id_paciente ", obj.tipoBusqueda)
                 .andWhere(knex.raw("a.paciente_id::varchar = '" + obj.filtroBusqueda + "'"));
         }
-        else if (obj.fechaInicial !== "" && obj.fechaFinal !== "" && obj.filtroBusqueda === "" || obj.filtroBusqueda === "") {
-            query_1.andWhere(knex.raw("a.fecha_registro between '" + obj.fechaInicial + "' and '" + obj.fechaFinal + "'"));
-        }
-
-
-
-        var bodega_farmacia_Duana = obj.esUsuarioFarmaciaApoyo ? "pfa.bodega" : "true";
+    
+        var bodega_farmacia_Duana=obj.esUsuarioFarmaciaApoyo?"pfa.bodega":"true";
 
         /**
          * consulta que obtiene TODOS los pendientes - solamente debe funcionar para usuarios de FD Y FA
          */
         var yQuery = knex.select([knex.raw(`x.*`), knex.raw(`${bodega_farmacia_Duana} as bodega_farmacia_Duana`), knex.raw(`pfa.farmacia_apoyo`), knex.raw(`count (hppd.cantidad) as cantidad_pendientes`)])
-            .from(knex.raw(`(${query_1.toString()}) as x`))
+        .from(knex.raw(`(${query.toString()}) as x`))
+            .groupBy(knex.raw(`1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57/*, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136,137,138,139,140*/`))   
 
-            .groupBy(knex.raw(`1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125,126,127,128, 129, 130, 131, 132, 133, 134, 135,136`));
-
-
-
-        if (obj.esUsuarioFarmaciaApoyo) {
+        /**
+         * consulta que obtiene TODAS las formulas asignados a una FA
+         * Si el usuario es de farmacia de apoyo, solamente deberia traer las farmulas asignadas a esa FA
+         * en caso de que no sea, debe traer las formulas y si estas estan asignadas a una farmacia de apoyo
+         */
+         if (obj.esUsuarioFarmaciaApoyo) {
             yQuery.innerJoin("pendientes_farmacias_apoyo AS pfa", function () {
                 this.on("pfa.evolucion_id", "x.evo_id")
-                    .on(knex.raw(`(pfa."estado" = '1')`))
-                    .on("pfa.farmacia_apoyo", obj.farmacia_apoyo)
-                    .on(knex.raw(`(pfa."tipo_formula" = '0')`))
+                .on(knex.raw(`(pfa."estado" = '1')`))
+                .on("pfa.farmacia_apoyo", obj.farmacia_apoyo)
+                .on(knex.raw(`(pfa."tipo_formula" = '0')`))
             }).leftJoin("hc_pendientes_por_dispensar AS hppd", function () {
-                this.on("hppd.evolucion_id", "x.evo_id")
-                    .on(knex.raw(`(hppd."sw_estado" = '0' or hppd."sw_estado" = '3')`));
-            })
-        } else {
+                        this.on("hppd.evolucion_id", "x.evo_id")
+                            .on(knex.raw(`(hppd."sw_estado" = '0' or hppd."sw_estado" = '3')`));
+                    })
+        }else {
             yQuery.innerJoin("hc_pendientes_por_dispensar AS hppd", function () {
-                this.on("hppd.evolucion_id", "x.evo_id")
-            })
+                        this.on("hppd.evolucion_id", "x.evo_id")
+                    })
 
-                .leftJoin("pendientes_farmacias_apoyo AS pfa", function () {
-                    this.on("pfa.evolucion_id", "x.evo_id")
-                        .on(knex.raw(`(pfa."estado" = '1')`))
-                        .on(knex.raw(`(pfa."tipo_formula" = '0')`))
-                })
-                .where(knex.raw(`hppd.cantidad > 0`))
+            .leftJoin("pendientes_farmacias_apoyo AS pfa",function () {
+                this.on("pfa.evolucion_id", "x.evo_id")
+                .on(knex.raw(`(pfa."estado" = '1')`))
+                .on(knex.raw(`(pfa."tipo_formula" = '0')`))
+            })
+            .where(knex.raw(`hppd.cantidad > 0`))
 
         }
 
+        var xQuery = obj.esListarSoloPendiente ? yQuery : query;
+        if (obj.esListarSoloPendiente == true) {
+            xQuery.orderBy("x.fecha_entrega", "desc");
+        } else {
+            xQuery.orderBy("a.fecha_entrega", "desc");
+        }
 
-        var xQuery = 'esListarSoloPendiente' in obj && obj.esListarSoloPendiente == true ? yQuery : query_1;
+        if (transaccion) query.transacting(transaccion);
+        // console.log("Query de listarFormulas", query.toString());
 
-        console.log('listarFormulas >>> ', this.Glb.sql(xQuery));
-        console.log("obj.esListarSoloPendiente >>>>>>>>> ", obj.esListarSoloPendiente);
-        console.log("obj.filtroBusqueda >>>>>>>>> ", obj.filtroBusqueda);
-
-        let result = await this.Glb.builderSelectResponse(xQuery);
-
-        return this.Glb.checkQueryAll(result, 'NO se encontro la formula', null, null);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al listar los temporales', null, null, transaccion);
 
     }
 
@@ -1211,7 +1164,7 @@ class Query {
         return this.Glb.checkQueryAll(result, 'Error al obtener la lista de tipos de formula', null, null);
     }
 
-    async consultarNumeroFormula(obj) {
+    async consultarNumeroFormula(obj, transaccion = null) {
 
         var columna = [knex.raw("formula_id"),
         knex.raw(" CASE WHEN b.tipo_formula is null THEN '0' ELSE '1' END as tipo_formula")];
@@ -1224,8 +1177,8 @@ class Query {
                 })
             .where("a.evolucion_id", obj.evolucion_id)
 
+        if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query);
-
         return this.Glb.checkQueryAll(result, 'Error al obtener el numero de la formula', null, null);
     }
 
@@ -1235,9 +1188,9 @@ class Query {
             .where({ evolucion_id: obj.evolucion_id })
             .update({ sw_estado: '0' });
 
+        // console.log("Query de listarMedicamentosPendientes", query.toString());
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
-
         return this.Glb.checkQueryAll(result, 'Error al actualizar el numero de la formula', null, null, transaccion);
     }
 
@@ -1519,7 +1472,7 @@ class Query {
         return this.Glb.checkQueryAll(result, null, null, null, transaccion);
     }
 
-    async handleDomicilios(obj, transaccion = null) {
+    async handleDomicilios2(obj, transaccion = null) {
 
         let query;
         console.log('obj ************************', obj);
@@ -1555,7 +1508,7 @@ class Query {
            :10        
            );`;
 
-            query = knex.raw(sql, { 1: obj.pacienteId, 2: obj.formulaId, 3: obj.dirrecion, 4: obj.telefono, 5: obj.tipoDptoId, 6: obj.tipoMpioId, 7: obj.centroUtilidadId, 8: obj.observacionDomicilio, 9: obj.bodegaId, 10: obj.evolucion_id });
+            query = knex.raw(sql, { 1: obj.pacienteId, 2: obj.formulaId, 3: obj.direccion, 4: obj.telefono, 5: obj.tipoDptoId, 6: obj.tipoMpioId, 7: obj.centroUtilidadId, 8: obj.observacionDomicilio, 9: obj.bodegaId, 10: obj.evolucion_id });
 
         } else if (obj.tieneDomicilios && obj.domicilio === true) {
             query = knex('domicilios_formula')
@@ -1563,7 +1516,7 @@ class Query {
                     fecha_actualizacion: 'now()',
                     estado: obj.sw_domicilio ? (obj.conPendientesEstado == 0 ? '2' : '3') : '1',
                     observacion: obj.observacionDomicilio,
-                    direccion_domicilio: obj.dirrecion,
+                    direccion_domicilio: obj.direccion,
                     telefono_domicilio: obj.telefono,
                 }).where('formula_id', obj.formulaId).where(knex.raw("(estado = '0' or estado = '3')"));
         } else if ((obj.tieneDomicilios && !obj.sw_domicilio) || (obj.tieneDomicilios && obj.conPendientesEstado == 0)) {
@@ -1578,7 +1531,7 @@ class Query {
             query = knex('domicilios_formula')
                 .update({
                     fecha_actualizacion: 'now()',
-                    direccion_domicilio: obj.dirrecion,
+                    direccion_domicilio: obj.direccion,
                     telefono_domicilio: obj.telefono,
                     observacion: obj.observacionDomicilio,
                 }).where(knex.raw(`formula_id = '${obj.formulaId}' and estado in ('0', '3')`));
@@ -1594,6 +1547,72 @@ class Query {
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
 
         return this.Glb.checkQueryAll(result, 'Error creando/actualizando el domicilio', null, null, transaccion);
+    }
+
+    async handleDomicilios(obj, transaccion = null) {
+
+        let query;
+        if (obj.tieneDomicilios == false && obj.sw_domicilio) {
+            query = knex('domicilios_formula')
+            .insert({
+                paciente_id: obj.pacienteId,
+                formula_id: obj.formulaId,
+                direccion_domicilio: obj.direccion,
+                telefono_domicilio: obj.telefono,
+                tipo_dpto_id: obj.tipoDptoId,
+                tipo_mpio_id: obj.tipoMpioId,
+                farmacia_id: obj.centroUtilidadId,
+                barrio_domicilio: null,
+                id_barrio_domicilio: obj.barrio.id,
+                fecha_registro: 'now()',
+                estado: '0',
+                observacion: obj.observacionDomicilio,
+                bodega: obj.bodegaId,
+                evolucion_id: obj.evolucion_id
+            });
+        } else if (obj.tieneDomicilios && obj.sw_domicilio === true) {
+
+            query = knex('domicilios_formula')
+            .update({
+                fecha_actualizacion: 'now()',
+                estado: obj.sw_domicilio ? (obj.conPendientesEstado == 0 ? '2' : '3') : '1',
+                observacion: obj.observacionDomicilio,
+                direccion_domicilio: obj.direccion,
+                telefono_domicilio: obj.telefono,
+                id_barrio_domicilio: obj.barrio.id,
+            }).where('evolucion_id', obj.evolucion_id).where(knex.raw("(estado in ('0', '3'))"));
+        } else if ((obj.tieneDomicilios && !obj.sw_domicilio) || (obj.tieneDomicilios && obj.conPendientesEstado == 0)) {
+            query = knex('domicilios_formula')
+            .update({
+                fecha_actualizacion: 'now()',
+                estado: '1',
+                usuario_cancelar: obj.usuarioId,
+                observacion: knex.raw("concat(observacion, " + (obj.conPendientesEstado == 0 ? "'- Pedido totalmente dispensado')" : "'- Domicilio cancelado')")),
+            }).where('evolucion_id', obj.evolucion_id).andhere(knex.raw(`estado in ('0', '3')`));
+    } else if(obj.sw_domicilio) {
+
+        query = knex('domicilios_formula')
+        .update({
+            fecha_actualizacion: 'now()',
+            direccion_domicilio: obj.direccion,
+            telefono_domicilio: obj.telefono,
+            observacion: obj.observacionDomicilio,
+            id_barrio_domicilio: obj.barrio.id,
+        // }).where(knex.raw(`evolucion_id = '${obj.evolucionId}' and estado in ('0', '3')`));
+        }).where('evolucion_id', obj.evolucion_id).andhere(knex.raw(`estado in ('0', '3')`));
+    } else {
+        // callback(false, { error: false, payload: [] });
+        return false;
+
+    }
+
+        query.returning("id")
+    
+        // console.log("Query de handleDomicilios", query.toString());
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error creando/actualizando el domicilio', null, null, transaccion);
+
     }
 
     async consultarProductosTodoPendiente(obj) {
@@ -2268,7 +2287,7 @@ class Query {
 
 
         var query = knex('hc_pendientes_por_dispensar').where({
-            evolucion_id: evolucion_id,
+            evolucion_id: ('evolucion_id' in evolucion_id)? evolucion_id.evolucion_id : evolucion_id,
             sw_estado: '0'
 
         }).select('evolucion_id');
@@ -3505,6 +3524,141 @@ class Query {
         return this.Glb.checkQueryAll(result);
     }
 
+    async buscarBarrios(obj){
+        var filtrar = ((obj.filtroBarrio != null && obj.filtroBarrio != '' )? true : false);
+        // const filtrar = obj.filtroBarrio ?? false; //El operador ?? devuelve el primer valor si no es null o undefined, y el segundo valor si lo es
+
+        var query = knex('barrios_y_veredas_cali')
+            .select(knex.raw(`barrio||' - '||comuna||' - '||nivel_de_riesgo  as descripcion`), 
+            "*",);
+
+        if ('domicilio_previo' in obj && (obj.domicilio_previo == 'true' || obj.domicilio_previo == true)) {
+            query.where(`id`, obj.filtroBarrio)
+        } else if (filtrar) {
+            query.where(knex.raw(`barrio ilike '%${obj.filtroBarrio}%'`))
+                .orWhere("comuna", obj.filtroBarrio);
+        }
+        query.orderBy("barrio", "asc");
+        query.limit(25);
+
+        // console.log("Query de buscarBarrios >>> ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result);
+    }
+    
+    async listarMedicamentosBloqueados(obj){
+        var query = knex.select("pbd.*")
+            .from('hc_dispensacion_medicamentos_tmp as hdmt')
+            .innerJoin("productos_bloqueados_domicilios AS pbd",
+            function () {
+                this.on("hdmt.codigo_producto", "pbd.codigo_producto");
+            })
+            .where("hdmt.evolucion_id", obj.evolucionId)
+            .union(function () {
+                this.select("pbd.*")
+                .from('hc_formulacion_antecedentes as hfa')
+                .innerJoin("productos_bloqueados_domicilios AS pbd",
+                    function () {
+                        this.on("hfa.codigo_medicamento", "pbd.codigo_producto");
+                    })
+                .where("hfa.evolucion_id", obj.evolucionId)
+            })
+       
+
+        // console.log("Query de listarMedicamentosBloqueados >>> ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result);
+    }
+
+    async actualizar_sw_sincronizacion_dispensacion(obj, transaccion){
+        var sql = `UPDATE
+                   public.hc_evoluciones
+               SET
+                   sw_sincronizacion_dispensacion = '${obj.sw_sincronizacion_dispensacion}'
+               WHERE
+                   evolucion_id = ${obj.evolucion_id};`;
+
+    var query = knex.raw(sql, { 1: obj.terminoBusqueda, 2: obj.usuario_id });
+
+        if (transaccion) query.transacting(transaccion);
+        // console.log("\n\nQuery de insertarDespachoMedicamentoEvento ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al insertar el evento del despacho del medicamento', null, null, transaccion);
+
+    }
+
+    async insertarDatosResidenciaDispensacionFarmacia(obj, transaccion){
+
+        var subQuery = knex.select('ubicacion')
+            .from('bodegas')
+            .where('empresa_id', obj.empresaId)
+            .andWhere('centro_utilidad', obj.centroUtilidadId)
+            .andWhere('bodega', obj.bodegaId)
+
+
+        var query = knex('dispensacion_estados')
+            .where({ evolucion_id: obj.evolucion_id })
+            .update({
+                telefono: obj.telefono,
+                direccion: (subQuery) 
+            });
+
+        if (transaccion) query.transacting(transaccion);
+        // console.log("\n\nQuery de insertarDatosResidenciaDispensacionFarmacia ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al insertar los datos de la residencia', null, null, transaccion);
+    }
+
+    async validarTramiteDispensacion(obj, transaccion){
+
+        var query= knex('tramites_dispensacion_pendientes')
+        .where('detalles_domicilio', obj.id)
+
+        if (transaccion) query.transacting(transaccion);
+        // console.log("\n\nQuery de actualizar_direccion_paciente ->   ", query.toString());
+        return await this.Glb.builderSelectResponse(query, true, transaccion);
+        // return this.Glb.checkQueryAll(result, 'Error al validar si el domicilio ya tiene tramite', null, null, transaccion);
+
+    }
+
+
+
+        
+    async actualizar_direccion_paciente(obj, transaccion) {
+        obj.telefono2 = ('telefono2' in obj) ? obj.telefono2 : null;
+
+
+        var query = knex('pacientes')
+            .where('tipo_id_paciente', obj.tipoIdPaciente)
+            .andWhere('paciente_id', obj.pacienteId);
+
+        if (obj.sw_domicilio || obj.tieneDomicilios) {
+            query.update({ residencia_direccion: obj.direccion, celular_telefono: obj.celular, residencia_telefono: obj.telefono });
+        } else {
+            query.update({ celular_telefono: obj.celular, residencia_telefono: obj.telefono });
+        }
+
+        if (transaccion) query.transacting(transaccion);
+        // console.log("\n\nQuery de actualizar_direccion_paciente ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al actualizar la direccion del paciente', null, null, transaccion);
+    }
+
+    async insertarTramitesDispensacion(obj, productos, transaccion) {
+        const query = knex('tramites_dispensacion_pendientes')
+            .insert(
+                productos.filter(producto => parseInt(producto.total) > 0)
+                    .map(producto => ({
+                        codigo_medicamento: producto.codigo_producto,
+                        formula_id: obj.formulaId,
+                        detalles_domicilio: obj.id,
+                    })));
+        
+        // console.log("\n\nQuery de insertarTramitesDispensacion ->   ", query.toString());
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al insertar el tramite', null, null, transaccion);
+    }
 }
 
 export default Query;

@@ -1,4 +1,4 @@
-import { Component, Inject, OnInit } from '@angular/core';
+import { Component, Inject, OnInit, ElementRef, ViewChild, AfterViewInit } from '@angular/core';
 import { MatDialogRef ,MAT_DIALOG_DATA } from '@angular/material/dialog';
 import Tabla from 'src/app/helpers_g/tabla';
 import { DispensarFormulangService } from 'src/app/services/dispensacionHc/dispensar-formula/dispensar-formulang.service';
@@ -11,10 +11,15 @@ import { DispensarFormulaDetalleComponent } from '../dispensar-formula-detalle/d
   templateUrl: './lotes-medicamentos-formulados.component.html',
   styleUrls: ['./lotes-medicamentos-formulados.component.scss']
 })
-export class LotesMedicamentosFormuladosComponent implements OnInit {
+export class LotesMedicamentosFormuladosComponent implements OnInit, AfterViewInit {
 
   lotes:any ={};
+  campos:any =[];
   esFormulaFarmaciaApoyo: boolean = false;
+  @ViewChild('my_table_', { static: false, read: ElementRef }) my_table_: ElementRef;
+  opened_: any;
+  loading: boolean = false;
+  config  = {ctrl: this};
 
   constructor(
     public tabla: Tabla,
@@ -119,14 +124,23 @@ export class LotesMedicamentosFormuladosComponent implements OnInit {
     this.dialogRef.close(data);
   }
 
+  async existenciasBodegas ()
+  {
+    this.loading = true;
+
+    let existenciasBodegas = await this.service.get('existenciasBodegas', this.campos);
+    this.lotes = existenciasBodegas.payload;
+    this.loading = false;
+    this.inicializarTabla();
+    await this.ngAfterViewInit();
+
+  }
+
 
   async ngOnInit(): Promise<void> {
-    console.log("tenemos lo que necesitamos? >>>> ", this.data);
-    this.lotes = this.data.lotes;
-    console.log("this.lote >>>> ", this.lotes);
     this.esFormulaFarmaciaApoyo = this.data.esFormulaFarmaciaApoyo;
-    
-    await this.inicializarTabla();
+    this.campos = this.data.campos;
+    await this.existenciasBodegas();
   }
 
   /********************** INICIA CODIGO TABLA **********************/
@@ -145,35 +159,50 @@ export class LotesMedicamentosFormuladosComponent implements OnInit {
     
     if (this.esFormulaFarmaciaApoyo == false) {
       columns=[
-        {name: 'Codigo', prop: 'codigo_producto',  width: 250},
-        {name: 'Descripcion', prop: 'producto' , width: 250},
-        {name: 'Concentracion', prop: 'concentracion', width: 250},
-        {name: 'F.Farmacologica', prop: 'forma_farmacologica', width: 250},
-        {name: 'Laboratorio Productos', prop: 'laboratorio', width: 250},
-        {name: 'Lote', prop: 'lote', width: 150},
-        {name: 'Fecha vencimiento', prop: '', width: 250},
-        {name: 'Existencia', prop: 'existencia_actual', width: 250},
-        {name: 'Cantidad',  width: 250},
-        {name: 'Dispensar', width: 250},
-    ];
+        {name: 'Codigo', prop: 'codigo_producto', porcent: 10 },
+        {name: 'Descripcion', prop: 'producto', porcent: 17 },
+        {name: 'Concentracion', prop: 'concentracion', porcent: 10 },
+        {name: 'F.Farmacologica', prop: 'forma_farmacologica', porcent: 10 },
+        {name: 'Laboratorio Productos', prop: 'laboratorio', porcent: 10 },
+        {name: 'Lote', prop: 'lote', porcent: 7 },
+        {name: 'Fecha vencimiento', porcent: 10 },
+        {name: 'Existencia', prop: 'existencia_actual', porcent: 10 },
+        {name: 'Cantidad', porcent: 10 },
+        {name: 'Dispensar', porcent: 6 },
+      ];
     } else {
       columns=[
-        {name: 'Codigo', prop: 'codigo_producto',  width: 250},
-        {name: 'Descripcion', prop: 'producto' , width: 250},
-        {name: 'Concentracion', prop: 'concentracion', width: 250},
-        {name: 'F.Farmacologica', prop: 'forma_farmacologica', width: 250},
-        {name: 'Laboratorio Productos', prop: 'laboratorio', width: 250},
-        {name: 'Lote', prop: '', width: 150},
-        {name: 'Fecha vencimiento', prop: '', width: 250},
-        {name: 'Cantidad',  width: 250},
-        {name: 'Dispensar', width: 150},
-        {name: 'add', width: 150},
+        {name: 'Codigo', prop: 'codigo_producto',  porcent: 10},
+        {name: 'Descripcion', prop: 'producto' , porcent: 17},
+        {name: 'Concentracion', prop: 'concentracion', porcent: 10},
+        {name: 'F.Farmacologica', prop: 'forma_farmacologica', porcent: 10},
+        {name: 'Laboratorio Productos', prop: 'laboratorio', porcent: 10},
+        {name: 'Lote', prop: '', porcent: 7},
+        {name: 'Fecha vencimiento', prop: '', porcent: 10},
+        {name: 'Cantidad',  porcent: 10},
+        {name: 'Dispensar', porcent: 10},
+        {name: 'add', porcent: 6},
     ];
     }
     
     this.columnasLotes.cols = columns;
   }
 
+  ngAfterViewInit(): void {
+    const item = this.my_table_.nativeElement;
+    new ResizeObserver((entries) => {
+      this.columnasLotes.cols = this.tabla.responseTabla(this.columnasLotes.cols, entries);
+    }).observe(item);
+  }
+
+  subscribeOpenedMenu(){
+    this.service.comunicacionesService.opened_.subscribe(opened_ => {
+      this.opened_ = opened_;
+      console.log("cambió opened");
+      this.tabla.resizeTable(600);
+    })
+  }
+  
   // administrarVisibilidad(administrarColumnas) {
   //   administrarColumnas.width_tabla = (administrarColumnas.width_tabla == "100%") ? "calc(100% - 200px)" : "100%";
   //   administrarColumnas.display_menu = (administrarColumnas.display_menu == "none") ? "block" : "none";

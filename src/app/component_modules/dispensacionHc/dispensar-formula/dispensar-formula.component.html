@@ -43,7 +43,7 @@
     <div>
     <div *ngIf="vistaPestana == 'dispensacion' || vistaPestana == 'FA'">
         <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_ class="material striped"
-        [rows]="listaFormulas" [headerHeight]="50" [columnMode]="tabla.ColumnMode.force" [rowHeight]="32"
+        [rows]="listaFormulas" [headerHeight]="50" [columnMode]="ColumnMode.force" [rowHeight]="32"
         [limit]="tabla.limit" [footerHeight]="50" [scrollbarH]="tabla.scrollH" [loadingIndicator]="loading">
         <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of colums.cols" class="dft_row_width"
             [name]="col['name']" [width]="col['width']">
@@ -147,13 +147,24 @@
                     style="padding:0px; text-align: center;">
                     <button [class]="tabla.getDescripcionEstadoFormulas(row.estado_entrega)">{{ row.descripcion_estado_entrega }}</button>
                 </span>
+                <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] === 'Prefijo Empresa')"
+                    style="padding:0px; text-align: center;">
+                    <button [class]="mostrarPrefijoEmpresa(row.prefijo_empresas)">{{ row.prefijo_empresas }}</button>
+                </span>
+                <!-- <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] === 'Sincronizar')"
+                    style="padding:0px; text-align: center;">
+                    <button [class]="mostrarSincronizarClase(row.sw_sincronizacion_dispensacion)"> Sincronizar </button>
+                </span> -->
+                <button mat-button  *ngIf="(col['name'] === 'Sincronizar')" [ngClass]="(esSicronizado(row))? '_bg_success':'_bg_danger'" class="_color_white" style="text-align: center;" (click)="sincronizar(row)"> 
+                    <span><i class="bi bi-arrow-up-right-square"></i> Sincronizar</span>
+                </button>
             </ng-template>
     
         </ngx-datatable-column>
         </ngx-datatable>
     </div>
     <div *ngIf="vistaPestana == 'pendientes'">
-        <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_ class="material striped" [rows]="listaFormulasPendientes" [headerHeight]="50" [columnMode]="tabla.ColumnMode.force" [rowHeight]="32" [limit]="tabla.limit" [footerHeight]="50" [scrollbarH]="tabla.scrollH" [loadingIndicator]="loading">
+        <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_ class="material striped" [rows]="listaFormulasPendientes" [headerHeight]="50" [columnMode]="ColumnMode.force" [rowHeight]="32" [limit]="tabla.limit" [footerHeight]="50" [scrollbarH]="tabla.scrollH" [loadingIndicator]="loading">
             <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of colums.cols" class="dft_row_width"[name]="col['name']" [width]="col['width']">
                 <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
                     <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] !== 'Opciones')" style="padding:0px; text-align: center;">
@@ -170,7 +181,7 @@
     </div>
 
     <div *ngIf="vistaPestana == 'domicilios'">
-        <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_ class="material striped" [rows]="listaFormulasDomicilios" [headerHeight]="50" [columnMode]="tabla.ColumnMode.force" [rowHeight]="32" [limit]="tabla.limit" [footerHeight]="50" [scrollbarH]="tabla.scrollH" [loadingIndicator]="loading">
+        <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_ class="material striped" [rows]="listaFormulasDomicilios" [headerHeight]="50" [columnMode]="ColumnMode.force" [rowHeight]="32" [limit]="tabla.limit" [footerHeight]="50" [scrollbarH]="tabla.scrollH" [loadingIndicator]="loading">
             <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of colums.cols" class="dft_row_width"[name]="col['name']" [width]="col['width']">
                 <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
                     <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] !== 'Opciones')" style="padding:0px; text-align: center;">

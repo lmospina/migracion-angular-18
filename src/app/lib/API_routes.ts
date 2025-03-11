@@ -640,6 +640,7 @@ const ApiRoutes = {
         eliminarTemporalFormula: ruta('eliminarTemporalFormula', dispensacionHc),
         cantidadProductoTemporal: ruta('cantidadProductoTemporal', dispensacionHc),
         existenciasBodegas: ruta('existenciasBodegas', dispensacionHc),
+        validarTiempoDispensacion: ruta('validarTiempoDispensacion', dispensacionHc),
         autorizarDispensacionMedicamento: ruta('autorizarDispensacionMedicamento', dispensacionHc),
         listarMedicamentosFormuladosPendientes: ruta('listarMedicamentosFormuladosPendientes', dispensacionHc),
         temporalLotes: ruta('temporalLotes', dispensacionHc),
@@ -659,6 +660,8 @@ const ApiRoutes = {
         generarPDfPendientes: ruta('generarPDfPendientes', dispensacionHc),
         listarMedicamentosDispensados: ruta('listarMedicamentosDispensados', dispensacionHc),
         listarTodoMedicamentosDispensados: ruta('listarTodoMedicamentosDispensados', dispensacionHc),
+        buscarBarrios: ruta('buscarBarrios', dispensacionHc),
+        listarMedicamentosBloqueados: ruta('listarMedicamentosBloqueados', dispensacionHc),
         // listarTotalDispensacionesFormula: ruta('listarTotalDispensacionesFormula', dispensacionHc),
 
     },

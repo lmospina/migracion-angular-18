@@ -1,0 +1,142 @@
+/* Contenedor principal */
+.upload-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+}
+  
+.upload-box {
+    width: 100%;
+    max-width: 400px;
+    height: 200px;
+    border: 2px dashed #007bff;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    cursor: pointer;
+    background-color: #f8f9fa;
+    transition: background-color 0.3s ease-in-out;
+}
+  
+.upload-box:hover {
+    background-color: #e9ecef;
+}
+  
+/* Información del archivo */
+.file-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: #f1f1f1;
+    padding: 10px;
+    width: 100%;
+    max-width: 400px;
+    border-radius: 5px;
+    margin-top: 10px;
+}
+  
+.file-info p {
+    margin: 0;
+    font-size: 14px;
+    font-weight: bold;
+}
+  
+/* Botón de eliminación */
+.delete-btn {
+    background-color: rgb(201, 2, 2);
+    color: white;
+    border: none;
+    padding: 5px 10px;
+    cursor: pointer;
+    border-radius: 5px;
+    font-size: 14px;
+}
+  
+.delete-btn:hover {
+    background-color: darkred;
+}
+  
+/* Botón de copiar */
+.copy-btn {
+    background-color: #3f6ecb;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    cursor: pointer;
+    border-radius: 5px;
+    font-size: 16px;
+    margin-right: 10px;
+}
+  
+.copy-btn:disabled {
+    background-color: #cccccc;
+    cursor: not-allowed;
+}
+  
+.copy-btn:hover:enabled {
+    background-color: #3f6ecb;
+}
+  
+/* Área de salida JSON */
+.json-output textarea {
+    width: 98.5%;
+    padding: 10px;
+    font-size: 14px;
+    color: #333;
+    background: #f8f9fa;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    resize: none;
+    height: 250px;
+}
+  
+  /* Tipografía global */
+h3, h4, p {
+    font-family: Roboto, Arial, sans-serif;
+}
+
+.upload-box.drag-over {
+    background-color: #d1ecf1; /* Un color azul claro */
+    border-color: #17a2b8; /* Un borde más intenso */
+    box-shadow: 0 0 10px rgba(23, 162, 184, 0.5);
+}
+  
+.upload-container::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: url('../../../../assets/img/duana.png');
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+    opacity: 0.1; // Controla qué tan visible es la marca de agua
+    pointer-events: none; // Para que no afecte la interacción con el contenido
+    z-index: -1; // Lo coloca detrás del contenido
+}
+
+.adjust-btn {
+    background-color: #3f6ecb;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    cursor: pointer;
+    border-radius: 5px;
+    font-size: 16px;
+    margin-left: 10px;
+}
+
+.adjust-btn:disabled {
+    background-color: #cccccc;
+    cursor: not-allowed;
+}
+
+.adjust-btn:hover:enabled {
+    background-color: #218838;
+}

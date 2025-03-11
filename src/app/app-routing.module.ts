@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
 import { SismedComponent } from './component_modules/reportes/sismed/sismed.component';
+import { ConvertirJsonComponent } from './component_modules/reportes/convertir-json/convertir-json.component';
 import { AppComponent } from './app.component';
 import { MaterialModule } from './material/material.module';
 import { AuthGuard } from './guards/auth.guard';
@@ -135,6 +136,7 @@ const routes: Routes = [
   { path: 'autorizaciones/AutorizacionesDetalle', canActivate: [AuthGuard], component: AutorizacionPedidoComponent, pathMatch: 'full' },
   { path: 'pedidos/AsignarPedidos', canActivate: [AuthGuard], component: AsignarPedidosComponent, pathMatch: 'full' },
   { path: 'reportes/Sismed', canActivate: [AuthGuard], component: SismedComponent, pathMatch: 'full' },
+  { path: 'reportes/ConvertirJson', canActivate: [AuthGuard], component: ConvertirJsonComponent, pathMatch: 'full' },
   // { path: 'kardex/HomologacionProductos', canActivate: [AuthGuard], component: HomologacionProductosComponent, pathMatch: 'full' },
   { path: 'reportes/Rotaciones', canActivate: [AuthGuard], component: RotacionesComponent, pathMatch: 'full' },
   { path: 'tutoriales/Tutoriales', canActivate: [AuthGuard], component: TutorialesComponent, pathMatch: 'full' },

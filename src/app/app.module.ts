@@ -254,6 +254,7 @@ import { DatosPendientesComponent } from './component_modules/pendientes/datos-p
 import { NovedadesEntrega } from './component_modules/pendientes/trazabilidad-pendientes/novedades-entrega/novedades-entrega.component'
 import { CreacionContratoClientesComponent } from './component_modules/ParametrizacionProductosClientes/creacion-contrato-clientes/creacion-contrato-clientes.component';
 import { DetallesDocumentoComponent } from './component_modules/autorizaciones/autorizaciones-ajuste/detallesDocumento/detalles-documento.component';
+import { ConvertirJsonComponent } from './component_modules/reportes/convertir-json/convertir-json.component';
 
 @NgModule({
   declarations: [
@@ -486,7 +487,8 @@ import { DetallesDocumentoComponent } from './component_modules/autorizaciones/a
     PendientesComponent,
     DatosPendientesComponent,
     NovedadesEntrega,
-    CreacionContratoClientesComponent
+    CreacionContratoClientesComponent,
+    ConvertirJsonComponent
   ],
   imports: [
     HttpClientModule,

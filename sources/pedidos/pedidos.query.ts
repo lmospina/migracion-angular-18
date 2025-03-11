@@ -473,7 +473,7 @@ class PedidosQuery {
                         fecha_vencimiento desc`;
 
         const query = knex.raw(sql, parametros);
-        console.log('', query.toString());
+        // console.log("consultarExistenciasProducto Query ---------------------------------- ", query.toString());
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.query({result, transaccion});

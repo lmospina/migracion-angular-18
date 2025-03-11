@@ -203,6 +203,22 @@ export default class AuditoriaPedidosController {
      async crearTemporalDocumentoDespacho(req:Request, res:Response){
         await this.aapdHlp.psfsCtl().psfsHlp.pscsCtl().pscsHlp.e008Ctl().crearTemporalDocumentoDespacho(req, res);
     }
+   
+    /**
+        * +Descripcion: Valida que la caja este abierta
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async validarCajaProducto(req:Request, res:Response){
+        await this.aapdHlp.psfsCtl().psfsHlp.pscsCtl().pscsHlp.e008Ctl().validarCajaProducto(req, res);
+    }
+
+    /**
+        * +Descripcion: actualiza caja de item en temporal
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async actualizarCajaDeTemporales(req:Request, res:Response){
+        await this.aapdHlp.psfsCtl().psfsHlp.pscsCtl().pscsHlp.e008Ctl().actualizarCajaDeTemporales(req, res);
+    }
 
 
 

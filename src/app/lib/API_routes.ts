@@ -77,7 +77,8 @@ const ApiRoutes = {
         obtenerTopMedicamentos: ruta('obtenerTopMedicamentos', pendientes),
         obtenerTopBarriosDomicilio: ruta('obtenerTopBarriosDomicilio', pendientes),
         obtenerTopFarmaciasDomicilio: ruta('obtenerTopFarmaciasDomicilio', pendientes),
-        obtenerNovedadesEntrega: ruta('obtenerNovedadesEntrega', pendientes)
+        obtenerNovedadesEntrega: ruta('obtenerNovedadesEntrega', pendientes),
+        envioSms: ruta('envioSms', pendientes)
     },
     ordenesCompra : {
         listarRecepciones: ruta('obtenerRegistrosRecepcion', ordenesC),
@@ -508,6 +509,7 @@ const ApiRoutes = {
     },
 
 
+
     auditoriapedidos : {
         consultarDocumentosTemporalesClientes: ruta('consultarDocumentosTemporalesClientes', auditarPedidos),
         consultarDocumentosTemporalesFarmacias: ruta('consultarDocumentosTemporalesFarmacias', auditarPedidos),
@@ -533,6 +535,8 @@ const ApiRoutes = {
         reportePlanillaDespachoPedido: ruta('reportePlanillaDespachoPedido',auditarPedidos),
         sincronizarDocumentoDespacho: ruta('sincronizarDocumentoDespacho',auditarPedidos),
         crearTemporalDocumentoDespacho: ruta('crearTemporalDocumentoDespacho',auditarPedidos),
+        validarCajaProducto: ruta('validarCajaProducto',auditarPedidos),
+        actualizarCajaDeTemporales: ruta('actualizarCajaDeTemporales',auditarPedidos),
 
     },
 

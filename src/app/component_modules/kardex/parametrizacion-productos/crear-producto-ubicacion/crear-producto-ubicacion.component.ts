@@ -106,7 +106,8 @@ export class crearProductoUbicacion implements OnInit {
             this.valueEstiba
         )
 
-        obj['torre'] = ubicacion
+        obj['torre'] = obj.ubicacion
+        obj['ubicacion'] = ubicacion
 
         // await this.insertarProductoUbicacion(obj)
 

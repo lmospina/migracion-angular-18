@@ -153,10 +153,9 @@ class Query {
                 df.franja_horaria_entrega,
                 df.direccion_domicilio,
                 df.id as id_domicilio,
-                df.telefono_domicilio,
-                byvc.latitud,
-                byvc.longitud,
+                pcte.residencia_telefono as telefono_domicilio,
                 byvc.barrio as barrio_domicilio,
+                byvc."lat/long" as latitud_longitud,
                 ne.novedad_entrega,
                 CASE
 			        WHEN EXISTS (
@@ -166,7 +165,8 @@ class Query {
 			              AND ne.formula_id = HF.NUMERO_FORMULA
 			        ) THEN true
 			        ELSE false
-			    END AS tiene_novedad_entrega
+			    END AS tiene_novedad_entrega,
+                fp.id as id_firma_paciente
             FROM
                 HC_PENDIENTES_POR_DISPENSAR AS HP
                 INNER JOIN HC_FORMULACION_ANTECEDENTES AS HF ON (
@@ -266,12 +266,18 @@ class Query {
 				    SELECT DISTINCT ON (codigo_medicamento, formula_id)
 				        codigo_medicamento,
 				        formula_id,
-				        novedad_entrega
+				        novedad_entrega,
+                        fecha_registro
 				    FROM novedades_entrega
 				    ORDER BY codigo_medicamento, formula_id, fecha_registro DESC -- Trae la más reciente
 				) ne ON ne.codigo_medicamento = HP.codigo_medicamento
 				    AND ne.formula_id = HF.NUMERO_FORMULA
-                left join firma_paciente fp on HF.evolucion_id = fp.evolucion_id and HF.tipo_id_paciente = fp.tipo_id_paciente and HF.paciente_id = fp.paciente_id
+                left join firma_paciente fp on
+                    HF.evolucion_id = fp.evolucion_id
+                    and HF.tipo_id_paciente = fp.tipo_id_paciente
+                    and HF.paciente_id = fp.paciente_id
+                    and fp.bodegas_doc_id = HP.bodegas_doc_id
+                    and fp.numeracion = HP.numeracion
                 left join domicilios_formula df on tdp.detalles_domicilio = df.id
                 left join ventas_ordenes_pedido_multiple_clientes vopmc on tdp.pedido_duana = vopmc.id_orden_pedido_destino
                 left join barrios_y_veredas_cali byvc on  df.id_barrio_domicilio = byvc.id
@@ -284,8 +290,8 @@ class Query {
                     AND COALESCE(NULLIF('${obj.fechaFinal}', '')::DATE, DATE '2999-12-31')
                 AND (
                     CASE
-                        WHEN '${obj.estadoFormula}' = '1' THEN HP.sw_estado = '1'
-                        WHEN '${obj.estadoFormula}' = '0' THEN HP.sw_estado = '0'
+                        WHEN '${obj.estadoFormula}' = '1' THEN HP.sw_estado = '1' AND fp.id IS NOT NULL
+                        WHEN '${obj.estadoFormula}' = '0' THEN (HP.sw_estado = '0' OR HP.sw_estado = '1') AND fp.id IS NULL
                         WHEN '${obj.estadoFormula}' = '2' THEN HP.sw_estado = '1'
                         ELSE TRUE
                     END
@@ -411,10 +417,9 @@ class Query {
                 df.franja_horaria_entrega,
                 df.direccion_domicilio,
                 df.id as id_domicilio,
-                df.telefono_domicilio,
-                byvc.latitud,
-                byvc.longitud,
+                pcte.residencia_telefono as telefono_domicilio,
                 byvc.barrio as barrio_domicilio,
+                byvc."lat/long" as latitud_longitud,
                 ne.novedad_entrega,
                 CASE
 			        WHEN EXISTS (
@@ -424,7 +429,8 @@ class Query {
 			              AND ne.formula_id = c.NUMERO_FORMULA
 			        ) THEN true
 			        ELSE false
-			    END AS tiene_novedad_entrega
+			    END AS tiene_novedad_entrega,
+                fp.id as id_firma_paciente
             from
                 dispensacion_estados as a
                 inner join HC_PENDIENTES_POR_DISPENSAR as b on (
@@ -507,12 +513,18 @@ class Query {
 				    SELECT DISTINCT ON (codigo_medicamento, formula_id)
 				        codigo_medicamento,
 				        formula_id,
-				        novedad_entrega
+				        novedad_entrega,
+                        fecha_registro
 				    FROM novedades_entrega
 				    ORDER BY codigo_medicamento, formula_id, fecha_registro DESC -- Trae la más reciente
 				) ne ON ne.codigo_medicamento = b.codigo_medicamento
 				    AND ne.formula_id = c.NUMERO_FORMULA
-                left join firma_paciente fp on a.evolucion_id = fp.evolucion_id and a.tipo_id_paciente = fp.tipo_id_paciente and a.paciente_id = fp.paciente_id
+                left join firma_paciente fp on
+                    a.evolucion_id = fp.evolucion_id
+                    and a.tipo_id_paciente = fp.tipo_id_paciente
+                    and a.paciente_id = fp.paciente_id
+                    and fp.bodegas_doc_id = b.bodegas_doc_id
+                    and fp.numeracion = b.numeracion
                 left join domicilios_formula df on tdp.detalles_domicilio = df.id
                 left join ventas_ordenes_pedido_multiple_clientes vopmc on tdp.pedido_duana = vopmc.id_orden_pedido_destino
                 left join barrios_y_veredas_cali byvc on  df.id_barrio_domicilio = byvc.id
@@ -527,10 +539,10 @@ class Query {
                 AND (CASE WHEN '${obj.centroUtilidad}' = '' THEN true ELSE a.centro_utilidad = '${obj.centroUtilidad}' END)
 				AND (CASE WHEN '${obj.bodega}' = '' THEN true ELSE a.bodega = '${obj.bodega}' END)
                 and case
-                    when '${obj.estadoFormula}' = '1' then b.sw_estado = '1'
+                    when '${obj.estadoFormula}' = '1' then b.sw_estado = '1' AND fp.id IS NOT NULL
                     else (
                         case
-                            when '${obj.estadoFormula}' = '0' then b.sw_estado = '0'
+                            when '${obj.estadoFormula}' = '0' THEN (b.sw_estado = '0' OR b.sw_estado = '1') AND fp.id IS NULL
                             else (
                                 case
                                     when '${obj.estadoFormula}' = '2' then b.sw_estado = '1'
@@ -653,10 +665,9 @@ class Query {
                 df.franja_horaria_entrega,
                 df.direccion_domicilio,
                 df.id as id_domicilio,
-                df.telefono_domicilio,
-                byvc.latitud,
-                byvc.longitud,
+                ead.residencia_telefono as telefono_domicilio,
                 byvc.barrio as barrio_domicilio,
+                byvc."lat/long" as latitud_longitud,
                 ne.novedad_entrega,
                 CASE
 			        WHEN EXISTS (
@@ -666,7 +677,8 @@ class Query {
 			              AND ne.formula_id = a.formula_id
 			        ) THEN true
 			        ELSE false
-			    END AS tiene_novedad_entrega
+			    END AS tiene_novedad_entrega,
+                fp.id as id_firma_paciente
             from
                 esm_formula_externa a
                 INNER JOIN esm_pendientes_por_dispensar c ON a.formula_id = c.formula_id
@@ -728,12 +740,17 @@ class Query {
 				    SELECT DISTINCT ON (codigo_medicamento, formula_id)
 				        codigo_medicamento,
 				        formula_id,
-				        novedad_entrega
+				        novedad_entrega,
+                        fecha_registro
 				    FROM novedades_entrega
 				    ORDER BY codigo_medicamento, formula_id, fecha_registro DESC -- Trae la más reciente
 				) ne ON ne.codigo_medicamento = c.codigo_medicamento
 				    AND ne.formula_id = c.formula_id
-                left join esm_firma_paciente fp on a.formula_id  = fp.formula_id and a.paciente_id = fp.paciente_id
+                left join esm_firma_paciente fp on
+                    a.formula_id = fp.formula_id
+                    and a.paciente_id = fp.paciente_id
+                    and fp.bodegas_doc_id = c.bodegas_doc_id
+                    and fp.numeracion = c.numeracion
                 left join domicilios_formula df on tdp.detalles_domicilio = df.id
                 left join ventas_ordenes_pedido_multiple_clientes vopmc on tdp.pedido_duana = vopmc.id_orden_pedido_destino
                 left join barrios_y_veredas_cali byvc on  df.id_barrio_domicilio = byvc.id
@@ -768,10 +785,10 @@ class Query {
                         esm.codigo_medicamento
                 )
                 and case
-                    when '${obj.estadoFormula}' = '1' then c.sw_estado = '1'
+                    when '${obj.estadoFormula}' = '1' then c.sw_estado = '1' AND fp.id IS NOT NULL
                     else (
                         case
-                            when '${obj.estadoFormula}' = '0' then c.sw_estado = '0'
+                            when '${obj.estadoFormula}' = '0' THEN (c.sw_estado = '0' OR c.sw_estado = '1') AND fp.id IS NULL
                             else (
                                 case
                                     when '${obj.estadoFormula}' = '2' then c.sw_estado = '1'

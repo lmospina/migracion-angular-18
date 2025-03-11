@@ -172,7 +172,7 @@
                                     motorcycle
                                 </mat-icon>
                                 <mat-icon class="error"  [title]="row.novedad_entrega"
-                                *ngIf="row.tiene_novedad_entrega && row.sw_estado === 'ENTREGADO'">error</mat-icon>
+                                *ngIf="row.tiene_novedad_entrega">error</mat-icon>
                             </span>
                         </div>
                     </ng-container>
@@ -255,12 +255,16 @@
                                 <button mat-menu-item (click)="obtenerOpciones(3, row)">
                                     <span>Agotado</span>
                                 </button>
-                                <button mat-menu-item (click)="obtenerOpciones(4, row)">
+                                <button mat-menu-item *ngIf="row.sw_estado === 'ENTREGADO'" (click)="obtenerOpciones(4, row)">
                                     <span>Ultima entrega</span>
                                 </button>
-                                <button mat-menu-item *ngIf="row.tiene_novedad_entrega && row.sw_estado === 'ENTREGADO'"
+                                <button mat-menu-item *ngIf="row.tiene_novedad_entrega"
                                     (click)="obtenerOpciones(5, row)">
                                     <span>Novedades entrega</span>
+                                </button>
+                                <button mat-menu-item *ngIf="row.pedido_farmacia || row.pedido_duana"
+                                    (click)="obtenerOpciones(6, row)">
+                                    <span>Envio SMS</span>
                                 </button>
                             </mat-menu>
                         </div>

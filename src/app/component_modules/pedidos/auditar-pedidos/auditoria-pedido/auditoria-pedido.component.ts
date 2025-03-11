@@ -96,6 +96,7 @@ export class AuditoriaPedidoComponent implements OnInit {
             {name: 'Existencia Producto', prop: 'existencia_actual', width: 100},
             {name: 'Existencia Lote', prop: 'existencia_bodega', width: 100},
             {name: 'Lote', prop: 'lote', width: 100},
+            {name: 'Contenedor', prop: 'tipo_numero_caja', width: 100},
             {name: 'Fecha Vencimiento', prop: 'fecha_vencimiento', width: 100},
             {name: 'Opciones', width: 100},
         ];
@@ -200,6 +201,7 @@ export class AuditoriaPedidoComponent implements OnInit {
             },
             height: 'auto',
             width: '60%',
+            maxHeight: '80vh',
             panelClass:'icon-outside',
             animation: { to: 'bottom' },
             disableClose: true
@@ -216,6 +218,12 @@ export class AuditoriaPedidoComponent implements OnInit {
     }
 
     async auditarPedido(producto, auditado){
+
+        if ( !('numero_caja' in producto) || producto.numero_caja == null ||  producto.numero_caja == 0) {
+            this._snackBar.open('No se ha selecionado una caja', 'w');
+            return;
+        }
+        
         this.srvc.comunicacionesService.showLoader();
         let auditoria = await this.srvc.post(this.pedido.tipo == 1 ?  'auditarProductoDocumentoTemporalClientes' : 'auditarProductoDocumentoTemporalFarmacias', {
             docTmpId: this.temporal.documento_temporal_id,
@@ -224,7 +232,8 @@ export class AuditoriaPedidoComponent implements OnInit {
             justificacion: {},
             codigoProducto: producto.codigo_producto,
             itemId: producto.item_id,
-            auditado: auditado
+            auditado: auditado,
+            numero_caja: producto.numero_caja,
         })
         this.srvc.comunicacionesService.hideLoader();
         if(this._snackBar.valError(auditoria)) return {};

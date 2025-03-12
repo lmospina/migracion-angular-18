@@ -27,6 +27,12 @@ class sDocHelper {
     }
 
     async sincronizarDocumentos(obj) {
+        return   {descripcion: 'Sincronizacion inactivada por el momento!'}
+    }
+    
+    
+    async sincronizarDocumento_inactivado_por_orden_de_pedro (obj)
+    {
 
         // throw { msg: 'INTERRUPCIÓN FORZADA!!!'};
         try {

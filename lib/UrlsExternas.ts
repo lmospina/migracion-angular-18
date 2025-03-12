@@ -41,10 +41,8 @@ const UrlsExternas = {
             }
         },
         FINANCIERO:{
-            // DUANA:`${FINANCIERODUANA}/getGestionInformacionContableWS/getGestionInformacionContableWS?wsdl`,
-            // COSMITET:`${FINANCIEROCOSMITET}/getGestionInformacionContableWS/getGestionInformacionContableWS?wsdl`
-            DUANA:``,
-            COSMITET:``
+            DUANA:`${FINANCIERODUANA}/getGestionInformacionContableWS/getGestionInformacionContableWS?wsdl`,
+            COSMITET:`${FINANCIEROCOSMITET}/getGestionInformacionContableWS/getGestionInformacionContableWS?wsdl`
         },
         financieroDuanaNotaDebitoCuentasPorPagar: `${FINANCIERODUANA}/gestionNotasDebitoWS/gestionNotasDebitoWS?wsdl`,
         financieroCosmitetNotaDebitoCuentasPorPagar: `${FINANCIEROCOSMITET}/gestionNotasDebitoWS/gestionNotasDebitoWS?wsdl`,

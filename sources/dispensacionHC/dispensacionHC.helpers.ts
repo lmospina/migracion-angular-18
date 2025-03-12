@@ -657,7 +657,7 @@ class dispensacionHCHelper {
             }
             console.log("se termino esto response >>>> ", response);
 
-            throw { msg: 'ALV!!!!!!!!!!!!!!!!!!!!' };
+            // throw { msg: 'ALV!!!!!!!!!!!!!!!!!!!!' };
             trx.commit();
 
             return response;

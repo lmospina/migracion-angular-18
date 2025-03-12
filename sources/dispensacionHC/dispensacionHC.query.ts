@@ -2372,11 +2372,6 @@ class Query {
     }
 
     async descartarProductoPendiente(obj, transaccion) {
-        var sw_estado = '2';
-
-        if (obj.tipoJustificacion == 2) {
-            sw_estado = '3';
-        }
 
         var query = knex('hc_pendientes_por_dispensar')
             .where({ hc_pendiente_dispensacion_id: obj.identificadorProductoPendiente })

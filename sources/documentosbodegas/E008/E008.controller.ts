@@ -312,9 +312,9 @@ export default class E008Controller {
      async auditarProductoDocumentoTemporalClientes(req:Request, res:Response){
         let data:any = req.body;
         console.log('auditarProductoDocumentoTemporal ====================>', data);
-        let validacion = this.Glb.validarCampos(data, [{op: 'docTmpId', txt: 'Documento temporal id'},{op: 'codigoProducto', txt: 'codigo producto'},{op: 'numeroPedido', txt: 'numero pedido'}, {op: 'auditado', txt: 'auditado', strict: false}, {op: 'usuarioSeparador', txt: 'usuario'}]);
+        let validacion = this.Glb.validarCampos(data, [{op: 'docTmpId', txt: 'Documento temporal id'},{op: 'codigoProducto', txt: 'codigo producto'},{op: 'numeroPedido', txt: 'numero pedido'}, {op: 'auditado', txt: 'auditado', strict: false}, {op: 'usuarioSeparador', txt: 'usuario'}, {op: 'numero_caja', txt: 'numero_caja'}]);
         if(validacion) throw {msg: validacion};
-        let payload = await this.e008Hlp.auditarProductoDocumentoTemporalClientes(data.docTmpId, data.usuarioSeparador, data.codigoProducto, data.itemId, data.numeroPedido, data.auditado, data.justificacion);
+        let payload = await this.e008Hlp.auditarProductoDocumentoTemporalClientes(data.docTmpId, data.usuarioSeparador, data.codigoProducto, data.itemId, data.numeroPedido, data.auditado, data.justificacion, data.numero_caja);
         res.send(this.Glb.r({payload}));
     }
 
@@ -448,6 +448,46 @@ export default class E008Controller {
     async detalleDocumentoAuditado(req:Request, res:Response){
         let data:any = req.query;
         let payload = await this.e008Qry.detalleDocumentoAuditado(data);
+        res.send(this.Glb.r({payload}));
+    }
+   
+    /**
+        * +Descripcion: Valida que la caja este abierta.
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async validarCajaProducto(req:Request, res:Response){
+        let data:any = req.query;
+        let validacion = this.Glb.validarCampos(data, [
+            {op: 'documento_temporal_id', txt: 'documento_temporal_id'},
+            {op: 'numero_caja', txt: 'numero_caja'},
+            {op: 'numero_pedido', txt: 'numero_pedido'},
+            {op: 'nombre_cliente', txt: 'nombre_cliente'},
+            {op: 'direccion_cliente', txt: 'direccion_cliente'},
+            {op: 'tipo', txt: 'tipo'},
+            {op: 'tipo_pedido', txt: 'tipo_pedido'},
+
+        ]);
+        if(validacion) throw {msg: validacion};
+
+        let payload = await this.e008Hlp.validarCajaProducto(data);
+        res.send(this.Glb.r({payload}));
+    }
+   
+    /**
+        * +Descripcion: Valida que la caja este abierta.
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async actualizarCajaDeTemporales(req:Request, res:Response){
+        let data:any = req.body;
+        let validacion = this.Glb.validarCampos(data, [
+            {op: 'temporales', txt: 'documento_temporal_id'},
+            {op: 'numero_caja', txt: 'numero_caja'},
+            {op: 'tipo', txt: 'numero_pedido'},
+
+        ]);
+        if(validacion) throw {msg: validacion};
+
+        let payload = await this.e008Qry.actualizarCajaDeTemporales(data);
         res.send(this.Glb.r({payload}));
     }
 

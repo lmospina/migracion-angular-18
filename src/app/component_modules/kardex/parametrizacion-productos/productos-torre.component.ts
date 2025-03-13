@@ -196,7 +196,7 @@ export class productosTorre implements OnInit, AfterViewInit {
                 { name: 'Descripcion', prop: 'descripcion', porcent: 38, initialIndex: 1 },
                 { name: 'Responsable', prop: 'dueno_torre', porcent: 5, initialIndex: 2 },
                 { name: 'Cantidad', prop: 'cantidad', porcent: 3, initialIndex: 3 },
-                { name: 'Ubicacion', prop: 'torre', porcent: 3, initialIndex: 4 },
+                { name: 'Ubicacion', prop: 'ubicacion', porcent: 3, initialIndex: 4 },
                 { name: 'Validacion', porcent: 0.2, initialIndex: 5 },
                 { name: 'Opciones', porcent: 0.2, initialIndex: 6 },
             ];
@@ -207,7 +207,7 @@ export class productosTorre implements OnInit, AfterViewInit {
                 { name: 'Descripcion', prop: 'descripcion', porcent: 38, initialIndex: 1 },
                 { name: 'Responsable', prop: 'dueno_torre', porcent: 5, initialIndex: 2 },
                 { name: 'Cantidad', prop: 'cantidad', porcent: 3, initialIndex: 3 },
-                { name: 'Ubicacion', prop: 'torre', porcent: 3, initialIndex: 4 },
+                { name: 'Ubicacion', prop: 'ubicacion', porcent: 3, initialIndex: 4 },
                 { name: 'Validacion', porcent: 0.2, initialIndex: 5 }
             ];
             this.columnas.cols = columns;

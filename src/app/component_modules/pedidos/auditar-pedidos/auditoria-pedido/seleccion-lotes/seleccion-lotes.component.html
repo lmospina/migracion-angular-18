@@ -61,6 +61,12 @@
                             <mat-icon>add_circle</mat-icon>
                         </button>
                     </div>
+                    <div>
+                        <button mat-icon-button *ngIf="(col['name'] === 'seleccionar Lote')" style="color: #2a4fc6; text-align: center;" (click)="seleccionarLote(row)" [ngStyle]="{'color':  (row['lote_seleccionado'] == true) ? '#5cbc5c':'#2a4fc6'}">
+                            <i class="bi bi-check-circle-fill"></i>
+                        </button>
+
+                    </div>
                 </div>
                 <span>  {{ col.val ? col.val(row) : row[col.prop] }}  </span>
             </ng-template>
@@ -85,6 +91,35 @@
             <app-dft-select-srch-ngx _width="100%" [data]="pedido.justificaciones" [value]="pedido.justificacion" placeholder="Selecciona una justificación"  class="dft_mr_right_5"
                         (valueChange)="asignar('justificacion',$event, 'pedido')" ></app-dft-select-srch-ngx>
         </div>
+    </div>
+    <div >
+
+        <div style="display: flex;flex-direction: column; margin:1rem auto; max-width: 600px;">
+
+            <!-- Titulo Formulario -->
+            <div class="dft_flex_nowrap dft_justify_center dft_align_center">
+                <mat-toolbar>
+                    <span style="margin-inline: auto;">Información Caja / Nevera</span>
+                </mat-toolbar>
+            </div>
+            <div style="">
+                <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
+                    <mat-label>Numero:</mat-label>
+                    <input matInput placeholder="Buscar" [(ngModel)]="numero">
+                </mat-form-field>
+                <app-dft-select-srch-ngx [data]="tiposContenedores" class="dft_mr_right_10" [value]="tipo_contenedor" (valueChange)="asignar('tipo_contenedor', $event)" >
+                </app-dft-select-srch-ngx>
+
+                <button mat-icon-button class="dft_btn_select" [disabled]="tipo_contenedor.length==0 || numero==0"
+                (click)=insertarNumeroContenedor()>
+                    <mat-icon>check_circle</mat-icon>
+                    Seleccionar
+                </button>
+
+
+            </div>
+        </div>
+
     </div>
     <div mat-dialog-actions style="direction: rtl;">
         <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="auditarPedido()">Auditar</button>

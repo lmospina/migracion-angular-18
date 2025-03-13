@@ -153,8 +153,9 @@ class Query {
                 df.franja_horaria_entrega,
                 df.direccion_domicilio,
                 df.id as id_domicilio,
-                df.telefono_domicilio,
+                pcte.residencia_telefono as telefono_domicilio,
                 byvc.barrio as barrio_domicilio,
+                byvc."lat/long" as latitud_longitud,
                 ne.novedad_entrega,
                 CASE
 			        WHEN EXISTS (
@@ -416,8 +417,9 @@ class Query {
                 df.franja_horaria_entrega,
                 df.direccion_domicilio,
                 df.id as id_domicilio,
-                df.telefono_domicilio,
+                pcte.residencia_telefono as telefono_domicilio,
                 byvc.barrio as barrio_domicilio,
+                byvc."lat/long" as latitud_longitud,
                 ne.novedad_entrega,
                 CASE
 			        WHEN EXISTS (
@@ -663,8 +665,9 @@ class Query {
                 df.franja_horaria_entrega,
                 df.direccion_domicilio,
                 df.id as id_domicilio,
-                df.telefono_domicilio,
+                ead.residencia_telefono as telefono_domicilio,
                 byvc.barrio as barrio_domicilio,
+                byvc."lat/long" as latitud_longitud,
                 ne.novedad_entrega,
                 CASE
 			        WHEN EXISTS (

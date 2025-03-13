@@ -51,6 +51,9 @@ router.route('/cambiarEstadoPendiente/:id')
 router.route('/generarPDFUltimaEntrega')
     .post((req: any, res: any) => tcWrapper(TrazabilidadPendientes.generarPDfUltimaEntrega, wrap, req, res)());
 
+router.route('/envioSms')
+    .post((req: any, res: any) => tcWrapper(TrazabilidadPendientes.envioSms, wrap, req, res)());
+
 router.route('*')
     .get((req: any, res: any) => res.send('Ruta inexistente'));
 

@@ -262,6 +262,10 @@
                                     (click)="obtenerOpciones(5, row)">
                                     <span>Novedades entrega</span>
                                 </button>
+                                <button mat-menu-item *ngIf="row.pedido_farmacia || row.pedido_duana"
+                                    (click)="obtenerOpciones(6, row)">
+                                    <span>Envio SMS</span>
+                                </button>
                             </mat-menu>
                         </div>
                     </ng-container>

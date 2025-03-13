@@ -1316,8 +1316,69 @@ class E008Query {
 
 
 
+    async consultarNumeroMayorRotulo(obj){
+        console.log("obj en consultarNumeroMayorRotulo = ", obj);
+        
+
+        var sql = " select coalesce(max(a.numero_caja), 0) as numero_caja from inv_rotulo_caja a \
+                where   solicitud_prod_a_bod_ppal_id = :2 and (sw_despachado = '0' or sw_despachado is null) and a.tipo = :3 and tipo_pedido = :4 ";
+
+        var query = knex.raw(sql,  { 2: obj.numero_pedido, 3: obj.tipo_contenedor, 4: obj.tipo_pedido});
+        // console.log("consultarNumeroMayorRotulo Query ---------------------------------- ", this.Glb.sql(query))
+        let result = await this.Glb.builderSelectResponse(query, true)
+        return this.Glb.checkQueryAll(result);
+    }
+
+    async consultar_rotulo_caja(obj){
+        console.log("obj en consultar_rotulo_caja = ", obj);
+        var sql = " select * from inv_rotulo_caja a where  a.documento_temporal_id = :1 and  numero_caja = :2 and solicitud_prod_a_bod_ppal_id = :3 and (sw_despachado = '0' or sw_despachado is null) and tipo_pedido = :4; ";
+
+         var query = knex.raw(sql,  { 1: obj.documento_temporal_id ,2: obj.numero_caja, 3: obj.numero_pedido, 4: obj.tipo_pedido});
+        // console.log("consultar_rotulo_caja Query ---------------------------------- ", this.Glb.sql(query))
+        let result = await this.Glb.builderSelectResponse(query, true)
+        return this.Glb.checkQueryAll(result);
+    }
+
+    async generar_rotulo_caja(obj){
 
 
+        var query = knex("inv_rotulo_caja").
+        insert({ 
+                documento_id: obj.documento_temporal_id,
+                solicitud_prod_a_bod_ppal_id: obj.numero_pedido,
+                cliente: obj.nombre_cliente,
+                direccion: obj.direccion_cliente,
+                cantidad: obj.cantidad,
+                ruta: obj.ruta,
+                contenido :obj.contenido,
+                usuario_registro: obj.usuario_id,
+                numero_caja: obj.numero_caja,
+                tipo: obj.tipo,
+                documento_temporal_id: obj.documento_temporal_id,
+                tipo_pedido: obj.tipoPedido,
+                sede :obj.sede 
+            });
+
+            // console.log("generar_rotulo_caja Query ---------------------------------- ", this.Glb.sql(query))
+            let result = await this.Glb.builderSelectResponse(query, true)
+            return this.Glb.checkQueryAll(result);
+    }
+
+    async actualizarCajaDeTemporales(obj)
+    {
+                
+        var sql = ``
+        obj.temporales.map(temporal => {
+            
+            sql += `UPDATE inv_bodegas_movimiento_tmp_d SET numero_caja= '${obj.numero_caja}', tipo_caja = '${obj.tipo}' WHERE item_id = ${temporal.item_id};\n` 
+        })
+
+        var query = knex.raw(sql);
+
+        // console.log("actualizarCajaDeTemporales Query ---------------------------------- ", this.Glb.sql(query))
+        let result = await this.Glb.builderSelectResponse(query, true)
+        return this.Glb.checkQueryAll(result);
+    }
 
 
 

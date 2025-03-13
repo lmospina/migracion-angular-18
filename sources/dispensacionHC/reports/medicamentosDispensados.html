@@ -1,469 +1,120 @@
 <html>
-    <head>
-        <title>&nbsp;</title>
-        <style>
-            div.watermark {
-        display: block;
-        position: fixed;
-        z-index: -1;
-        width: 100%;
-        height: 100%;
-        }
 
-        div.content > *:first-child,
-        x:-moz-any-link {
-        margin-top: 0;
-        } /* ff only */
-        div.watermark,
-        x:-moz-any-link {
-        z-index: auto;
-        } /* ff only */
-        div.watermark,
-        x:-moz-any-link,
-        x:default {
-        z-index: -1;
-        } /* ff3 only */
-
-        div.watermark {
-        position: absolute;
-        left: 0;
-        width: 100%;
-        }
-
-        /* watermark position */
-        /* horizontal */
-        div.left {
-        text-align: left;
-        }
-        div.center {
-        text-align: center;
-        }
-        div.right {
-        text-align: right;
-        }
-
-        /* vertical */
-        div.top {
-        top: 0;
-        }
-        div.middle {
-        top: 50%;
-        margin-top: -80px;
-        }
-        div.bottom {
-        bottom: 2px;
-        }
-
-
-        /* pos.class.php  07/22/2004
-        // -------------------------------------------------------------------------------------
-        // SIIS v 0.1
-        // Copyright (C) 2003 IPSOFT SA.
-        // Email: mail@ipsoft-sa.com
-        // -------------------------------------------------------------------------------------
-        // Autor: Jairo Duvan Diaz Martinez
-        // Proposito del Archivo: Hoja de estilos para reportes html
-        // -------------------------------------------------------------------------------------
-        */
-
-        /*HOJA DE ESTILOS APLICACION SIIS 22-10-2003  --- 11/03/2004*/
-
-        /*----------------
-        * BODY
-        ----------------*/
+<head>
+    <style>
         body {
-        font-family: sans_serif, Verdana, helvetica, Arial;
-        font-size: 10px;
-        /* color: #000000; */
-        color: #000000;
-        font-weight: bold;
-        margin-left: 0px;
-        margin-top: 0px;
+            font-family: sans_serif, Verdana, helvetica, Arial;
+            font-size: 10px;
+            /* color: #000000; */
+            color: #000000;
+            font-weight: bold;
+            margin-left: 0px;
+            margin-top: 0px;
         }
 
         table {
-        font-family: sans_serif, Verdana, helvetica, Arial;
-        font-size: 10px;
-        color: #000000;
+            font-family: sans_serif, Verdana, helvetica, Arial;
+            font-size: 10px;
+            color: #000000;
         }
+    </style>
+</head>
 
-        /*---------------------------------------------------------------------------------------
-        * FUENTES
-        *--------------------------------------------------------------------------------------*/
+<body>
+    <br>
+    <p>DATOS FORMULA -- ENTREGA DE MEDICAMENTOS iii </p>
 
-        /*normal_10 = Es el estilo para las fuentes de tamaño 10*/
-        .usuario {
-        font-family: sans_serif, Verdana, helvetica, Arial;
-        font-size: 10px;
-        color: #000000;
-        font-weight: bold;
-        }
-
-        /*normal_10 = Es el estilo para las fuentes de tamaño 10 y color negra*/
-        .normal_10 {
-        font-family: sans_serif, Verdana, helvetica, Arial;
-        font-size: 10px;
-        color: #000000;
-        }
-
-        /*normal_10N = Es el estilo para las fuentes de tamaño 10 negra y negrita*/
-        .normal_10N {
-        font-family: sans_serif, Verdana, helvetica, Arial;
-        font-size: 10px;
-        color: #000000;
-        font-weight: bold;
-        }
-
-        /*normal_10A = Es el estilo para las fuentes de tamaño 10 y color azul*/
-        .normal_12 {
-        font-family: sans_serif, Verdana, helvetica, Arial;
-        font-size: 12px;
-        color: #000000;
-        }
-
-        /*normal_10AN = Es el estilo para las fuentes de tamaño 10 azul y negrita*/
-        .normal_12N {
-        font-family: sans_serif, Verdana, helvetica, Arial;
-        font-size: 12px;
-        color: #000000;
-        font-weight: bold;
-        }
-
-        /*normal_10_menu = Es el estilo para las fuentes de tamaño 10*/
-        .normal_10_menu {
-        font-family: sans_serif, Verdana, helvetica, Arial;
-        font-size: 10px;
-        color: #000000;
-        }
-
-        /*normal_10N_menu = Es el estilo para las fuentes de tamaño 10*/
-        .normal_10N_menu {
-        font-family: sans_serif, Verdana, helvetica, Arial;
-        font-size: 10px;
-        color: #000000;
-        font-weight: bold;
-        }
-
-        /*normal_09 = Es el estilo para las fuentes de tamaño 10*/
-        .normal_09 {
-        font-family: sans_serif, Verdana, helvetica, Arial;
-        font-size: 9px;
-        color: #000000;
-        }
-
-        /*normal_09N = Es el estilo para las fuentes de tamaño 10*/
-        .normal_09N {
-        font-family: sans_serif, Verdana, helvetica, Arial;
-        font-size: 9px;
-        color: #000000;
-        font-weight: bold;
-        }
-
-        /*normal_09_menu = Es el estilo para las fuentes de tamaño 10*/
-        .normal_09_menu {
-        font-family: sans_serif, Verdana, helvetica, Arial;
-        font-size: 9px;
-        color: #000000;
-        }
-
-        /*normal_09N_menu = Es el estilo para las fuentes de tamaño 10*/
-        .normal_09N_menu {
-        font-family: sans_serif, Verdana, helvetica, Arial;
-        font-size: 9px;
-        color: #000000;
-        font-weight: bold;
-        }
-
-        /*normal_11 = Es el estilo para las fuentes de tamaño 10*/
-        .normal_11 {
-        font-family: sans_serif, Verdana, helvetica, Arial;
-        font-size: 11px;
-        color: #000000;
-        }
-
-        /*normal_11N = Es el estilo para las fuentes de tamaño 10*/
-        .normal_11N {
-        font-family: sans_serif, Verdana, helvetica, Arial;
-        font-size: 11px;
-        color: #000000;
-        font-weight: bold;
-        }
-
-        /*normal_11_menu = Es el estilo para las fuentes de tamaño 10*/
-        .normal_11_menu {
-        font-family: sans_serif, Verdana, helvetica, Arial;
-        font-size: 11px;
-        color: #000000;
-        }
-
-        /*normal_11N_menu = Es el estilo para las fuentes de tamaño 10*/
-        .normal_11N_menu {
-        font-family: sans_serif, Verdana, helvetica, Arial;
-        font-size: 11px;
-        color: #000000;
-        font-weight: bold;
-        }
-
-        /*Cliente = Es el estilo del tiltulo del la cabecera con el nombre del cliente*/
-        .Cliente {
-        font-family: sans_serif, Verdana, helvetica, Arial;
-        font-size: 15px;
-        color: #000000;
-        font-weight: bold;
-        }
-
-        /*label = Es el estilo para los label's de los campos de los modulos o submodulos*/
-        .label {
-        font-family: sans_serif, Verdana, helvetica, Arial;
-        font-size: 10px;
-        color: #000000;
-        font-weight: bold;
-        }
-
-        /*label_error = Es el estilo para cambiar el color del label, indicando el error*/
-        .label_error {
-        font-family: sans_serif, Verdana, helvetica, Arial;
-        font-size: 10px;
-        color: #000000;
-        font-weight: bold;
-        }
-
-        /*label_mark = Es el estilo para cambiar el color del label, generandolo como marca*/
-        .label_mark {
-        font-family: sans_serif, Verdana, helvetica, Arial;
-        font-size: 10px;
-        color: #000000;
-        font-weight: bold;
-        }
-
-        /*titulo_error = Es el estilo del tiltulo de los errores*/
-        .titulo1 {
-        font-family: sans_serif, Verdana, helvetica, Arial;
-        font-size: 16px;
-        color: #000000;
-        font-weight: bold;
-        }
-
-        /*titulo_error = Es el estilo del tiltulo de los errores*/
-        .titulo2 {
-        font-family: sans_serif, Verdana, helvetica, Arial;
-        font-size: 14px;
-        color: #000000;
-        font-weight: bold;
-        }
-
-        /*titulo_error = Es el estilo del tiltulo de los errores*/
-        .titulo3 {
-        font-family: sans_serif, Verdana, helvetica, Arial;
-        font-size: 14px;
-        color: #000000;
-        font-weight: bold;
-        }
-
-        /*titulo_error = Es el estilo del tiltulo de los errores*/
-        .titulo1_error {
-        font-family: sans_serif, Verdana, helvetica, Arial;
-        font-size: 16px;
-        color: #000000;
-        font-weight: bold;
-        }
-        /*titulo_error = Es el estilo del tiltulo de los errores*/
-        .titulo2_error {
-        font-family: sans_serif, Verdana, helvetica, Arial;
-        font-size: 16px;
-        color: #000000;
-        font-weight: bold;
-        }
-        /*titulo_error = Es el estilo del tiltulo de los errores*/
-        .titulo3_error {
-        font-family: sans_serif, Verdana, helvetica, Arial;
-        font-size: 14px;
-        color: #000000;
-        font-weight: bold;
-        }
-
-        /*Estilo para las alertas en enfermeria => color rojo*/
-        .alerta {
-        font-family: sans_serif, Verdana, helvetica, Arial;
-        font-size: 10px;
-        color: #000000;
-        font-weight: bold;
-        }
-
-        div.watermark {
-        display: block;
-        position: fixed;
-        z-index: -1;
-        width: 100%;
-        height: 100%;
-        }
-
-        div.content > *:first-child,
-        x:-moz-any-link {
-        margin-top: 0;
-        } /* ff only */
-        div.watermark,
-        x:-moz-any-link {
-        z-index: auto;
-        } /* ff only */
-        div.watermark,
-        x:-moz-any-link,
-        x:default {
-        z-index: -1;
-        } /* ff3 only */
-
-        div.watermark {
-        position: absolute;
-        left: 0;
-        width: 100%;
-        }
-
-        /* watermark position */
-        /* horizontal */
-        div.left {
-        text-align: left;
-        }
-        div.center {
-        text-align: center;
-        }
-        div.right {
-        text-align: right;
-        }
-
-        /* vertical */
-        div.top {
-        top: 0;
-        }
-        div.middle {
-        top: 50%;
-        margin-top: -80px;
-        }
-        div.bottom {
-        bottom: 2px;
-        }
-
-        </style>
-        <link href="{{:datos.serverUrl}}stylesheets/DispensacionHc/style.css" rel=stylesheet type=text/css >
-        <link href="{{:datos.serverUrl}}stylesheets/DispensacionHc/style-print.css" rel=stylesheet type=text/css media="print">
-
-        <script>
-
-
-           var imprimir = function(){
-
-               document.getElementById("btnImprimir").style.display = 'none';
-               window.print();
-
-           }
-        </script>
-
-    </head>
-    <body>
-        <br>
-        <p class="normal_10AN">DATOS FORMULA -- ENTREGA DE MEDICAMENTOS iii </p>
-
-        <table width="100%" border ='0' >
-            <tr>
-                <td align="center">
-                    <table width="100%" class="label" border ='0' style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:8px">
-                        <tr >
-                            <td >FECHA DE REGISTRO:</td>
-                            <td >{{:datos.detalle.fecha_registro}}</td>
-
-                            <td >FECHA DE FORMULA:</td>
-                            <td >{{:datos.detalle.fecha_formulacion}}</td>
-
-                            <td >NUMERO DE DESPACHO:</td>
-                            <td >{{:datos.detalle.numero_formula }}</td>
-                        </tr>
-                        <tr>
-                            <td >IDENTIFICACION:</td>
-                            <td > {{:datos.detalle.tipo_id_paciente}}  {{:datos.detalle.paciente_id}} </td>
-
-                            <td >NOMBRE COMPLETO: </td>
-                            <td >{{:datos.detalle.nombres}} {{:datos.detalle.apellidos}}</td>
-
-                            <td align="left">DIRECCION ENTREGA:</td>
-                            <td align="left" >{{:datos.detalle.direccion}}</td>
-                        </tr>
-                        <tr>
-                            <td >TIPO FORMULA:</td>
-                            <td >{{:datos.detalle.descripcion_tipo_formula}}</td>
-                            <td >NUMERO RECETARIO:</td>
-                            <td >{{:datos.detalle.numero_recetario}}</td>
-                        </tr>
-                    </table>
-                </td>
-            </tr>
-        </table>
-
-
-
-     {{for datos.productosDispensados[0]}}
-       <p class="normal_10AN">MEDICAMENTOS DISPENSADOS FECHA. {{:fecha_entrega}} -ENTREGA {{:entrega}} </p>
-
-     {{/for}}
-    <table width="100%" cellspacing="2">
+    <table width="100%" border='0'>
         <tr>
             <td align="center">
-                <table width="100%" class="label" border ='0' style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:8px">
-                    <tr >
-                      <!--  <td width="13%" ><U>FECHA ENTREGA</U></td>
+                <table width="100%" class="label" border='0'
+                    style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:8px">
+                    <tr>
+                        <td><b>FECHA DE REGISTRO:</b></td>
+                        <td>{{:datos.detalle.fecha_registro}}</td>
 
-                        <td width="13%" ><U>CODIGO</U></td> -->
-                        <td  ><U>MEDICAMENTO</U></td>
-                        <td width="5%" ><U>CANT</U></td>
-                        <td width="13%" ><U>FECHA VENC</U></td>
-                        <td width="13%" ><U>LOTE</U></td>
-                  </tr>
+                        <td><b>FECHA DE FORMULA:</b></td>
+                        <td>{{:datos.detalle.fecha_formulacion}}</td>
 
-              {{for datos.productosDispensados}}
-                            <tr>
-                                <td>{{:descripcion_prod}}</td>
-                                <td>{{:numero_unidades}}</td>
-                                <td>{{:fecha_vencimiento}}</td>
-                                <td>{{:lote}}</td>
-                                <td>{{:total}}</td>
-                            </tr>
-                            {{/for}}
+                        <td><b>NUMERO DE DESPACHO:</b></td>
+                        <td>{{:datos.detalle.numero_formula }}</td>
+                    </tr>
+                    <tr>
+                        <td><b>IDENTIFICACION:</b></td>
+                        <td> {{:datos.detalle.tipo_id_paciente}} {{:datos.detalle.paciente_id}} </td>
 
+                        <td><b>NOMBRE COMPLETO: </b></td>
+                        <td>{{:datos.detalle.nombres}} {{:datos.detalle.apellidos}}</td>
 
+                        <td align="left"><b>DIRECCION ENTREGA:</td>
+                        <td align="left">{{:datos.detalle.direccion}}</td>
+                    </tr>
+                    <tr>
+                        <td><b>TIPO FORMULA:</b></td>
+                        <td>{{:datos.detalle.descripcion_tipo_formula}}</td>
+                        <td><b>NUMERO RECETARIO:</b></td>
+                        <td>{{:datos.detalle.numero_recetario}}</td>
+                    </tr>
                 </table>
-
-
-
             </td>
         </tr>
     </table>
 
-        <div align='right'>Digitado por: {{:datos.detalle.nombre}} </div><table width="100%" class="label" border ='0' style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:9px">
-            <tr class="label"  valign="bottom" >
-                {{if datos.firma.documentoFirmado == false}}
-                <td align="LEFT" height="50">________________________________________</td>
-                {{else}}
+    {{for datos.productosDispensados[0]}}
+    <p>MEDICAMENTOS DISPENSADOS FECHA. {{:fecha_entrega}} -ENTREGA {{:entrega}} </p>
+    {{/for}}
 
-                <td align="LEFT" height="50"><img src={{:datos.firma.dataurl}} alt="" height="100" ></td>
+    <table width="100%" cellspacing="2">
+        <tr>
+            <td align="center">
+                <table width="100%" class="label" border='0'
+                    style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:8px">
+                    <tr>
+                        <td><b><U>MEDICAMENTO</U></b></td>
+                        <td width="5%"><b><U>CANT</U></b></td>
+                        <td width="13%"><b><U>FECHA VENC</U></b></td>
+                        <td width="13%"><b><U>LOTE</U></b></td>
+                    </tr>
 
-                {{/if}}
-            </tr>
-            <tr class="label" >
-                <td align="LEFT">FIRMA PACIENTE</td>
+                    {{for datos.productosDispensados}}
+                    <tr>
+                        <td>{{:descripcion_prod}}</td>
+                        <td>{{:numero_unidades}}</td>
+                        <td>{{:fecha_vencimiento}}</td>
+                        <td>{{:lote}}</td>
+                        <td>{{:total}}</td>
+                    </tr>
+                    {{/for}}
+                </table>
+            </td>
+        </tr>
+    </table>
 
-            </tr>
-            <tr class="label" >
-                <td align="LEFT"></td>
-            </tr>
-        </table>
-        <br>
-        <table width="100%" class="label" style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:9px">
-            <tr align='right'>
-                <td align="rigth" style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:9px"></td>
-            </tr>
+    <div align='right'>Digitado por: {{:datos.detalle.nombre}} </div>
 
-        </table>
-        <div id = "btnImprimir"><input type="button" name="imprimir" value="Imprimir" onclick="imprimir()" ></div>
-    </BODY>
-</HTML>
+    <table width="100%" class="label" border='0'
+        style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:9px">
+        <tr class="label" valign="bottom">
+            {{if datos.firma.documentoFirmado == false}}
+            <td align="LEFT" height="50">________________________________________</td>
+            {{else}}
+            <td align="LEFT" height="50"><img src={{:datos.firma.dataurl}} alt="" height="100"></td>
+            {{/if}}
+        </tr>
+        <tr class="label">
+            <td align="LEFT">FIRMA PACIENTE</td>
 
+        </tr>
+        <tr class="label">
+            <td align="LEFT"></td>
+        </tr>
+    </table>
+    <br>
+    <table width="100%" class="label" style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:9px">
+        <tr align='right'>
+            <td align="rigth" style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:9px"></td>
+        </tr>
+    </table>
+</body>
 
-
+</html>

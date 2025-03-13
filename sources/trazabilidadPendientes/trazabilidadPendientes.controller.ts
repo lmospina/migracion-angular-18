@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import TrazabilidadPendientesHelper from "./trazabilidadPendientes.helpers";
+import PlanillasDespachoHelper from '../planillasDespacho/planillasDespacho.helpers';
 import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
 
@@ -7,11 +8,13 @@ import Global from '../../global_helpers/global.helpers';
 export default class trazabilidadPendientesController {
 
     Helper: TrazabilidadPendientesHelper;
+    pdHlpr: PlanillasDespachoHelper;
     Error: any;
     Glb: Global;
 
     constructor() {
         this.Helper = new TrazabilidadPendientesHelper();
+        this.pdHlpr = new PlanillasDespachoHelper();
         this.Error = new Error();
         this.Glb = new Global();
     }
@@ -145,6 +148,14 @@ export default class trazabilidadPendientesController {
         let data: any = req.body
         data.serverUrl = this.Glb.getReqReferer(req)
         let response = await this.Helper.generarPDfUltimaEntrega(data);
+
+        res.send(this.Glb.r({error: false, payload:response}))
+    }
+
+    async envioSms(req: Request, res: Response){
+        let data: any = req.body
+        data.serverUrl = this.Glb.getReqReferer(req)
+        let response = await this.pdHlpr.__trazabilidadPacientes(data, null, true);
 
         res.send(this.Glb.r({error: false, payload:response}))
     }

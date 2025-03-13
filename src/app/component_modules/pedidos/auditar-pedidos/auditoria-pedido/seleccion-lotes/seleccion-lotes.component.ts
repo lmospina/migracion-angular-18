@@ -17,6 +17,13 @@ export class SeleccionLotesComponent implements OnInit {
     loading: boolean = false;
     productos:Array<any> = [];
     opened_: boolean;
+    numero: number = 1;
+    tipo_contenedor: any = [];
+    tiposContenedores = [
+            { id: '0', descripcion: 'Caja' },
+            { id: '1', descripcion: 'Nevera' },
+            { id: '2', descripcion: 'Bolsa' },
+    ]
 
     constructor(
         public dialogRef: MatDialogRef<SeleccionLotesComponent>,
@@ -48,6 +55,8 @@ export class SeleccionLotesComponent implements OnInit {
             {name: 'Existencia', prop: 'existencia_actual', width: 100},
             {name: 'Disponible', prop: 'disponible', width: 100},
             {name: 'Cantidad', width: 100},
+            {name: 'Caja / Nevera', prop: 'numero_caja', width: 100},
+            {name: 'seleccionar Lote', prop:'dft_action', width: 100},
             {name: 'Opciones', width: 200},
         ];
         this.columnas.cols = columnas;
@@ -90,6 +99,7 @@ export class SeleccionLotesComponent implements OnInit {
         let misExistencias = [];
         console.log('lotes ::::::::::', lotes)
         console.log('this.productos ::::::::::', this.productos)
+        var numer_item:0;
         misExistencias = JSON.parse(JSON.stringify(this.productos)).map(item => {
             console.log('entro ::', item);
             return {
@@ -111,7 +121,9 @@ export class SeleccionLotesComponent implements OnInit {
                 seleccionado: true,
                 item_id: item.item_id,
                 cantidad: item.cantidad_ingresada,
-                creados:true
+                creados:true,
+                numero_caja: item.numero_caja,
+                lote_seleccionado:false,
             };
         })
 
@@ -188,6 +200,13 @@ export class SeleccionLotesComponent implements OnInit {
 
     async auditarPedido(){
         let _prod = this.pedido.producto;
+        const sin_caja = this.pedido.disponibilidad.existenciasProductos.filter(producto => producto.seleccionado && ( !('numero_caja' in producto) || producto.numero_caja <= 0) );
+        
+        if (sin_caja.length>0) {
+            this._snackBar.open('Hay lotes seleccionados sin caja', 'w');
+            return;
+        }
+
         if((_prod.cantidad_pendiente > 0 || _prod.cantidad_separada === 0) && !this.pedido.justificacion)
             this._snackBar.open('Hay unidades pendiente por favor seleccionelas o justifique la razon', 'w');
         if(!this.esCantidadIngresadaValida()) return;
@@ -199,7 +218,8 @@ export class SeleccionLotesComponent implements OnInit {
                 numeroPedido: this.pedido.temporal.numero_pedido,
                 justificacion: {justificacionAuditor: this.pedido.justificacion?.descripcion, observacionAuditor: this.pedido.observacionAuditor},
                 codigoProducto: this.pedido.producto.codigo_producto,
-                auditado: true
+                auditado: true,
+                numero_caja: this.numero
             })
             this.service.comunicacionesService.hideLoader();
             if(this._snackBar.valError(auditar)) return false;
@@ -223,9 +243,11 @@ export class SeleccionLotesComponent implements OnInit {
     duplicarLote(idx, row){
         let lote = {...row};
         lote.seleccionado = false;
+        lote.numero_caja = 0;
         lote.replica = true;
         lote.item_id = null;
         lote.cantidad = '';
+        lote.lote_seleccionado = '';
         let _lotes = [...this.pedido.disponibilidad.existenciasProductos];
         _lotes.splice(idx + 1, 0, lote);
         this.pedido.disponibilidad.existenciasProductos = _lotes;
@@ -241,6 +263,64 @@ export class SeleccionLotesComponent implements OnInit {
      asignar(campo:string, $event, padre = undefined){
         if(padre) this[padre][campo] = $event;
         else this[campo] = $event;
+    }
+
+    async insertarNumeroContenedor() {
+
+        let validarCajaProducto = await this.service.get('validarCajaProducto', {
+            documento_temporal_id: this.pedido.temporal.documento_temporal_id,
+            numero_caja: this.numero,
+            numero_pedido: this.pedido.numero_pedido,
+            nombre_cliente: this.pedido.nombre_cliente || this.pedido.nombre_farmacia,
+            direccion_cliente: this.pedido.direccion_cliente || this.pedido.nombre_farmacia,
+            tipo: this.tipo_contenedor.id,
+            tipo_pedido: this.pedido.esCliente?1:2,
+        });
+        if(this._snackBar.valError(validarCajaProducto)) return []
+        var caja_cerrada =  validarCajaProducto.payload.caja_valida
+        
+        if (!caja_cerrada) {
+            this._snackBar.open('La caja se encuentra cerrada', 'w');
+            return;
+        }
+
+        const temporales = this.pedido.disponibilidad.existenciasProductos.filter(producto => producto.lote_seleccionado == true);
+
+       var actualizarCajaDeTemporales =  await this.service.post('actualizarCajaDeTemporales', {
+            temporales,
+            numero_caja: this.numero,
+            tipo: this.tipo_contenedor.id,
+        });
+        if(this._snackBar.valError(actualizarCajaDeTemporales)) return;
+
+        await this.consultarDisponibilidadProducto();
+        
+        
+    } 
+
+    seleccionarLote (row)
+    {
+        var continuar = true
+        console.log("row >>> ", row);
+        if (!row.seleccionado) {// valida que el lote este separado
+            continuar = false
+            this._snackBar.open('Debe seperar el lote primero.', 'w');
+            return;
+        }else if ('numero_caja' in row && row.numero_caja>0 )
+        {
+            continuar = false
+            this._snackBar.open('Ya pertenece a una caja.', 'w');
+            return;
+        }
+        
+        this.pedido.disponibilidad.existenciasProductos = this.pedido.disponibilidad.existenciasProductos.map(producto => {
+            if ( producto.item_id == row.item_id && continuar) { // busca el lote en el array 
+                var lote_seleccionado = ('lote_seleccionado' in producto && producto.lote_seleccionado == true) ? false : true ; // Modificamos el lote_seleccionado
+              return { ...producto, lote_seleccionado }; // agrega el lote_seleccionado al arrau
+            }
+            return producto;
+          });
+
     }
 
 }

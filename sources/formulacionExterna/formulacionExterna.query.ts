@@ -1546,6 +1546,22 @@ class Query {
         return result;
     }
 
+    async actualizarRango(tabla, tipoIdentificacion, identificacion, rango, transaccion = null){
+        var query = knex("interfaces_planes."+tabla)
+        .where('afiliado_tipo_id', tipoIdentificacion)
+        .andWhere('afiliado_id', identificacion)
+        .update({
+            rango : rango
+        });
+
+        if (transaccion) query.transacting(transaccion);
+
+        console.log("Query en obtenerFormulaHC ->", query.toString());
+
+        let result = await query;
+        return result;
+    }
+
 
 }
 export default Query;

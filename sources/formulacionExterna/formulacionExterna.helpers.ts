@@ -592,6 +592,7 @@ class formulacionExternaHelper {
 
             // Obtener información de la fórmula en HC - no es necesario si se valida antes que sean la misma formula que selecciona
             let formulaHc = await this.FeQuery.obtenerFormulaHC(obj.formula_papel, obj.tipo_id_tercero, obj.paciente_id, transaccion);
+            console.log("PASO 3 >>>>>>>>>>>>>>>>>>", formulaHc)
 
             // Validaciones de contingencia
             if (obj.contigencia && !permisoContigencia) {
@@ -604,61 +605,42 @@ class formulacionExternaHelper {
 
             // Verificar si la fórmula ya existe
             let existeFormulaTmp = await this.FeQuery.consultaExisteFormula(obj, transaccion);
-            console.log("PASO 3 >>>>>>>>>>>>>>>>>>", existeFormulaTmp)
-            // if (existeFormulaTmp) {
-            //     throw { msg: `El usuario ya cuenta con la fórmula ${obj.formula_papel}` };
-            // }
 
-            // // Obtener estructuras de planes
-            // let estructurasPlanes = await this.FeQuery.obtenerEstructurasPlanes(obj.plan_id, transaccion);
-            // console.log("Estructuras de planes obtenidas: ", estructurasPlanes);
+            if (existeFormulaTmp) {
+                throw { msg: `El usuario ya cuenta con la fórmula ${obj.formula_papel}` };
+            }
 
-            // // Actualizar el rango si hay estructuras de planes
-            // if (estructurasPlanes.length > 0 && continuar) {
-            //     let tabla = estructurasPlanes[0].nombre_tbl;
-            //     await this.FeQuery.actualizarRango(tabla, obj.tipo_id_paciente, obj.paciente_id, obj.rango, transaccion);
-            // }
+            // Obtener estructuras de planes
+            let estructurasPlanes = await this.FeQuery.obtenerEstructurasPlanes(obj.plan_id, transaccion);
+            console.log("PASO 4 >>>>>>>>>>>>>>>>>>", estructurasPlanes)
+            console.log("Estructuras de planes obtenidas: ", estructurasPlanes);
 
-            // // Insertar la fórmula temporal si todo está validado
-            // let formula_id: number | null = null;
-            // if (continuar) {
-            //     formula_id = await this.FeQuery.insertarFormulaTmp(
-            //         obj.formula_papel,
-            //         obj.empresaId,
-            //         obj.fecha_formula,
-            //         obj.tipo_formula,
-            //         obj.tipo_id_tercero,
-            //         obj.tercero_id,
-            //         obj.tipo_id_paciente,
-            //         obj.paciente_id,
-            //         obj.plan_id,
-            //         obj.rango,
-            //         obj.tipo_afiliado_id,
-            //         usuario_id,
-            //         obj.centroUtilidadId,
-            //         obj.bodegaId,
-            //         obj.tipo_pais_id,
-            //         obj.tipo_dpto_id,
-            //         obj.tipo_mpio_id,
-            //         obj.sw_domicilio,
-            //         obj.numero_autorizacion,
-            //         obj.mipres,
-            //         obj.valor_cuota_moderadora,
-            //         obj.numero_recetario,
-            //         obj.contigencia,
-            //         transaccion
-            //     );
-            // }
+            // Actualizar el rango si hay estructuras de planes
+            if (estructurasPlanes.length > 0 && continuar) {
 
-            // // Confirmar transacción
-            // transaccion.commit();
+                let tabla = estructurasPlanes[0].nombre_tbl;
+                await this.FeQuery.actualizarRango(tabla, obj.tipo_id_paciente, obj.paciente_id, obj.rango, transaccion);
+            }
 
-            // // Retornar resultado
-            // return {
-            //     error: false,
-            //     msg: continuar && formula_id ? "Fórmula temporal insertada correctamente." : msjContigencia,
-            //     tmp_formula_id: formula_id || null
-            // };
+            // Insertar la fórmula temporal si todo está validado
+            let formula_id = null;
+            if (continuar) {
+                let objInsertarFormulaTmp = {
+
+                }
+                formula_id = await this.FeQuery.insertarFormulaTmp(obj)
+
+            }
+
+            // Confirmar transacción
+            transaccion.commit();
+
+            // Retornar resultado
+            return {
+                error: false,
+                msg: continuar && formula_id ? "Fórmula temporal insertada correctamente." : msjContigencia,
+                tmp_formula_id: formula_id || null
+            };
 
         } catch (error) {
             transaccion.rollback();

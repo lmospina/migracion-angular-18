@@ -1311,9 +1311,10 @@ class Query {
     }
 
     async consultaExisteFormula(obj, transaccion = null) {
+        console.log("OBJ DE CONSULTA EXISTE FORMULA", obj)
         var query = knex.select('formula_id')
             .from('esm_formula_externa')
-            .where('tipo_id_paciente', obj.tipo_id_paciente)
+            .where('tipo_id_paciente', obj.tipo_afiliado_id)
             .andWhere('paciente_id', obj.paciente_id)
             .andWhere('formula_papel', obj.formula_papel);
 

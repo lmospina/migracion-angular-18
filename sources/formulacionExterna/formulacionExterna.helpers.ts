@@ -591,14 +591,14 @@ class formulacionExternaHelper {
             console.log("\n\n\n\n\n\nPermiso de contingencia >>> ", permisoContigencia);
 
             // Obtener información de la fórmula en HC - no es necesario si se valida antes que sean la misma formula que selecciona
-            let formulaHc = await this.FeQuery.obtenerFormulaHC(obj.formula_papel, obj.tipo_id_tercero, obj.paciente_id, transaccion);
-            console.log("PASO 3 >>>>>>>>>>>>>>>>>>", formulaHc)
+            // let formulaHc = await this.FeQuery.obtenerFormulaHC(obj.formula_papel, obj.tipo_id_tercero, obj.paciente_id, transaccion);
+            // console.log("PASO 3 >>>>>>>>>>>>>>>>>>", formulaHc)
 
             // Validaciones de contingencia
             if (obj.contigencia && !permisoContigencia) {
                 throw { msg: 'Este usuario no está autorizado para gestionar fórmulas externas con contingencia.' };
-            } else if (!obj.contigencia && !formulaHc) {
-                throw { msg: 'Esta fórmula no existe en dispensación HC o el paciente no cuenta con esta fórmula. Verifique el número de la fórmula.' };
+            // } else if (!obj.contigencia && !formulaHc) {
+            //     throw { msg: 'Esta fórmula no existe en dispensación HC o el paciente no cuenta con esta fórmula. Verifique el número de la fórmula.' };
             } else {
                 continuar = true;
             }

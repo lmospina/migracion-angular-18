@@ -731,8 +731,6 @@ class PlanillasDespachoHelper {
 
             let documento_bodega = await dbQuery.consultarDocumentoDespacho2(empresaId, prefijo, numero, usuario_id);
 
-            // console.log("documento_bodega -------------------- ", documento_bodega);
-            
 
             if (tipo == '2') {
                 console.log("Ingresa en tipo 2 ------------------------- por ser otra empresas");                
@@ -750,9 +748,16 @@ class PlanillasDespachoHelper {
                 } else if (estado_actual_pedido == '9') {
                     // si es Zona con pdtes => pasa a Despachado con pdtes                    
                     estado_pedido = '9';
+                } else if (estado_actual_pedido == '2' ){
+                    estado_pedido = '4';
+                } else if (estado_actual_pedido == '8' ){
+                    estado_pedido = '5';
                 } else {
                     estado_pedido = estado_actual_pedido;
                 }
+                
+                console.log("ESTADO: estado_pedido ------------------------------ ", estado_pedido);
+                console.log("estado actual pedido: ------------------------------- ", estado_actual_pedido);
 
                 if (tipo == '0') {
                     console.log("Ingresa en tipo 0 ------------------------- ");

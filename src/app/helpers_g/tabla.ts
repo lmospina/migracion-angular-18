@@ -59,7 +59,7 @@
 
 
 
-import { ColumnMode, SortType  } from '../../../@swimlane/ngx-datatable';
+import { ColumnMode, SortType  } from '@swimlane/ngx-datatable';
 import { Injectable, NgZone } from '@angular/core';
 import Texto from './texto';
 import Fecha from './fecha';

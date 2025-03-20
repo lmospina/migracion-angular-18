@@ -949,7 +949,7 @@ class PlanillasDespachoQuery {
             this.andWhere('b.centro_utilidad', obj.centro_utilidad_id);
             this.andWhere(knex.raw("a.prefijo || '-' || a.numero NOT IN( select b.prefijo || '-' || b.numero from inv_planillas_detalle_farmacias b )"));
             if (obj.estadoListarValidacionDespachos == 1) {
-                this.andWhere(knex.raw("a.prefijo || '-' || a.numero NOT IN( select b.prefijo || '-' || b.numero from aprobacion_despacho_planillas_d b )"));
+                // this.andWhere(knex.raw("a.prefijo || '-' || a.numero NOT IN( select b.prefijo || '-' || b.numero from aprobacion_despacho_planillas_d b )"));
                 this.whereIn('b.estado', [2, 3, 8, 9]);
             }
             this.andWhere(knex.raw("( a.prefijo || ' ' || a.numero :: varchar " + Cnts.db.LIKE + "'%" + obj.termino_busqueda + "%' or \
@@ -961,7 +961,7 @@ class PlanillasDespachoQuery {
         // .limit(elementosPorPagina).
         // offset(offset)
 
-        // console.log("documentosDespachosPorFarmacia Query ---------------------------------- ", this.Glb.sql(query))
+        console.log("documentosDespachosPorFarmacia Query ---------------------------------- ", this.Glb.sql(query))
         let result = await this.Glb.builderSelectResponse(query ,true)
         return this.Glb.checkQueryAll(result)
     }
@@ -1591,7 +1591,9 @@ class PlanillasDespachoQuery {
             "p.celular_telefono",
             "p.primer_nombre",
             "p.primer_apellido",
-            "p.paciente_id"
+            "p.paciente_id",
+            "efe.formula_id AS formula_id_esm",
+            "de.evolucion_id AS evolucion_id_de"
         ];
     
         var query = knex.select(columnas)
@@ -1633,9 +1635,28 @@ class PlanillasDespachoQuery {
             .insert({
                 formula_id: obj.formula_id,
                 celular: obj.celular,
-                respuesta_servicio: obj.respuesta_servicio
+                respuesta_servicio: obj.respuesta_servicio,
+                mensaje_enviado: obj.mensaje
             });    
     
+        let result = await this.Glb.builderSelectResponse(query, true);
+        return this.Glb.checkQueryAll(result);
+    }
+
+    async actualizarEstadoSmsHc(evolucionId, estado){
+        var query = knex('dispensacion_estados')
+        .where({ evolucion_id: evolucionId })
+        .update({ id_estado_sms: estado })
+
+        let result = await this.Glb.builderSelectResponse(query, true);
+        return this.Glb.checkQueryAll(result);
+    }
+
+    async actualizarEstadoSmsExterna(formula_id, estado){
+        var query = knex('esm_formula_externa')
+        .where({ formula_id: formula_id })
+        .update({ id_estado_sms: estado })
+
         let result = await this.Glb.builderSelectResponse(query, true);
         return this.Glb.checkQueryAll(result);
     }

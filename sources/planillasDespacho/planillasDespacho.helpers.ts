@@ -659,6 +659,7 @@ class PlanillasDespachoHelper {
      * @returns {Promise<any[]>}
      */
     async notificacionSms(obj: any, transportadoraId: any){
+        console.log("notificacionSms obj ---------------------------------- ", obj);
 
         let result = await this.pdQuery.obtenerParametrosSms()
         let parametrosSms = result[0]
@@ -669,13 +670,32 @@ class PlanillasDespachoHelper {
 
         resultado.forEach(async element => {
 
-            let mensajeAdd = transportadoraId == 99 || transportadoraId == 100 ? parametrosSms.mensaje_farmacia  : parametrosSms.mensaje;
+            let mensajeAdd = transportadoraId == 99 || transportadoraId == 100 || transportadoraId == 1 ? parametrosSms.mensaje_farmacia  : parametrosSms.mensaje;
+            let estado: any
 
-            let mensaje = `Duana le informa Sr(a) ${element.primer_nombre} ${element.primer_apellido}`+ mensajeAdd
+            if (element.formula_id_esm) {
+                if (transportadoraId == 99 || transportadoraId == 100 || transportadoraId == 1){
+                    estado = 2
+                    await this.pdQuery.actualizarEstadoSmsExterna(element.formula_id_esm, estado)
+                }else{
+                    estado = 1
+                    await this.pdQuery.actualizarEstadoSmsExterna(element.formula_id_esm, estado)
+                }
+            }else if(element.evolucion_id_de){
+                if (transportadoraId == 99 || transportadoraId == 100 || transportadoraId == 1){
+                    estado = 2
+                    await this.pdQuery.actualizarEstadoSmsHc(element.formula_id_esm, estado)
+                }else {
+                    estado = 1
+                    await this.pdQuery.actualizarEstadoSmsHc(element.formula_id_esm, estado)
+                }
+            }         
+
+            let mensaje = `DUANA & CIA: Sr.(a) ${element.primer_nombre} ${element.primer_apellido}`+ mensajeAdd
             
             responseSms = await this.Glb.envioSMS(parametrosSms.url_api, parametrosSms.usuario, password, parametrosSms.remitente, element.celular_telefono, mensaje);
 
-            await this.pdQuery.insertarLogSMS({formula_id: element.formula_id, celular: element.celular_telefono, respuesta_servicio: responseSms})         
+            await this.pdQuery.insertarLogSMS({formula_id: element.formula_id, celular: element.celular_telefono, respuesta_servicio: responseSms, mensaje: mensaje})         
         });
         
         return responseSms

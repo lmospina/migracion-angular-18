@@ -297,6 +297,7 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
             // direccion_farmacia: "DIRECCION FARMACIA",
             fecha_pendiente: "FECHA PENDIENTE",
             fecha_registro2: "FECHA ENTREGA",
+            stado_sms: "ESTADO PDT",
             pedido_duana: "PED. DUANA",
             pedido_farmacia: "PED. COSMITET",
             orden_compra: "ORDEN COMPRA",
@@ -393,7 +394,7 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
             const dialogRef = this.dialog.open(DialogConfirmarComponent, {
                 data: {title: 'Mensaje del Sistema', mensaje: 'Desea enviar SMS?'},
             });
-            
+
             dialogRef.afterClosed().subscribe(async result => {
                 if(result === true){
                     await this.envioSms(obj)
@@ -536,13 +537,14 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
             { name: 'ENTR.', prop: 'dias_entrega', porcent: 0.1, index: 6 },
             { name: 'F. PEND.', prop: 'fecha_pendiente', porcent: 0.4, index: 7 },
             { name: 'F. ENTR.', prop: 'fecha_registro2', porcent: 0.4, index: 8 },
-            { name: 'PED. DUANA', prop: 'pedido_duana', porcent: 2, index: 9 },
-            { name: 'PED. COSMITET', prop: 'pedido_farmacia', porcent: 2, index: 10 },
-            { name: 'ORDEN COMPRA', prop: 'orden_compra', porcent: 2.5, index: 11 },
-            { name: 'TRASLADO', prop: 'traslado_id', porcent: 2.5, index: 12 },
-            { name: 'OBSERVACION', prop: 'en_farmacia', porcent: 2.5, index: 13 },
-            { name: 'AGOTADO', prop: 'pdf_agotado', porcent: 0.4, index: 14 },
-            { name: '', prop: 'opciones', porcent: 0.1, index: 15 },
+            { name: 'ESTADO PDT', prop: 'estado_sms', porcent: 2, index: 9},
+            { name: 'PED. DUANA', prop: 'pedido_duana', porcent: 2, index: 10 },
+            { name: 'PED. COSMITET', prop: 'pedido_farmacia', porcent: 2, index: 11 },
+            { name: 'ORDEN COMPRA', prop: 'orden_compra', porcent: 2.5, index: 12 },
+            { name: 'TRASLADO', prop: 'traslado_id', porcent: 2.5, index: 13 },
+            { name: 'OBSERVACION', prop: 'en_farmacia', porcent: 2.5, index: 14 },
+            { name: 'AGOTADO', prop: 'pdf_agotado', porcent: 0.4, index: 15 },
+            { name: '', prop: 'opciones', porcent: 0.1, index: 16 },
         ];
 
         this.columnas.cols = columns;

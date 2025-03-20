@@ -2,7 +2,7 @@ import { Component, OnInit, Inject, ViewChild, ElementRef, AfterViewInit } from 
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { ListarOrdenesComponent } from '../listar-ordenes.component';
 import { OrdenesCompraService } from '../../../../services/ordenescompra/ordenesCompra.service';
-import { ColumnMode } from '../../../../../../node_modules/@swimlane/ngx-datatable/bundles/swimlane-ngx-datatable.umd';
+import { ColumnMode } from '@swimlane/ngx-datatable';
 import Texto from '../../../../helpers_g/texto';
 import Tabla from '../../../../helpers_g/tabla';
 import Fecha from '../../../../helpers_g/fecha';

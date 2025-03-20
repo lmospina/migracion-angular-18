@@ -1,7 +1,7 @@
 import { Component, OnInit, AfterViewInit, ElementRef, ViewChild } from '@angular/core';
 import { ListarDocumentosBodegasService } from '../../../../services/bodegas/listar-documentos-bodegas/listar-documentos-bodegas.service';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
-import { ColumnMode } from '../../../../../../node_modules/@swimlane/ngx-datatable/bundles/swimlane-ngx-datatable.umd';
+import { ColumnMode } from '@swimlane/ngx-datatable';
 import Texto from '../../../../helpers_g/texto';
 import Tabla from '../../../../helpers_g/tabla';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';

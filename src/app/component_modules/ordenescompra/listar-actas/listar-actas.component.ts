@@ -9,7 +9,7 @@ import Tabla from 'src/app/helpers_g/tabla';
 
 import  ComunicacionesService  from '../../../services/comunicaciones.service';
 import { ListarActasService } from '../../../services/ordenescompra/listar-actas/listar-actas.service';
-import { ColumnMode } from '../../../../../node_modules/@swimlane/ngx-datatable/bundles/swimlane-ngx-datatable.umd';
+import { ColumnMode } from '@swimlane/ngx-datatable';
 import Texto from '../../../helpers_g/texto';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { FormActaTecnicaRecepcionProductosComponent } from './form-acta-tecnica-recepcion-productos/form-acta-tecnica-recepcion-productos.component';

@@ -52,6 +52,8 @@ export class NuevaFormulaExternaComponent implements OnInit {
     buscarMunicipios = (term: string) => this.busqueda(term, 'municipios');
     buscarFormulasHc = (term: string) => this.busqueda(term, 'formulasHc');
 
+    habilitarBotonActualizar: boolean = false;
+
 
     config = { ctrl: this };
 
@@ -231,7 +233,7 @@ export class NuevaFormulaExternaComponent implements OnInit {
                 paciente_id: this.identificacion_busqueda,
                 formula_papel: this.numeroFormula
             }
-            let respuestaConsulta = await this.service.get('consultaExisteFormula', obj)
+            let respuestaConsulta = await this.service.get('consultaExisteFormulaTmp', obj)
             existeFormula = respuestaConsulta.payload
             console.log("EXISTE FORMULA >>>>>>>>>>>>>>>>>>", respuestaConsulta)
             if(!existeFormula){
@@ -246,7 +248,8 @@ export class NuevaFormulaExternaComponent implements OnInit {
                     tercero_id: this.profesionalSeleccionado.id,
                     plan_id: this.planSeleccionado.plan_id,
                     rango: this.planSeleccionado.plan_id == 0 ? 0 : this.rangoPlanSeleccionado,
-                    tipo_afiliado_id: this.afiliado.tipo_id_paciente,
+                    tipo_id_paciente: this.afiliado.tipo_id_paciente,
+                    tipo_afiliado_id: this.tipo_afiliado_id,
                     paciente_id: this.afiliado.paciente_id,
                     centro_utilidad: '',
                     bodega: '',
@@ -256,8 +259,13 @@ export class NuevaFormulaExternaComponent implements OnInit {
                     numero_recetario: this.numeroRecetario? this.numeroRecetario : null,
                 }
 
+                console.log(objCabecera)
+
                 let respuestaInsertarFormulaTmp = await this.service.post('insertarFormulaTmp', objCabecera)
                 console.log(respuestaInsertarFormulaTmp)
+                if (respuestaInsertarFormulaTmp.error == false){
+                    this.habilitarBotonActualizar = true
+                }
 
                 // formula_papel: formula_papel,
                 // empresa_id: empresa_id,
@@ -282,7 +290,7 @@ export class NuevaFormulaExternaComponent implements OnInit {
                 // numero_autorizacion: numero_autorizacion,
                 // valor_cuota_moderadora: valor_cuota_mipres
             }else{
-
+                //actualizar la formula
             }
         }
 

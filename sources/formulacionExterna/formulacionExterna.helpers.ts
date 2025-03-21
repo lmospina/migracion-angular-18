@@ -539,6 +539,19 @@ class formulacionExternaHelper {
         }
     }
 
+    async consultaExisteFormulaTmp(obj) {
+        let trx = await this.FeQuery.knex.transaction();
+        try {
+            let existe = await this.FeQuery.consultaExisteFormulaTmp(obj, trx); // Obtener el resultado booleano
+            trx.commit();
+            return existe;
+        } catch (error) {
+            trx.rollback();
+            console.log("\n\n\n\n\n\n\n error ---- >>> ", error);
+            throw error;
+        }
+    }
+
     async __obtenerFarmaciasSystemModulo(empresa_id, bodega_id) {
         try {
             let resultado = await this.FeQuery.obtenerFarmaciasSystemModulo();
@@ -549,7 +562,7 @@ class formulacionExternaHelper {
 
             let valores = resultado.rows[0].valor ? resultado.rows[0].valor.split(',') : {};
             console.log("bodega_id >>>>> ", bodega_id);
-            console.log("valores >>>>> ", valores);
+           console.log("valores >>>>> ", valores);
 
             return empresa_id === 'FD' && valores.includes(bodega_id);
         } catch (error) {
@@ -613,11 +626,11 @@ class formulacionExternaHelper {
             // Obtener estructuras de planes
             let estructurasPlanes = await this.FeQuery.obtenerEstructurasPlanes(obj.plan_id, transaccion);
             console.log("PASO 4 >>>>>>>>>>>>>>>>>>", estructurasPlanes)
-            console.log("Estructuras de planes obtenidas: ", estructurasPlanes);
+            console.log("CONTINUAR ANTES DEL IF: >>>>>>>>>>>>>>>>>>>>>>>>>>", continuar);
 
             // Actualizar el rango si hay estructuras de planes
             if (estructurasPlanes.length > 0 && continuar) {
-
+                console.log("CONTINUAR dentro DEL IF: >>>>>>>>>>>>>>>>>>>>>>>>>>", continuar);
                 let tabla = estructurasPlanes[0].nombre_tbl;
                 await this.FeQuery.actualizarRango(tabla, obj.tipo_id_paciente, obj.paciente_id, obj.rango, transaccion);
             }
@@ -626,10 +639,55 @@ class formulacionExternaHelper {
             let formula_id = null;
             if (continuar) {
                 let objInsertarFormulaTmp = {
-
+                    formula_papel : obj.formula_papel,
+                    empresa_id : obj.empresa_id,
+                    fecha_formula : obj.fecha_formula,
+                    tipo_formula : obj.tipo,
+                    tipo_id_tercero : obj.tipo_id_tercero,
+                    tercero_id : obj.tercero_id,
+                    tipo_id_paciente : obj.tipo_id_paciente,
+                    paciente_id : obj.paciente_id,
+                    plan_id : obj.plan_id,
+                    rango : obj.rango,
+                    tipo_afiliado_id : obj.tipo_afiliado_id,
+                    usuario_id : obj.usuario_id,
+                    centro_utilidad : obj.centro_utilidad,
+                    bodega : obj.bodega,
+                    tipo_pais_id : obj.tipo_pais_id,
+                    tipo_dpto_id : obj.tipo_dpto_id,
+                    tipo_mpio_id : obj.tipo_mpio_id,
+                    sw_domicilio : obj.sw_domicilio,
+                    numero_autorizacion : obj.numero_autorizacion,
+                    mipres : obj.mipres,
+                    valor_cuota_moderadora : obj.valor_cuota_moderadora,
+                    numero_recetario : obj.numero_recetario,
+                    contigencia : obj.contigencia
                 }
-                formula_id = await this.FeQuery.insertarFormulaTmp(obj)
+                formula_id = await this.FeQuery.insertarFormulaTmp(objInsertarFormulaTmp)
 
+                // {
+                //     "formula_papel": "234567890",
+                //     "empresa_id": "",
+                //     "fecha_formula": "2024-12-21",
+                //     "tipo_formula": 5,
+                //     "tipo_id_tercero": "CC",
+                //     "tercero_id": "52790208",
+                //     "plan_id": 1,
+                //     "rango": "1",
+                //     "tipo_afiliado_id": "CC",
+                //     "paciente_id": "25471010",
+                //     "centro_utilidad": "",
+                //     "bodega": "",
+                //     "tipo_pais_id": "CO",
+                //     "tipo_dpto_id": "54",
+                //     "tipo_mpio_id": "670",
+                //     "numero_recetario": "",
+                //     "empresaId": "FD",
+                //     "centroUtilidadId": "06",
+                //     "bodegaId": "06",
+                //     "usuarioId": "1350",
+                //     "nombreUsuario": "MAURICIO BARRIOS"
+                // }
             }
 
             // Confirmar transacción

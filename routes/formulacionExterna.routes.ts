@@ -86,6 +86,9 @@ router.route('/obtenerFormulasHC')
 router.route('/consultaExisteFormula')
     .get((req: any, res: any) => tcWrapper(formulacionExterna.consultaExisteFormula, wrap, req, res)());
 
+router.route('/consultaExisteFormulaTmp')
+    .get((req: any, res: any) => tcWrapper(formulacionExterna.consultaExisteFormulaTmp, wrap, req, res)());
+
 router.route('/insertarFormulaTmp')
     .post((req: any, res: any) => tcWrapper(formulacionExterna.insertarFormulaTmp, wrap, req, res)());
 

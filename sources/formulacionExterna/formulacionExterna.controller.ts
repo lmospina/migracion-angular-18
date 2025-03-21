@@ -362,6 +362,20 @@ export default class formulacionExternaController {
         res.send(this.Glb.r({error: false, payload:response}));
     }
 
+    async consultaExisteFormulaTmp(req:Request, res:Response){
+        let data:any = req.query;
+        let campos = [
+            {op: 'tipo_id_paciente', txt: 'tipo id paciente'},
+            {op: 'paciente_id', txt: 'id del paciente'},
+            {op: 'formula_papel', txt: 'formula papel'}
+        ];
+
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let response = await this.FeHelper.consultaExisteFormulaTmp(data);
+        res.send(this.Glb.r({error: false, payload:response}));
+    }
+
     async obtenerFormulasHc(req:Request, res:Response)
     {
         let data:any = req.query;

@@ -727,6 +727,7 @@ const ApiRoutes = {
         asignarPendientesFarmaciaApoyo: ruta('asignarPendientesFarmaciaApoyo', formulacionExterna),
         obtenerAfiliado: ruta('obtenerAfiliado', formulacionExterna),
         consultaExisteFormula: ruta('consultaExisteFormula', formulacionExterna),
+        consultaExisteFormulaTmp: ruta('consultaExisteFormulaTmp', formulacionExterna),
         obtenerProfesionales: ruta('obtenerProfesionales', formulacionExterna),
         obtenerMunicipios: ruta('obtenerMunicipios', formulacionExterna),
         obtenerFormulasHc: ruta('obtenerFormulasHc', formulacionExterna),

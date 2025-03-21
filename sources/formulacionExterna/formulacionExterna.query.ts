@@ -950,7 +950,6 @@ class Query {
 
     }
 
-
     async listarMedicamentosPendientesSinDispensarPendientes(obj, transaccion = null) {
         var subquery = knex.select(['codigo_formulado']).from('esm_dispensacion_medicamentos_tmp').where('formula_id', obj.formula_id);
         var columnas = ["a.codigo_producto", knex.raw("(b.cantidades - a.cantidades) as total")];
@@ -1338,7 +1337,7 @@ class Query {
 
         if (transaccion) query.transacting(transaccion);
 
-        console.log("\n\nQuery de consultaExisteFormula ->   ", query.toString());
+        console.log("\n\nQuery de consultaExisteFormulaTMP ->   ", query.toString());
 
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
 
@@ -1548,6 +1547,12 @@ class Query {
     }
 
     async actualizarRango(tabla, tipoIdentificacion, identificacion, rango, transaccion = null){
+
+        console.log("RANGO ------>", rango )
+        console.log("TABLA ------>", tabla )
+        console.log("TIPO DE IDENTIFICACION ------>", tipoIdentificacion )
+        console.log("IDENTIFICACION ------>", identificacion )
+
         var query = knex("interfaces_planes."+tabla)
         .where('afiliado_tipo_id', tipoIdentificacion)
         .andWhere('afiliado_id', identificacion)
@@ -1557,7 +1562,7 @@ class Query {
 
         if (transaccion) query.transacting(transaccion);
 
-        console.log("Query en obtenerFormulaHC ->", query.toString());
+        console.log("Query en actualizarRango ->", query.toString());
 
         let result = await query;
         return result;

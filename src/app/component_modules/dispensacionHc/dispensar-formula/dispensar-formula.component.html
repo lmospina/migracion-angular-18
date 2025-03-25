@@ -241,6 +241,26 @@
             </ngx-datatable-column>
         </ngx-datatable>
     </div>
+    <div *ngIf="vistaPestana == 'Anular_dispensacion'">
+        <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_ class="material striped" [rows]="listaMedicamentosAnularDispensacion" [headerHeight]="50" [columnMode]="ColumnMode.force" [rowHeight]="32" [limit]="tabla.limit" [footerHeight]="50" [scrollbarH]="tabla.scrollH" [loadingIndicator]="loading">
+            <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of colums.cols" class="dft_row_width"[name]="col['name']" [width]="col['width']">
+                <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+                    <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] !== 'Opcion' )" style="padding:0px; text-align: center;">
+                        {{row[col['prop']]}}
+                </span>
+                <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] == '#Identificacion')" style="padding:0px; text-align: center;">
+                    {{row['tipo_id_paciente']}} - {{row['paciente_id']}}
+                </span>
+                <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] == 'Paciente')" style="padding:0px; text-align: center;">
+                    {{row['nombres']}} {{row['apellidos']}}
+                </span>
+                <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] == 'Opiones')" style="padding:0px; text-align: center;">
+                    <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="comfirmarAnulacion(row)">Anular</button>
+                </span>
+                </ng-template>
+            </ngx-datatable-column>
+        </ngx-datatable>
+    </div>
     </div>
 
 

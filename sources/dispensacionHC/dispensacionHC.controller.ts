@@ -535,7 +535,7 @@ export default class dispensacionHCController {
     {
         let data:any = req.query;
         let campos = [
-            {op: 'evolucionId', txt: 'evolucion'},
+            {op: 'evolucion_id', txt: 'evolucion'},
 
         ];
         let validacion = this.Glb.validarCampos(data, campos);
@@ -543,6 +543,38 @@ export default class dispensacionHCController {
         let response = await this.hcHelper.hcQuery.listarMedicamentosBloqueados(data);
         res.send(this.Glb.r({error: false, payload:response}));
 
+    }
+    
+    async listarFormulaUtimaEntrega(req:Request, res:Response)
+    {
+        let data:any = req.query;
+        let campos = [
+            {op: 'tipoBusqueda', txt: 'tipo Busqueda'},
+            {op: 'filtroBusqueda', txt: 'filtro Busqueda'},
+            {op: 'fechaInicial', txt: 'fecha Inicial'},
+            {op: 'fechaFinal', txt: 'fecha Final'},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};        
+        let response = await this.hcHelper.listarFormulaUtimaEntrega(data);
+        res.send(this.Glb.r({error: false, payload:response}));
+
+    }
+    
+    async anularEntrega(req:Request, res:Response)
+    {
+        let data:any = req.body;
+        let campos = [
+            {op: 'evolucion_id', txt: 'evolucion_id'},
+            {op: 'bodegas_doc_id', txt: 'bodegas_doc_id'},
+            {op: 'numeracion', txt: 'numeracion'},
+            {op: 'codigo_producto', txt: 'codigo_producto'},
+            {op: 'observacion', txt: 'observacion'},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};        
+        let response = await this.hcHelper.anularEntrega(data);
+        res.send(this.Glb.r({error: false, payload:response}));
     }
 
 }

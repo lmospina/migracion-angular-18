@@ -154,7 +154,8 @@ export class LotesMedicamentosFormuladosComponent implements OnInit, AfterViewIn
    inicializarTabla() {
     // let width = 150;
     let columns:any = [];
-
+    console.log("inicio el iniciar tabla");
+    
     console.log("this.esFormulaFarmaciaApoyo >>>>>>>> ", this.esFormulaFarmaciaApoyo);
     
     if (this.esFormulaFarmaciaApoyo == false) {

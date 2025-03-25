@@ -666,6 +666,8 @@ const ApiRoutes = {
         listarTodoMedicamentosDispensados: ruta('listarTodoMedicamentosDispensados', dispensacionHc),
         buscarBarrios: ruta('buscarBarrios', dispensacionHc),
         listarMedicamentosBloqueados: ruta('listarMedicamentosBloqueados', dispensacionHc),
+        listarFormulaUtimaEntrega: ruta('listarFormulaUtimaEntrega', dispensacionHc),
+        anularEntrega: ruta('anularEntrega', dispensacionHc),
         // listarTotalDispensacionesFormula: ruta('listarTotalDispensacionesFormula', dispensacionHc),
 
     },

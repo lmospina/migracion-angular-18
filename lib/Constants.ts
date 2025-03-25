@@ -26,6 +26,10 @@ const Cnts = {
             CENTRO_UTILIDAD: 'EC',
             BODEGA: 'EC',
         }
+    },
+
+    DOCUMENTO_ID_ANULAR_DISPENSACION_MEDICAMENTO :{
+        prefijo: (Settings.prod)? `IDFP`:`ITMD`
     }
 }
 export default Cnts;

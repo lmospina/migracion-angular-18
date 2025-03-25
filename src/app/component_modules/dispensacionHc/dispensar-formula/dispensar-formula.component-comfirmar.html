@@ -1,0 +1,13 @@
+<div style="width: 100%;">
+    <!-- <input type="text" [(ngModel)]="observacion" name="yourVariable"> -->
+
+    <h1 mat-dialog-title>¿Desea anular la entrega de este medicamento?</h1>
+    <div class="modal-footer" style="margin-top: 0px">
+        <textarea style=" width: calc(100% - 5px); height: 100%; position: relative;" rows="4" [(ngModel)]='observacion' placeholder="Ingresar Observación (campo necesario - minimo 20 caracteres)" onkeydown="return /[A-Z 0-9]/i.test(event.key)"></textarea>
+        <!-- <textarea [(ngModel)]="observacion"></textarea> -->
+    </div>
+    <div style="width:100%;" mat-dialog-actions>
+        <button type="button" class="_bg_primary _color_white dft_mr_right_5 mat-button mat-button-base"  mat-button (click)="cerrar(true)">Aceptar</button>
+        <button type="button" class="_bg_primary _color_white dft_mr_right_5 mat-button mat-button-base"  mat-button (click)="cerrar(false)">Cancelar</button>
+    </div>
+</div>

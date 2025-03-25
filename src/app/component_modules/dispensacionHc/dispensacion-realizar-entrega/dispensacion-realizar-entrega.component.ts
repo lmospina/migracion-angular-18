@@ -179,7 +179,7 @@ export class DispensacionRealizarEntregaComponent implements OnInit {
  }
 
  async listarMedicamentosBloqueados() {
-   var resultado = await this.service.get('listarMedicamentosBloqueados', {evolucionId: this.data.evolucion_id,});
+   var resultado = await this.service.get('listarMedicamentosBloqueados', {evolucion_id: this.data.evolucion_id,});
    this.prodBloqueados = (resultado.payload.length > 0)? true: this.prodBloqueados;
    this.sw_domicilio = (resultado.payload.length > 0)? false: this.sw_domicilio;
 

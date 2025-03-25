@@ -104,6 +104,12 @@ router.route('/buscarBarrios')
 router.route('/listarMedicamentosBloqueados')
     .get((req: any, res: any) => tcWrapper(dispensacionHC.listarMedicamentosBloqueados, wrap, req, res)());
 
+router.route('/listarFormulaUtimaEntrega')
+    .get((req: any, res: any) => tcWrapper(dispensacionHC.listarFormulaUtimaEntrega, wrap, req, res)());
+
+router.route('/anularEntrega')
+    .post((req: any, res: any) => tcWrapper(dispensacionHC.anularEntrega, wrap, req, res)());
+
 // router.route('/listarTotalDispensacionesFormula')
 //     .get((req: any, res: any) => tcWrapper(dispensacionHC.listarTotalDispensacionesFormula, wrap, req, res)());
 

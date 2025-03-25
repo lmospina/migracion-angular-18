@@ -7,7 +7,7 @@
 <div>
     <div [ngStyle]="{'width':administrarColumnas.width_tabla}">
         <ngx-datatable #my_table_ class="material striped" [rows]="listarLogsOrdenesCompras" [headerHeight]="50"
-            [columnMode]="ColumnMode.Force" [rowHeight]="32" [footerHeight]="50" [scrollbarH]="scrollH" [messages]="'asdas'">
+            [columnMode]="ColumnMode.force" [rowHeight]="32" [footerHeight]="50" [scrollbarH]="scrollH" [messages]="'asdas'">
             <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of logsOrdenesCompra.columns"
             class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
                 <ng-template let-row="row" let-rowIndex="rowInd ex" let-value="value" ngx-datatable-cell-template>
@@ -31,7 +31,7 @@
         </ngx-datatable>
     </div>
     <hr class="style-gradient">
-    <div style="direction: rtl;">        
+    <div style="direction: rtl;">
         <button mat-button class="btn_primary" mat-dialog-close tabindex="-1">Cerrar</button>
     </div>
 </div>

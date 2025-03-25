@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 //import { ColumnMode } from '../../../../node_modules/@swimlane/ngx-datatable/public-api';
-import { ColumnMode } from '../../../../node_modules/@swimlane/ngx-datatable/bundles/swimlane-ngx-datatable.umd';
+import { ColumnMode } from '@swimlane/ngx-datatable';
 import Texto from '../../helpers_g/texto';
 
 @Component({

@@ -1,7 +1,7 @@
 import { Component, OnInit, ViewChild, ElementRef, Inject, AfterViewInit } from '@angular/core';
 import { formatDate } from '@angular/common';
 import { OrdenesCompraService } from '../../../services/ordenescompra/ordenesCompra.service';
-import { ColumnMode } from '../../../../../node_modules/@swimlane/ngx-datatable/bundles/swimlane-ngx-datatable.umd';
+import { ColumnMode } from '@swimlane/ngx-datatable';
 import Texto from '../../../helpers_g/texto';
 import Ramdom from '../../../helpers_g/random';
 import Tabla from '../../../helpers_g/tabla';

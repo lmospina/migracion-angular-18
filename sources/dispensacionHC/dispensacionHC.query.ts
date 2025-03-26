@@ -2838,6 +2838,7 @@ class Query {
             "ca.fecha_formulacion",
             "ca.apellidos",
             "ca.nombres",
+            "ca.nombre_paciente",
             "ca.edad",
             "ca.sexo",
             "ca.residencia_direccion",
@@ -2916,6 +2917,7 @@ class Query {
         knex.raw("to_char(a.fecha_formulacion,'YYYY-MM-DD') as fecha_formulacion"),
         knex.raw("b.primer_apellido ||' '|| b.segundo_apellido AS apellidos"),
         knex.raw("b.primer_nombre||' '||b.segundo_nombre AS nombres"),
+        knex.raw("b.primer_nombre||' '||b.primer_apellido AS nombre_paciente"),
         knex.raw("edad(b.fecha_nacimiento) as edad"),
             "b.sexo_id as sexo",
             "b.residencia_direccion",
@@ -3892,6 +3894,16 @@ class Query {
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'No se pudo realizar el moviemiento del producto.', null, null, transaccion);
+    }
+
+    async actualizarEstadoPendienteSms(evolucionId, estado){
+        var query = knex('dispensacion_estados')
+            .where({ evolucion_id: evolucionId })
+            .update({ id_estado_sms: estado })
+
+        // console.log("actualizarEstadoPendienteSms -------------------------  ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true);
+        return this.Glb.checkQueryAll(result, 'Error al actualizar el estado actualizarEstadoPendienteSms'); 
     }
 }
 

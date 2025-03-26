@@ -34,6 +34,8 @@ export class DispensacionRealizarEntregaComponent implements OnInit {
   barrio: any = [];
 
   config  = {ctrl: this};
+  validaSms: boolean = true
+  errorCelular = ''
 
 
   // direccion_domicilio: string = "";
@@ -58,6 +60,11 @@ export class DispensacionRealizarEntregaComponent implements OnInit {
     this.sw_domicilio = !this.sw_domicilio;
   }
 
+  onChangeValidaSms()
+  {
+    this.validaSms = !this.validaSms;
+  }
+
   async listarTipoFormula()
   {
     let lista_tipo_formula = await this.service.get('listarTipoFormula', {});
@@ -70,6 +77,21 @@ export class DispensacionRealizarEntregaComponent implements OnInit {
   asignar(model: string, event: any) {
     console.log(`asignar: \n model: ${model} \n event: ${event} `);
     this[model] = event;
+  }
+
+  validarCelular(){
+    if (this.celular && this.celular.length > 10) {
+      this.celular = this.celular.slice(0, 10); // Corta el texto a 10 caracteres
+  }
+
+  // Validar si el número es válido
+  if (this.celular && this.celular.length > 10) {
+      this.errorCelular = "El número de celular no puede tener más de 10 dígitos.";
+  } else if (this.celular && !/^[0-9]*$/.test(this.celular)) {
+      this.errorCelular = "Solo se permiten números.";
+  } else {
+      this.errorCelular = ""; // Limpiar el mensaje de error si no hay errores
+  }
   }
 
   TFseleccionado(row){
@@ -147,6 +169,9 @@ export class DispensacionRealizarEntregaComponent implements OnInit {
     }
     this.service.comunicacionesService.hideLoader();
     dispensacion.payload.todoPendiente = todoPendiente
+    dispensacion.payload.telefono = this.celular
+    dispensacion.payload.validaSms = this.validaSms
+    dispensacion.payload.swDomicilio = this.sw_domicilio
     this.onClose(1, dispensacion.payload);
 
   }

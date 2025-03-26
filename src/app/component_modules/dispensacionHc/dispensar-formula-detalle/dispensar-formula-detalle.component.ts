@@ -59,7 +59,8 @@ export class DispensarFormulaDetalleComponent implements OnInit {
 
   async listarMedicamentosFormuladosPendientes() {
     var obj = {
-      evolucion_id: this.data.evolucion_id
+      evolucion_id: this.data.evolucion_id,
+      
     }
     let listaMedicamentosFormuladosPendientes = await this.service.get('listarMedicamentosFormuladosPendientes', obj);
     console.log("@@@@@@@@@@@@@@@@@listaMedicamentosFormuladosPendientes>>>>>>>>>>>>>    ",listaMedicamentosFormuladosPendientes);
@@ -300,7 +301,10 @@ export class DispensarFormulaDetalleComponent implements OnInit {
     var obj = {
       evolucion_id: row.evolucion_id,
       tipoPacienteId: row.tipoIdPaciente,
-      pacienteId: row.pacienteId
+      pacienteId: row.pacienteId,
+      validaSms: row?.validaSms,
+      telefono: row?.telefono, 
+      swDomicilio: row?.swDomicilio
     }
     let pendietes_hc_PDF = await this.service.post('generarPDfPendientes', obj);
     if (this._snackBar.valError(pendietes_hc_PDF)) return;

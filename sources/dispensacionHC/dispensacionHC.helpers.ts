@@ -3,6 +3,7 @@ import { subDays, format, isWeekend } from 'date-fns';
 import Holidays from "date-holidays";
 import dispensacionHCQuery from './dispensacionHC.query';
 import AuthenticationHelper from '../authentication/authentication.helpers';
+import planillasDespachoQuery from '../planillasDespacho/planillasDespacho.query'
 import Global from '../../global_helpers/global.helpers';
 
 
@@ -11,13 +12,15 @@ class dispensacionHCHelper {
 
     hcQuery: dispensacionHCQuery;
     Authentication: AuthenticationHelper;
+    pdQry: planillasDespachoQuery;
     Glb: Global;
 
 
 
     constructor(){
         this.hcQuery= new dispensacionHCQuery();
-        const Authentication = new AuthenticationHelper();;
+        const Authentication = new AuthenticationHelper();
+        this.pdQry = new planillasDespachoQuery();
         this.Glb = new Global();
 
     }
@@ -1604,6 +1607,18 @@ class dispensacionHCHelper {
         var profesional = await this.hcQuery.profesionalFormula(parametros);
         if (profesional.length == 0) {throw{ msg: 'Consulta sin resultados'};}
 
+        if (obj.validaSms) {            
+            var parametrosSms = {
+                evolucion_id: obj.evolucion_id,
+                telefono: obj.telefono,
+                nombre: detalleCabecera[0].nombre_paciente,
+                sw_domicilio: obj.swDomicilio,
+            }
+
+            await this.__enviarNotificacionSms(parametrosSms)
+        }
+
+
 
         const formato = 'yyyy-MM-dd hh:mm:ss a';
         var date = new Date(productosPendientes[0].fecha_pendiente);
@@ -1622,6 +1637,31 @@ class dispensacionHCHelper {
 
         return pdf.payload;
 
+    }
+
+    async __enviarNotificacionSms(parametrosSms){
+        let estado = parametrosSms.sw_domicilio ? 5 : 2
+        let mensaje;
+        parametrosSms.telefono = [`57${parametrosSms.telefono}`];
+
+        let resultado = await this.pdQry.obtenerParametrosSms()
+        let parametros = resultado[0];
+
+        await this.hcQuery.actualizarEstadoPendienteSms(parametrosSms.evolucion_id, estado)
+
+        let password = await this.Glb.decryptPassword(parametros.contrasena)
+
+        if (parametrosSms.sw_domicilio) {
+            mensaje = `DUANA & CIA: Sr.(a) ${parametrosSms.nombre}. ` + parametros.mensaje_pendiente_dom;
+        }else{
+            mensaje = `DUANA & CIA: Sr.(a) ${parametrosSms.nombre}. ` + parametros.mensaje_pendiente;
+        }
+
+        let responseSms = await this.Glb.envioSMS(parametros.url_api, parametros.usuario, password, parametros.remitente, parametrosSms.telefono, mensaje);
+
+        await this.pdQry.insertarLogSMS({formula_id: parametrosSms.evolucion_id, celular: parametrosSms.telefono, respuesta_servicio: responseSms, mensaje: mensaje})
+
+        return responseSms
     }
 
     async listarMedicamentosDispensados(obj)

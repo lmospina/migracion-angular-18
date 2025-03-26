@@ -82,21 +82,88 @@
                         [(ngModel)]='observacion_domicilio' placeholder="Ingresar Observación"></textarea>
                     
                 </div>
+
+                <div style="text-align: center; height: auto; padding-bottom: 8px; margin-top: 10px">
+                    <input type="checkbox" id="check1" [(ngModel)]="validaSms" style="display: none;"
+                        >
+                    <span [ngStyle]="{
+                                  'background': ((validaSms) ? '#45a92c' : '#FF3B30'),
+                                  'border': '1px solid #999999',
+                                  'transitionDuration': '0.5s',
+                                  'position': 'relative',
+                                  'padding': '5px',
+                                  'borderRadius': '1em'
+                              }">
+                        <label for="check1">
+                            <span [ngStyle]="{
+                                      'display': 'block',
+                                      'width': '2em',
+                                      'position': 'absolute',
+                                      'top': '-0.07em',
+                                      'transitionDuration': '0.5s',
+                                      'bottom': 0,
+                                      'left': (validaSms) ? 'calc(100% - 2em + 2px)' : '-2px',
+                                      'background': 'white',
+                                      'border': '1px solid #999999',
+                                      'borderRadius': '1em'
+                                  }"></span>
+                        </label>
+                        <label for="check1" *ngIf="validaSms"
+                            style="padding-left: 0.5em; padding-right: 2em; color: white;">Enviar SMS</label>
+                        <label for="check1" *ngIf="!validaSms"
+                            style="padding-left: 2em; padding-right: 0.5em; color: white;">No Enviar SMS</label>
+                    </span>
+                </div>
             </div>
             <div [hidden]="sw_domicilio">
                 <div class="container" style="width: 100%;">
                     <div class="quadrant mat-form-field" style="width: 70%;">
                         <mat-form-field appearance="outline" class="">
                             <mat-label>Celular</mat-label>
-                            <input matInput placeholder=""  [(ngModel)]="celular" >
+                            <input matInput placeholder=""  [(ngModel)]="celular" maxlength="10" (ngModelChange)="validarCelular()">
+                            <div *ngIf="errorCelular" style="color: red;"> <!-- Mensaje en rojo -->
+                                {{ errorCelular }}
+                            </div>
                         </mat-form-field>
                     </div>
                     <div>
                         <mat-form-field appearance="outline" class="" >
-                            <mat-label>Telefono</mat-label>
+                            <mat-label>Telefono----</mat-label>
                             <input matInput placeholder=""  [(ngModel)]="telefono" >
                         </mat-form-field>
                     </div>
+
+                </div>
+                <div style="text-align: center; height: auto; padding-bottom: 8px; margin-top: 10px;">
+                    <input type="checkbox" id="check2" [(ngModel)]="validaSms" style="display: none;"
+                        >
+                    <span [ngStyle]="{
+                                  'background': ((validaSms) ? '#45a92c' : '#FF3B30'),
+                                  'border': '1px solid #999999',
+                                  'transitionDuration': '0.5s',
+                                  'position': 'relative',
+                                  'padding': '5px',
+                                  'borderRadius': '1em'
+                              }">
+                        <label for="check2">
+                            <span [ngStyle]="{
+                                      'display': 'block',
+                                      'width': '2em',
+                                      'position': 'absolute',
+                                      'top': '-0.07em',
+                                      'transitionDuration': '0.5s',
+                                      'bottom': 0,
+                                      'left': (validaSms) ? 'calc(100% - 2em + 2px)' : '-2px',
+                                      'background': 'white',
+                                      'border': '1px solid #999999',
+                                      'borderRadius': '1em'
+                                  }"></span>
+                        </label>
+                        <label for="check2" *ngIf="validaSms"
+                            style="padding-left: 0.5em; padding-right: 2em; color: white;">Enviar SMS</label>
+                        <label for="check2" *ngIf="!validaSms"
+                            style="padding-left: 2em; padding-right: 0.5em; color: white;">No Enviar SMS</label>
+                    </span>
                 </div>
             </div>
 

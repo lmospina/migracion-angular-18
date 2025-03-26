@@ -60,7 +60,10 @@
                     <div class="quadrant mat-form-field" style="width: 70%;">
                         <mat-form-field appearance="outline" class="">
                             <mat-label>Celular</mat-label>
-                            <input matInput placeholder="Buscar"  [(ngModel)]="celular" >
+                            <input matInput placeholder=""  [(ngModel)]="celular" maxlength="10" (ngModelChange)="validarCelular()">
+                            <div *ngIf="errorCelular" style="color: red;"> <!-- Mensaje en rojo -->
+                                {{ errorCelular }}
+                            </div>
                         </mat-form-field>
                     </div>
                     <div>

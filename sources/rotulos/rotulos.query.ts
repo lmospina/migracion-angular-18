@@ -17,11 +17,11 @@ class RotulosQuery {
         let sq, tb, whe = "";
         sq = `SELECT a.empresa_id, a.prefijo, a.numero, e.razon_social as nombre, tp.pais, td.departamento, municipio, e.telefonos as telefono , e.direccion`;
         if(tipoDespacho){
-            tb = `  FROM inv_bodegas_movimiento_despachos_farmacias a
+            tb = `  ,a.solicitud_prod_a_bod_ppal_id as pedido_id FROM inv_bodegas_movimiento_despachos_farmacias a
                     INNER JOIN solicitud_productos_a_bodega_principal sp ON sp.solicitud_prod_a_bod_ppal_id = a.solicitud_prod_a_bod_ppal_id`;
             whe = ` WHERE sp.farmacia_id = '${empresaId}' and sp.centro_utilidad = '${centroUtilidadId}' and sp.bodega = '${bodegaId}'`;
         } else {
-            tb = ` ,vop.sede_id, vop.tipo_id_sede FROM inv_bodegas_movimiento_despachos_clientes a  INNER JOIN ventas_ordenes_pedidos vop ON vop.pedido_cliente_id = a.pedido_cliente_id AND   a.tipo_id_tercero = '${tipoIdTercero}' and a.tercero_id = '${terceroId}' and a.empresa_id = vop.empresa_id`;
+            tb = ` ,vop.sede_id, vop.tipo_id_sede, a.pedido_cliente_id as pedido_id FROM inv_bodegas_movimiento_despachos_clientes a  INNER JOIN ventas_ordenes_pedidos vop ON vop.pedido_cliente_id = a.pedido_cliente_id AND   a.tipo_id_tercero = '${tipoIdTercero}' and a.tercero_id = '${terceroId}' and a.empresa_id = vop.empresa_id`;
             whe =  `WHERE a.tipo_id_tercero = '${tipoIdTercero}' and a.tercero_id = '${terceroId}' and a.empresa_id = '${empresaId}'`;
         }
         sq +=   tb + `

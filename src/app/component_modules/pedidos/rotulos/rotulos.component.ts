@@ -145,6 +145,7 @@ export class RotulosComponent implements OnInit {
             this.srvc.comunicacionesService.hideLoader();
             if(this._snackBar.valError(response)) return;
             let result = response.payload;
+            fields['pedidoId'] = result[0].pedido_id
             let sedes = {};
             let empresas = {};
             //Verifica que los encontrados sean igual al numero de enviados
@@ -161,6 +162,7 @@ export class RotulosComponent implements OnInit {
                         this.sedeId = this.sedeId || (Object.keys(sedes)[0] == 'null' ? null : Object.keys(sedes)[0]);
                         fields.sedeId = this.sedeId;
                     }
+                    
                     this.docs = [...this.docs, fields]
                     console.log('this.this.docs:::::::::::', this.docs);
                     // this.inicializarTabla();

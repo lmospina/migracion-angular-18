@@ -55,6 +55,7 @@ class RotulosHelper {
         args.docs = Object.keys(docus).map((key) => {
             return key + ': ' + docus[key].join(',');
         }).join(' - ');
+        args.pedido_id = base.pedidoId
 
         let info = {
             name: "rotulo_" + this.rsQry.Glb.ramdom(10)+"_"+this.rsQry.Glb.dateFrmt1(new Date()),

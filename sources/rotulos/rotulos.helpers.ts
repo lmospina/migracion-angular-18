@@ -31,9 +31,10 @@ class RotulosHelper {
     */
     async generarRotulo(empresaOrigen: any, farmaciaId: string, bodegaId: string, tipoIdTercero: string, terceroId: string, tipoDespacho, docs, inicial, final, embalaje, temperatura, nombreUsuario, observacion, serverUrl){
         let direccion = await this.rsQry.obtenerDireccion(tipoDespacho, farmaciaId , bodegaId, tipoIdTercero, terceroId);
-        console.log('direccion ::::::::::::::::::::', direccion);
+        // console.log('direccion ::::::::::::::::::::', direccion);
 
         let docus = {};
+        let pedidos = {};
         let base = docs[0];
         let args:any = {inicial, final, embalaje, temperatura, observacion};
         //tipo despacho = true FARMACIA false CLIENTE
@@ -44,18 +45,34 @@ class RotulosHelper {
         }
 
         args.origen = empresaOrigen.empresa_nombre.split(' ')[0] + ' - ' + empresaOrigen.direccion + ' T: ' + empresaOrigen.telefonos;
-        console.log('args.origen :::::::::::::::::::::::::::::::', args.origen);
-        console.log('args.direccion ------ :::::::::::::::::::::::::::::::', args.direccion);
+        // console.log('args.origen :::::::::::::::::::::::::::::::', args.origen);
+        // console.log('args.direccion ------ :::::::::::::::::::::::::::::::', args.direccion);
+
+        console.log("docs --------------------------- ", docs);
+        
         docs.forEach(item => {
             docus[item.prefijo] = item.documentos.concat(item.prefijo in docus ? docus[item.prefijo] : []);
         });
-        console.log('args.inicial :::::::::::::::::::::::::::::::', inicial);
-        console.log('args.final :::::::::::::::::::::::::::::::', final);
+        docs.forEach((item) => {
+            pedidos[item.pedidoId] = (item.pedidoId in pedidos ? pedidos[item.pedidoId] : []).concat(
+              item.documentos
+            );
+        });
+        // console.log('args.inicial :::::::::::::::::::::::::::::::', inicial);
+        // console.log('args.final :::::::::::::::::::::::::::::::', final);
         args.cantidad = Array.from(Array(final - (inicial - 1)).keys())
         args.docs = Object.keys(docus).map((key) => {
             return key + ': ' + docus[key].join(',');
         }).join(' - ');
-        args.pedido_id = base.pedidoId
+
+        args.peds = Object.keys(pedidos).map((key) => {
+            return pedidos[key].join(',');
+        }).join(' - ');
+
+        args.peds = Object.keys(pedidos)
+        .map((key) => key)
+        .join(",");
+        console.log("args --------------------------- ", args);
 
         let info = {
             name: "rotulo_" + this.rsQry.Glb.ramdom(10)+"_"+this.rsQry.Glb.dateFrmt1(new Date()),

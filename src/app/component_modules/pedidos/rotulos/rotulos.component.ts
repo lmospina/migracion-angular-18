@@ -145,7 +145,7 @@ export class RotulosComponent implements OnInit {
             this.srvc.comunicacionesService.hideLoader();
             if(this._snackBar.valError(response)) return;
             let result = response.payload;
-            fields['pedidoId'] = result[0].pedido_id
+            fields['pedidoId'] = result[0]?.pedido_id
             let sedes = {};
             let empresas = {};
             //Verifica que los encontrados sean igual al numero de enviados

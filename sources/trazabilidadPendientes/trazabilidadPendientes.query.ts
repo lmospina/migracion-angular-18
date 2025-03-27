@@ -271,7 +271,7 @@ class Query {
 			    LEFT JOIN inv_bodegas_movimiento_traslados_farmacia ibmtf ON tdp.numero_traslado = ibmtf.numero
                 AND tdp.empresa_id_traslado = ibmtf.empresa_id
 			    AND tdp.prefijo_traslado = ibmtf.prefijo
-                LEFT JOIN pacientes pcte ON HF.PACIENTE_ID = pcte.paciente_id
+                LEFT JOIN pacientes pcte ON HF.PACIENTE_ID = pcte.paciente_id and HF.tipo_id_paciente = pcte.tipo_id_paciente
                 LEFT JOIN inv_bodegas_movimiento_tmp_despachos_farmacias AS ibmdf ON spbp.solicitud_prod_a_bod_ppal_id = ibmdf.solicitud_prod_a_bod_ppal_id
                 --LEFT JOIN novedades_entrega AS ne ON HP.codigo_medicamento = ne.codigo_medicamento AND HF.NUMERO_FORMULA = ne.formula_id
                 LEFT JOIN (
@@ -530,7 +530,7 @@ class Query {
 			    LEFT JOIN inv_bodegas_movimiento_traslados_farmacia ibmtf ON tdp.numero_traslado = ibmtf.numero
                 AND tdp.empresa_id_traslado = ibmtf.empresa_id
 			    AND tdp.prefijo_traslado = ibmtf.prefijo
-                LEFT JOIN pacientes pcte ON a.PACIENTE_ID = pcte.paciente_id
+                LEFT JOIN pacientes pcte ON a.PACIENTE_ID = pcte.paciente_id and a.tipo_id_paciente = pcte.tipo_id_paciente
                 LEFT JOIN inv_bodegas_movimiento_tmp_despachos_farmacias AS ibmdf ON spbp.solicitud_prod_a_bod_ppal_id = ibmdf.solicitud_prod_a_bod_ppal_id
                 --LEFT JOIN novedades_entrega AS ne ON b.codigo_medicamento = ne.codigo_medicamento AND c.NUMERO_FORMULA = ne.formula_id
                 LEFT JOIN (

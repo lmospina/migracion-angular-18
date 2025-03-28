@@ -642,7 +642,7 @@ class formulacionExternaHelper {
                     formula_papel : obj.formula_papel,
                     empresa_id : obj.empresa_id,
                     fecha_formula : obj.fecha_formula,
-                    tipo_formula : obj.tipo,
+                    tipo_formula : obj.tipo_formula,
                     tipo_id_tercero : obj.tipo_id_tercero,
                     tercero_id : obj.tercero_id,
                     tipo_id_paciente : obj.tipo_id_paciente,
@@ -661,33 +661,9 @@ class formulacionExternaHelper {
                     mipres : obj.mipres,
                     valor_cuota_moderadora : obj.valor_cuota_moderadora,
                     numero_recetario : obj.numero_recetario,
-                    contigencia : obj.contigencia
+                    contingencia : obj.contingencia,
                 }
                 formula_id = await this.FeQuery.insertarFormulaTmp(objInsertarFormulaTmp)
-
-                // {
-                //     "formula_papel": "234567890",
-                //     "empresa_id": "",
-                //     "fecha_formula": "2024-12-21",
-                //     "tipo_formula": 5,
-                //     "tipo_id_tercero": "CC",
-                //     "tercero_id": "52790208",
-                //     "plan_id": 1,
-                //     "rango": "1",
-                //     "tipo_afiliado_id": "CC",
-                //     "paciente_id": "25471010",
-                //     "centro_utilidad": "",
-                //     "bodega": "",
-                //     "tipo_pais_id": "CO",
-                //     "tipo_dpto_id": "54",
-                //     "tipo_mpio_id": "670",
-                //     "numero_recetario": "",
-                //     "empresaId": "FD",
-                //     "centroUtilidadId": "06",
-                //     "bodegaId": "06",
-                //     "usuarioId": "1350",
-                //     "nombreUsuario": "MAURICIO BARRIOS"
-                // }
             }
 
             // Confirmar transacción

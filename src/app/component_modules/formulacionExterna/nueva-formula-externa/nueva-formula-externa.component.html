@@ -41,10 +41,9 @@
             <input matInput placeholder="Buscar" [(ngModel)]="identificacion_busqueda">
         </mat-form-field>
 
-        <div class="toggle-container">
+        <div class="toggle-container contingencia">
             <input type="checkbox" id="check" [(ngModel)]="swContingencia" class="toggle-checkbox"
-                (click)="onChangeContingencia()">
-
+                (click)="onChangeContingencia($event)">
             <span class="toggle-switch" [class.domicilio]="swContingencia">
                 <label for="check" class="toggle-slider"></label>
                 <label for="check" class="toggle-label" [class.true]="swContingencia" [class.false]="!swContingencia">
@@ -109,22 +108,39 @@
         </mat-form-field>
 
         <!-- Check mipress -->
-        <div class="toggle-container">
-            <input type="checkbox" id="check" [(ngModel)]="swMipress" class="toggle-checkbox"
-                (click)="onChangeDomicilio()">
-
+        <div class="toggle-container mipress">
+            <input type="checkbox" id="checkMipress" [(ngModel)]="swMipress" class="toggle-checkbox"
+                (click)="onChangeMipress($event)">
             <span class="toggle-switch" [class.domicilio]="swMipress">
-                <label for="check" class="toggle-slider"></label>
-                <label for="check" class="toggle-label" [class.true]="swMipress" [class.false]="!swMipress">
+                <label for="checkMipress" class="toggle-slider"></label>
+                <label for="checkMipress" class="toggle-label" [class.true]="swMipress" [class.false]="!swMipress">
                     {{ swMipress ? 'Mipress' : 'No Mipress' }}
                 </label>
             </span>
         </div>
 
+        <!-- Check domicilio -->
+        <div class="toggle-container domicilio">
+            <input type="checkbox" id="checkDomicilio" [(ngModel)]="sw_domicilio" class="toggle-checkbox"
+                (click)="onChangeDomicilio($event)">
+            <span class="toggle-switch" [class.domicilio]="sw_domicilio">
+                <label for="checkDomicilio" class="toggle-slider"></label>
+                <label for="checkDomicilio" class="toggle-label" [class.true]="sw_domicilio" [class.false]="!sw_domicilio">
+                    {{ sw_domicilio ? 'Domicilio' : 'Farmacia' }}
+                </label>
+            </span>
+        </div>
+
         <!-- numero autorización -->
-        <mat-form-field appearance="outline" *ngIf="sw_domicilio">
+        <mat-form-field appearance="outline" *ngIf="swMipress">
             <mat-label>Numero autorización</mat-label>
             <input matInput placeholder="Buscar" [(ngModel)]="numeroAutorizacion">
+        </mat-form-field>
+
+        <!-- cuota moderadora -->
+        <mat-form-field appearance="outline" *ngIf="swMipress">
+            <mat-label>Cuota moderadora</mat-label>
+            <input matInput type="number" placeholder="Cuota moderadorra" [(ngModel)]="nuevaCuotaModeradora">
         </mat-form-field>
 
         <!-- profesional -->
@@ -155,8 +171,6 @@
             <i class="bi bi-save"></i> Guardar
         </button>
     </div>
-
-
 
     <div>
         <legend>Diagnóstico</legend>

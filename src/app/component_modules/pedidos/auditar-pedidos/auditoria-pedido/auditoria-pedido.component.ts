@@ -223,7 +223,7 @@ export class AuditoriaPedidoComponent implements OnInit {
             this._snackBar.open('No se ha selecionado una caja', 'w');
             return;
         }
-        
+
         this.srvc.comunicacionesService.showLoader();
         let auditoria = await this.srvc.post(this.pedido.tipo == 1 ?  'auditarProductoDocumentoTemporalClientes' : 'auditarProductoDocumentoTemporalFarmacias', {
             docTmpId: this.temporal.documento_temporal_id,
@@ -254,7 +254,7 @@ export class AuditoriaPedidoComponent implements OnInit {
         if(this._snackBar.valError(generarDocumento)) return {};
         let base = '../../../../assets/documents_generated/generals/';
         if(generarDocumento.payload.multiple){
-            var response_html = generarDocumento.payload.multiple.pdf.replace('.pdf', '.html')            
+            var response_html = generarDocumento.payload.multiple.pdf.replace('.pdf', '.html')
             window.open(base + response_html, '_blank')
             this._snackBar.open(`Se ha auditado correctamente y se ha creado el pedido final: ${generarDocumento.payload.multiple.pedidoFinal}`);
         } else this._snackBar.open(`Se ha auditado correctamente`);
@@ -298,7 +298,7 @@ export class AuditoriaPedidoComponent implements OnInit {
                 if(this._snackBar.valError(existeBodega))  {
 
                 } else {
-                    
+
 
                     this.srvc.comunicacionesService.showLoader();
                     let obj = {
@@ -315,9 +315,9 @@ export class AuditoriaPedidoComponent implements OnInit {
                     this.docTemporalId = await this.srvc.post('newDocTemporalAlba', obj, 'bodegas')
                     this.srvc.comunicacionesService.hideLoader();
                     if(this._snackBar.valError(this.docTemporalId)) return []
-    
+
                     let resultDetalle = await this.srvc.get('consultarDetallePedidoClientes', {numeroPedido: this.pedido.numero_pedido}, 'bodegas')
-    
+
                     this.temporal.lista_productos.forEach(async element => {
                         // let totalIva = (parseInt((element.cantidad_ingresada * element.valor_unitario)*parseFloat(element.porcentaje_gravamen)/100))
                         this.srvc.comunicacionesService.showLoader();
@@ -350,7 +350,7 @@ export class AuditoriaPedidoComponent implements OnInit {
                         if(this._snackBar.valError(result)) return []
                     });
                 }
-                
+
             }
 
             // console.log('epaaaa :::::::::::::::', this.pedido.numero_pedido, this.srvc.emp.empresa_id, bodegasPedidos[0].empresa_id, `${this.pedido.tipo_id_cliente}-${this.pedido.identificacion_cliente}`, bodegasPedidos[1].empresa_id, ['NIT-830080649'].includes(`${this.pedido.tipo_id_cliente}-${this.pedido.identificacion_cliente}`));

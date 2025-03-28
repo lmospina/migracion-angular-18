@@ -1313,7 +1313,7 @@ class Query {
         console.log("OBJ DE CONSULTA EXISTE FORMULA", obj)
         var query = knex.select('formula_id')
             .from('esm_formula_externa')
-            .where('tipo_id_paciente', obj.tipo_afiliado_id)
+            .where('tipo_id_paciente', obj.tipo_id_paciente)
             .andWhere('paciente_id', obj.paciente_id)
             .andWhere('formula_papel', obj.formula_papel);
 
@@ -1378,8 +1378,6 @@ class Query {
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.query({ result, transaccion });
 
-
-
     }
 
     async insertarFormulaTmp(obj, transaccion = null) {
@@ -1407,6 +1405,11 @@ class Query {
                 mipres: obj.mipres,
                 valor_cuota_moderadora: obj.valor_cuota_moderadora
             }).returning('tmp_formula_id');
+
+        if (transaccion) query.transacting(transaccion);
+        console.log("\n\nQuery de insertarFormulaTmp ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({ result, transaccion });
     }
 
     async actualizarCabeceraTmp(obj, transaccion = null) {

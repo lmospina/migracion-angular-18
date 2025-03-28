@@ -37,6 +37,7 @@ export class NuevaFormulaExternaComponent implements OnInit {
     planSeleccionado: any = {};
     planPaciente: string = '';
     cuotaModeradora: number = 0;
+    nuevaCuotaModeradora: number = 0;
     tipoFormula: any = '';
     rango: any = '';
     numeroRecetario: any = '';
@@ -48,6 +49,7 @@ export class NuevaFormulaExternaComponent implements OnInit {
     formulaHcSeleccionada: any = '';
     fecha: string = '';
 
+    dataUsuario: any = JSON.parse(localStorage.getItem("data") || '{}');
     buscarProfesionales = (term: string) => this.busqueda(term, 'profesionales');
     buscarMunicipios = (term: string) => this.busqueda(term, 'municipios');
     buscarFormulasHc = (term: string) => this.busqueda(term, 'formulasHc');
@@ -75,19 +77,16 @@ export class NuevaFormulaExternaComponent implements OnInit {
         this[model] = event;
     }
 
-    onChangeDomicilio() {
+    onChangeDomicilio(event: Event) {
         this.sw_domicilio = !this.sw_domicilio;
-        console.log("sw_domicilio >>>>> ", this.sw_domicilio);
     };
 
-    onChangeMipress() {
+    onChangeMipress(event: Event) {
         this.swMipress = !this.swMipress;
-        console.log("sw_domicilio >>>>> ", this.swMipress);
     };
 
-    onChangeContingencia() {
+    onChangeContingencia(event: Event) {
         this.swContingencia = !this.swContingencia;
-        console.log("sw_domicilio >>>>> ", this.swContingencia);
     };
 
 
@@ -241,25 +240,31 @@ export class NuevaFormulaExternaComponent implements OnInit {
 
                 let objCabecera = {
                     formula_papel: this.numeroFormula,
-                    empresa_id: '',
+                    empresa_id: this.dataUsuario.empresa_id,
+                    centro_utilidad: this.dataUsuario.centro_utilidad_id,
+                    bodega: this.dataUsuario.bodega_id,
                     fecha_formula: this.fecha,
                     tipo_formula: this.tipoFormula.id,
                     tipo_id_tercero: this.profesionalSeleccionado.tipo_id_tercero,
                     tercero_id: this.profesionalSeleccionado.id,
+                    tipo_id_paciente: this.afiliado.tipo_id_paciente,
+                    paciente_id: this.afiliado.paciente_id,
                     plan_id: this.planSeleccionado.plan_id,
                     rango: this.planSeleccionado.plan_id == 0 ? 0 : this.rangoPlanSeleccionado,
-                    tipo_id_paciente: this.afiliado.tipo_id_paciente,
-                    tipo_afiliado_id: this.tipo_afiliado_id,
-                    paciente_id: this.afiliado.paciente_id,
-                    centro_utilidad: '',
-                    bodega: '',
+                    tipo_afiliado_id: this.afiliado.tipo_afiliado_id,
                     tipo_pais_id: this.municipioSeleccionado.tipo_pais_id? this.municipioSeleccionado.tipo_pais_id: null,
                     tipo_dpto_id: this.municipioSeleccionado.tipo_dpto_id? this.municipioSeleccionado.tipo_dpto_id: null,
                     tipo_mpio_id: this.municipioSeleccionado.id? this.municipioSeleccionado.id: null,
+                    sw_domicilio: this.sw_domicilio,
+                    contingencia: this.swContingencia,
                     numero_recetario: this.numeroRecetario? this.numeroRecetario : null,
+                    mipres:this.swMipress,
+                    numero_autorizacion: this.numeroAutorizacion? this.numeroAutorizacion : null,
+                    usuario_id: this.dataUsuario.usuario_id,
+                    valor_cuota_moderadora: this.swMipress? this.nuevaCuotaModeradora : null,
                 }
 
-                console.log(objCabecera)
+                console.log("CABECERA QUES SE ENVÍA", objCabecera)
 
                 let respuestaInsertarFormulaTmp = await this.service.post('insertarFormulaTmp', objCabecera)
                 console.log(respuestaInsertarFormulaTmp)

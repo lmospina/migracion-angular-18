@@ -83,11 +83,11 @@ export class ListarActasComponent implements OnInit {
     const listaActas =  await this.WslistarActasService.obtenerOrdenes(obj);
     if (this._snackBar.valError(listaActas)) return;
     this.listadoOrdenes = listaActas.payload.rows
-    
+
   }
 
   async obtenerDetalleOrden(data){
-    
+
 
     this.ordenDetalle = data.numero_orden;
     this.proveedorDetalle = data.nombre_tercero;
@@ -99,7 +99,7 @@ export class ListarActasComponent implements OnInit {
     if (this._snackBar.valError(orden_detalle)) return;
     this.detalleOrden = orden_detalle.rows;
 
-    
+
     this.inicializarTablaDetalle();
   }
 
@@ -117,7 +117,7 @@ export class ListarActasComponent implements OnInit {
     });
   }
 
-  habilitar_botton_producto_Acta(valor){    
+  habilitar_botton_producto_Acta(valor){
 
     if (valor.estado_acta == '0') {
       return true;
@@ -256,11 +256,11 @@ export class ListarActasComponent implements OnInit {
     ];
     this.colums.columns = columns;
 
-    
+
   }
 
   inicializarTablaDetalle(){
-    
+
     let columnsMedicamentosTemporales: any = [
       { name: 'codigo', prop: 'codigo_producto', with: 150 },
       { name: 'descripcion', prop: 'descripcion', with: 150 },

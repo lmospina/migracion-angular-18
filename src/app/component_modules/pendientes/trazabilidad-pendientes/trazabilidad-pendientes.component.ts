@@ -246,6 +246,7 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
             orden_compra: "ORDEN COMPRA",
             traslado_id: "TRASLADO",
             en_farmacia: "OBSERVACION",
+            estado_sms: "ESTADO DEL PENDIENTE"
         };
 
         const datosTransformados = this.listadoPendientes.map(item => {
@@ -303,7 +304,8 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
             orden_compra: "ORDEN COMPRA",
             traslado_id: "TRASLADO",
             en_farmacia: "OBSERVACION",
-            sw_estado: "ESTADO"
+            sw_estado: "ESTADO",
+            estado_sms: "ESTADO DEL PENDIENTE"
         };
 
         const datosTransformados = this.listadoPendientes.map(item => {

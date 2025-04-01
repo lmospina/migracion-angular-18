@@ -467,7 +467,8 @@ class Query {
             knex.raw("((a.valor-(a.valor/((a.porc_iva/100)+1)))*a.cantidad) as iva_total"),
             knex.raw("(a.valor * a.cantidad) as total"),
             knex.raw("(a.valor * a.cantidad) as total1"),
-            knex.raw("c.descripcion as documento")
+            knex.raw("c.descripcion as documento"),
+            knex.raw("f.torre || '-' || f.picking as ubicacion")
         ];
 
         var query = knex.select(columnas)
@@ -485,7 +486,15 @@ class Query {
                 this.on("b.empresa_id", "c.empresa_id")
                     .on("b.prefijo", "c.prefijo")
             })
-                .orderBy("a.item_id", "ASC")        
+            .leftJoin(knex.raw(`
+                LATERAL (
+                    SELECT pt.codigo_producto, pt.torre, pt.picking
+                    FROM param_torreproducto pt
+                    WHERE d.codigo_producto = pt.codigo_producto
+                    LIMIT 1
+                ) f ON TRUE
+            `))
+                .orderBy("a.item_id", "ASC")
                 .where(function() {
             
             if (obj.codigo_proveedor_id !== undefined) {

@@ -229,102 +229,190 @@ class Global {
      * @param obj
      * @returns
      */
+    // async generatePdf(obj: any, options = null) {
+    //     if (!options) options = null;
+
+    //     return Promise.resolve().then(() => {
+    //         let data = obj.data.info;
+    //         let htmlUrl = obj.html;
+    //         let namePdf = obj.name;
+    //         let helpers = obj.helpers;
+    //         let respuesta: any;
+    //         let promesa_1;
+    //         let promesa_2;
+    //         let promesa_3;
+
+    //         console.log(obj);
+
+    //         const html = this.jsrender.templates(htmlUrl).render(data, helpers);
+    //         logger.info(`Ruta Assets : ${Settings.rutaAssets}`);
+
+    //         if (obj.makeHtml) {
+    //             promesa_1 = new Promise((resolve, reject) => {
+    //                 fs.writeFile(`${Settings.rutaAssets}/documents_generated/generals/${namePdf}.html`, html, (err) => {
+    //                     if (err) {
+    //                         logger.error(`Error creando HTML: ${err}`);
+    //                         console.log("promesa_1 ---------------- ", err);
+    //                         reject(err); return;
+    //                     }
+
+
+    //                     logger.info(`HTML creado correctamente: ${namePdf}.html`);
+    //                     console.log(`\nHtml creado correctamente! ${namePdf}` + '.html');
+    //                     resolve(namePdf);
+    //                 });
+    //             });
+    //         }
+
+    //         console.log('antes :::::::::::::::::', './src/assets/documents_generated/generals');
+    //         console.log('despues :::::::::::::::::', `${Settings.rutaAssets}/documents_generated/generals`);
+
+    //         promesa_2 = new Promise((resolve, reject) => {
+    //             htmlPdf.create(html, options).toFile(`${Settings.rutaAssets}/documents_generated/generals/${namePdf}.pdf`, (err, res) => {
+    //                 if (err) {
+    //                     console.error('Error creando PDF:', err);
+    //                     console.error(' Tipo de error:', typeof err);
+
+    //                     if (err instanceof Error) {
+    //                         console.error(' Stacktrace:\n', err.stack);
+    //                     } else {
+    //                         console.error(' Error no es una instancia de Error:', JSON.stringify(err, null, 2));
+    //                     }
+
+    //                     console.error(' HTML enviado (primeros 500 caracteres):', html.slice(0, 500));
+    //                     console.error(' Opciones de generación:', options);
+
+    //                     logger.error(`Error creando PDF: ${err instanceof Error ? err.stack : JSON.stringify(err, null, 2)}`);
+    //                     respuesta = { error: true, payload: err };
+    //                     reject(respuesta);
+    //                 } else {
+    //                     respuesta = { error: false, payload: { namePdf: namePdf + '.pdf' } };
+    //                     console.log(` PDF creado correctamente: ${namePdf}.pdf`);
+    //                     logger.info(` PDF creado correctamente: ${namePdf}.pdf`);
+    //                     resolve(respuesta);
+    //                 }
+    //             });
+    //         });
+
+
+    //         promesa_3 = new Promise<Buffer>((resolve, reject) => {
+    //             htmlPdf.create(html, options).toBuffer((err, buffer) => {
+    //                 if (err) {
+    //                     logger.error(`Error creando PDF en buffer: ${err}`);
+    //                     console.log('Error creando el PDF en buffer:', err);
+    //                     reject(err);
+    //                 } else {
+    //                     logger.info('PDF creado en memoria');
+    //                     console.log(`\nPDF creado correctamente en memoria!`, buffer);
+    //                     resolve(buffer);
+    //                 }
+    //             });
+    //         });
+
+    //         return Promise.all([promesa_1, promesa_2, promesa_3]);
+    //     }).then(response => {
+    //         const pdfBuffer = response[2];
+    //         const pdfBase64 = pdfBuffer.toString('base64');
+    //         response[1].payload.base64 = pdfBase64
+    //         logger.info('Proceso de generación de PDF completado correctamente');
+    //         // Devolver la respuesta existente junto con el PDF en base64
+    //         return {
+    //             ...response[1],
+    //         };
+    //     }).catch(err => {
+    //         logger.error(`Error en generatePdf: ${err}`);
+    //         console.log('Error es: ', err);
+    //         throw err;
+    //     });
+    // }
+
     async generatePdf(obj: any, options = null) {
+        // Establecer opciones por defecto
         if (!options) options = null;
-
+    
+        let htmlSuccess = false;
+        let pdfSuccess = false;
+        let pdfBuffer: Buffer | null = null;
+    
         return Promise.resolve().then(() => {
-            let data = obj.data.info;
-            let htmlUrl = obj.html;
-            let namePdf = obj.name;
-            let helpers = obj.helpers;
-            let respuesta: any;
-            let promesa_1;
-            let promesa_2;
-            let promesa_3;
-
-            console.log(obj);
-
+            const data = obj.data.info;
+            const htmlUrl = obj.html;
+            const namePdf = obj.name;
+            const helpers = obj.helpers;
+    
             const html = this.jsrender.templates(htmlUrl).render(data, helpers);
             logger.info(`Ruta Assets : ${Settings.rutaAssets}`);
-
-            if (obj.makeHtml) {
-                promesa_1 = new Promise((resolve, reject) => {
+    
+            // Guardar HTML solo si obj.makeHtml es true
+            const promesa_1 = obj.makeHtml
+                ? new Promise((resolve, reject) => {
                     fs.writeFile(`${Settings.rutaAssets}/documents_generated/generals/${namePdf}.html`, html, (err) => {
                         if (err) {
                             logger.error(`Error creando HTML: ${err}`);
-                            console.log("promesa_1 ---------------- ", err);
-                            reject(err); return;
-                        }
-
-
-                        logger.info(`HTML creado correctamente: ${namePdf}.html`);
-                        console.log(`\nHtml creado correctamente! ${namePdf}` + '.html');
-                        resolve(namePdf);
-                    });
-                });
-            }
-
-            console.log('antes :::::::::::::::::', './src/assets/documents_generated/generals');
-            console.log('despues :::::::::::::::::', `${Settings.rutaAssets}/documents_generated/generals`);
-
-            promesa_2 = new Promise((resolve, reject) => {
-                htmlPdf.create(html, options).toFile(`${Settings.rutaAssets}/documents_generated/generals/${namePdf}.pdf`, (err, res) => {
-                    if (err) {
-                        console.error('Error creando PDF:', err);
-                        console.error(' Tipo de error:', typeof err);
-
-                        if (err instanceof Error) {
-                            console.error(' Stacktrace:\n', err.stack);
+                            reject(err);
                         } else {
-                            console.error(' Error no es una instancia de Error:', JSON.stringify(err, null, 2));
+                            logger.info(`HTML creado correctamente: ${namePdf}.html`);
+                            htmlSuccess = true;
+                            resolve(namePdf);
                         }
-
-                        console.error(' HTML enviado (primeros 500 caracteres):', html.slice(0, 500));
-                        console.error(' Opciones de generación:', options);
-
-                        logger.error(`Error creando PDF: ${err instanceof Error ? err.stack : JSON.stringify(err, null, 2)}`);
-                        respuesta = { error: true, payload: err };
-                        reject(respuesta);
-                    } else {
-                        respuesta = { error: false, payload: { namePdf: namePdf + '.pdf' } };
-                        console.log(` PDF creado correctamente: ${namePdf}.pdf`);
-                        logger.info(` PDF creado correctamente: ${namePdf}.pdf`);
-                        resolve(respuesta);
-                    }
-                });
-            });
-
-
-            promesa_3 = new Promise<Buffer>((resolve, reject) => {
+                    });
+                })
+                : Promise.resolve();
+    
+            // Generar PDF en memoria y guardarlo en disco
+            const promesa_2 = new Promise<Buffer>((resolve, reject) => {
                 htmlPdf.create(html, options).toBuffer((err, buffer) => {
                     if (err) {
                         logger.error(`Error creando PDF en buffer: ${err}`);
-                        console.log('Error creando el PDF en buffer:', err);
                         reject(err);
                     } else {
                         logger.info('PDF creado en memoria');
-                        console.log(`\nPDF creado correctamente en memoria!`, buffer);
-                        resolve(buffer);
+                        pdfSuccess = true;
+                        pdfBuffer = buffer;
+    
+                        // Guardar en disco
+                        fs.writeFile(`${Settings.rutaAssets}/documents_generated/generals/${namePdf}.pdf`, buffer, (err) => {
+                            if (err) {
+                                logger.error(`Error guardando PDF en disco: ${err}`);
+                                reject(err);
+                            } else {
+                                logger.info(`PDF guardado en disco: ${namePdf}.pdf`);
+                                resolve(buffer);
+                            }
+                        });
                     }
                 });
             });
-
-            return Promise.all([promesa_1, promesa_2, promesa_3]);
-        }).then(response => {
-            const pdfBuffer = response[2];
-            const pdfBase64 = pdfBuffer.toString('base64');
-            response[1].payload.base64 = pdfBase64
-            logger.info('Proceso de generación de PDF completado correctamente');
-            // Devolver la respuesta existente junto con el PDF en base64
-            return {
-                ...response[1],
-            };
-        }).catch(err => {
+    
+            return Promise.allSettled([promesa_1, promesa_2]);
+        })
+        .then(results => {
+            // Si al menos uno tuvo éxito, retornar respuesta exitosa
+            if (htmlSuccess || pdfSuccess) {
+                const pdfBase64 = pdfBuffer ? pdfBuffer.toString('base64') : null;
+    
+                logger.info('Proceso de generación de PDF/HTML completado con éxito parcial');
+    
+                return {
+                    error: false,
+                    payload: {
+                        namePdf: obj.name + '.pdf',
+                        base64: pdfBase64,
+                    },
+                };
+            }
+    
+            // Si ambos fallaron, lanzar error
+            throw new Error('Error en la generación del HTML y del PDF');
+        })
+        .catch(err => {
             logger.error(`Error en generatePdf: ${err}`);
-            console.log('Error es: ', err);
             throw err;
         });
     }
+    
+    
+    
 
     /**
      *

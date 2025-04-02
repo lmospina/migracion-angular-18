@@ -2,7 +2,7 @@ import { Component, OnInit, Inject, ViewChild, ElementRef, AfterViewInit } from 
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { ListarOrdenesComponent } from '../listar-ordenes.component';
 import { OrdenesCompraService } from '../../../../services/ordenescompra/ordenesCompra.service';
-import { ColumnMode } from '../../../../../../node_modules/@swimlane/ngx-datatable/bundles/swimlane-ngx-datatable.umd';
+import { ColumnMode } from '@swimlane/ngx-datatable';
 import Texto from '../../../../helpers_g/texto';
 import Tabla from '../../../../helpers_g/tabla';
 import Fecha from '../../../../helpers_g/fecha';
@@ -179,8 +179,8 @@ export class FormCrearOrdenCompraComponent implements OnInit, AfterViewInit {
             await this.listarBodegas(this.data.bodegaVista.tercero_id)
             this.valueBodegas = this.listaBodegas.find(item => item.tercero_id === this.data.bodegaVista.tercero_id
                                                          && item.tipo_id_tercero === this.data.bodegaVista.tipo_id_tercero)
-            
-            
+
+
             await this.listarDetalleOrdenCompra()
             // this.inicializarTabla(this.productordenesObj, this.productosOrdenes);
             await this.inicializarTablaProductos()
@@ -709,7 +709,7 @@ export class FormCrearOrdenCompraComponent implements OnInit, AfterViewInit {
         const insertProductoOrdenC = await this.OrdenesCompraService.insertarProductoOrdenC(obj)
         this.OrdenesCompraService.comunicacionesService.hideLoader()
 
-        
+
         if (this._snackBar.valError(insertProductoOrdenC)) return;
 
         try {

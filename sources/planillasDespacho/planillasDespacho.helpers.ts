@@ -213,24 +213,24 @@ class PlanillasDespachoHelper {
 
         let response = await gblQry.listarCentrosUtilidadbodega(parametros)
         return response
-    }    
-    
+    }
+
     async listarClientesCiudad(obj:any){
         let trcQry:TercerosQry = this.tcrQry();
-        
+
         var parametros = {
-            empresaId:obj.empresaId, 
+            empresaId:obj.empresaId,
             paisId: obj.paisId,
             departamentoId: obj.departamentoId,
             ciudadId: obj.ciudad_id,
-            terminoBusqueda:(obj.terminoBusqueda === undefined) ? '' : obj.terminoBusqueda,      
+            terminoBusqueda:(obj.terminoBusqueda === undefined) ? '' : obj.terminoBusqueda,
             estado : (!obj.estado) ? '0': obj.estado
         };
-        
+
         let response = await trcQry.listarClientesCiudad(parametros)
         return response
     }
-    
+
     async listarDocumentosOtrasSalidas(obj:any){
         let vdQry:ValidacionDespachosQuery = this.vdQry();
 
@@ -255,7 +255,7 @@ class PlanillasDespachoHelper {
         let response = await this.pdQuery.documentosDespachosPorFarmacia(parametros)
         return response
     }
-    
+
     async documentosDespachosPorCliente(obj:any){
         var parametros = {
             empresa_id: obj.empresaId,
@@ -281,7 +281,7 @@ class PlanillasDespachoHelper {
         let response = await vdQry.listarNumeroPrefijoOtrasSalidas(parametros)
         return response
     }
-    
+
     async listarFarmaciasTerceros(obj:any){
         let gblQry:GlobalQry = this.gblQry();
 
@@ -292,26 +292,26 @@ class PlanillasDespachoHelper {
         let response = await gblQry.listarFarmaciasTerceros(parametros)
         return response
     }
-    
+
     async listarCentrosUtilidadbodegaClientes(obj:any){
         let gblQry:GlobalQry = this.gblQry();
-        
+
         var parametros = {
             empresaId: obj.empresaId,
             terminoBusqueda: (obj.terminoBusqueda === undefined) ? '' : obj.terminoBusqueda
         };
-        
+
         let response = await gblQry.listarCentrosUtilidadbodegaClientes(parametros)
         return response
     }
-    
+
     async listarFarmaciasTercerosBodegas(obj:any){
         let gblQry:GlobalQry = this.gblQry();
-    
+
         var parametros = {
             terminoBusqueda: (obj.terminoBusqueda === undefined) ? '' : obj.terminoBusqueda
         };
-    
+
         let response = await gblQry.listarFarmaciasTercerosBodegas(parametros)
         return response
     }
@@ -368,7 +368,7 @@ class PlanillasDespachoHelper {
         let estado_pedido = ''; // 3 => En zona despacho, 9 => en zona con pdtes
         let responsable = null;
         let usuario_id = obj.usuarioId;
-    
+
         var parametros = {
             planilla_id: obj.planilla_id,
             empresa_id: obj.empresaId,
@@ -381,7 +381,7 @@ class PlanillasDespachoHelper {
             observacion: obj.observacion,
             tipo_id_tercero: obj.tipo_id_tercero,
             tercero_id: obj.tercero_id,
-            tipo: obj.tipo,            
+            tipo: obj.tipo,
             empresa_cliente: obj.empresa_cliente,
             centro_cliente: obj.centro_cliente,
             bodega_cliente: obj.bodega_cliente,
@@ -389,7 +389,7 @@ class PlanillasDespachoHelper {
         };
 
         let result = await this.pdQuery.ingresar_documentos_planilla(tabla, parametros, trx)
-        
+
         if(!trxn) trx.commit();
         return result
     }
@@ -399,7 +399,7 @@ class PlanillasDespachoHelper {
         glob.trx = trx;
 
         let result = await this.pdQuery.modificarLioDocumento(obj, trx)
-        
+
         if(!trxn) trx.commit();
         return result
     }
@@ -444,7 +444,7 @@ class PlanillasDespachoHelper {
         let lista_documentos = await this.pdQuery.consultarDocumentosPlanillaDespacho(DATOS.planilla_id, '', {});
 
         planilla_despacho = planilla_despacho.payload[0]
-        
+
         let datos = []
         lista_documentos.forEach(documento => {
             let clienteSede= ''
@@ -453,7 +453,7 @@ class PlanillasDespachoHelper {
             }else{
                 clienteSede = documento.descripcion_destino;
             }
-             
+
             if (documento.descripcion_sede !== null && documento.descripcion_sede !== '') {
                 clienteSede = documento.descripcion_sede;
             }
@@ -598,7 +598,7 @@ class PlanillasDespachoHelper {
         let validaEfc = false
 
         let documentos_planilla = await this.pdQuery.consultaDocumentoPlatillasDespacho(obj.planilla_id, '')
-        
+
         for (const item of documentos_planilla) {
             if (item.prefijo !== 'EFC') {
                 validaEfc = false; // En cuanto encuentre uno que no sea 'EFC', retorna false
@@ -624,25 +624,25 @@ class PlanillasDespachoHelper {
     }
 
     /**
-     * Descripcion: Toma un array de documentos de la planilla y 
+     * Descripcion: Toma un array de documentos de la planilla y
      * devuelve un array de formulas con sus respectivos pacientes
      * @param {any[]} obj array de documentos de la planilla
      * @returns {Promise<{formula_id: number, paciente_id: number}[]>}
      */
     async __trazabilidadPacientes(obj: any, transportadoraId = null, smsSolo = false) {
         const data = Array.isArray(obj) ? obj : obj.arreglo || [];
-        
+
         const numerosPedidos = data.map(item => Number(item.numero_pedido)).filter(num => !isNaN(num));
-        
+
         let result = await this.pdQuery.listarFormulasPorPedido(numerosPedidos)
         if (result.length == 0) {
-            return 
+            return
         }
-        
+
         const resultado = await this.filtrarPorDocumentoUnico(result);
 
         let resultSms
-        
+
         if (smsSolo) {
             const resultadoByPaciente = resultado.find(item => item.paciente_id === data[0].paciente_id);
             resultSms = await this.notificacionSms(resultadoByPaciente, transportadoraId)
@@ -659,25 +659,45 @@ class PlanillasDespachoHelper {
      * @returns {Promise<any[]>}
      */
     async notificacionSms(obj: any, transportadoraId: any){
+        console.log("notificacionSms obj ---------------------------------- ", obj);
 
         let result = await this.pdQuery.obtenerParametrosSms()
         let parametrosSms = result[0]
         let responseSms
         let password = await this.Glb.decryptPassword(parametrosSms.contrasena)
-        
+
         let resultado = await this.validarYFormatearTelefonos(obj);
 
         resultado.forEach(async element => {
 
-            let mensajeAdd = transportadoraId == 99 || transportadoraId == 100 ? parametrosSms.mensaje_farmacia  : parametrosSms.mensaje;
+            let mensajeAdd = transportadoraId == 99 || transportadoraId == 100 || transportadoraId == 1 ? parametrosSms.mensaje_farmacia  : parametrosSms.mensaje;
+            let estado: any
 
-            let mensaje = `Duana le informa Sr(a) ${element.primer_nombre} ${element.primer_apellido}`+ mensajeAdd
-            
+            if (element.formula_id_esm) {
+                if (transportadoraId == 99 || transportadoraId == 100 || transportadoraId == 1){
+                    estado = 2
+                    await this.pdQuery.actualizarEstadoSmsExterna(element.formula_id_esm, estado)
+                }else{
+                    estado = 1
+                    await this.pdQuery.actualizarEstadoSmsExterna(element.formula_id_esm, estado)
+                }
+            }else if(element.evolucion_id_de){
+                if (transportadoraId == 99 || transportadoraId == 100 || transportadoraId == 1){
+                    estado = 2
+                    await this.pdQuery.actualizarEstadoSmsHc(element.evolucion_id_de, estado)
+                }else {
+                    estado = 1
+                    await this.pdQuery.actualizarEstadoSmsHc(element.evolucion_id_de, estado)
+                }
+            }
+
+            let mensaje = `DUANA & CIA: Sr.(a) ${element.primer_nombre} ${element.primer_apellido}`+ mensajeAdd
+
             responseSms = await this.Glb.envioSMS(parametrosSms.url_api, parametrosSms.usuario, password, parametrosSms.remitente, element.celular_telefono, mensaje);
 
-            await this.pdQuery.insertarLogSMS({formula_id: element.formula_id, celular: element.celular_telefono, respuesta_servicio: responseSms})         
+            await this.pdQuery.insertarLogSMS({formula_id: element.formula_id, celular: element.celular_telefono, respuesta_servicio: responseSms, mensaje: mensaje})
         });
-        
+
         return responseSms
     }
 
@@ -715,7 +735,7 @@ class PlanillasDespachoHelper {
         let pdfQuery:pedidosFarmaciasQuery = this.pdfQuery();
         let pdcHelpers:pedidosClientesHelpers = this.pdcHelpers();
         let pdcQuery:pedidosClientesQuery = this.pdcQuery();
-        
+
         // let parametros
         let lengthDatos = documentos_planilla.length
         let count = 0
@@ -731,11 +751,9 @@ class PlanillasDespachoHelper {
 
             let documento_bodega = await dbQuery.consultarDocumentoDespacho2(empresaId, prefijo, numero, usuario_id);
 
-            // console.log("documento_bodega -------------------- ", documento_bodega);
-            
 
             if (tipo == '2') {
-                console.log("Ingresa en tipo 2 ------------------------- por ser otra empresas");                
+                console.log("Ingresa en tipo 2 ------------------------- por ser otra empresas");
                 count++; // Incrementa count
                 continue; // Salta a la siguiente iteración del bucle
             }
@@ -748,11 +766,18 @@ class PlanillasDespachoHelper {
                     // si es Zona de despacho  => pasa a Despachado
                     estado_pedido = '3';
                 } else if (estado_actual_pedido == '9') {
-                    // si es Zona con pdtes => pasa a Despachado con pdtes                    
+                    // si es Zona con pdtes => pasa a Despachado con pdtes
                     estado_pedido = '9';
+                } else if (estado_actual_pedido == '2' ){
+                    estado_pedido = '4';
+                } else if (estado_actual_pedido == '8' ){
+                    estado_pedido = '5';
                 } else {
                     estado_pedido = estado_actual_pedido;
                 }
+
+                console.log("ESTADO: estado_pedido ------------------------------ ", estado_pedido);
+                console.log("estado actual pedido: ------------------------------- ", estado_actual_pedido);
 
                 if (tipo == '0') {
                     console.log("Ingresa en tipo 0 ------------------------- ");
@@ -775,7 +800,7 @@ class PlanillasDespachoHelper {
                     // console.log("responsable_estado_pedido tipo === '1' ------------------------ ", responsable_estado_pedido);
 
                     // that.e_pedidos_clientes.onNotificarPedidosActualizados({numero_pedido: numero_pedido});
-                    
+
                     await pdcQuery.terminarEstadoPedido(numero_pedido, [estado_actual_pedido, estado_pedido], '1', trx)
                     count++; // Incrementa count
                     continue; // Salta a la siguiente iteración del bucle
@@ -784,14 +809,14 @@ class PlanillasDespachoHelper {
 
             count++; // Incrementa count
         }
-        
+
         return
     }
 
     async modificarDocumentoPlanilla(obj: any, trxn = null){
         let trx = trxn ? trxn : await this.pdQuery.knex.transaction();
         glob.trx = trx;
-        
+
         let tabla = ["inv_planillas_detalle_farmacias", "inv_planillas_detalle_clientes", "inv_planillas_detalle_empresas"];
         let tablaSeleccionada = tabla[parseInt(obj.tipo)]
         obj['tabla'] = tablaSeleccionada

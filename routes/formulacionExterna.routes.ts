@@ -92,6 +92,21 @@ router.route('/consultaExisteFormulaTmp')
 router.route('/insertarFormulaTmp')
     .post((req: any, res: any) => tcWrapper(formulacionExterna.insertarFormulaTmp, wrap, req, res)());
 
+router.route('/insertarDiagnosticoTmp')
+    .post((req: any, res: any) => tcWrapper(formulacionExterna.insertarDiagnosticoTmp, wrap, req, res)());
+
+router.route('/obtenerDiagnosticosFormula')
+    .get((req: any, res: any) => tcWrapper(formulacionExterna.obtenerDiagnosticosFormula, wrap, req, res)())
+
+router.route('/obtenerDiagnosticosFormulaTmp')
+    .get((req: any, res: any) => tcWrapper(formulacionExterna.obtenerDiagnosticosFormulaTmp, wrap, req, res)())
+
+router.route('/eliminarDiagnosticoTmp')
+    .post((req: any, res: any) => tcWrapper(formulacionExterna.eliminarDiagnosticoTmp, wrap, req, res)())
+
+router.route('/buscarProductos')
+    .get((req: any, res: any) => tcWrapper(formulacionExterna.buscarProductos, wrap, req, res)());
+
 
 router.route('*')
     .get((req: any, res: any) => res.send('Ruta inexistente'));

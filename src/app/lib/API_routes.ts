@@ -729,9 +729,14 @@ const ApiRoutes = {
         consultaExisteFormula: ruta('consultaExisteFormula', formulacionExterna),
         consultaExisteFormulaTmp: ruta('consultaExisteFormulaTmp', formulacionExterna),
         obtenerProfesionales: ruta('obtenerProfesionales', formulacionExterna),
+        obtenerDiagnosticosFormula: ruta('obtenerDiagnosticosFormula', formulacionExterna),
+        obtenerDiagnosticosFormulaTmp: ruta('obtenerDiagnosticosFormulaTmp', formulacionExterna),
         obtenerMunicipios: ruta('obtenerMunicipios', formulacionExterna),
         obtenerFormulasHc: ruta('obtenerFormulasHc', formulacionExterna),
-        insertarFormulaTmp: ruta('insertarFormulaTmp', formulacionExterna)
+        insertarFormulaTmp: ruta('insertarFormulaTmp', formulacionExterna),
+        insertarDiagnosticoTmp: ruta('insertarDiagnosticoTmp', formulacionExterna),
+        eliminarDiagnosticoTmp: ruta('eliminarDiagnosticoTmp', formulacionExterna),
+        buscarProductos: ruta('buscarProductos', formulacionExterna),
     },
 
     notasProveedores: {

@@ -2,6 +2,9 @@ import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormulacionExternaService } from 'src/app/services/formulacionExterna/formulacion-externa.service';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 import Tabla from '../../../helpers_g/tabla';
+import { MatDialog } from '@angular/material/dialog';
+import { ListarDiagnosticosComponent } from './diagnostico/listarDiagnosticos.component';
+import { AñadirMedicamentosComponent } from './medicamentos/añadirMedicamentos.component';
 
 @Component({
     selector: 'app-nueva-formula-externa',
@@ -22,6 +25,12 @@ export class NuevaFormulaExternaComponent implements OnInit {
     listaMedicamentosSolicitados: any = [];
     listaTiposPlanes: any = [];
     rangosPlan: any = [];
+    listaDiagnosticos: any = [];
+
+    columnsDiagnostico: any = [
+        { name: 'Descripción' },
+        { name: 'Acción' }
+    ];
 
     loading: boolean = false;
     identificacion_busqueda: string = '25471010';
@@ -63,7 +72,8 @@ export class NuevaFormulaExternaComponent implements OnInit {
     constructor(
         private service: FormulacionExternaService,
         private _snackBar: SnackBarService,
-        public tabla: Tabla
+        public tabla: Tabla,
+        public dialog: MatDialog
     ) { }
 
     /**
@@ -159,11 +169,11 @@ export class NuevaFormulaExternaComponent implements OnInit {
         if (!this.municipioSeleccionado) {
             errores.push("El campo 'Municipio' está vacío.");
         }
-        if(this.esPacienteHc && !this.formulaHcSeleccionada){
+        if (this.esPacienteHc && !this.formulaHcSeleccionada) {
             errores.push("El campo 'Formula Cosmitet' está vacío.");
         }
 
-        if(this.numeroFormula != this.formulaHcSeleccionada && this.tipoFormulaSeleccionado == '11'){
+        if (this.numeroFormula != this.formulaHcSeleccionada && this.tipoFormulaSeleccionado == '11') {
             errores.push("El campo 'Formula Cosmitet' está vacío.");
         }
 
@@ -186,7 +196,7 @@ export class NuevaFormulaExternaComponent implements OnInit {
 
     async obtenerAfiliado() {
 
-        this.esPacienteHc = this.planSeleccionado.plan_id == 0?  true :  false
+        this.esPacienteHc = this.planSeleccionado.plan_id == 0 ? true : false
 
         var obj = {
             tipo_busqueda: this.tipoBusquedaSeleccionado.id,
@@ -235,7 +245,7 @@ export class NuevaFormulaExternaComponent implements OnInit {
             let respuestaConsulta = await this.service.get('consultaExisteFormulaTmp', obj)
             existeFormula = respuestaConsulta.payload
             console.log("EXISTE FORMULA >>>>>>>>>>>>>>>>>>", respuestaConsulta)
-            if(!existeFormula){
+            if (!existeFormula) {
 
 
                 let objCabecera = {
@@ -252,24 +262,34 @@ export class NuevaFormulaExternaComponent implements OnInit {
                     plan_id: this.planSeleccionado.plan_id,
                     rango: this.planSeleccionado.plan_id == 0 ? 0 : this.rangoPlanSeleccionado,
                     tipo_afiliado_id: this.afiliado.tipo_afiliado_id,
-                    tipo_pais_id: this.municipioSeleccionado.tipo_pais_id? this.municipioSeleccionado.tipo_pais_id: null,
-                    tipo_dpto_id: this.municipioSeleccionado.tipo_dpto_id? this.municipioSeleccionado.tipo_dpto_id: null,
-                    tipo_mpio_id: this.municipioSeleccionado.id? this.municipioSeleccionado.id: null,
+                    tipo_pais_id: this.municipioSeleccionado.tipo_pais_id ? this.municipioSeleccionado.tipo_pais_id : null,
+                    tipo_dpto_id: this.municipioSeleccionado.tipo_dpto_id ? this.municipioSeleccionado.tipo_dpto_id : null,
+                    tipo_mpio_id: this.municipioSeleccionado.id ? this.municipioSeleccionado.id : null,
                     sw_domicilio: this.sw_domicilio,
                     contingencia: this.swContingencia,
-                    numero_recetario: this.numeroRecetario? this.numeroRecetario : null,
-                    mipres:this.swMipress,
-                    numero_autorizacion: this.numeroAutorizacion? this.numeroAutorizacion : null,
+                    numero_recetario: this.numeroRecetario ? this.numeroRecetario : null,
+                    mipres: this.swMipress,
+                    numero_autorizacion: this.numeroAutorizacion ? this.numeroAutorizacion : null,
                     usuario_id: this.dataUsuario.usuario_id,
-                    valor_cuota_moderadora: this.swMipress? this.nuevaCuotaModeradora : null,
+                    valor_cuota_moderadora: this.swMipress ? this.nuevaCuotaModeradora : null,
                 }
+                let moderadora = this.swMipress ? this.nuevaCuotaModeradora : null
 
-                console.log("CABECERA QUES SE ENVÍA", objCabecera)
+                console.log("CABECERA QUE SE ENVÍA", objCabecera)
+                console.log("CUOTA MODERADORA", moderadora)
 
-                let respuestaInsertarFormulaTmp = await this.service.post('insertarFormulaTmp', objCabecera)
-                console.log(respuestaInsertarFormulaTmp)
-                if (respuestaInsertarFormulaTmp.error == false){
+                let response = await this.service.post('insertarFormulaTmp', objCabecera)
+                console.log(response)
+
+
+                // if (response.error == false) {
+                //     this.habilitarBotonActualizar = true
+                // }
+
+                if(this._snackBar.valError(response)) return
+                else{
                     this.habilitarBotonActualizar = true
+                    this._snackBar.open(`Se ha guardado el temporal correctamente`)
                 }
 
                 // formula_papel: formula_papel,
@@ -294,7 +314,7 @@ export class NuevaFormulaExternaComponent implements OnInit {
                 // mipres: mipres,
                 // numero_autorizacion: numero_autorizacion,
                 // valor_cuota_moderadora: valor_cuota_mipres
-            }else{
+            } else {
                 //actualizar la formula
             }
         }
@@ -322,7 +342,7 @@ export class NuevaFormulaExternaComponent implements OnInit {
             let listaMunicipios = await this.service.get('obtenerMunicipios', obj);
             this.listaMunicipios = listaMunicipios.payload
             return this.listaMunicipios;
-        } else if (tipoBusqueda == "formulasHc"){
+        } else if (tipoBusqueda == "formulasHc") {
 
             obj = {
                 termino_busqueda: terminoBusqueda,
@@ -336,6 +356,70 @@ export class NuevaFormulaExternaComponent implements OnInit {
 
         }
 
+    }
+
+    async obtenerDiagnosticosTmp(){
+        let obj = {
+            tmp_formula_id:  this.numeroFormula
+        }
+
+        let diagnosticosTmp = await this.service.get('obtenerDiagnosticosFormulaTmp', obj)
+
+        if (this._snackBar.valError(diagnosticosTmp)) return;
+        else this.listaDiagnosticos = diagnosticosTmp.payload
+    }
+
+
+    async buscarDiagnostico() {
+
+        let data = {
+            formula_id: this.numeroFormula,
+            tipo_id_paciente: this.afiliado.tipo_id_paciente,
+            id_paciente: this.afiliado.paciente_id
+        }
+
+        const dialogRef = this.dialog.open(ListarDiagnosticosComponent, {
+            maxWidth: 'none !important',
+            width: '30%',
+            disableClose: true,
+            data: data
+        });
+        dialogRef.afterClosed().subscribe(async result => {
+            console.log()
+            this.obtenerDiagnosticosTmp()
+        })
+    }
+
+    async buscarMedicamentos() {
+
+        let data = {
+            formula_id: this.numeroFormula,
+            tipo_id_paciente: this.afiliado.tipo_id_paciente,
+            id_paciente: this.afiliado.paciente_id
+        }
+
+        const dialogRef = this.dialog.open(AñadirMedicamentosComponent, {
+            maxWidth: 'none !important',
+            width: '85%',
+            disableClose: true,
+            data: data
+        });
+        dialogRef.afterClosed().subscribe(async result => {
+            console.log()
+            this.obtenerDiagnosticosTmp()
+        })
+    }
+
+    async eliminarDiagnostico(row) {
+
+        let obj = {
+            tmp_formula_id: this.numeroFormula,
+            diagnostico_id: row.id
+        }
+
+        let eliminarDiagnostico = await this.service.post('eliminarDiagnosticoTmp', obj)
+        if (this._snackBar.valError(eliminarDiagnostico)) return;
+        this.obtenerDiagnosticosTmp()
     }
 
 

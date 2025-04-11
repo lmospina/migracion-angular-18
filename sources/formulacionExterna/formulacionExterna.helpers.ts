@@ -579,6 +579,35 @@ class formulacionExternaHelper {
     //     // buscar el plan para actualizar el rango que selecciona
     // }
 
+    async insertarDiagnosticoTmp(obj: any, transaccion = null) {
+        let trx = await this.FeQuery.knex.transaction();
+
+        try {
+            var diagnosticoInsertado = await this.FeQuery.insertarDiagnosticoTmp(obj, trx);
+
+            trx.commit();
+            return diagnosticoInsertado;
+        } catch (error) {
+            trx.rollback();
+            console.log("\n\n\n\n\n\n\n error ---- >>> ", error);
+            throw error;
+        }
+    }
+
+    async eliminarDiagnosticoTmp(obj: any, transaccion = null) {
+        let trx = await this.FeQuery.knex.transaction();
+
+        try {
+            var diagnosticoEliminado = await this.FeQuery.eliminarDiagnosticoTmp(obj, trx);
+            trx.commit();
+            return diagnosticoEliminado;
+        } catch (error) {
+            trx.rollback();
+            console.log("\n\n\n\n\n\n\n error ---- >>> ", error);
+            throw error;
+        }
+    }
+
     async insertarFormulaTmp(obj: any, transaccion = null) {
         transaccion = transaccion ? transaccion : await this.FeQuery.knex.transaction(); // Iniciar transacción si no se recibe una
 

@@ -334,6 +334,34 @@ export default class formulacionExternaController {
         let response = await this.FeHelper.FeQuery.obtenerProfesionales(data);
         res.send(this.Glb.r({error: false, payload:response}));
     }
+    async obtenerDiagnosticosFormula(req:Request, res:Response)
+    {
+        let data:any = req.query;
+        let campos = [
+            {op: 'formula_id', txt: 'Formula id'},
+        ];
+
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+
+        console.log("DATA--------------------------------------------------", data )
+        let response = await this.FeHelper.FeQuery.obtenerDiagnosticosFormula(data);
+        res.send(this.Glb.r({error: false, payload:response}));
+    }
+
+    async obtenerDiagnosticosFormulaTmp(req:Request, res:Response){
+        let data:any = req.query;
+        let campos = [
+            {op: 'tmp_formula_id', txt: 'Formula id'},
+        ];
+
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+
+        console.log("DATA--------------------------------------------------", data )
+        let response = await this.FeHelper.FeQuery.obtenerDiagnosticosFormulaTmp(data);
+        res.send(this.Glb.r({error: false, payload:response}));
+    }
 
     async obtenerMunicipios(req:Request, res:Response)
     {
@@ -401,4 +429,42 @@ export default class formulacionExternaController {
         res.send(this.Glb.r({error: false, payload:response}));
     }
 
+    async insertarDiagnosticoTmp(req:Request, res:Response){
+        let data:any = req.body;
+        let campos = [
+            {op: 'tmp_formula_id', txt: 'formula'},
+        ];
+
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let response = await this.FeHelper.insertarDiagnosticoTmp(data);
+        res.send(this.Glb.r({error: false, payload:response}));
+    }
+
+    async eliminarDiagnosticoTmp(req:Request, res:Response){
+        let data:any = req.body;
+        let campos = [
+            {op: 'tmp_formula_id', txt: 'formula'},
+        ];
+
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let response = await this.FeHelper.eliminarDiagnosticoTmp(data);
+        res.send(this.Glb.r({error: false, payload:response}));
+    }
+
+    async buscarProductos(req:Request, res:Response)
+    {
+        let data:any = req.query;
+        let campos = [
+            {op: 'empresa_id', txt: 'Empresa id'},
+            {op: 'centro_utilidad', txt: 'Centro Utilidad id'},
+            {op: 'bodega_id', txt: 'Bodega id'},
+        ];
+
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let response = await this.FeHelper.FeQuery.buscarProductos(data);
+        res.send(this.Glb.r({error: false, payload:response}));
+    }
 }

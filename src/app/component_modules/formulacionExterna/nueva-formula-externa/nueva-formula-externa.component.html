@@ -125,7 +125,8 @@
                 (click)="onChangeDomicilio($event)">
             <span class="toggle-switch" [class.domicilio]="sw_domicilio">
                 <label for="checkDomicilio" class="toggle-slider"></label>
-                <label for="checkDomicilio" class="toggle-label" [class.true]="sw_domicilio" [class.false]="!sw_domicilio">
+                <label for="checkDomicilio" class="toggle-label" [class.true]="sw_domicilio"
+                    [class.false]="!sw_domicilio">
                     {{ sw_domicilio ? 'Domicilio' : 'Farmacia' }}
                 </label>
             </span>
@@ -151,15 +152,18 @@
         </app-dft-select-srch-ngx> -->
 
         <app-dft-select-srch-ngx [metodo]="buscarProfesionales" [config]="config" [data]="listaProfesionales"
-            [value]="profesionalSeleccionado" placeholder="Profesional" (valueChange)="asignar('profesionalSeleccionado', $event)">
+            [value]="profesionalSeleccionado" placeholder="Profesional"
+            (valueChange)="asignar('profesionalSeleccionado', $event)">
         </app-dft-select-srch-ngx>
 
         <app-dft-select-srch-ngx [metodo]="buscarMunicipios" [config]="config" [data]="listaMunicipios"
-            [value]="municipioSeleccionado" placeholder="Municipio" (valueChange)="asignar('municipioSeleccionado', $event)">
+            [value]="municipioSeleccionado" placeholder="Municipio"
+            (valueChange)="asignar('municipioSeleccionado', $event)">
         </app-dft-select-srch-ngx>
 
-        <app-dft-select-srch-ngx [metodo]="buscarFormulasHc" [config]="config" [data]="listaFormulasHc" *ngIf="esPacienteHc"
-            [value]="formulaHcSeleccionada" placeholder="Formula Cosmitet" (valueChange)="asignar('formulaHcSeleccionada', $event)">
+        <app-dft-select-srch-ngx [metodo]="buscarFormulasHc" [config]="config" [data]="listaFormulasHc"
+            *ngIf="esPacienteHc" [value]="formulaHcSeleccionada" placeholder="Formula Cosmitet"
+            (valueChange)="asignar('formulaHcSeleccionada', $event)">
         </app-dft-select-srch-ngx>
 
     </div>
@@ -172,13 +176,51 @@
         </button>
     </div>
 
-    <div>
+    <!-- <div>
         <legend>Diagnóstico</legend>
-        <!-- boton añadir diagnóstico -->
+    </div> -->
+    <div>
+        <legend>
+            Diagnóstico
+            <button type="button" class="button" style="padding-bottom: 5px" (click)="buscarDiagnostico()">
+                <!-- <button type="button" class="button" style="padding-bottom: 5px" (click)="buscarDiagnostico()" *ngIf="numeroFormula != null && habilitarBotonActualizar"> -->
+                <i class="fa fa-plus" style="padding-right: 5px"></i>Añadir
+            </button>
+        </legend>
+        <!-- contenido del diagnóstico -->
+        <div style="max-width: 50%;">
+            <ngx-datatable *ngIf="listaDiagnosticos.length > 0" class="material striped" [rows]="listaDiagnosticos"
+                #my_table_1 [columnMode]="'force'" [headerHeight]="0" [rowHeight]="45" [footerHeight]="0">
+
+                <ngx-datatable-column [width]="480">
+                    <ng-template ngx-datatable-cell-template let-row="row">
+                        <div class="wrap-text">
+                            {{ row.nombre }}
+                        </div>
+                    </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column [width]="25">
+                    <ng-template ngx-datatable-cell-template let-row="row">
+                        <div class="center-content">
+                            <button mat-icon-button style="color: red; text-align: center;" (click)="eliminarDiagnostico(row)">
+                                <i class="bi bi-x-square-fill" style="font-size: 18px;"></i>
+                            </button>
+                        </div>
+                    </ng-template>
+                </ngx-datatable-column>
+            </ngx-datatable>
+        </div>
+
     </div>
 
     <div>
-        <legend>Medicamentos solicitados</legend>
+        <legend>Medicamentos solicitados
+            <button type="button" class="button" style="padding-bottom: 5px" (click)="buscarMedicamentos()">
+                <!-- <button type="button" class="button" style="padding-bottom: 5px" (click)="buscarDiagnostico()" *ngIf="numeroFormula != null && habilitarBotonActualizar"> -->
+                <i class="fa fa-plus" style="padding-right: 5px"></i>Añadir
+            </button>
+        </legend>
         <!-- tabla de medicamentos -->
 
         <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_

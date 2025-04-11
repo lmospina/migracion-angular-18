@@ -379,7 +379,6 @@ class facturacionProveedoresHelpers {
     datos.cabecera = cabeceraFactura[0];
     datos.impuestos = impuestos[0];
     datos.detalle = detalleFactura;
-    console.log("datos.detalle ------------------------------  ", datos.detalle);
     
     datos.detalleBonificados = detalleFacturaBonificado;
     datos.esBonificado = esBonificado;
@@ -387,10 +386,18 @@ class facturacionProveedoresHelpers {
     datos.serverUrl = parametros.serverUrl
     datos.usuario = parametros.usuario;
     datos.valores = valores[0];
-    let result5: any[]
+    let result5: any[] = []
 
+    
     if(datos.cabecera.valor_nota > 0){
-      result5 = await this.fcProveedores.consultarNotaFacturaProveedor(datos.cabecera)
+      if (cabeceraFactura.length > 1) {
+        for (const element of cabeceraFactura) {
+          const resultado = await this.fcProveedores.consultarNotaFacturaProveedor(element);
+          result5.push(...resultado); // usa spread si prb2 es un array de objetos
+        }
+      }else{
+        result5 = await this.fcProveedores.consultarNotaFacturaProveedor(datos.cabecera)
+      }
     }else{
       result5 = []
     }
@@ -701,7 +708,7 @@ class facturacionProveedoresHelpers {
     obj.filtro =filtro;
     obj.empresa_id =obj.empresaId;
 
-    let consultarFacturaProveedor = await this.fcProveedores.consultarFacturaProveedor(obj);
+    let consultarFacturaProveedor = await this.fcProveedores.consultarFacturaProveedorUnico(obj);
     return consultarFacturaProveedor;
   }
 

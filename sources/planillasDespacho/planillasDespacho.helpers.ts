@@ -610,7 +610,7 @@ class PlanillasDespachoHelper {
 
 
         if (validaEfc) {
-            let resultado = await this.__trazabilidadPacientes(documentos_planilla, obj.transportador_id, false)
+            let resultado = await this.__trazabilidadPacientes(documentos_planilla, obj.transportador_id, obj.planilla_id, false)
         }
 
         let result = await this.__despachar_documentos_planilla(documentos_planilla, trx)
@@ -629,7 +629,7 @@ class PlanillasDespachoHelper {
      * @param {any[]} obj array de documentos de la planilla
      * @returns {Promise<{formula_id: number, paciente_id: number}[]>}
      */
-    async __trazabilidadPacientes(obj: any, transportadoraId = null, smsSolo = false) {
+    async __trazabilidadPacientes(obj: any, transportadoraId = null, planilla_id, smsSolo = false) {
         const data = Array.isArray(obj) ? obj : obj.arreglo || [];
 
         const numerosPedidos = data.map(item => Number(item.numero_pedido)).filter(num => !isNaN(num));
@@ -645,9 +645,9 @@ class PlanillasDespachoHelper {
 
         if (smsSolo) {
             const resultadoByPaciente = resultado.find(item => item.paciente_id === data[0].paciente_id);
-            resultSms = await this.notificacionSms(resultadoByPaciente, transportadoraId)
+            resultSms = await this.notificacionSms(resultadoByPaciente, transportadoraId, planilla_id)
         }else{
-            resultSms = await this.notificacionSms(resultado, transportadoraId)
+            resultSms = await this.notificacionSms(resultado, transportadoraId, planilla_id)
         }
 
         return resultSms
@@ -658,23 +658,44 @@ class PlanillasDespachoHelper {
      * @param {any[]} obj array de objetos con los pacientes a los que se les va a enviar el sms
      * @returns {Promise<any[]>}
      */
-    async notificacionSms(obj: any, transportadoraId: any){
-        console.log("notificacionSms obj ---------------------------------- ", obj);
-
+    async notificacionSms(obj: any, transportadoraId: any, planilla_id: any){
+        
+        
         let result = await this.pdQuery.obtenerParametrosSms()
         let parametrosSms = result[0]
+        
         let responseSms
         let password = await this.Glb.decryptPassword(parametrosSms.contrasena)
+        
+        let params = {
+            planilla_id: planilla_id,
+            cedulas: obj
+        }
 
+        await this.pdQuery.adicionarPlanillaRutas(params)
+        let rutas = await this.pdQuery.obtenerRutasPorCedulas(params)
+        
         let resultado = await this.validarYFormatearTelefonos(obj);
 
         resultado.forEach(async element => {
+            let horaMensaje = ''
 
-            let mensajeAdd = transportadoraId == 99 || transportadoraId == 100 || transportadoraId == 1 ? parametrosSms.mensaje_farmacia  : parametrosSms.mensaje;
+            let hora_llegada = rutas.find(item => item.cedula === element.paciente_id)?.hora_llegada;
+            
+            if (hora_llegada) {
+                parametrosSms.mensaje_farmacia = parametrosSms.mensaje_farmacia + ' estara disponible apartir de las ' + hora_llegada + ' para recoger en farmacia'
+                parametrosSms.mensaje = parametrosSms.mensaje + ' apartir de las ' + hora_llegada
+            }else{
+                parametrosSms.mensaje_farmacia = parametrosSms.mensaje_farmacia + ' ya esta disponible para retiro en la farmacia.'
+                parametrosSms.mensaje = parametrosSms.mensaje + ' en el transcurso del dia'
+            }
+            
+            let mensajeAdd = transportadoraId == 99 || transportadoraId == 100? parametrosSms.mensaje_farmacia  : parametrosSms.mensaje;
+
             let estado: any
 
             if (element.formula_id_esm) {
-                if (transportadoraId == 99 || transportadoraId == 100 || transportadoraId == 1){
+                if (transportadoraId == 99 || transportadoraId == 100){ //|| transportadoraId == 1 // pruebas
                     estado = 2
                     await this.pdQuery.actualizarEstadoSmsExterna(element.formula_id_esm, estado)
                 }else{
@@ -682,7 +703,7 @@ class PlanillasDespachoHelper {
                     await this.pdQuery.actualizarEstadoSmsExterna(element.formula_id_esm, estado)
                 }
             }else if(element.evolucion_id_de){
-                if (transportadoraId == 99 || transportadoraId == 100 || transportadoraId == 1){
+                if (transportadoraId == 99 || transportadoraId == 100){
                     estado = 2
                     await this.pdQuery.actualizarEstadoSmsHc(element.evolucion_id_de, estado)
                 }else {
@@ -692,6 +713,8 @@ class PlanillasDespachoHelper {
             }
 
             let mensaje = `DUANA & CIA: Sr.(a) ${element.primer_nombre} ${element.primer_apellido}`+ mensajeAdd
+
+            console.log("mensaje ---------------------------------- ", mensaje);
 
             responseSms = await this.Glb.envioSMS(parametrosSms.url_api, parametrosSms.usuario, password, parametrosSms.remitente, element.celular_telefono, mensaje);
 
@@ -838,6 +861,43 @@ class PlanillasDespachoHelper {
             return result
         }
 
+    }
+
+
+    /**
+     * Inserts routes into the database.
+     * @param {any} obj - The object containing route data to be inserted.
+     * @param {any} [trxn=null] - Optional transaction object; if not provided, a new transaction will be created.
+     * @returns {Promise<any>} - The result of the insert operation.
+     */
+    async insertarRutas(obj: any, trxn = null){
+        let trx = trxn ? trxn : await this.pdQuery.knex.transaction();
+        glob.trx = trx;
+
+        let result = await this.pdQuery.insertarRutas(obj, trx)
+
+        // if(!trxn) trx.rollback();
+        if(!trxn) trx.commit();
+
+        return result
+    }
+
+    /**
+     * Desactivar el estado de las rutas despacho.
+     * @param obj {any} - No se utiliza.
+     * @param trxn {any} - Transaccion knex, si no se envia, se crea una nueva.
+     * @returns {Promise<any>} - No se utiliza.
+     */
+    async desactivarEstadoRutas(obj: any, trxn = null){
+        let trx = trxn ? trxn : await this.pdQuery.knex.transaction();
+        glob.trx = trx;
+
+        let result = await this.pdQuery.desactivarEstadoRutas(trx)
+
+        // if(!trxn) trx.rollback();
+        if(!trxn) trx.commit();
+
+        return result
     }
 
 }

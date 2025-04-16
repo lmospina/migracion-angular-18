@@ -236,6 +236,9 @@ const ApiRoutes = {
         despacharPlanilla: ruta('despacharPlanilla', planillasDespacho),
         modificarDocumentoPlanilla: ruta('modificarDocumentoPlanilla', planillasDespacho),
         modificarPlanilla: ruta('modificarPlanilla', planillasDespacho),
+        insertarRutas: ruta('insertarRutas', planillasDespacho),
+        listarRutas: ruta('listarRutas', planillasDespacho),
+        desactivarEstadoRutas: ruta('desactivarEstadoRutas', planillasDespacho),
     },
 
     gestionarPedidosFarmacias : {

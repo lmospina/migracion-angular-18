@@ -384,5 +384,37 @@ export default class PlanillasDespachoController {
         res.send(this.Glb.r({ error: false, payload: response }));
     }
 
+    async insertarRutas(req:any, res:any){
+        var data: any = req.body
+        // let campos = [
+        //     {op: 'planilla_id', txt: 'Plantilla Id'},
+        // ]
+        // let validacion = this.Glb.validarCampos(data, campos)
+        // if(validacion) throw {msg: validacion}
+        let response = await this.pdHelper.insertarRutas(data);
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
+
+    async desactivarEstadoRutas(req:any, res:any){
+        var data: any = req.body
+        // let campos = [
+        //     {op: 'planilla_id', txt: 'Plantilla Id'},
+        // ]
+        // let validacion = this.Glb.validarCampos(data, campos)
+        // if(validacion) throw {msg: validacion}
+        let response = await this.pdHelper.desactivarEstadoRutas(data);
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
+
+    async listarRutas(req:any, res:any){
+        var data: any = req.query
+        // let campos = [
+        //     {op: 'planilla_id', txt: 'Plantilla Id'},
+        // ]
+        // let validacion = this.Glb.validarCampos(data, campos)
+        // if(validacion) throw {msg: validacion}
+        let response = await this.pdQuery.listarRutas(data);
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
 
 }

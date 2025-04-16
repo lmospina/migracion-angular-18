@@ -17,7 +17,7 @@ export class GestionarPlanillasComponent implements OnInit, AfterViewInit {
   //--------------------------Variables y Constructor--------------------------//
 
   config = {ctrl: this}
-  titulo: any = ['Administración Planillas Despacho']
+  titulos: any = ['Planillas Despacho', 'Cronograma de Despacho']
   filtro: any = ''
   tiposBusqueda: Array<any> = [
     { text: "Global", value: 1, placeholder: "Global" },
@@ -32,6 +32,9 @@ export class GestionarPlanillasComponent implements OnInit, AfterViewInit {
   columnas:any = {...this.tabla.columnas}
   fechaInicial: any
   fechaFinal: any
+
+  index: any = 0;
+  tabs: any[] = [];
 
   constructor(
     private comunicacionesService:ComunicacionesService,
@@ -57,10 +60,17 @@ export class GestionarPlanillasComponent implements OnInit, AfterViewInit {
     this.subscribeOpenedMenu()
     this.inicializarTabla();
     this.tabla.resizeTable(600);
+    this.tabs.push({ index: 0, title: 'Planillas Despacho', tabKey: 'step1' });
+    this.tabs.push({ index: 1, title: 'Ruteo Despacho', tabKey: 'step2' });
   }
 
   async asignar(campo:string, $event){
     this[campo] = $event
+  }
+
+  tabChange(event) {
+    const tab = this.tabs[event.index];
+    this.index = event.index
   }
 
   async generarPlantilla(){

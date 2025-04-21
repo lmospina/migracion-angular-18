@@ -44,14 +44,10 @@ const UrlsExternas = {
             DUANA:`${FINANCIERODUANA}/getGestionInformacionContableWS/getGestionInformacionContableWS?wsdl`,
             COSMITET:`${FINANCIEROCOSMITET}/getGestionInformacionContableWS/getGestionInformacionContableWS?wsdl`
         },
-        // financieroDuanaNotaDebitoCuentasPorPagar: `${FINANCIERODUANA}/gestionNotasDebitoWS/gestionNotasDebitoWS?wsdl`,
-        // financieroCosmitetNotaDebitoCuentasPorPagar: `${FINANCIEROCOSMITET}/gestionNotasDebitoWS/gestionNotasDebitoWS?wsdl`,
-        // financieroDuanaNotaCreditoCuentasPorPagar: `${FINANCIERODUANA}/gestionNotasCreditoWS/gestionNotasCreditoWS?wsdl`,
-        // financieroCosmitetNotaCreditoCuentasPorPagar: `${FINANCIEROCOSMITET}/gestionNotasCreditoWS/gestionNotasCreditoWS?wsdl`,
-        financieroDuanaNotaDebitoCuentasPorPagar: ``,
-        financieroCosmitetNotaDebitoCuentasPorPagar: ``,
-        financieroDuanaNotaCreditoCuentasPorPagar: ``,
-        financieroCosmitetNotaCreditoCuentasPorPagar: ``,
+        financieroDuanaNotaDebitoCuentasPorPagar: `${FINANCIERODUANA}/gestionNotasDebitoWS/gestionNotasDebitoWS?wsdl`,
+        financieroCosmitetNotaDebitoCuentasPorPagar: `${FINANCIEROCOSMITET}/gestionNotasDebitoWS/gestionNotasDebitoWS?wsdl`,
+        financieroDuanaNotaCreditoCuentasPorPagar: `${FINANCIERODUANA}/gestionNotasCreditoWS/gestionNotasCreditoWS?wsdl`,
+        financieroCosmitetNotaCreditoCuentasPorPagar: `${FINANCIEROCOSMITET}/gestionNotasCreditoWS/gestionNotasCreditoWS?wsdl`,
         
     },
     FACTURACION_ELECTRONICA:{

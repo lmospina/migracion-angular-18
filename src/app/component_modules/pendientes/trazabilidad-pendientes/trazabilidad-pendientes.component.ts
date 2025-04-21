@@ -89,8 +89,8 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
         });
 
         this.comunicacionesService.bodegas.subscribe(bodegas => {
-            this.bodegas = bodegas.filter(bod => bod.departamento == '017');
-        })
+            this.bodegas = bodegas.filter(bod => ['017', '014'].includes(bod.departamento));
+        });
     }
 
     subscribeOpenedMenu() {

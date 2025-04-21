@@ -1729,7 +1729,27 @@ class Query {
         return this.Glb.query({ result, transaccion });
     }
 
-    
+    async insertarMedicamentoTmp(obj, transaccion = null){
+        var query = knex('esm_formula_externa_medicamentos_tmp')
+        .insert({
+            tmp_formula_id: obj.tmp_formula_id,
+            codigo_producto: obj.codigo_producto,
+            cantidad: obj.cantidad,
+            tiempo_tratamiento: obj.tiempo_tratamiento,
+            unidad_tiempo_tratamiento: obj.unidad_tiempo_tratamiento,
+            tipo_id_paciente: obj.tipo_id_paciente,
+            paciente_id: obj.paciente_id,
+            usuario_id: obj.usuario_id,
+            tratamiento: obj.tratamiento
+        }).returning('fe_medicamento_id');
+
+        if (transaccion) query.transacting(transaccion);
+
+        console.log("Query de buscarProductos ->", query.toString());
+
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({ result, transaccion });
+    }
 
 
 }

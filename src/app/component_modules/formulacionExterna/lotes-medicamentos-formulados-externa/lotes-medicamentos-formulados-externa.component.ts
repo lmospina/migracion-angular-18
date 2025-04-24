@@ -36,7 +36,7 @@ export class LotesMedicamentosFormuladosExternaComponent implements OnInit {
     private _snackBar: SnackBarService,
     public _dialog: NgDialogAnimationService,
 
-    
+
   ) { }
 
   async UsuarioFarmaciaApoyo() {
@@ -79,7 +79,7 @@ export class LotesMedicamentosFormuladosExternaComponent implements OnInit {
       this._snackBar.open("Por favor verifique que todos los campos esten diligenciados", "e");
       return;
     }
-    
+
     else if (row.loteseleccionado == false) {
       console.log("row -->> ", row);
       console.log("this.data -->> ", this.data);
@@ -120,7 +120,7 @@ export class LotesMedicamentosFormuladosExternaComponent implements OnInit {
       this.productos[index].cantidad_despachada = 0;
 
     }
-    
+
   }
   async eliminarProductoTemporal(row)
   {
@@ -146,7 +146,7 @@ export class LotesMedicamentosFormuladosExternaComponent implements OnInit {
 
     dialogRef.afterClosed().subscribe(async result => {
       console.log("resultado de cerrar ventanaAutorizaDispensacion >>>  ",result);
-      
+
       if (!result) {
        this.onClose();
       }
@@ -169,8 +169,8 @@ export class LotesMedicamentosFormuladosExternaComponent implements OnInit {
     this.productos.forEach(producto => {
       producto['cantidad_despachada'] = this.data.producto.cantidad_pendiente;
       producto['loteseleccionado'] = false;
-    }); 
-    
+    });
+
   }
 
   validacionCamposFarmaciaApoyo(entity) {
@@ -188,7 +188,7 @@ export class LotesMedicamentosFormuladosExternaComponent implements OnInit {
     }
   }
 
- 
+
 
   onClose(data = null) {
     this.dialogRef.close(data);
@@ -196,7 +196,7 @@ export class LotesMedicamentosFormuladosExternaComponent implements OnInit {
 
   ngOnInit(): void {
     console.log("this.data >>>>> ", this.data);
-    
+
     this.tmp_formula_id = ('tmp_formula_id' in this.data)?this.data.tmp_formula_id : null;
     this.numero_formula = ('numero_formula' in this.data)?this.data.numero_formula : null;
     // this.esFormulaFarmaciaApoyo = this.data.esFormulaFarmaciaApoyo;
@@ -210,16 +210,16 @@ export class LotesMedicamentosFormuladosExternaComponent implements OnInit {
     let columns:any = [];
 
     console.log("this.esFormulaFarmaciaApoyo >>>>>>>> ", this.esUsuarioFarmaciaApoyo);
-    
+
     if (this.esUsuarioFarmaciaApoyo == false) {
       columns=[
-        {name: 'Codigo', prop: 'codigo_producto',  width: 250},
-        {name: 'Descripcion', prop: 'producto',  width: 500},
+        {name: 'Codigo', prop: 'codigo_producto',  width: 150},
+        {name: 'Descripcion', prop: 'producto',  width: 400},
         {name: 'Concentracion', prop: 'concentracion',  width: 175},
-        {name: 'F.Farmacologica', prop: 'forma_farmacologica',  width: 250},
+        {name: 'F.Farmacologica', prop: 'forma_farmacologica',  width: 200},
         {name: 'Laboratorio', prop: 'laboratorio',  width: 350},
-        {name: 'Lote', prop: 'lote',  width: 250},
-        {name: 'Fecha vencimiento', prop: '',  width: 250},
+        {name: 'Lote', prop: 'lote',  width: 150},
+        {name: 'F. vencimiento', prop: '',  width: 200},
         {name: 'Existencia', prop: 'existencia_actual',  width: 175},
         {name: 'Cantidad', prop: '',  width: 150},
         {name: 'Dispensar', prop: '',  width: 150},
@@ -227,19 +227,19 @@ export class LotesMedicamentosFormuladosExternaComponent implements OnInit {
     ];
     } else {
       columns=[
-        {name: 'Codigo', prop: 'codigo_producto',  width: 250},
-        {name: 'Descripcion', prop: 'producto',  width: 500},
-        {name: 'Concentracion', prop: 'concentracion',  width: 150},
-        {name: 'F.Farmacologica', prop: 'forma_farmacologica',  width: 250},
+        {name: 'Codigo', prop: 'codigo_producto',  width: 150},
+        {name: 'Descripcion', prop: 'producto',  width: 400},
+        {name: 'Concentracion', prop: 'concentracion',  width: 175},
+        {name: 'F.Farmacologica', prop: 'forma_farmacologica',  width: 200},
         {name: 'Laboratorio', prop: 'laboratorio',  width: 250},
-        {name: 'Lote', prop: '',  width: 250},
-        {name: 'Fecha vencimiento', prop: '',  width: 250},
+        {name: 'Lote', prop: '',  width: 150},
+        {name: 'F. vencimiento', prop: '',  width: 200},
         {name: 'Cantidad', prop: '',  width: 250},
         {name: 'Dispensar', prop: '',  width: 250},
         {name: 'add', prop: '',  width: 250},
     ];
     }
-    
+
     this.colums.cols = columns;
   }
 

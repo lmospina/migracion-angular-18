@@ -713,6 +713,7 @@ const ApiRoutes = {
         listarMedicamentosPendientesPorDispensar: ruta('listarMedicamentosPendientesPorDispensar', formulacionExterna),
         obtenerDispensacionMedicamentosTmp: ruta('obtenerDispensacionMedicamentosTmp', formulacionExterna),
         eliminarDispensacionMedicamentoTmp: ruta('eliminarDispensacionMedicamentoTmp', formulacionExterna),
+        eliminarMedicamentoTmp: ruta('eliminarMedicamentoTmp', formulacionExterna),
         obtenerLotesDeProducto: ruta('obtenerLotesDeProducto', formulacionExterna),
         insertarDispensacionMedicamentoTmp: ruta('insertarDispensacionMedicamentoTmp', formulacionExterna),
         verificarLoteEstaInsertado: ruta('verificarLoteEstaInsertado', formulacionExterna),
@@ -737,6 +738,8 @@ const ApiRoutes = {
         insertarDiagnosticoTmp: ruta('insertarDiagnosticoTmp', formulacionExterna),
         eliminarDiagnosticoTmp: ruta('eliminarDiagnosticoTmp', formulacionExterna),
         buscarProductos: ruta('buscarProductos', formulacionExterna),
+        insertarMedicamentoTmp: ruta('insertarMedicamentoTmp', formulacionExterna),
+        obtenerMedicamentosTmp: ruta('obtenerMedicamentosTmp', formulacionExterna)
     },
 
     notasProveedores: {

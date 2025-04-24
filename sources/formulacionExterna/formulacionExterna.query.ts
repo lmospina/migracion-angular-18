@@ -226,14 +226,6 @@ class Query {
     }
 
     async obtenerDispensacionMedicamentosTmp(obj, transaccion = null) {
-        var columnas1 = [
-            "esm_dispen_tmp_id",
-            "codigo_producto",
-            knex.raw("fc_descripcion_producto_alterno(codigo_producto) as molecula"),
-            "cantidad_despachada",
-            knex.raw("to_char(fecha_vencimiento, 'yyyy-mm-dd') AS fecha_vencimiento"),
-            "lote",
-        ];
 
         var columnas = [
             "formula_id",
@@ -281,6 +273,17 @@ class Query {
         console.log("Query de eliminarDispensacionMedicamentoTmp", query.toString());
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al eliminar el temporal de los medicamentos pendientes por dispensar', null, null, transaccion);
+    }
+
+    async eliminarMedicamentoTmp(obj, transaccion = null){
+        var query = knex('esm_dispensacion_medicamentos_tmp')
+        .where('fe_medicamento_id', obj.fe_medicamento_id)
+        .del();
+
+        if (transaccion) query.transacting(transaccion);
+        console.log("Query de eliminarMedicamentoTmp", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al eliminar el temporal de los medicamentos', null, null, transaccion);
     }
 
     async obtenerLotesDeProducto(obj) {
@@ -1729,23 +1732,68 @@ class Query {
         return this.Glb.query({ result, transaccion });
     }
 
-    async insertarMedicamentoTmp(obj, transaccion = null){
+    async insertarMedicamentoTmp(obj, transaccion = null) {
         var query = knex('esm_formula_externa_medicamentos_tmp')
-        .insert({
-            tmp_formula_id: obj.tmp_formula_id,
-            codigo_producto: obj.codigo_producto,
-            cantidad: obj.cantidad,
-            tiempo_tratamiento: obj.tiempo_tratamiento,
-            unidad_tiempo_tratamiento: obj.unidad_tiempo_tratamiento,
-            tipo_id_paciente: obj.tipo_id_paciente,
-            paciente_id: obj.paciente_id,
-            usuario_id: obj.usuario_id,
-            tratamiento: obj.tratamiento
-        }).returning('fe_medicamento_id');
+            .insert({
+                tmp_formula_id: obj.tmp_formula_id,
+                codigo_producto: obj.codigo_producto,
+                cantidad: obj.cantidad,
+                tiempo_tratamiento: obj.tiempo_tratamiento,
+                unidad_tiempo_tratamiento: obj.unidad_tiempo_tratamiento,
+                tipo_id_paciente: obj.tipo_id_paciente,
+                paciente_id: obj.paciente_id,
+                usuario_id: obj.usuario_id,
+                tratamiento: obj.tratamiento
+            }).returning('fe_medicamento_id');
 
         if (transaccion) query.transacting(transaccion);
 
-        console.log("Query de buscarProductos ->", query.toString());
+        console.log("Query de insertarMedicamentoTmp ->", query.toString());
+
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({ result, transaccion });
+    }
+
+    async medicamentoEstaInsertado(obj, transaccion = null) {
+        var query = knex.select(['codigo_producto'])
+            .from("esm_formula_externa_medicamentos_tmp")
+            .where("tmp_formula_id", obj.tmp_formula_id).andWhere("codigo_producto", obj.codigo_producto);
+
+        if (transaccion) query.transacting(transaccion);
+
+        console.log("Query de medicamentoEstaInsertado ->", query.toString());
+
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({ result, transaccion });
+    }
+
+    async obtenerMedicamentosTmp(obj, transaccion = null) {
+
+        var columnas = [
+            'tmp.fe_medicamento_id',
+            'tmp.codigo_producto',
+            knex.raw("fc_descripcion_producto_alterno(tmp.codigo_producto) as molecula"),
+            knex.raw('round(tmp.cantidad) as cantidad'),
+            'tmp.tiempo_tratamiento',
+            'tmp.unidad_tiempo_tratamiento',
+            'tmp.sw_marcado',
+            'tmp.sw_ocultar',
+            'tmp.sw_autorizado',
+            knex.raw('invp.subclase_id AS principio_activo'),
+            knex.raw("round((select COALESCE(sum(cantidad_despachada), 0) from esm_dispensacion_medicamentos_tmp where formula_id_tmp = " + obj.tmp_formula_id + " and codigo_producto = tmp.codigo_producto)) as cantidad_despachada"),
+            knex.raw("round(tmp.cantidad - (select COALESCE(sum(cantidad_despachada), 0) from esm_dispensacion_medicamentos_tmp where formula_id_tmp = " + obj.tmp_formula_id + " and codigo_producto = tmp.codigo_producto)) as cantidad_pendiente")
+        ];
+        //G.knex.raw("round(dd.cantidad) as numero_unidades"),
+        var query = knex.select(columnas)
+            .from('esm_formula_externa_medicamentos_tmp as tmp')
+            .innerJoin('inventarios_productos as invp', function () {
+                this.on('tmp.codigo_producto', 'invp.codigo_producto')
+            })
+            .where('tmp.tmp_formula_id', obj.tmp_formula_id);
+
+        if (transaccion) query.transacting(transaccion);
+
+        console.log("Query de obtenerMedicamentosTmp ->", query.toString());
 
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.query({ result, transaccion });

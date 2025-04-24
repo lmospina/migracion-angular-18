@@ -1,0 +1,71 @@
+<div class="dft_flex dft_column dft_mr_top_10">
+    <div style="width: 100%; text-align: center;">
+
+        <button class="btn_primary dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" mat-raised-button (click)="openUploadFile()" >
+            <mat-icon>cloud_upload</mat-icon>
+            Cargar Ruta
+        </button>
+
+        <app-dft-date-picker _width="20%" class="dft_mr_right_5 dft_mr_left_5" _typeFecha="A" _label="Fecha inicial"
+            (valueChange)="asignar('fechaInicial', $event)"></app-dft-date-picker>
+
+        <app-dft-date-picker _width="20%" class="dft_mr_right_5 dft_mr_left_5" _typeFecha="A" _label="Fecha Final"
+            (valueChange)="asignar('fechaFinal', $event)"></app-dft-date-picker>
+
+        <!-- <app-dft-select-data _width="10%" [data]="tiposBusqueda" [label]="'Busqueda por...'" class="dft_mr_right_10" [value]="valueTipoBusqueda"  
+            (onValueChange)="asignar('valueTipoBusqueda', $event)"></app-dft-select-data> -->
+        
+        <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
+            <mat-label>Buscar</mat-label>
+            <input matInput placeholder="Buscar Numero" (keydown.enter)="buscar()" [(ngModel)]="filtro">
+            <mat-icon class="cursor-pointer" matSuffix (click)="buscar()">search</mat-icon>
+        </mat-form-field>
+
+        <button class="btn_primary dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" mat-raised-button (click)="desactivarRutas()" >
+            <mat-icon>remove_circle_outline</mat-icon>
+            Desactivar Rutas Cargadas 
+        </button>
+    </div>
+</div>
+
+
+<div style="align-self: center; width: 100%; margin-bottom: 15px;">
+    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+        #my_table_ class="material striped"
+        [rows]="listaRutas"
+        [headerHeight]="50"
+        [columnMode]="tabla.ColumnMode.force"
+        [rowHeight]="35"
+        [limit]="page.limit"
+        [footerHeight]="50"
+        [scrollbarH]="tabla.scrollH"
+        [loadingIndicator]="loading"
+        [externalPaging]="true"
+        [count]="page.count"
+        [offset]="page.offset"
+        (page)="cambiarPagina($event)"
+        [reorderable]="true"
+    >
+    <ngx-datatable-column *ngFor="let col of columnas.cols" class="dft_row_width" [name]="col.name" [width]="col.width" [prop]="col.prop">
+            <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+                {{row[col.prop]}}
+                <!-- <div class="div_center" *ngIf="(col.name == 'Opciones')">
+                    <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu" title="Opciones">
+                        <mat-icon>more_vert</mat-icon>
+                    </button>
+                    <mat-menu #menu="matMenu">
+                        <button mat-menu-item (click)="modificarPlantilla(row)">
+                            <span>Modificar</span>
+                        </button>
+                        <button mat-menu-item (click)="verPDFPlantilla(row)">
+                            <span>Ver PDF</span>
+                        </button>                      
+                        <button mat-menu-item (click)="sendMail(row)">
+                            <span>Enviar por Email</span>
+                        </button>
+                    </mat-menu>
+                </div> -->
+            </ng-template>
+        </ngx-datatable-column>
+    </ngx-datatable>
+</div>

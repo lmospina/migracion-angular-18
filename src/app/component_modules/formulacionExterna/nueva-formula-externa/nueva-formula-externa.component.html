@@ -182,7 +182,8 @@
     <div>
         <legend>
             Diagnóstico
-            <button type="button" class="button" style="padding-bottom: 5px" (click)="buscarDiagnostico()">
+            <button type="button" class="button" style="padding-bottom: 5px" (click)="buscarDiagnostico()"
+                *ngIf="habilitarBotonActualizar">
                 <!-- <button type="button" class="button" style="padding-bottom: 5px" (click)="buscarDiagnostico()" *ngIf="numeroFormula != null && habilitarBotonActualizar"> -->
                 <i class="fa fa-plus" style="padding-right: 5px"></i>Añadir
             </button>
@@ -203,7 +204,8 @@
                 <ngx-datatable-column [width]="25">
                     <ng-template ngx-datatable-cell-template let-row="row">
                         <div class="center-content">
-                            <button mat-icon-button style="color: red; text-align: center;" (click)="eliminarDiagnostico(row)">
+                            <button mat-icon-button style="color: red; text-align: center;"
+                                (click)="eliminarDiagnostico(row)">
                                 <i class="bi bi-x-square-fill" style="font-size: 18px;"></i>
                             </button>
                         </div>
@@ -216,69 +218,47 @@
 
     <div>
         <legend>Medicamentos solicitados
-            <button type="button" class="button" style="padding-bottom: 5px" (click)="buscarMedicamentos()">
+            <button type="button" class="button" style="padding-bottom: 5px" (click)="buscarMedicamentos()"
+                *ngIf="habilitarBotonActualizar">
                 <!-- <button type="button" class="button" style="padding-bottom: 5px" (click)="buscarDiagnostico()" *ngIf="numeroFormula != null && habilitarBotonActualizar"> -->
                 <i class="fa fa-plus" style="padding-right: 5px"></i>Añadir
             </button>
         </legend>
         <!-- tabla de medicamentos -->
 
-        <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_
-            class="material striped tabla-formulas" [rows]="listaMedicamentosSolicitados" [headerHeight]="50"
-            [columnMode]="tabla.ColumnMode.force" [rowHeight]="32" [limit]="tabla.limit" [footerHeight]="50"
-            [scrollbarH]="tabla.scrollH" [loadingIndicator]="loading">
-
-            <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columns.cols" class="dft_row_width"
-                [name]="col['name']" [width]="col['width']">
-                <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-                    <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] !== 'OPC')"
-                        style="padding:0px; text-align: center; padding: 2% 0;">
-                        {{row[col['prop']]}}
-                    </span>
-                    <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] == 'IDENTIFICACION')"
-                        style="padding:0px; text-align: center;">
-                        {{ row.tipo_id_paciente }} {{ row.paciente_id }}
-                    </span>
-
-
-                    <!-- <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] === 'OPC')"
-                        style="padding:0px; text-align: center;">
-                        <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu"
-                            title="Opciones">
-                            <mat-icon>more_vert</mat-icon>
-                        </button>
-
-                        <mat-menu #menu="matMenu">
-                            <button mat-menu-item *ngIf="((row['tiene_pendientes']==true))"
-                                (click)="dispensacionPendientes(row)">
-                                <i class="bi bi-menu-button-wide-fill"></i> <span> &nbsp;Pendientes</span>
+        <ngx-datatable #myTable_ class="material" [rows]="listaMedicamentosTmp" [columnMode]="tabla.ColumnMode.force"
+            [headerHeight]="50" [rowHeight]="35" [limit]="10" [footerHeight]="50" [scrollbarH]="tabla.scrollH"
+            [loadingIndicator]="loading">
+            <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnsMedicamentosTmp.cols;"
+                class="dft_row_width striped" [name]="col['name']" [width]="col['width']">
+                <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+                    <ng-container *ngIf="col.prop === 'dft_action'; else campoGenerico">
+                        <div class="center-content">
+                            <button mat-icon-button style="color: #2a4fc6;" (click)="marcar(row)">
+                                <i class="bi bi-check-circle-fill" style="font-size: 18px;"></i>
                             </button>
-                            <button mat-menu-item *ngIf="((row['tiene_pendientes']==true))"
-                                (click)="resitroLlamadas(row)">
-                                <i class="bi bi-telephone-forward-fill"></i> <span> &nbsp;Registro llamadas</span>
+                            <button mat-icon-button style="color: red;" (click)="eliminarMedicamentoTmp(row)">
+                                <i class="bi bi-x-square-fill" style="font-size: 18px;"></i>
                             </button>
-                            <button mat-menu-item (click)="prueba(row)">
-                                <i class="bi bi-file-earmark-pdf-fill"></i> <span> &nbsp;Dispensados</span>
+                            <!-- boton de despachar buscar un check -->
+                            <button mat-icon-button style="color: #45a92c;" (click)="obtenerLotes(row)">
+                                <i class="bi bi-card-list" style="font-size: 18px;"></i>
                             </button>
-                            <button mat-menu-item (click)="prueba(row)">
-                                <i class="bi bi-file-earmark-pdf-fill"></i> <span> &nbsp;Ult. Pend. Dispensado</span>
-                            </button>
-                            <button mat-menu-item *ngIf="((row['tiene_pendientes']==true))" (click)="prueba(row)">
-                                <i class="bi bi-file-earmark-pdf-fill"></i> <span> &nbsp;Pendientes</span>
-                            </button>
+                        </div>
+                    </ng-container>
 
-                        </mat-menu>
-                    </span>
-                    <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] === 'ENVIAR')"
-                        style="padding:0px; text-align: center;">
-                        <button mat-icon-button style="color: #2a4fc6; text-align: center;"
-                            (click)="asignarPendientesFarmaciaApoyo(row)">
-                            <i class="bi bi-send-plus-fill"></i>
-                        </button>
-                    </span> -->
+                    <ng-template #campoGenerico>
+                        <ng-container [ngSwitch]="col.name">
+                            <ng-container *ngSwitchDefault>
+                                <div class="cell-padding">
+                                    {{ col.prop ? row[col.prop] : '' }}
+                                </div>
+                            </ng-container>
+                        </ng-container>
+                    </ng-template>
                 </ng-template>
-            </ngx-datatable-column>
 
+            </ngx-datatable-column>
         </ngx-datatable>
 
     </div>
@@ -286,6 +266,34 @@
     <div>
         <legend>Medicamentos temporales</legend>
         <!-- tabla de medicamentos -->
+
+        <ngx-datatable #myTable_ class="material" [rows]="listaDispensacionMedicamentosTmp" [columnMode]="tabla.ColumnMode.force"
+            [headerHeight]="50" [rowHeight]="35" [limit]="10" [footerHeight]="50" [scrollbarH]="tabla.scrollH"
+            [loadingIndicator]="loading">
+            <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnsDispensacionMedicamentosTmp.cols;"
+                class="dft_row_width striped" [name]="col['name']" [width]="col['width']">
+                <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+                    <ng-container *ngIf="col.prop === 'dft_action'; else campoGenerico">
+                        <div class="center-content">
+                            <button mat-icon-button style="color: red;" (click)="eliminarDispensacionMedicamentoTmp(row)">
+                                <i class="bi bi-x-square-fill" style="font-size: 18px;"></i>
+                            </button>
+                        </div>
+                    </ng-container>
+
+                    <ng-template #campoGenerico>
+                        <ng-container [ngSwitch]="col.name">
+                            <ng-container *ngSwitchDefault>
+                                <div class="cell-padding">
+                                    {{ col.prop ? row[col.prop] : '' }}
+                                </div>
+                            </ng-container>
+                        </ng-container>
+                    </ng-template>
+                </ng-template>
+
+            </ngx-datatable-column>
+        </ngx-datatable>
     </div>
 
 

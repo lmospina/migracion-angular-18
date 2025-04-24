@@ -5,6 +5,7 @@ import Tabla from '../../../helpers_g/tabla';
 import { MatDialog } from '@angular/material/dialog';
 import { ListarDiagnosticosComponent } from './diagnostico/listarDiagnosticos.component';
 import { AñadirMedicamentosComponent } from './medicamentos/añadirMedicamentos.component';
+import { LotesMedicamentosFormuladosComponent } from '../../dispensacionHc/lotes-medicamentos-formulados/lotes-medicamentos-formulados.component';
 
 @Component({
     selector: 'app-nueva-formula-externa',
@@ -21,11 +22,12 @@ export class NuevaFormulaExternaComponent implements OnInit {
     listaFormulasHc: any = [];
 
     listaMunicipios: any = [];
-    columns: any = { ...this.tabla.columnas };
     listaMedicamentosSolicitados: any = [];
     listaTiposPlanes: any = [];
     rangosPlan: any = [];
     listaDiagnosticos: any = [];
+    listaMedicamentosTmp: any = [];
+    listaDispensacionMedicamentosTmp: any = [];
 
     columnsDiagnostico: any = [
         { name: 'Descripción' },
@@ -39,7 +41,7 @@ export class NuevaFormulaExternaComponent implements OnInit {
     swContingencia: boolean = true;
     mostrarFormulario: boolean = false;
     esPacienteHc: boolean = false;
-    numeroFormula: number;
+    numeroFormula: number = 2345678;
     numero_recetario: string = '';
     nombrePaciente: string = '';
     identificacionPaciente: string = '';
@@ -57,6 +59,8 @@ export class NuevaFormulaExternaComponent implements OnInit {
     municipioSeleccionado: any = '';
     formulaHcSeleccionada: any = '';
     fecha: string = '';
+
+    tmp_formula_id: string = '5634487';
 
     dataUsuario: any = JSON.parse(localStorage.getItem("data") || '{}');
     buscarProfesionales = (term: string) => this.busqueda(term, 'profesionales');
@@ -286,9 +290,11 @@ export class NuevaFormulaExternaComponent implements OnInit {
                 //     this.habilitarBotonActualizar = true
                 // }
 
-                if(this._snackBar.valError(response)) return
-                else{
+                if (this._snackBar.valError(response)) return
+                else {
+                    this.tmp_formula_id = response.payload.tmp_formula_id[0].tmp_formula_id
                     this.habilitarBotonActualizar = true
+                    console.log(`Se ha guardado el temporal correctamente `, this.tmp_formula_id)
                     this._snackBar.open(`Se ha guardado el temporal correctamente`)
                 }
 
@@ -358,15 +364,37 @@ export class NuevaFormulaExternaComponent implements OnInit {
 
     }
 
-    async obtenerDiagnosticosTmp(){
+    async obtenerDiagnosticosTmp() {
         let obj = {
-            tmp_formula_id:  this.numeroFormula
+            tmp_formula_id: this.tmp_formula_id
         }
 
         let diagnosticosTmp = await this.service.get('obtenerDiagnosticosFormulaTmp', obj)
 
         if (this._snackBar.valError(diagnosticosTmp)) return;
         else this.listaDiagnosticos = diagnosticosTmp.payload
+    }
+
+    async obtenerMedicamentosTmp() {
+        let obj = {
+            tmp_formula_id: this.tmp_formula_id
+        }
+
+        let medicamentosTmp = await this.service.get('obtenerMedicamentosTmp', obj)
+
+        if (this._snackBar.valError(medicamentosTmp)) return;
+        else this.listaMedicamentosTmp = medicamentosTmp.payload
+    }
+
+    async obtenerDispensacionMedicamentosTmp() {
+        let obj = {
+            tmp_formula_id: this.tmp_formula_id
+        }
+
+        let medicamentosTmp = await this.service.get('obtenerDispensacionMedicamentosTmp', obj)
+
+        if (this._snackBar.valError(medicamentosTmp)) return;
+        else this.listaDispensacionMedicamentosTmp = medicamentosTmp.payload
     }
 
 
@@ -393,6 +421,7 @@ export class NuevaFormulaExternaComponent implements OnInit {
     async buscarMedicamentos() {
 
         let data = {
+            tmp_formula_id: this.tmp_formula_id,
             formula_id: this.numeroFormula,
             tipo_id_paciente: this.afiliado.tipo_id_paciente,
             id_paciente: this.afiliado.paciente_id
@@ -406,8 +435,27 @@ export class NuevaFormulaExternaComponent implements OnInit {
         });
         dialogRef.afterClosed().subscribe(async result => {
             console.log()
-            this.obtenerDiagnosticosTmp()
+            this.obtenerMedicamentosTmp()
+            this.inicializarTabla();
         })
+    }
+
+    async obtenerLotes(producto) {
+        var data = {
+            tmp_formula_id: this.tmp_formula_id,
+            producto: producto,
+            tipo_id_paciente: this.afiliado.tipo_id_paciente,
+            paciente_id: this.afiliado.paciente_id,
+        }
+        const dialogRef = this.dialog.open(LotesMedicamentosFormuladosComponent, {
+            data: data,
+            maxWidth: '95vw',
+            maxHeight: '95vh',
+            width: '90%',
+            disableClose: true,
+            hasBackdrop: false,
+            panelClass: 'child-modal'
+        });
     }
 
     async eliminarDiagnostico(row) {
@@ -422,28 +470,85 @@ export class NuevaFormulaExternaComponent implements OnInit {
         this.obtenerDiagnosticosTmp()
     }
 
+    async eliminarDispensacionMedicamentoTmp(row) {
+        console.log("row en eliminarMedicamentoTmp >>> ", row);
+        // var esm_dispen_tmp_id =""
 
-    inicializarTabla() {
-        let columns: any = [];
+        // let listaMedicamentosTemporales = await this.service.post('eliminarDispensacionMedicamentoTmp', { esm_dispen_tmp_id: row.esm_dispen_tmp_id });
+        // console.log(" eliminarDispensacionMedicamentoTmp >>>>> ", listaMedicamentosTemporales);
+        // if (this._snackBar.valError(listaMedicamentosTemporales)) return;
+        // this._snackBar.open("se elimino el temporal sastifactoriamente", "s");
+        // // this.listarMedicamentosPendientesPorDispensar();
+        // this.obtenerDispensacionMedicamentosTmp();
+    }
 
-        columns = [
-            { name: 'CODIGO', prop: 'formula_papel', width: 110 },
-            { name: 'MEDICAMENTO', prop: '', width: 110 },
-            { name: 'CANTIDAD', prop: 'nombre_paciente', width: 250 },
-            { name: 'DESPACHADO', prop: 'fecha_formula', width: 110 },
-            { name: 'PENDIENTE', prop: 'plan_descripcion', width: 250 },
-            { name: 'OPCIONES', prop: '', width: 110 },
-        ];
+    async eliminarMedicamentoTmp(row) {
+        // var esm_dispen_tmp_id =""
 
-        this.columns.cols = columns;
+        // let listaMedicamentosTemporales = await this.service.post('eliminarMedicamentoTmp', { esm_dispen_tmp_id: row.esm_dispen_tmp_id });
+        // console.log(" eliminarMedicamentoTmp >>>>> ", listaMedicamentosTemporales);
+        // if (this._snackBar.valError(listaMedicamentosTemporales)) return;
+        // this._snackBar.open("se elimino el temporal sastifactoriamente", "s");
+        // // this.listarMedicamentosPendientesPorDispensar();
+        // this.obtenerDispensacionMedicamentosTmp();
+    }
+
+    async marcar(row) {
 
     }
+
 
     ngOnInit(): void {
         this.listarTipoDocumento();
         this.listarTipoFormula();
         this.listarRangos();
         this.listarPlanes()
+
+
+        //PRUEBA
+        this.obtenerMedicamentosTmp()
+        this.inicializarTabla();
+
+        this.obtenerDispensacionMedicamentosTmp()
+        this.inicializarTablaMedicamentosDespachados()
     }
 
+
+    // ----------------------------------------------------------------------------------------------------------
+    // --------------------------------------  TABLA  --------------------------------------
+    // ----------------------------------------------------------------------------------------------------------
+    columnsMedicamentosTmp: any = { ...this.tabla.columnas };
+    columnsDispensacionMedicamentosTmp: any = { ...this.tabla.columnas };
+
+    inicializarTabla() {
+        let columns: any = [];
+
+        columns = [
+            { name: 'CODIGO', prop: 'codigo_producto', width: 250 },
+            { name: 'MEDICAMENTO', prop: 'molecula', width: 700 },
+            { name: 'CANTIDAD', prop: 'cantidad', width: 200 },
+            { name: 'DESPACHADO', prop: 'cantidad_despachada', width: 200 },
+            { name: 'PENDIENTE', prop: 'cantidad_pendiente', width: 200 },
+            { name: 'OPCIONES', prop: 'dft_action', width: 200 },
+        ];
+
+        this.columnsMedicamentosTmp.cols = columns;
+
+    }
+
+    inicializarTablaMedicamentosDespachados() {
+        let columns: any = [];
+
+        columns = [
+            { name: 'CODIGO', prop: 'codigo_producto', width: 250 },
+            { name: 'MEDICAMENTO', prop: 'molecula', width: 700 },
+            { name: 'CANTIDAD', prop: 'cantidad_despachada', width: 200 },
+            { name: 'FECHA VENCIMIENTO', prop: 'fecha_vencimiento', width: 200 },
+            { name: 'LOTE', prop: 'lote', width: 200 },
+            { name: 'OPCIONES', prop: 'dft_action', width: 200 },
+        ];
+
+        this.columnsDispensacionMedicamentosTmp.cols = columns;
+
+    }
 }

@@ -53,11 +53,11 @@ export class AñadirMedicamentosComponent implements OnInit {
     }
 
     validacion(producto) {
-
-        if (producto.cantidad <= 0) {
+        console.log(producto)
+        if (producto.cantidad == null || producto.cantidad <= 0) {
             this._snackBar.open(`La cantidad no puede ser igual menor a 0`, 'w');
             return false;
-        } else if (producto.cantidad > producto.existencia) {
+        } else if (producto.cantidad && producto.cantidad > parseFloat(producto.existencia)) {
             this._snackBar.open(`La cantidad no puede ser mayor a la existecia del producto`, 'w');
             return false;
         } else if (producto.tratamiento <= 0) {
@@ -87,20 +87,20 @@ export class AñadirMedicamentosComponent implements OnInit {
             if (this._snackBar.valError(insertarMedicamentoTmp)) return;
             else {
                 var data = {
-                    numero_formula: this.data.tmp_formula_id,
+                    tmp_formula_id: this.data.tmp_formula_id,
                     producto: producto,
                     tipo_id_paciente: this.data.tipo_id_paciente,
                     paciente_id: this.data.paciente_id,
                 }
-                const dialogRef = this._dialog.open(LotesMedicamentosFormuladosExternaComponent, {
+                const dialogRef = this.dialog.open(LotesMedicamentosFormuladosExternaComponent, {
                     data: data,
-                    maxWidth: 'none !important',
+                    maxWidth: '95vw',
                     maxHeight: '95vh',
-                    // height: '90%',
                     width: '90%',
                     disableClose: true,
-                    animation: { to: 'left' }
-                });
+                    hasBackdrop: false,
+                    panelClass: 'child-modal'
+                  });
 
             }
         }
@@ -114,54 +114,7 @@ export class AñadirMedicamentosComponent implements OnInit {
 
     }
 
-    // async temporalProducto(row, index) {
-    //     console.log(this.data);
 
-    //     if (!this.validacionCamposFarmaciaApoyo(row)) {
-    //         this._snackBar.open("Por favor verifique que todos los campos esten diligenciados", "e");
-    //         return;
-    //     }
-
-    //     else if (row.loteseleccionado == false) {
-    //         console.log("row -->> ", row);
-    //         console.log("this.data -->> ", this.data);
-    //         let obj = {
-    //             codigo_producto: row.codigo_producto,
-    //             cantidad_despachada: row.cantidad_despachada,
-    //             fecha_vencimiento: row.fecha_vencimiento,
-    //             lote: row.lote,
-    //             formula_id_tmp: this.tmp_formula_id,
-    //             formula_id: this.numero_formula,
-    //             cantidad_solicitada: this.data.producto.cantidad
-    //         }
-
-    //         console.log("obj in temporalLotes >>>>>>> ", obj);
-
-    //         let medicamentoInsertado = await this.service.post('insertarDispensacionMedicamentoTmp', obj);
-    //         console.log("medicamentoInsertado >>>> ", medicamentoInsertado);
-    //         if (this._snackBar.valError(medicamentoInsertado)) return;
-
-    //         this.productos[index].loteseleccionado = !this.productos[index].loteseleccionado;
-    //         this.data.producto.cantidad_pendiente = this.data.producto.cantidad_pendiente - obj.cantidad_despachada;
-    //         console.log("this.data.producto.cantidad_pendiente >>> ", this.data.producto.cantidad_pendiente);
-    //         this._snackBar.open("se agrego el temporal sastifactoriamente", "s");
-
-    //     } else {
-    //         console.log("veamos el row >> ", row);
-    //         let obj = {
-    //             numero_formula: this.numero_formula || this.tmp_formula_id,
-    //             codigo_producto: row.codigo_producto,
-    //             fecha_vencimiento: row.fecha_vencimiento,
-    //             lote: row.lote,
-    //         }
-    //         let verificacionLoteEstaInsertado = await this.service.get('verificarLoteEstaInsertado', obj);
-
-    //         await this.eliminarProductoTemporal(verificacionLoteEstaInsertado.payload[0]);
-    //         this.productos[index].loteseleccionado = !this.productos[index].loteseleccionado;
-    //         this.data.producto.cantidad_pendiente = this.data.producto.cantidad_pendiente + row.cantidad_despachada;
-    //         this.productos[index].cantidad_despachada = 0;
-
-    //     }
 
     // }
     /**
@@ -212,20 +165,6 @@ export class AñadirMedicamentosComponent implements OnInit {
             { name: 'Cantidad', prop: 'cantidad', width: 60 },
             { name: 'Tratamiento', prop: 'tratamiento', width: 70 },
             { name: 'Opciones', prop: 'dft_action', width: 60 },
-        ];
-        this.columnasProductos.cols = columnasProductos;
-    }
-
-    inicializarTablaLotes(tabla = null) {
-        let columnasProductos: any = [
-            { name: 'Codigo', prop: 'codigo_producto', width: 60 },
-            { name: 'Descripcion', prop: 'descripcion', width: 610 },
-            { name: 'Concentracion', prop: 'concentracion', width: 60 },
-            { name: 'F.Farmacológica', prop: 'forma_farmacologica', width: 350 },
-            { name: 'Laboratorio', prop: 'laboratorio', width: 60 },
-            { name: 'Lote', prop: 'lote', width: 70 },
-            { name: 'Fecha vencimiento', prop: 'fecha_vencimiento', width: 60 },
-            { name: 'Existencia', prop: 'existencia_actual', width: 70 },
         ];
         this.columnasProductos.cols = columnasProductos;
     }

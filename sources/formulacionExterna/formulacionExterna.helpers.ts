@@ -594,6 +594,33 @@ class formulacionExternaHelper {
         }
     }
 
+    async insertarMedicamentoTmp(obj: any, transaccion = null) {
+        // Si ya hay una transacción externa, úsala; si no, crea una nueva
+        const trx = transaccion || await this.FeQuery.knex.transaction();
+
+        let trxInterna = false;
+        if (!transaccion) trxInterna = true;
+
+        try {
+            const yaInsertado = await this.FeQuery.medicamentoEstaInsertado(obj, trx);
+            if (yaInsertado.length > 0) {
+                throw { msg: 'El medicamento ya fue registrado' };
+            }
+
+            const resultado = await this.FeQuery.insertarMedicamentoTmp(obj, trx);
+
+            if (trxInterna) await trx.commit();
+
+            return resultado;
+
+        } catch (error) {
+            if (trxInterna) await trx.rollback();
+            console.error("Error al insertar medicamento:", error);
+            throw error;
+        }
+    }
+
+
     async eliminarDiagnosticoTmp(obj: any, transaccion = null) {
         let trx = await this.FeQuery.knex.transaction();
 
@@ -711,7 +738,6 @@ class formulacionExternaHelper {
             throw { error: true, msg: "Error al insertar fórmula TMP", detalle: error };
         }
     }
-
 
 
     // async __obtenerAfiliadosExternos(obj, transaccion = null) {

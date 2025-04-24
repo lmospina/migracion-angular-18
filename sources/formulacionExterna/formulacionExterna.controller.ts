@@ -116,6 +116,20 @@ export default class formulacionExternaController {
         res.send(this.Glb.r({error: false, payload:response}));
     }
 
+    async eliminarMedicamentoTmp (req:Request, res:Response)
+    {
+
+        let data:any = req.body;
+        let campos = [
+            {op: 'fe_medicamento_id', txt: 'id del temporal de dispensacion'},
+        ];
+
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let response = await this.FeHelper.FeQuery.eliminarMedicamentoTmp(data);
+        res.send(this.Glb.r({error: false, payload:response}));
+    }
+
     async obtenerLotesDeProducto (req:Request, res:Response)
     {
 
@@ -441,6 +455,18 @@ export default class formulacionExternaController {
         res.send(this.Glb.r({error: false, payload:response}));
     }
 
+    async insertarMedicamentoTmp(req:Request, res:Response){
+        let data:any = req.body;
+        let campos = [
+            {op: 'tmp_formula_id', txt: 'formula'},
+        ];
+
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let response = await this.FeHelper.insertarMedicamentoTmp(data);
+        res.send(this.Glb.r({error: false, payload:response}));
+    }
+
     async eliminarDiagnosticoTmp(req:Request, res:Response){
         let data:any = req.body;
         let campos = [
@@ -467,4 +493,17 @@ export default class formulacionExternaController {
         let response = await this.FeHelper.FeQuery.buscarProductos(data);
         res.send(this.Glb.r({error: false, payload:response}));
     }
+
+    async obtenerMedicamentosTmp(req:Request, res:Response){
+        let data:any = req.query;
+        let campos = [
+            {op: 'tmp_formula_id', txt: 'formula id'},
+        ];
+
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let response = await this.FeHelper.FeQuery.obtenerMedicamentosTmp(data);
+        res.send(this.Glb.r({error: false, payload:response}));
+    }
+
 }

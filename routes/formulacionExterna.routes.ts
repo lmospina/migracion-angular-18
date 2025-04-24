@@ -35,6 +35,9 @@ router.route('/obtenerDispensacionMedicamentosTmp')
 router.route('/eliminarDispensacionMedicamentoTmp')
     .post((req: any, res: any) => tcWrapper(formulacionExterna.eliminarDispensacionMedicamentoTmp, wrap, req, res)());
 
+router.route('/eliminarMedicamentoTmp')
+    .post((req: any, res: any) => tcWrapper(formulacionExterna.eliminarMedicamentoTmp, wrap, req, res)());
+
 router.route('/obtenerLotesDeProducto')
     .get((req: any, res: any) => tcWrapper(formulacionExterna.obtenerLotesDeProducto, wrap, req, res)());
 
@@ -106,6 +109,15 @@ router.route('/eliminarDiagnosticoTmp')
 
 router.route('/buscarProductos')
     .get((req: any, res: any) => tcWrapper(formulacionExterna.buscarProductos, wrap, req, res)());
+
+router.route('/insertarMedicamentoTmp')
+    .post((req: any, res: any) => tcWrapper(formulacionExterna.insertarMedicamentoTmp, wrap, req, res)());
+
+router.route('/obtenerDiagnosticosFormula')
+    .get((req: any, res: any) => tcWrapper(formulacionExterna.obtenerDiagnosticosFormula, wrap, req, res)());
+
+router.route('/obtenerMedicamentosTmp')
+    .get((req: any, res: any) => tcWrapper(formulacionExterna.obtenerMedicamentosTmp, wrap, req, res)());
 
 
 router.route('*')

@@ -1770,8 +1770,13 @@ class PlanillasDespachoQuery {
     async obtenerRutasPorCedulas(obj) {
         const fechaActual = new Date();
         const fechaFormateada = fechaActual.toISOString().split('T')[0]; // 'YYYY-MM-DD'
-    
-        const cedulas = obj.cedulas.map((item: any) => item.paciente_id);
+        let cedulas
+        
+        if (Array.isArray(obj.cedulas)) {
+            cedulas = obj.cedulas.map((item: any) => item.paciente_id);
+        } else {
+            cedulas = [obj.cedulas.paciente_id]
+        }
     
         let query = knex('rutas_despacho')
             .select('*') // Trae todos los campos

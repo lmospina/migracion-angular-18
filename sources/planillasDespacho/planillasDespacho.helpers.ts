@@ -672,7 +672,10 @@ class PlanillasDespachoHelper {
             cedulas: obj
         }
 
-        await this.pdQuery.adicionarPlanillaRutas(params)
+        if (planilla_id) {           
+            await this.pdQuery.adicionarPlanillaRutas(params)
+        }
+
         let rutas = await this.pdQuery.obtenerRutasPorCedulas(params)
         
         let resultado = await this.validarYFormatearTelefonos(obj);
@@ -715,6 +718,7 @@ class PlanillasDespachoHelper {
             let mensaje = `DUANA & CIA: Sr.(a) ${element.primer_nombre} ${element.primer_apellido}`+ mensajeAdd
 
             console.log("mensaje ---------------------------------- ", mensaje);
+            console.log("element.celular_telefono ---------------------------------- ", element.celular_telefono);
 
             responseSms = await this.Glb.envioSMS(parametrosSms.url_api, parametrosSms.usuario, password, parametrosSms.remitente, element.celular_telefono, mensaje);
 
@@ -729,11 +733,18 @@ class PlanillasDespachoHelper {
      * @param {any[]} arr array de objetos con un campo "celular_telefono"
      * @returns {Promise<any[]>} array de objetos con el campo "celular_telefono" formateado con "57" al comienzo
      */
-    async validarYFormatearTelefonos(arr: any[]): Promise<any[]> {
-        return arr.map(item => ({
-            ...item,
-            celular_telefono: [`57${item.celular_telefono}`] // Agrega "57" a todos los números
-        }));
+    async validarYFormatearTelefonos(arr: any): Promise<any[]> {
+        if (Array.isArray(arr)) {
+            return arr.map(item => ({
+                ...item,
+                celular_telefono: [`57${item.celular_telefono}`] // Agrega "57" a todos los números
+            }));
+        }else{
+            return [{
+                ...arr,
+                celular_telefono: [`57${arr.celular_telefono}`]
+            }];
+        }
     }
 
     /**

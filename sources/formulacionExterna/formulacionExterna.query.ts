@@ -265,10 +265,6 @@ class Query {
             .where('esm_dispen_tmp_id', obj.esm_dispen_tmp_id)
             .del();
 
-        // console.log("Query de eliminarDispensacionMedicamentoTmp", query.toString());
-        // let result = await this.Glb.builderSelectResponse(query);
-        // return this.Glb.checkQueryAll(result, 'Error al eliminar el temporal de los medicamentos pendientes por dispensar', null, null);
-
         if (transaccion) query.transacting(transaccion);
         console.log("Query de eliminarDispensacionMedicamentoTmp", query.toString());
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
@@ -1326,7 +1322,7 @@ class Query {
 
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
 
-        let existe = result.length > 0;
+        let existe = result.payload.length > 0;
 
         return existe;
     }
@@ -1336,7 +1332,7 @@ class Query {
             .from("esm_formula_externa_tmp as fe")
             .innerJoin("system_usuarios as su", function () {
                 this.on("fe.usuario_id", "su.usuario_id")
-            }).where("fe.tipo_id_paciente", obj.tipo_id_paciente).andWhere("fe.paciente_id", obj.paciente_id);
+            }).where("fe.tipo_id_paciente", obj.tipo_id_paciente).andWhere("fe.paciente_id", obj.paciente_id).andWhere('fe.tmp_formula_papel', obj.formula_papel);;
 
         if (transaccion) query.transacting(transaccion);
 
@@ -1344,7 +1340,9 @@ class Query {
 
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
 
-        let existe = result.length > 0;
+        console.log("\n\nResultado de consultaExisteFormulaTMP ->   ",result)
+
+        let existe = result.payload.length > 0;
 
         return existe;
     }
@@ -1415,7 +1413,7 @@ class Query {
         return this.Glb.query({ result, transaccion });
     }
 
-    async actualizarCabeceraTmp(obj, transaccion = null) {
+    async actualizarFormulaTmp(obj, transaccion = null) {
         var query = knex('esm_formula_externa_tmp')
             .update({
                 tmp_empresa_id: obj.empresa_id,
@@ -1439,10 +1437,11 @@ class Query {
                 numero_autorizacion: obj.numero_autorizacion,
                 mipres: obj.mipres,
                 valor_cuota_moderadora: obj.valor_cuota_moderadora
-            }).where('tmp_formula_id', obj.tmp_formula_id).returning('tmp_formula_id');
+            }).where('tmp_formula_id', obj.tmp_formula_id).returning('tmp_formula_id')
+            .returning('tmp_formula_id');
 
         if (transaccion) query.transacting(transaccion);
-        console.log("\n\nQuery de actualizarCabeceraTmp ->   ", query.toString());
+        console.log("\n\nQuery de actualizarFormulaTmp ->   ", query.toString());
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.query({ result, transaccion });
     }
@@ -1745,6 +1744,21 @@ class Query {
                 usuario_id: obj.usuario_id,
                 tratamiento: obj.tratamiento
             }).returning('fe_medicamento_id');
+
+        if (transaccion) query.transacting(transaccion);
+
+        console.log("Query de insertarMedicamentoTmp ->", query.toString());
+
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({ result, transaccion });
+    }
+
+    async marcarMedicamento(obj, transaccion = null){
+        var query = knex('esm_formula_externa_medicamentos_tmp')
+        .where('fe_medicamento_id', obj.fe_medicamento_id)
+        .update({
+            sw_marcado : obj.sw_marcado
+        });
 
         if (transaccion) query.transacting(transaccion);
 

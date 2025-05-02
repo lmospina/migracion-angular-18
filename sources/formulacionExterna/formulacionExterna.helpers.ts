@@ -562,7 +562,7 @@ class formulacionExternaHelper {
 
             let valores = resultado.rows[0].valor ? resultado.rows[0].valor.split(',') : {};
             console.log("bodega_id >>>>> ", bodega_id);
-           console.log("valores >>>>> ", valores);
+            console.log("valores >>>>> ", valores);
 
             return empresa_id === 'FD' && valores.includes(bodega_id);
         } catch (error) {
@@ -635,6 +635,66 @@ class formulacionExternaHelper {
         }
     }
 
+
+
+    async actualizarFormulaTmp(obj, transaccion = null) {
+        let permisoContigencia: boolean | null = null;
+        let tieneFormulaHC: boolean | null = null;
+        transaccion = transaccion ? transaccion : await this.FeQuery.knex.transaction();
+
+        try {
+            let usuarioContingencia = await this.FeQuery.obtenerUsuarioContigencia(obj);
+            permisoContigencia = usuarioContingencia[0]?.contingencia || false;
+
+            let formulaHc = await this.FeQuery.obtenerFormulaHC(obj.formula_papel, obj.tipo_id_paciente, obj.paciente_id, transaccion);
+
+            if (Array.isArray(formulaHc) && formulaHc.length > 0) {
+                tieneFormulaHC = true;
+            }
+
+            if (obj.contingencia == true && permisoContigencia == false) {
+                throw { msg: 'Este usuario no está autorizado para gestionar fórmulas externas con contingencia.' };
+            } else if (obj.contingencia == false && formulaHc == false) {
+                throw { msg: 'Este formula no existe en dispensacion HC o el paciente no cuenta con esta formula, por favor verifique el numero de la formula.' };
+            } else {
+                let estructurasPlanes = await this.FeQuery.obtenerEstructurasPlanes(obj.plan_id, transaccion);
+                if (estructurasPlanes.length > 0) {
+                    let tabla = estructurasPlanes[0].nombre_tbl;
+                    await this.FeQuery.actualizarRango(tabla, obj.tipo_id_paciente, obj.paciente_id, obj.rango, transaccion);
+                }
+
+                let formula_id = await this.FeQuery.actualizarFormulaTmp(obj);
+
+                // Confirmar transacción
+                transaccion.commit();
+
+                // Retornar resultado
+                return {
+                    error: false,
+                    msg: formula_id ? "Fórmula temporal actualizada correctamente." : "No se pudo actualizar la formula correctamente",
+                    tmp_formula_id: formula_id || null
+                };
+
+            }
+
+        } catch (error) {
+            transaccion.rollback();
+            console.log("\n\n\n\n\n\n\n error ---- >>> ", error);
+            throw error;
+        }
+
+        // try {
+        //     var diagnosticoInsertado = await this.FeQuery.actualizarFormulaTmp(obj, trx);
+
+        //     trx.commit();
+        //     return diagnosticoInsertado;
+        // } catch (error) {
+        //     trx.rollback();
+        //     console.log("\n\n\n\n\n\n\n error ---- >>> ", error);
+        //     throw error;
+        // }
+    }
+
     async insertarFormulaTmp(obj: any, transaccion = null) {
         transaccion = transaccion ? transaccion : await this.FeQuery.knex.transaction(); // Iniciar transacción si no se recibe una
 
@@ -664,10 +724,10 @@ class formulacionExternaHelper {
             // console.log("PASO 3 >>>>>>>>>>>>>>>>>>", formulaHc)
 
             // Validaciones de contingencia
-            if (obj.contigencia && !permisoContigencia) {
+            if (obj.contingencia && !permisoContigencia) {
                 throw { msg: 'Este usuario no está autorizado para gestionar fórmulas externas con contingencia.' };
-            // } else if (!obj.contigencia && !formulaHc) {
-            //     throw { msg: 'Esta fórmula no existe en dispensación HC o el paciente no cuenta con esta fórmula. Verifique el número de la fórmula.' };
+                // } else if (!obj.contingencia && !formulaHc) {
+                //     throw { msg: 'Esta fórmula no existe en dispensación HC o el paciente no cuenta con esta fórmula. Verifique el número de la fórmula.' };
             } else {
                 continuar = true;
             }
@@ -695,29 +755,29 @@ class formulacionExternaHelper {
             let formula_id = null;
             if (continuar) {
                 let objInsertarFormulaTmp = {
-                    formula_papel : obj.formula_papel,
-                    empresa_id : obj.empresa_id,
-                    fecha_formula : obj.fecha_formula,
-                    tipo_formula : obj.tipo_formula,
-                    tipo_id_tercero : obj.tipo_id_tercero,
-                    tercero_id : obj.tercero_id,
-                    tipo_id_paciente : obj.tipo_id_paciente,
-                    paciente_id : obj.paciente_id,
-                    plan_id : obj.plan_id,
-                    rango : obj.rango,
-                    tipo_afiliado_id : obj.tipo_afiliado_id,
-                    usuario_id : obj.usuario_id,
-                    centro_utilidad : obj.centro_utilidad,
-                    bodega : obj.bodega,
-                    tipo_pais_id : obj.tipo_pais_id,
-                    tipo_dpto_id : obj.tipo_dpto_id,
-                    tipo_mpio_id : obj.tipo_mpio_id,
-                    sw_domicilio : obj.sw_domicilio,
-                    numero_autorizacion : obj.numero_autorizacion,
-                    mipres : obj.mipres,
-                    valor_cuota_moderadora : obj.valor_cuota_moderadora,
-                    numero_recetario : obj.numero_recetario,
-                    contingencia : obj.contingencia,
+                    formula_papel: obj.formula_papel,
+                    empresa_id: obj.empresa_id,
+                    fecha_formula: obj.fecha_formula,
+                    tipo_formula: obj.tipo_formula,
+                    tipo_id_tercero: obj.tipo_id_tercero,
+                    tercero_id: obj.tercero_id,
+                    tipo_id_paciente: obj.tipo_id_paciente,
+                    paciente_id: obj.paciente_id,
+                    plan_id: obj.plan_id,
+                    rango: obj.rango,
+                    tipo_afiliado_id: obj.tipo_afiliado_id,
+                    usuario_id: obj.usuario_id,
+                    centro_utilidad: obj.centro_utilidad,
+                    bodega: obj.bodega,
+                    tipo_pais_id: obj.tipo_pais_id,
+                    tipo_dpto_id: obj.tipo_dpto_id,
+                    tipo_mpio_id: obj.tipo_mpio_id,
+                    sw_domicilio: obj.sw_domicilio,
+                    numero_autorizacion: obj.numero_autorizacion,
+                    mipres: obj.mipres,
+                    valor_cuota_moderadora: obj.valor_cuota_moderadora,
+                    numero_recetario: obj.numero_recetario,
+                    contingencia: obj.contingencia,
                 }
                 formula_id = await this.FeQuery.insertarFormulaTmp(objInsertarFormulaTmp)
             }

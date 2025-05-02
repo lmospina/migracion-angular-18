@@ -10,237 +10,232 @@ import { DispensarAutorizaDispensacionExternaComponent } from '../dispensar-auto
 import { FormulacionExternaPendientesComponent } from '../formulacion-externa-pendientes/formulacion-externa-pendientes.component';
 
 @Component({
-  selector: 'app-lotes-medicamentos-formulados-externa',
-  templateUrl: './lotes-medicamentos-formulados-externa.component.html',
-  styleUrls: ['./lotes-medicamentos-formulados-externa.component.scss']
+    selector: 'app-lotes-medicamentos-formulados-externa',
+    templateUrl: './lotes-medicamentos-formulados-externa.component.html',
+    styleUrls: ['./lotes-medicamentos-formulados-externa.component.scss']
 })
 export class LotesMedicamentosFormuladosExternaComponent implements OnInit {
 
-  esUsuarioFarmaciaApoyo: boolean = false;
-  numero_formula:string = null;
-  tmp_formula_id:string = null;
+    esUsuarioFarmaciaApoyo: boolean = false;
+    numero_formula: string = null;
+    tmp_formula_id: string = null;
 
-  productos:any = [];
+    productos: any = [];
 
-  colums: any = { ...this.tabla.columnas };
+    colums: any = { ...this.tabla.columnas };
 
-  permisos: any = {
-    autorizar_confrontado: global.obtenerPermiso(this.service.modulo.opciones, 'sw_privilegio_autorizar_confrontado'),
-  };
+    permisos: any = {
+        autorizar_confrontado: global.obtenerPermiso(this.service.modulo.opciones, 'sw_privilegio_autorizar_confrontado'),
+    };
 
-  constructor(
-    @Inject(MAT_DIALOG_DATA) public data: any,
-    public tabla: Tabla,
-    private service: FormulacionExternaService,
-    private dialogRef: MatDialogRef<FormulacionExternaPendientesComponent>,
-    private _snackBar: SnackBarService,
-    public _dialog: NgDialogAnimationService,
+    constructor(
+        @Inject(MAT_DIALOG_DATA) public data: any,
+        public tabla: Tabla,
+        private service: FormulacionExternaService,
+        private dialogRef: MatDialogRef<FormulacionExternaPendientesComponent>,
+        private _snackBar: SnackBarService,
+        public _dialog: NgDialogAnimationService,
 
 
-  ) { }
+    ) { }
 
-  async UsuarioFarmaciaApoyo() {
-    let userFA = await this.service.get('esUsuarioFarmaciaApoyo', {});
-    console.log("esFormulaFarmaciaApoyo >>> ", userFA);
-    if (this._snackBar.valError(userFA)) return;
-    this.esUsuarioFarmaciaApoyo = userFA.payload;
-  }
-
-  async obtenerLotesDeProducto()
-  {
-    var obj = {
-      codigo_producto: this.data.producto.codigo_producto,
-      tmp_formula_id: this.tmp_formula_id,
-      tipo_id_paciente: this.data.tipo_id_paciente,
-      paciente_id: this.data.paciente_id,
-      principio_activo: this.data.producto.principio_activo,
-      sw_autorizado: this.data.producto.sw_autorizado
-    }
-    let lotesProductos = await this.service.get('obtenerLotesDeProducto', obj);
-    console.log("lotesProductos >>> ", lotesProductos);
-    if (this._snackBar.valError(lotesProductos)) return;
-    if (lotesProductos.payload.status == 204) {
-      // return true;
-      console.log("this.permisos.autorizar_confrontado >>> ", this.permisos.autorizar_confrontado);
-      if (this.permisos.autorizar_confrontado) {
-        this.ventanaAutorizaDispensacion(lotesProductos.payload)
-      }
-    }
-    this.productos = lotesProductos.payload;
-    await this.asiganarCantidadSolicitada();
-    this.inicializarTabla();
-  }
-
-  async temporalProducto(row, index)
-  {
-    console.log(this.data);
-
-    if (!this.validacionCamposFarmaciaApoyo(row)) {
-      this._snackBar.open("Por favor verifique que todos los campos esten diligenciados", "e");
-      return;
+    async UsuarioFarmaciaApoyo() {
+        let userFA = await this.service.get('esUsuarioFarmaciaApoyo', {});
+        console.log("esFormulaFarmaciaApoyo >>> ", userFA);
+        if (this._snackBar.valError(userFA)) return;
+        this.esUsuarioFarmaciaApoyo = userFA.payload;
     }
 
-    else if (row.loteseleccionado == false) {
-      console.log("row -->> ", row);
-      console.log("this.data -->> ", this.data);
-      let obj = {
-        codigo_producto: row.codigo_producto,
-        cantidad_despachada: row.cantidad_despachada,
-        fecha_vencimiento: row.fecha_vencimiento,
-        lote: row.lote,
-        formula_id_tmp: this.tmp_formula_id,
-        formula_id: this.numero_formula,
-        cantidad_solicitada: this.data.producto.cantidad
-      }
+    async obtenerLotesDeProducto() {
+        var obj = {
+            codigo_producto: this.data.producto.codigo_producto,
+            tmp_formula_id: this.tmp_formula_id,
+            tipo_id_paciente: this.data.tipo_id_paciente,
+            paciente_id: this.data.paciente_id,
+            principio_activo: this.data.producto.principio_activo,
+            sw_autorizado: this.data.producto.sw_autorizado
+        }
+        let lotesProductos = await this.service.get('obtenerLotesDeProducto', obj);
+        console.log("lotesProductos >>> ", lotesProductos);
+        if (this._snackBar.valError(lotesProductos)) return;
+        if (lotesProductos.payload.status == 204) {
+            // return true;
+            console.log("this.permisos.autorizar_confrontado >>> ", this.permisos.autorizar_confrontado);
+            if (this.permisos.autorizar_confrontado) {
+                this.ventanaAutorizaDispensacion(lotesProductos.payload)
+            }
+        }
+        this.productos = lotesProductos.payload;
+        await this.asiganarCantidadSolicitada();
+        this.inicializarTabla();
+    }
 
-      console.log("obj in temporalLotes >>>>>>> ", obj);
+    async temporalProducto(row, index) {
+        console.log(this.data);
 
-      let medicamentoInsertado = await this.service.post('insertarDispensacionMedicamentoTmp', obj);
-      console.log("medicamentoInsertado >>>> ", medicamentoInsertado);
-      if (this._snackBar.valError(medicamentoInsertado)) return;
+        if (!this.validacionCamposFarmaciaApoyo(row)) {
+            this._snackBar.open("Por favor verifique que todos los campos esten diligenciados", "e");
+            return;
+        }
 
-      this.productos[index].loteseleccionado = !this.productos[index].loteseleccionado;
-      this.data.producto.cantidad_pendiente = this.data.producto.cantidad_pendiente - obj.cantidad_despachada;
-      console.log("this.data.producto.cantidad_pendiente >>> ", this.data.producto.cantidad_pendiente);
-      this._snackBar.open("se agrego el temporal sastifactoriamente","s");
+        else if (row.loteseleccionado == false) {
+            console.log("row -->> ", row);
+            console.log("this.data -->> ", this.data);
+            let obj = {
+                codigo_producto: row.codigo_producto,
+                cantidad_despachada: row.cantidad_despachada,
+                fecha_vencimiento: row.fecha_vencimiento,
+                lote: row.lote,
+                formula_id_tmp: this.tmp_formula_id,
+                formula_id: this.numero_formula,
+                cantidad_solicitada: this.data.producto.cantidad
+            }
 
-    } else {
-      console.log("veamos el row >> ", row);
-      let obj = {
-        numero_formula: this.numero_formula || this.tmp_formula_id,
-        codigo_producto: row.codigo_producto,
-        fecha_vencimiento: row.fecha_vencimiento,
-        lote: row.lote,
-      }
-      let verificacionLoteEstaInsertado = await this.service.get('verificarLoteEstaInsertado', obj);
+            console.log("obj in temporalLotes >>>>>>> ", obj);
 
-      await this.eliminarProductoTemporal(verificacionLoteEstaInsertado.payload[0]);
-      this.productos[index].loteseleccionado = !this.productos[index].loteseleccionado;
-      this.data.producto.cantidad_pendiente = this.data.producto.cantidad_pendiente + row.cantidad_despachada;
-      this.productos[index].cantidad_despachada = 0;
+            let medicamentoInsertado = await this.service.post('insertarDispensacionMedicamentoTmp', obj);
+            console.log("medicamentoInsertado >>>> ", medicamentoInsertado);
+            if (this._snackBar.valError(medicamentoInsertado)) return;
+
+            this.productos[index].loteseleccionado = !this.productos[index].loteseleccionado;
+            this.data.producto.cantidad_pendiente = this.data.producto.cantidad_pendiente - obj.cantidad_despachada;
+            console.log("this.data.producto.cantidad_pendiente >>> ", this.data.producto.cantidad_pendiente);
+            this._snackBar.open("se agrego el temporal sastifactoriamente", "s");
+
+        } else {
+            console.log("veamos el row >> ", row);
+            let obj = {
+                numero_formula: this.numero_formula || this.tmp_formula_id,
+                codigo_producto: row.codigo_producto,
+                fecha_vencimiento: row.fecha_vencimiento,
+                lote: row.lote,
+            }
+            let verificacionLoteEstaInsertado = await this.service.get('verificarLoteEstaInsertado', obj);
+
+            await this.eliminarProductoTemporal(verificacionLoteEstaInsertado.payload[0]);
+            this.productos[index].loteseleccionado = !this.productos[index].loteseleccionado;
+            this.data.producto.cantidad_pendiente = this.data.producto.cantidad_pendiente + row.cantidad_despachada;
+            this.productos[index].cantidad_despachada = 0;
+
+        }
+
+    }
+    async eliminarProductoTemporal(row) {
+        let listaMedicamentosTemporales = await this.service.post('eliminarDispensacionMedicamentoTmp', { esm_dispen_tmp_id: row.esm_dispen_tmp_id });
+        console.log(" eliminarDispensacionMedicamentoTmp >>>>> ", listaMedicamentosTemporales);
+        if (this._snackBar.valError(listaMedicamentosTemporales)) return;
+        this._snackBar.open("se elimino el temporal sastifactoriamente", "s");
+    }
+
+    async ventanaAutorizaDispensacion(lotesProductos) {
+
+        var data = { detalleRegistroDispensacion: lotesProductos.resultado, detalleFormula: this.data }
+        const dialogRef = this._dialog.open(DispensarAutorizaDispensacionExternaComponent, {
+            data: data,
+            maxWidth: '38vw',
+            maxHeight: '70vh',
+            // height: '80%',
+            width: '80%',
+            disableClose: true,
+            animation: { to: 'left' }
+        });
+
+        dialogRef.afterClosed().subscribe(async result => {
+            console.log("resultado de cerrar ventanaAutorizaDispensacion >>>  ", result);
+
+            if (!result) {
+                this.onClose();
+            }
+        })
+    }
+
+    duplicarProducto(row, index) {
+        let producto = { ...row };
+        producto.lote = "";
+        producto.fecha_vencimiento = "";
+        producto.cantidadDispensada = 0;
+        producto.loteseleccionado = false;
+        let _productos = [...this.productos];
+        _productos.splice(index + 1, 0, producto);
+        this.productos = _productos;
+    }
+
+    asiganarCantidadSolicitada() {
+        this.productos.forEach(producto => {
+            producto['cantidad_despachada'] = this.data.producto.cantidad_pendiente;
+            producto['loteseleccionado'] = false;
+        });
 
     }
 
-  }
-  async eliminarProductoTemporal(row)
-  {
-    let listaMedicamentosTemporales = await this.service.post('eliminarDispensacionMedicamentoTmp', {esm_dispen_tmp_id: row.esm_dispen_tmp_id});
-    console.log(" eliminarDispensacionMedicamentoTmp >>>>> ", listaMedicamentosTemporales);
-    if (this._snackBar.valError(listaMedicamentosTemporales)) return;
-    this._snackBar.open("se elimino el temporal sastifactoriamente","s");
-  }
+    validacionCamposFarmaciaApoyo(entity) {
+        console.log("entity >>>>>> ", entity);
 
-  async ventanaAutorizaDispensacion (lotesProductos)
-  {
-
-    var data = {detalleRegistroDispensacion: lotesProductos.resultado, detalleFormula:this.data}
-    const dialogRef = this._dialog.open(DispensarAutorizaDispensacionExternaComponent, {
-      data: data,
-      maxWidth: '38vw',
-      maxHeight: '70vh',
-      // height: '80%',
-      width: '80%',
-      disableClose: true,
-      animation: { to: 'left' }
-    });
-
-    dialogRef.afterClosed().subscribe(async result => {
-      console.log("resultado de cerrar ventanaAutorizaDispensacion >>>  ",result);
-
-      if (!result) {
-       this.onClose();
-      }
-    })
-  }
-
-  duplicarProducto(row, index) {
-    let producto = { ...row };
-    producto.lote = "";
-    producto.fecha_vencimiento = "";
-    producto.cantidadDispensada = 0;
-    producto.loteseleccionado = false;
-    let _productos = [...this.productos];
-    _productos.splice(index + 1, 0, producto);
-    this.productos = _productos;
-  }
-
-  asiganarCantidadSolicitada()
-  {
-    this.productos.forEach(producto => {
-      producto['cantidad_despachada'] = this.data.producto.cantidad_pendiente;
-      producto['loteseleccionado'] = false;
-    });
-
-  }
-
-  validacionCamposFarmaciaApoyo(entity) {
-    console.log("entity >>>>>> ", entity);
-
-    if (this.esUsuarioFarmaciaApoyo === true) {
-      if ((entity.lote == null || entity.lote == "") || (entity.fecha_vencimiento == null || entity.fecha_vencimiento == "") || (entity.cantidad_despachada == null || entity.cantidad_despachada == "")) {
-        return false
-      } else {
-        return true
-      }
-    }
-    else {
-      return true;
-    }
-  }
-
-
-
-  onClose(data = null) {
-    this.dialogRef.close(data);
-  }
-
-  ngOnInit(): void {
-    console.log("this.data >>>>> ", this.data);
-
-    this.tmp_formula_id = ('tmp_formula_id' in this.data)?this.data.tmp_formula_id : null;
-    this.numero_formula = ('numero_formula' in this.data)?this.data.numero_formula : null;
-    // this.esFormulaFarmaciaApoyo = this.data.esFormulaFarmaciaApoyo;
-    this.UsuarioFarmaciaApoyo();
-    this.obtenerLotesDeProducto();
-  }
-
-
-  inicializarTabla() {
-    // let width = 150;
-    let columns:any = [];
-
-    console.log("this.esFormulaFarmaciaApoyo >>>>>>>> ", this.esUsuarioFarmaciaApoyo);
-
-    if (this.esUsuarioFarmaciaApoyo == false) {
-      columns=[
-        {name: 'Codigo', prop: 'codigo_producto',  width: 150},
-        {name: 'Descripcion', prop: 'producto',  width: 400},
-        {name: 'Concentracion', prop: 'concentracion',  width: 175},
-        {name: 'F.Farmacologica', prop: 'forma_farmacologica',  width: 200},
-        {name: 'Laboratorio', prop: 'laboratorio',  width: 350},
-        {name: 'Lote', prop: 'lote',  width: 150},
-        {name: 'F. vencimiento', prop: '',  width: 200},
-        {name: 'Existencia', prop: 'existencia_actual',  width: 175},
-        {name: 'Cantidad', prop: '',  width: 150},
-        {name: 'Dispensar', prop: '',  width: 150},
-
-    ];
-    } else {
-      columns=[
-        {name: 'Codigo', prop: 'codigo_producto',  width: 150},
-        {name: 'Descripcion', prop: 'producto',  width: 400},
-        {name: 'Concentracion', prop: 'concentracion',  width: 175},
-        {name: 'F.Farmacologica', prop: 'forma_farmacologica',  width: 200},
-        {name: 'Laboratorio', prop: 'laboratorio',  width: 250},
-        {name: 'Lote', prop: '',  width: 150},
-        {name: 'F. vencimiento', prop: '',  width: 200},
-        {name: 'Cantidad', prop: '',  width: 250},
-        {name: 'Dispensar', prop: '',  width: 250},
-        {name: 'add', prop: '',  width: 250},
-    ];
+        if (this.esUsuarioFarmaciaApoyo === true) {
+            if ((entity.lote == null || entity.lote == "") || (entity.fecha_vencimiento == null || entity.fecha_vencimiento == "") || (entity.cantidad_despachada == null || entity.cantidad_despachada == "")) {
+                return false
+            } else {
+                return true
+            }
+        }
+        else {
+            return true;
+        }
     }
 
-    this.colums.cols = columns;
-  }
+
+
+    onClose(data = null) {
+        this.dialogRef.close(data);
+    }
+
+    ngOnInit(): void {
+        console.log("this.data >>>>> ", this.data);
+
+        this.tmp_formula_id = ('tmp_formula_id' in this.data) ? this.data.tmp_formula_id : null;
+        this.numero_formula = ('numero_formula' in this.data) ? this.data.numero_formula : null;
+        // this.esFormulaFarmaciaApoyo = this.data.esFormulaFarmaciaApoyo;
+        this.UsuarioFarmaciaApoyo();
+        this.obtenerLotesDeProducto();
+    }
+
+
+    inicializarTabla() {
+        // let width = 150;
+        let columns: any = [];
+
+        console.log("this.esFormulaFarmaciaApoyo >>>>>>>> ", this.esUsuarioFarmaciaApoyo);
+
+        if (this.esUsuarioFarmaciaApoyo == false) {
+            columns = [
+                { name: 'Codigo', prop: 'codigo_producto', width: 150 },
+                { name: 'Descripcion', prop: 'producto', width: 400 },
+                { name: 'Concentracion', prop: 'concentracion', width: 175 },
+                { name: 'F.Farmacologica', prop: 'forma_farmacologica', width: 200 },
+                { name: 'Laboratorio', prop: 'laboratorio', width: 350 },
+                { name: 'Lote', prop: 'lote', width: 150 },
+                { name: 'F. vencimiento', prop: '', width: 200 },
+                { name: 'Existencia', prop: 'existencia_actual', width: 175 },
+                { name: 'Cantidad', prop: '', width: 150 },
+                { name: 'Dispensar', prop: '', width: 150 },
+
+            ];
+        } else {
+            columns = [
+                { name: 'Codigo', prop: 'codigo_producto', width: 150 },
+                { name: 'Descripcion', prop: 'producto', width: 400 },
+                { name: 'Concentracion', prop: 'concentracion', width: 175 },
+                { name: 'F.Farmacologica', prop: 'forma_farmacologica', width: 200 },
+                { name: 'Laboratorio', prop: 'laboratorio', width: 250 },
+                { name: 'Lote', prop: '', width: 150 },
+                { name: 'F. vencimiento', prop: '', width: 200 },
+                { name: 'Cantidad', prop: '', width: 250 },
+                { name: 'Dispensar', prop: '', width: 250 },
+                { name: 'add', prop: '', width: 250 },
+            ];
+        }
+
+        this.colums.cols = columns;
+    }
 
 }

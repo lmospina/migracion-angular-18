@@ -443,6 +443,18 @@ export default class formulacionExternaController {
         res.send(this.Glb.r({error: false, payload:response}));
     }
 
+    async actualizarFormulaTmp(req:Request, res:Response){
+        let data:any = req.body;
+        let campos = [
+            {op: 'tmp_formula_id', txt: 'formula'},
+        ];
+
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let response = await this.FeHelper.actualizarFormulaTmp(data);
+        res.send(this.Glb.r({error: false, payload:response}));
+    }
+
     async insertarDiagnosticoTmp(req:Request, res:Response){
         let data:any = req.body;
         let campos = [
@@ -464,6 +476,18 @@ export default class formulacionExternaController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
         let response = await this.FeHelper.insertarMedicamentoTmp(data);
+        res.send(this.Glb.r({error: false, payload:response}));
+    }
+
+    async marcarMedicamento(req:Request, res:Response){
+        let data:any = req.body;
+        let campos = [
+            {op: 'fe_medicamento_id', txt: 'Id medicamento'},
+        ];
+
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let response = await this.FeHelper.FeQuery.marcarMedicamento(data);
         res.send(this.Glb.r({error: false, payload:response}));
     }
 

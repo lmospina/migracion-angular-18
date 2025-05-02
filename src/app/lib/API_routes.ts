@@ -236,6 +236,9 @@ const ApiRoutes = {
         despacharPlanilla: ruta('despacharPlanilla', planillasDespacho),
         modificarDocumentoPlanilla: ruta('modificarDocumentoPlanilla', planillasDespacho),
         modificarPlanilla: ruta('modificarPlanilla', planillasDespacho),
+        insertarRutas: ruta('insertarRutas', planillasDespacho),
+        listarRutas: ruta('listarRutas', planillasDespacho),
+        desactivarEstadoRutas: ruta('desactivarEstadoRutas', planillasDespacho),
     },
 
     gestionarPedidosFarmacias : {
@@ -739,7 +742,9 @@ const ApiRoutes = {
         eliminarDiagnosticoTmp: ruta('eliminarDiagnosticoTmp', formulacionExterna),
         buscarProductos: ruta('buscarProductos', formulacionExterna),
         insertarMedicamentoTmp: ruta('insertarMedicamentoTmp', formulacionExterna),
-        obtenerMedicamentosTmp: ruta('obtenerMedicamentosTmp', formulacionExterna)
+        marcarMedicamento: ruta('marcarMedicamento', formulacionExterna),
+        obtenerMedicamentosTmp: ruta('obtenerMedicamentosTmp', formulacionExterna),
+        actualizarFormulaTmp: ruta('actualizarFormulaTmp', formulacionExterna)
     },
 
     notasProveedores: {

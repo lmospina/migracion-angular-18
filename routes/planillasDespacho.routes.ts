@@ -48,6 +48,9 @@ router.route('/listarFarmaciasTercerosBodegas')
 router.route('/consultarCantidadCajaNevera')
     .get((req:any, res:any) => tcWrapper(planillasDespacho.consultarCantidadCajaNevera, wrap, req, res)());
 
+router.route('/listarRutas')
+    .get((req:any, res:any) => tcWrapper(planillasDespacho.listarRutas, wrap, req, res)());
+
 router.route('/generarPlanillaDespacho')
     .post((req:any, res:any) => tcWrapper(planillasDespacho.generarPlanillaDespacho, wrap, req, res)());
 
@@ -74,6 +77,12 @@ router.route('/modificarDocumentoPlanilla')
 
 router.route('/modificarPlanilla')
     .post((req:any, res:any) => tcWrapper(planillasDespacho.modificarPlanilla, wrap, req, res)());
+
+router.route('/insertarRutas')
+    .post((req:any, res:any) => tcWrapper(planillasDespacho.insertarRutas, wrap, req, res)());
+
+router.route('/desactivarEstadoRutas')
+    .post((req:any, res:any) => tcWrapper(planillasDespacho.desactivarEstadoRutas, wrap, req, res)());
 
 
 router.route('*')

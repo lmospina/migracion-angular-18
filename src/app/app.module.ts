@@ -157,6 +157,7 @@ import { ListarProductosCPComponent, factorConversion, LogsCP } from './componen
 import { FormProductos } from  './component_modules/ordenescompra/listar-codificacion-productos/productos/form-productos/form-productos.component'
 import { FormCreacion,crearGrupo,crearClase,crearSubclaseMolecula,crearSubclaseInsumo,opcionesClase,opcionesSubclaseMol,opcionesSubclaseIns,opcionesGrupo } from  './component_modules/ordenescompra/listar-codificacion-productos/productos/form-creacion/form-creacion.component'
 import { DialogUploadExcelComponent } from './component_utilities/dialog-excel-upload/dialog-upload-excel/dialog-upload-excel.component'
+import { DialogUploadExcelNewComponent } from './component_utilities/dialog-excel-upload-new/dialog-upload-excel-new/dialog-upload-excel-new.component'
 import { AdministracionPedidosFarmaciasComponent } from './component_modules/pedidos/administracion-pedidos-farmacias/administracion-pedidos-farmacias.component';
 import { GestionarPedidosFarmaciasComponent } from './component_modules/pedidos/gestionar-pedidos-farmacias/gestionar-pedidos-farmacias.component';
 import { ErroresArchivoPlanoFarmacias } from './component_modules/pedidos/gestionar-pedidos-farmacias/gestionar-pedidos-farmacias.component';
@@ -166,6 +167,7 @@ import { ListarSeleccionarLoteDocumentosComponent } from './component_modules/do
 import { DialogConfirmacionComponent } from './component_utilities/dialog-confirmar/dialog-confirmacion/dialog-confirmacion.component';
 import { DialogConfirmarComponent } from './component_utilities/dialog-confirmar/dialog-confirmar.component';
 import { DialogExcelUploadComponent } from './component_utilities/dialog-excel-upload/dialog-excel-upload.component';
+import { DialogExcelUploadNewComponent } from './component_utilities/dialog-excel-upload-new/dialog-excel-upload-new.component';
 import { TemporalesDocumentosBodegasComponent } from './component_modules/documentosbodegas/documentos-bodegas/temporales-documentos-bodegas/temporales-documentos-bodegas.component';
 import { DialogUploadXmlComponent } from './component_utilities/dialog-xml-upload/dialog-upload-xml/dialog-upload-xml.component'
 import { DialogXmlUploadComponent } from './component_utilities/dialog-xml-upload/dialog-xml-upload.component';
@@ -257,6 +259,7 @@ import { DetallesDocumentoComponent } from './component_modules/autorizaciones/a
 import { ConvertirJsonComponent } from './component_modules/reportes/convertir-json/convertir-json.component';
 import { ListarDiagnosticosComponent } from './component_modules/formulacionExterna/nueva-formula-externa/diagnostico/listarDiagnosticos.component';
 import { AñadirMedicamentosComponent } from './component_modules/formulacionExterna/nueva-formula-externa/medicamentos/añadirMedicamentos.component';
+import { CronogramaDespachoComponent } from './component_modules/planillasdespacho/gestionar-planillas/cronograma-despacho/cronograma-despacho.component';
 
 @NgModule({
   declarations: [
@@ -388,6 +391,7 @@ import { AñadirMedicamentosComponent } from './component_modules/formulacionExt
     ListarLogsPedidoComponent,
     factorConversion,
     DialogUploadExcelComponent,
+    DialogUploadExcelNewComponent,
     ErroresArchivoPlanoClientes,
     AdministracionPedidosFarmaciasComponent,
     GestionarPedidosFarmaciasComponent,
@@ -397,6 +401,7 @@ import { AñadirMedicamentosComponent } from './component_modules/formulacionExt
     DialogConfirmacionComponent,
     DialogConfirmarComponent,
     DialogExcelUploadComponent,
+    DialogExcelUploadNewComponent,
     ErroresArchivoPlanoFarmacias,
     TemporalesDocumentosBodegasComponent,
     ListarLogsPedidoFarmaciaComponent,
@@ -492,7 +497,8 @@ import { AñadirMedicamentosComponent } from './component_modules/formulacionExt
     CreacionContratoClientesComponent,
     ConvertirJsonComponent,
     ListarDiagnosticosComponent,
-    AñadirMedicamentosComponent
+    AñadirMedicamentosComponent,
+    CronogramaDespachoComponent
   ],
   imports: [
     HttpClientModule,

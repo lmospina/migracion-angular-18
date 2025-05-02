@@ -95,6 +95,9 @@ router.route('/consultaExisteFormulaTmp')
 router.route('/insertarFormulaTmp')
     .post((req: any, res: any) => tcWrapper(formulacionExterna.insertarFormulaTmp, wrap, req, res)());
 
+router.route('/actualizarFormulaTmp')
+    .post((req: any, res: any) => tcWrapper(formulacionExterna.actualizarFormulaTmp, wrap, req, res)());
+
 router.route('/insertarDiagnosticoTmp')
     .post((req: any, res: any) => tcWrapper(formulacionExterna.insertarDiagnosticoTmp, wrap, req, res)());
 
@@ -112,6 +115,9 @@ router.route('/buscarProductos')
 
 router.route('/insertarMedicamentoTmp')
     .post((req: any, res: any) => tcWrapper(formulacionExterna.insertarMedicamentoTmp, wrap, req, res)());
+
+router.route('/marcarMedicamento')
+    .post((req: any, res: any) => tcWrapper(formulacionExterna.marcarMedicamento, wrap, req, res)());
 
 router.route('/obtenerDiagnosticosFormula')
     .get((req: any, res: any) => tcWrapper(formulacionExterna.obtenerDiagnosticosFormula, wrap, req, res)());

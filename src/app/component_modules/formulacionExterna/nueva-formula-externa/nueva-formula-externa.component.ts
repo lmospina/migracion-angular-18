@@ -70,7 +70,7 @@ export class NuevaFormulaExternaComponent implements OnInit {
 
     habilitarBotonActualizar: boolean = false;
     mostrarBotonMedicamentos: boolean = false;
-    mostrarBotonEntrega: boolean = true;
+    mostrarBotonEntrega: boolean = false;
 
 
     config = { ctrl: this };

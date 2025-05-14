@@ -7,45 +7,29 @@
                     <span style="margin-inline: auto;">Entrega Medicamentos</span>
                 </mat-toolbar>
             </div>
-            <mat-divider></mat-divider>
         </div>
     </div>
-    <br>
     <div style="height: 88%;">
         <div style=" border: 1px solid #2a4fc6;">
             <div class="dft_flex_nowrap dft_justify_center dft_align_center dft_mr_bottom_10 "
                 style="background-color: #2a4fc6; color: #FFFFFF; padding-top: 8px; padding-bottom: 8px;">
                 <b>Modo de Entrega </b>
             </div>
-            <div style="text-align: center; height: auto; padding-bottom: 8px;">
 
-                <input type="checkbox" id="check" [(ngModel)]="sw_domicilio" style="display: none;"
-                    (click)="onChangeDomicilio()">
-                <span [ngStyle]="{
-                              'background': (sw_domicilio) ? '#ff8100' : '#45a92c',
-                              'border': '1px solid #999999',
-                              'transitionDuration': '0.5s',
-                              'position': 'relative',
-                              'padding': '5px',
-                              'borderRadius': '1em'
-                          }">
-                    <label for="check">
-                        <span [ngStyle]="{
-                                  'display': 'block',
-                                  'width': '2em',
-                                  'position': 'absolute',
-                                  'top': '-0.07em',
-                                  'transitionDuration': '0.5s',
-                                  'bottom': 0,
-                                  'left': (sw_domicilio) ? 'calc(100% - 2em + 2px)' : '-2px',
-                                  'background': 'white',
-                                  'border': '1px solid #999999',
-                                  'borderRadius': '1em'
-                              }"></span>
-                    </label>
-                </span>
+            <!-- <div style="align-items: center; width: 20%;">
+                <div class="toggle-container domicilio">
+                    <input type="checkbox" id="checkDomicilio" [(ngModel)]="sw_domicilio_entrega" class="toggle-checkbox"
+                        (click)="onChangeDomicilio()">
+                    <span class="toggle-switch" [class.domicilio]="sw_domicilio_entrega">
+                        <label for="checkDomicilio" class="toggle-slider"></label>
+                        <label for="checkDomicilio" class="toggle-label" [class.true]="sw_domicilio_entrega"
+                            [class.false]="!sw_domicilio_entrega">
+                            {{ sw_domicilio_entrega ? 'Domicilio' : 'Farmacia' }}
+                        </label>
+                    </span>
+                </div>
             </div>
-            <div [hidden]="!sw_domicilio">
+            <div [hidden]="!sw_domicilio_entrega">
                 <div class="container" style="width: 100%;">
                     <div class="quadrant mat-form-field" style="width: 70%;">
                         <mat-form-field appearance="outline" class="">
@@ -67,49 +51,139 @@
                         [(ngModel)]='observacion_domicilio' placeholder="Ingresar Observación"></textarea>
 
                 </div>
+            </div> -->
+
+            <!-- Toggle centrado -->
+            <div style="display: flex; justify-content: center; margin-bottom: 10px;">
+                <div class="toggle-container domicilio">
+                    <input type="checkbox" id="checkDomicilio" [(ngModel)]="sw_domicilio_entrega" class="toggle-checkbox"
+                        (click)="onChangeDomicilio()">
+                    <span class="toggle-switch" [class.domicilio]="sw_domicilio_entrega">
+                        <label for="checkDomicilio" class="toggle-slider"></label>
+                        <label for="checkDomicilio" class="toggle-label" [class.true]="sw_domicilio_entrega"
+                            [class.false]="!sw_domicilio_entrega">
+                            {{ sw_domicilio_entrega ? 'Domicilio' : 'Farmacia' }}
+                        </label>
+                    </span>
+                </div>
             </div>
+
+            <!-- Inputs de dirección y número -->
+            <div [hidden]="!sw_domicilio_entrega">
+                <div style="width: 100%; display: flex; justify-content: center;">
+                    <app-dft-select-srch-ngx  style="width: 90%" [data]="listaBarrios" [metodo]="consultarBarrios" [config]="config"
+                        [value]="barrioSeleccionado" placeholder="Buscar Barrio" (valueChange)="asignar('barrioSeleccionado',$event)">
+                    </app-dft-select-srch-ngx>
+                </div>
+
+                <div style="width: 100%; display: flex; justify-content: center;">
+                    <div style="width: 90%; display: flex; justify-content: space-between; gap: 25px;" class="solo-inputs">
+                        <mat-form-field appearance="outline" style="flex: 1;">
+                            <mat-label>Celular</mat-label>
+                            <input matInput placeholder="# Celular" [(ngModel)]="direccion_domicilio">
+                        </mat-form-field>
+
+                        <mat-form-field appearance="outline" style="flex: 1;">
+                            <mat-label>Telefono</mat-label>
+                            <input matInput placeholder="# Telefono" [(ngModel)]="numero_domicilio">
+                        </mat-form-field>
+                    </div>
+                </div>
+                <div style="width: 100%; display: flex; justify-content: center;" class="solo-inputs">
+                    <mat-form-field appearance="outline" style="width: 90%;">
+                        <mat-label>Dirección</mat-label>
+                        <input matInput placeholder="Dirección" [(ngModel)]="direccion_domicilio">
+                    </mat-form-field>
+                </div>
+                <div style="width: 100%; display: flex; justify-content: center;" class="solo-inputs">
+                    <mat-form-field appearance="outline" style="width: 90%;">
+                        <mat-label>Complemento Dirección</mat-label>
+                        <textarea matInput placeholder="Complemento Dirección" [(ngModel)]="observacionDomicilio"></textarea>
+                    </mat-form-field>
+                </div>
+            </div>
+
+            <div [hidden]="sw_domicilio_entrega">
+                <div style="width: 100%; display: flex; justify-content: center;">
+                    <div style="width: 90%; display: flex; justify-content: space-between; gap: 25px;" class="solo-inputs">
+                        <mat-form-field appearance="outline" style="flex: 1;">
+                            <mat-label>Celular</mat-label>
+                            <input matInput placeholder="# Celular" [(ngModel)]="direccion_domicilio">
+                        </mat-form-field>
+
+                        <mat-form-field appearance="outline" style="flex: 1;">
+                            <mat-label>Telefono</mat-label>
+                            <input matInput placeholder="Telefono" [(ngModel)]="numero_domicilio">
+                        </mat-form-field>
+                    </div>
+                </div>
+            </div>
+
+            <!-- <div style="width: 100%;">
+                <mat-label>Observaciones</mat-label>
+                <textarea style="width: calc(100% - 5px); height: 100%; position: relative;" rows="4"
+                    [(ngModel)]='observacion_domicilio' placeholder="Ingresar Observación"></textarea>
+            </div> -->
         </div>
 
         <div style=" border: 1px solid #2a4fc6;">
-            <div class="dft_flex_nowrap dft_justify_center dft_align_center dft_mr_bottom_10 " style="background-color: #2a4fc6; color: #FFFFFF; padding-top: 8px; padding-bottom: 8px;">
-                <b>Descipcion</b>
+            <div class="dft_flex_nowrap dft_justify_center dft_align_center dft_mr_bottom_10 "
+                style="background-color: #2a4fc6; color: #FFFFFF; padding-top: 8px; padding-bottom: 8px;">
+                <b>Observación</b>
             </div>
 
-            <div style="height:100% ;">
-                <br>
+            <div style="height:100% ; display: flex; justify-content: center;" class="solo-inputs">
+                          <!-- <br>
+                    <input matInput [(ngModel)]='numeroRecetario' type="number" placeholder="numero recetario"
+                        [disabled]="!(tipoFormula.id == 11)" [required]="(tipoFormula.id == 11)">
+                    <mat-divider></mat-divider>
+                    <br> -->
 
-                <textarea style=" width: calc(100% - 5px); height: 100%; position: relative;" rows="4"
-                    [(ngModel)]='observacion' placeholder="Ingresar Observación"></textarea>
-                <mat-divider></mat-divider>
+                    <mat-form-field appearance="outline" style="width: 90%;">
+                        <mat-label>Observación</mat-label>
+                        <textarea matInput placeholder="Observación" [(ngModel)]="observacion"></textarea>
+                    </mat-form-field>
+
             </div>
         </div>
 
         <div style=" border: 1px solid #2a4fc6;">
             <div class="dft_flex_nowrap dft_justify_center dft_align_center dft_mr_bottom_10 "
-            style="background-color: #2a4fc6; color: #FFFFFF; padding-top: 8px; padding-bottom: 8px;">
-            <b>Medicamentos</b>
-        </div>
+                style="background-color: #2a4fc6; color: #FFFFFF; padding-top: 8px; padding-bottom: 8px;">
+                <b>Medicamentos</b>
+            </div>
+            <div>
+                <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_
+                    class="material striped" [rows]="medicamentosTemporales" [headerHeight]="50"
+                    [columnMode]="tabla.ColumnMode.force" [rowHeight]="32" [limit]="tabla.limit" [footerHeight]="50"
+                    [scrollbarH]="tabla.scrollH">
+                    <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.colsTempo"
+                        class="dft_row_width" [name]="col['name']" [width]="col['width']">
+                        <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value"
+                            ngx-datatable-cell-template>
+                            <span title="row[col.prop]" class="ng-star-inserted" style="padding:0px;"
+                                style="text-align:center">
+                                {{row[col['prop']]}}
+                            </span>
+                        </ng-template>
+                    </ngx-datatable-column>
+                </ngx-datatable>
 
-        <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_ class="material striped" [rows]="medicamentosTemporales" [headerHeight]="50" [columnMode]="tabla.ColumnMode.force" [rowHeight]="32" [limit]="tabla.limit" [footerHeight]="50" [scrollbarH]="tabla.scrollH">
-            <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width" [name]="col['name']" [width]="col['width']">
-                <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value" ngx-datatable-cell-template>
-                    <span title="row[col.prop]" class="ng-star-inserted" style="padding:0px;" style="text-align:center">
-                        {{row[col['prop']]}}
-                    </span>
-                </ng-template>
-            </ngx-datatable-column>
-        </ngx-datatable>
+            </div>
+        </div>
     </div>
     <br>
+
     <div>
         <div class="dft_row" style="text-align: right;">
             <button type="button" class="_bg_primary _color_white dft_mr_right_5 mat-button mat-button-base"
                 [disabled]="(validarDomicilio())" (click)="realizarentrega(true)">
                 <span class="glyphicon glyphicon-plus"></span> ACEPTAR
             </button>
-            <button type="button" class="_bg_primary _color_white dft_mr_right_5 mat-button mat-button-base" (click)="onClose()">
-            <span class="glyphicon glyphicon-plus"></span> CANCELAR
-        </button>
+            <button type="button" class="_bg_primary _color_white dft_mr_right_5 mat-button mat-button-base"
+                (click)="onClose()">
+                <span class="glyphicon glyphicon-plus"></span> CANCELAR
+            </button>
         </div>
     </div>
 </div>

@@ -236,15 +236,49 @@ class formulacionExternaHelper {
     async generarEntrega(obj) {
         let trx = await this.FeQuery.knex.transaction();
 
-        var generarEntrega = await this.__generarEntrega(obj, trx);
-
+        try {
+            var generarEntrega = await this.__generarEntrega(obj, trx);
+        }catch (error){
+            trx.rollback();
+            console.log("\n\n\n\n\n\n\n error ---- >>> ", error);
+            throw error;
+        }
     }
 
     async __generarEntrega(obj, transaccion = null) {
+
+        let tmp: any = {}
+        let productos = null
         transaccion = (transaccion != null) ? transaccion : await this.FeQuery.knex.transaction();
 
-        var formulaExternaInsertada = await this.FeQuery.insertarFormulaExterna(obj, transaccion);
+        let resultadoProductosBloqueados = await this.FeQuery.validarDomicilioProductoBloqueado(obj, transaccion);
 
+        if(resultadoProductosBloqueados.length > 0 && obj.sw_domicilio == true){
+            throw { msg: 'Esta intentado dispensar por domicilio un producto bloqueado.' };
+        }
+
+        let idFormulaExternaInsertada = await this.FeQuery.insertarFormulaExterna(obj, transaccion);
+
+        tmp.formula_id = idFormulaExternaInsertada;
+        obj.formula_id = idFormulaExternaInsertada;
+
+        await this.FeQuery.insertaFormulaExternaDiagnosticos(obj, transaccion)
+
+        await this.FeQuery.insertaFormulaExternaMedicamentos(obj, transaccion)
+
+        let parametroBodegaDocId = {variable:"documento_dispensacion_"+ obj.empresa_id+"_"+ obj.bodega, tipoVariable:1, modulo:'Formulacion_Externa'};
+        let resultadoEstadoParametrizacion = await this.FeQuery.estadoParametrizacionReformular(parametroBodegaDocId, transaccion)
+
+        if(resultadoEstadoParametrizacion.length <= 0){
+            throw {msj: 'El documento de bodega no se encuentra parametrizado'}
+        }
+
+        tmp.bodegasDocId = resultadoEstadoParametrizacion[0].valor;
+        let resultadoAsignacionNumeroDespacho = await this.FeQuery.asignacionNumeroDocumentoDespacho(tmp, transaccion)
+
+        tmp.numeracion = resultadoAsignacionNumeroDespacho[0];
+
+        await this.FeQuery.insertarBodegasDocumentos(obj, transaccion)
     }
 
 
@@ -327,7 +361,8 @@ class formulacionExternaHelper {
         var listarMedicamentosPendientesSinDispensarPendientes = await this.FeQuery.listarMedicamentosPendientesSinDispensarPendientes(obj, transaccion);
 
 
-        tmp.pendientesPorDispensar = listarMedicamentosPendientesSinDispensarPendientes;
+
+         tmp.pendientesPorDispensar = listarMedicamentosPendientesSinDispensarPendientes;
         if (tmp.pendientesPorDispensar.length > 0) {
             tmp.generoPendientes = true;
         }

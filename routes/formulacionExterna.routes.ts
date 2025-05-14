@@ -125,6 +125,8 @@ router.route('/obtenerDiagnosticosFormula')
 router.route('/obtenerMedicamentosTmp')
     .get((req: any, res: any) => tcWrapper(formulacionExterna.obtenerMedicamentosTmp, wrap, req, res)());
 
+router.route('/consultarBarrios')
+    .get((req: any, res: any) => tcWrapper(formulacionExterna.consultarBarrios, wrap, req, res)());
 
 router.route('*')
     .get((req: any, res: any) => res.send('Ruta inexistente'));

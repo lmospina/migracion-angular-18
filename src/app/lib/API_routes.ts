@@ -744,7 +744,8 @@ const ApiRoutes = {
         insertarMedicamentoTmp: ruta('insertarMedicamentoTmp', formulacionExterna),
         marcarMedicamento: ruta('marcarMedicamento', formulacionExterna),
         obtenerMedicamentosTmp: ruta('obtenerMedicamentosTmp', formulacionExterna),
-        actualizarFormulaTmp: ruta('actualizarFormulaTmp', formulacionExterna)
+        actualizarFormulaTmp: ruta('actualizarFormulaTmp', formulacionExterna),
+        consultarBarrios: ruta('consultarBarrios', formulacionExterna)
     },
 
     notasProveedores: {

@@ -271,10 +271,10 @@ class Query {
         return this.Glb.checkQueryAll(result, 'Error al eliminar el temporal de los medicamentos pendientes por dispensar', null, null, transaccion);
     }
 
-    async eliminarMedicamentoTmp(obj, transaccion = null){
+    async eliminarMedicamentoTmp(obj, transaccion = null) {
         var query = knex('esm_dispensacion_medicamentos_tmp')
-        .where('fe_medicamento_id', obj.fe_medicamento_id)
-        .del();
+            .where('fe_medicamento_id', obj.fe_medicamento_id)
+            .del();
 
         if (transaccion) query.transacting(transaccion);
         console.log("Query de eliminarMedicamentoTmp", query.toString());
@@ -604,9 +604,9 @@ class Query {
 
     async insertarFormulaExterna(obj, transaccion = null) {
         var columnasConsulta = [
-            knex.raw("'" + obj.empresaId + "' AS empresa_id"),
-            knex.raw("'" + obj.centroUtilidadId + "' AS centro_utilidad"),
-            knex.raw("'" + obj.bodegaId + "' AS bodega"),
+            knex.raw("'" + obj.empresa_id + "' AS empresa_id"),
+            knex.raw("'" + obj.centro_utilidad + "' AS centro_utilidad"),
+            knex.raw("'" + obj.bodega + "' AS bodega"),
             "a.tmp_formula_papel",
             "a.tipo_formula",
             "a.tipo_id_tercero",
@@ -616,7 +616,7 @@ class Query {
             "a.plan_id",
             "a.rango",
             "a.tipo_afiliado_id",
-            knex.raw("'" + obj.usuarioId + "' AS usuario_id"),
+            knex.raw("'" + obj.usuario_id + "' AS usuario_id"),
             knex.raw("0 AS sw_estado"),
             "a.sw_autorizado",
             "a.usuario_autoriza_id",
@@ -671,6 +671,125 @@ class Query {
         return this.Glb.checkQueryAll(result, 'Error al guardar la cabecera de la formula externa.', null, null, transaccion);
     }
 
+    async insertaFormulaExternaDiagnosticos(obj, transaccion = null) {
+        var columnasConsulta = [
+            knex.raw(obj.formula_id + " AS formula_id"),
+            "a.diagnostico_id"
+        ];
+
+        var columnasInsert = [
+            "formula_id",
+            "diagnostico_id"
+        ];
+
+        var sqlSelect = knex.select(columnasConsulta)
+            .from('esm_formula_externa_diagnosticos_tmp as a')
+            .where('a.tmp_formula_id', obj.tmp_formula_id);
+
+        var query = knex().
+            insert(sqlSelect).into(knex.raw("esm_formula_externa_diagnosticos (" + columnasInsert + ")"));
+
+        if (transaccion) query.transacting(transaccion);
+        console.log("Query de insertarFormulaExternaDiagnostico", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        // return this.Glb.query({result, transaccion});
+        return this.Glb.checkQueryAll(result, 'Error al guardar el diagnostico de la formula externa.', null, null, transaccion);
+
+    }
+
+    async insertaFormulaExternaMedicamentos(obj, transaccion = null) {
+        var columnasConsulta = [
+            knex.raw("'" + obj.formula_id + "' AS formula_id"),
+            "a.codigo_producto",
+            "a.cantidad",
+            "a.tiempo_tratamiento",
+            "a.unidad_tiempo_tratamiento",
+            "a.sw_marcado",
+            "a.sw_ocultar",
+            "a.sw_autorizado",
+            "a.usuario_autoriza_id",
+            "a.observacion_autorizacion",
+            "a.fecha_registro_autorizacion",
+            "a.tratamiento"
+        ];
+
+        var columnasInsert = [
+            "formula_id",
+            "codigo_producto",
+            "cantidad",
+            "tiempo_tratamiento",
+            "unidad_tiempo_tratamiento",
+            "sw_marcado",
+            "sw_ocultar",
+            "sw_autorizado",
+            "usuario_autoriza_id",
+            "observacion_autorizacion",
+            "fecha_registro_autorizacion",
+            "tratamiento"
+        ];
+
+        var sqlSelect = knex.select(columnasConsulta)
+            .from('esm_formula_externa_medicamentos_tmp as a')
+            .where('a.tmp_formula_id', obj.tmp_formula_id);
+
+        var query = knex().
+            insert(sqlSelect).into(knex.raw("esm_formula_externa_medicamentos (" + columnasInsert + ")"));
+
+        if (transaccion) query.transacting(transaccion);
+        console.log("Query de insertaFormulaExternaMedicamentos", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        // return this.Glb.query({result, transaccion});
+        return this.Glb.checkQueryAll(result, 'Error al guardar los medicamentos de la formula externa.', null, null, transaccion);
+    }
+
+    async validarDomicilioProductoBloqueado(obj, transaccion = null) {
+        var sql = `select
+                *
+            from
+                esm_formula_externa_medicamentos_tmp efemt
+            inner join productos_bloqueados_domicilios pbd
+                on efemt.codigo_producto = pbd.codigo_producto
+            where efemt.tmp_formula_id = :1;`
+
+
+        var query = knex.raw(sql, { 1: obj.tmp_formula_id });
+        if (transaccion) query.transacting(transaccion);
+        // console.log("Query de validarDomicilioProductoBloqueado", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({ result, transaccion });
+
+    }
+
+    async estadoParametrizacionReformular(obj, transaccion = null) {
+
+        let query = knex.select('a.valor')
+            .from('system_modulos_variables as a')
+            .whereRaw(`a.variable ILIKE ?`, [`%${obj.variable}%`]);
+
+        if (obj.tipoVariable === 1) {
+            query.andWhereRaw(`a.modulo ILIKE ?`, [`%${obj.modulo}%`]);
+        }
+
+        if (transaccion) query.transacting(transaccion);
+        // console.log("\n\nQuery de estadoParametrizacionReformular ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({ result, transaccion });
+
+    }
+
+    async asignacionNumeroDocumentoDespacho(obj, transaccion = null) {
+        var query = knex('bodegas_doc_numeraciones')
+        .where('bodegas_doc_id', obj.bodegasDocId)
+        .returning("numeracion")
+        .increment('numeracion', 1);
+
+        if (transaccion) query.transacting(transaccion);
+        // console.log("\n\nQuery de asignacionNumeroDocumentoDespacho ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({ result, transaccion });
+
+    }
+
     async obtenerIDTercero(obj, transaccion = null) {
         var sql = `select
                     fa.*
@@ -695,11 +814,11 @@ class Query {
 
     async obtenerDocumentoFarmaciaApoyo(obj = null, transaccion = null) {
         var sql = `update
-        documentos
-    set
-        numeracion = numeracion + 1
-    where
-        prefijo = 'IFA' returning (numeracion -1) as numeracion;`;
+            documentos
+        set
+            numeracion = numeracion + 1
+        where
+            prefijo = 'IFA' returning (numeracion -1) as numeracion;`;
         var query = knex.raw(sql);
 
         if (transaccion) query.transacting(transaccion);
@@ -812,7 +931,8 @@ class Query {
                 observacion: obj.observacion,
                 usuario_id: obj.usuarioId,
                 todo_pendiente: obj.todo_pendiente,
-                fecha_registro: 'now()'
+                fecha_registro: 'now()',
+                valor_cuota_moderadora: obj.valor_cuota_moderadora
             });
 
         if (transaccion) query.transacting(transaccion);
@@ -1340,7 +1460,7 @@ class Query {
 
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
 
-        console.log("\n\nResultado de consultaExisteFormulaTMP ->   ",result)
+        console.log("\n\nResultado de consultaExisteFormulaTMP ->   ", result)
 
         let existe = result.payload.length > 0;
 
@@ -1753,12 +1873,12 @@ class Query {
         return this.Glb.query({ result, transaccion });
     }
 
-    async marcarMedicamento(obj, transaccion = null){
+    async marcarMedicamento(obj, transaccion = null) {
         var query = knex('esm_formula_externa_medicamentos_tmp')
-        .where('fe_medicamento_id', obj.fe_medicamento_id)
-        .update({
-            sw_marcado : obj.sw_marcado
-        });
+            .where('fe_medicamento_id', obj.fe_medicamento_id)
+            .update({
+                sw_marcado: obj.sw_marcado
+            });
 
         if (transaccion) query.transacting(transaccion);
 
@@ -1811,6 +1931,37 @@ class Query {
 
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.query({ result, transaccion });
+    }
+
+    async consultarBarrios(obj, transaccion = null) {
+        var filtrar = (obj.termino_busqueda != null && obj.termino_busqueda.length >= 3 ? true : false);
+
+        var query = knex('barrios_y_veredas_cali')
+            .select(
+                '*',
+                knex.raw(`
+            COALESCE(barrio, '') || ' - ' ||
+            COALESCE(comuna, ' ') || ' - ' ||
+            COALESCE(ciudad, ' ') || ' - Riesgo: ' ||
+            COALESCE(nivel_de_riesgo, ' ') AS descripcion
+            `)
+            );
+
+        if (filtrar) {
+            query.whereRaw(`barrio ILIKE ?`, [`%${obj.termino_busqueda}%`])
+                .orWhere('comuna', obj.termino_busqueda);
+        }
+
+        query.orderBy('barrio', 'asc').limit(25);
+
+
+        if (transaccion) query.transacting(transaccion);
+
+        console.log("Query de consultaBarrios ->", query.toString());
+
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({ result, transaccion });
+
     }
 
 

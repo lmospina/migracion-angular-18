@@ -1609,7 +1609,7 @@ class Query {
             a.bodegas,
             a.formula_id
         ) as a
-        where a.departamento = '017' --Para que la consulta funcione solo con magisterio, ferrocarriles, puertos cali, jamundí
+        --where a.departamento = '017' --Para que la consulta funcione solo con magisterio, ferrocarriles, puertos cali, jamundí
         group by a.producto, a.codigo_medicamento
         ORDER by veces_pedido DESC
         LIMIT 20;

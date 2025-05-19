@@ -279,6 +279,8 @@ class formulacionExternaHelper {
         tmp.numeracion = resultadoAsignacionNumeroDespacho[0];
 
         await this.FeQuery.insertarBodegasDocumentos(obj, transaccion)
+
+        await this.FeQuery.insertarFormulacionDespachosMedicamentos(obj, transaccion)
     }
 
 

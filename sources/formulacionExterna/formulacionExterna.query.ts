@@ -742,6 +742,24 @@ class Query {
         return this.Glb.checkQueryAll(result, 'Error al guardar los medicamentos de la formula externa.', null, null, transaccion);
     }
 
+    async insertarFormulacionDespachosMedicamentos(obj, transaccion = null){
+        var query = knex('esm_formulacion_despachos_medicamentos')
+        .insert({
+            formula_id: obj.formula_id,
+            bodegas_doc_id: obj.bodegas_doc_id,
+            numeracion: obj.numeracion,
+            persona_reclama: obj.persona_reclama, //POR QUE PERSONA RECLAMA ES VACÍO
+            persona_reclama_tipo_id: obj.persona_reclama_tipo_id,
+            persona_reclama_id: obj.persona_reclama_id,
+        }).returning('esm_formulacion_despacho_id');
+
+        if (transaccion) query.transacting(transaccion);
+        console.log("Query de insertarFormulacionDespachosMedicamentos", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        // return this.Glb.query({result, transaccion});
+        return this.Glb.checkQueryAll(result, 'Error al guardar los despachos medicamentos formula externa.', null, null, transaccion);
+    }
+
     async validarDomicilioProductoBloqueado(obj, transaccion = null) {
         var sql = `select
                 *

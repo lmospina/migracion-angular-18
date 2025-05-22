@@ -234,16 +234,55 @@ class formulacionExternaHelper {
     }
 
     async generarEntrega(obj) {
-        let trx = await this.FeQuery.knex.transaction();
+        const trx = await this.FeQuery.knex.transaction();
+        let result;
 
         try {
-            var generarEntrega = await this.__generarEntrega(obj, trx);
-        }catch (error){
-            trx.rollback();
-            console.log("\n\n\n\n\n\n\n error ---- >>> ", error);
-            throw error;
+            result = await this.__generarEntrega(obj, trx);
+
+            let intermedio;
+
+            if (result.generoPendientes && obj.sw_domicilio) {
+                obj.tieneDomicilio = false;
+                obj.domicilio = false;
+                intermedio = await this.FeQuery.handleDomicilios({ ...obj, ...result });
+            } else if (obj.sw_domicilio === false) {
+                intermedio = await this.FeQuery.insertarDatosResidenciaDispensacionFarmacia({ ...obj, ...result });
+            } else {
+                intermedio = { error: false };
+            }
+
+            if (intermedio.error !== true && obj.sw_domicilio && ('payload' in intermedio)) {
+                await this.tramitesDispensacion({
+                    temporales: result.productos,
+                    formula_id: result.formula_id,
+                    id: intermedio.payload[0]
+                });
+            }
+
+            if (intermedio.error !== true) {
+                await this.FeQuery.actualizarDireccionPaciente(obj);
+            }
+
+            if (intermedio.error !== true) {
+                await this.FeQuery.actualizarSwSincronizacionDispensacion({
+                    formula_id: result.formula_id,
+                    sw_sincronizacion_dispensacion: '0'
+                });
+            }
+
+            await trx.commit();
+
+            result.errorDomicilio = intermedio.error;
+            return { mensaje: 'Entrega generada', data: result };
+
+        } catch (error) {
+            await trx.rollback();
+            console.error('Error generando entrega:', error);
+            throw { mensaje: 'Error generando entrega', error };
         }
     }
+
 
     async __generarEntrega(obj, transaccion = null) {
 
@@ -253,7 +292,7 @@ class formulacionExternaHelper {
 
         let resultadoProductosBloqueados = await this.FeQuery.validarDomicilioProductoBloqueado(obj, transaccion);
 
-        if(resultadoProductosBloqueados.length > 0 && obj.sw_domicilio == true){
+        if (resultadoProductosBloqueados.length > 0 && obj.sw_domicilio == true) {
             throw { msg: 'Esta intentado dispensar por domicilio un producto bloqueado.' };
         }
 
@@ -266,11 +305,11 @@ class formulacionExternaHelper {
 
         await this.FeQuery.insertaFormulaExternaMedicamentos(obj, transaccion)
 
-        let parametroBodegaDocId = {variable:"documento_dispensacion_"+ obj.empresa_id+"_"+ obj.bodega, tipoVariable:1, modulo:'Formulacion_Externa'};
+        let parametroBodegaDocId = { variable: "documento_dispensacion_" + obj.empresa_id + "_" + obj.bodega, tipoVariable: 1, modulo: 'Formulacion_Externa' };
         let resultadoEstadoParametrizacion = await this.FeQuery.estadoParametrizacionReformular(parametroBodegaDocId, transaccion)
 
-        if(resultadoEstadoParametrizacion.length <= 0){
-            throw {msj: 'El documento de bodega no se encuentra parametrizado'}
+        if (resultadoEstadoParametrizacion.length <= 0) {
+            throw { msj: 'El documento de bodega no se encuentra parametrizado' }
         }
 
         tmp.bodegasDocId = resultadoEstadoParametrizacion[0].valor;
@@ -281,8 +320,56 @@ class formulacionExternaHelper {
         await this.FeQuery.insertarBodegasDocumentos(obj, transaccion)
 
         await this.FeQuery.insertarFormulacionDespachosMedicamentos(obj, transaccion)
+
+        let productosTmp = await this.FeQuery.obtenerDispensacionMedicamentosTmp(obj, transaccion)
+
+        tmp.productos = productosTmp
+
+        await this.__guardarBodegasDocumentosDetalle(obj, transaccion)
+
+        let medicamentosPendientes = await this.FeQuery.listarMedicamentosPendientesSinDispensar(obj, transaccion)
+        if (medicamentosPendientes.length > 0) {
+            tmp.generoPendientes = true;
+        }
+        productos = Object.values(medicamentosPendientes);
+
+        await this.__insertarMedicamentosPendientes(obj, productos)
+        await this.FeQuery.eliminarDispensacionMedicamentosTmp(obj, transaccion)
+        await this.FeQuery.eliminarFormulaExternaMedicamentosTmp(obj, transaccion)
+        await this.FeQuery.eliminarFormulaExternaDiagnosticosTmp(obj, transaccion)
+        await this.FeQuery.eliminarFormulaExterna(obj, transaccion)
+
+        tmp.resultado = {
+            formula_id: tmp.formula_id,
+            generoPendientes: tmp.generoPendientes,
+            productos: productos
+        }
+
+        return tmp.resultado
     }
 
+    async tramitesDispensacion(obj){
+
+        let existeTramite = await this.FeQuery.validarTramiteDispensacion(obj)
+
+        if (existeTramite.length > 0){ //REVISAR QUE DEVUELVE EXISTE TRAMITE
+            return { error: false }
+        }else{
+            let productos = obj.temporales
+            let sql = ``;
+
+            for(let producto of productos){
+                try {
+                    if (producto.total > 0) {
+                        sql = await this.FeQuery.SQLTramitesDispensacion( sql, { ...producto, formula_id: obj.formula_id, id: obj.id }, false);
+                    }
+                } catch (err) {
+                    console.log("err =>>>>>>>>>>> ", err);
+                    throw err;
+                }
+            }
+        }
+    }
 
     async generarEntregaPendientes(obj) {
         let trx = await this.FeQuery.knex.transaction();
@@ -310,7 +397,8 @@ class formulacionExternaHelper {
 
             var result = {
                 formula_id: obj.formula_id,
-                generoPendientes: dispensacionFormulaPendientes.generoPendientes
+                generoPendientes: dispensacionFormulaPendientes.generoPendientes,
+                productos: dispensacionFormulaPendientes.productos
             }
 
             var validacionDomicilios = await this.FeQuery.validarDomicilios(obj, trx);
@@ -364,7 +452,7 @@ class formulacionExternaHelper {
 
 
 
-         tmp.pendientesPorDispensar = listarMedicamentosPendientesSinDispensarPendientes;
+        tmp.pendientesPorDispensar = listarMedicamentosPendientesSinDispensarPendientes;
         if (tmp.pendientesPorDispensar.length > 0) {
             tmp.generoPendientes = true;
         }
@@ -372,7 +460,7 @@ class formulacionExternaHelper {
         await this.__insertarMedicamentosPendientesPendientes(obj, tmp.pendientesPorDispensar, transaccion);
         await this.FeQuery.eliminarDispensacionMedicamentosTmp(obj, transaccion);
 
-        return { generoPendientes: tmp.generoPendientes };
+        return { generoPendientes: tmp.generoPendientes, productos: tmp.pendientesPorDispensar};
     }
 
     async __generarDocumentoEntradaFarmaciaApoyo(obj, transaccion = null) {
@@ -493,6 +581,27 @@ class formulacionExternaHelper {
             sql = await this.FeQuery.insertarPendientesPorDispensar(productoPendiente, sql, false, transaccion);
         }
         return await this.FeQuery.actualizarEstadoPendienteAEntregado({}, sql, true, transaccion);
+    }
+
+    async __insertarMedicamentosPendientes(obj, productosPendientes, transaccion = null){
+        transaccion = (transaccion != null) ? transaccion : await this.FeQuery.knex.transaction();
+        var sql = ``;
+
+        console.log("obj de __insertarMedicamentosPendientes >>>>>>> ", obj);
+        console.log("productosPendientes de __insertarMedicamentosPendientes >>>>>>> ", productosPendientes);
+
+        for (const productoPendiente of productosPendientes) {
+            console.log("productoPendiente >>>> ", productoPendiente);
+            productoPendiente['formula_id'] = obj.formula_id;
+            productoPendiente['cantidad'] = productoPendiente.total;
+            productoPendiente['usuario_id'] = obj.usuarioId;
+            productoPendiente['sw_domicilio'] = obj.sw_domicilio;
+
+            sql = await this.FeQuery.insertarPendientesPorDispensar(productoPendiente, sql, false, transaccion);
+        }
+
+        sql = await this.FeQuery.insertarPendientesPorDispensar({}, sql, true, transaccion);
+
     }
 
     async asignarPendientesFarmaciaApoyo(obj) {

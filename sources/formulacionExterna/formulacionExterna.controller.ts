@@ -543,4 +543,18 @@ export default class formulacionExternaController {
         res.send(this.Glb.r({error: false, payload:response}));
     }
 
+    async validaTodoPendiente(req:Request, res:Response)
+    {
+        let data:any = req.query;
+        let campos = [
+            {op: 'formula_id', txt: 'Formula id'},
+        ];
+
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let response = await this.FeHelper.FeQuery.validaTodoPendiente(data);
+        res.send(this.Glb.r({error: false, payload:response}));
+    }
+
+
 }

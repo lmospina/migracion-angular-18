@@ -62,6 +62,9 @@ router.route('/cambiarCodigoPendiente')
 router.route('/generarEntregaPendientes')
     .post((req: any, res: any) => tcWrapper(formulacionExterna.generarEntregaPendientes, wrap, req, res)());
 
+router.route('/generarEntrega')
+    .post((req: any, res: any) => tcWrapper(formulacionExterna.generarEntrega, wrap, req, res)());
+
 router.route('/guardarNuevaCantidadPendiente')
     .post((req: any, res: any) => tcWrapper(formulacionExterna.guardarNuevaCantidadPendiente, wrap, req, res)());
 
@@ -127,6 +130,9 @@ router.route('/obtenerMedicamentosTmp')
 
 router.route('/consultarBarrios')
     .get((req: any, res: any) => tcWrapper(formulacionExterna.consultarBarrios, wrap, req, res)());
+
+router.route('/validaTodoPendiente')
+    .get((req: any, res: any) => tcWrapper(formulacionExterna.validaTodoPendiente, wrap, req, res)())
 
 router.route('*')
     .get((req: any, res: any) => res.send('Ruta inexistente'));

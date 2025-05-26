@@ -199,18 +199,17 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
         this._snackBar.open("Se realizó la dispensación.", 's');
 
         // Imprimir medicamentos dispensados
-        this.imprimirMedicamentosPendientesDispensados(formula.formula_id, true, false);
+        // this.imprimirMedicamentosPendientesDispensados(formula.formula_id, true, false);
 
         // Si aún hay pendientes, imprimir reporte
         if (response.data?.generoPendientes) {
             const resultado = await this.service.post('imprimirMedicamentosPendientesPorDispensar', {
                 formula_id: formula.formula_id,
                 telefono: this.numero_domicilio,
-                validaSms: this.validaSms,
                 sw_domicilio: this.formula.sw_domicilio
             });
 
-            this.visualizarReporte(`/reports/${resultado.listar_medicamentos_pendientes.nombre_pdf}`, resultado.listar_medicamentos_pendientes.nombre_pdf, "_blank");
+            //this.visualizarReporte(`/reports/${resultado.listar_medicamentos_pendientes.nombre_pdf}`, resultado.listar_medicamentos_pendientes.nombre_pdf, "_blank");
         }
 
         //this.onClose(response.payload); cerrar modal de entrega

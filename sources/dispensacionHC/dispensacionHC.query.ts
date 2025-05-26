@@ -256,7 +256,7 @@ class Query {
             CASE WHEN (SELECT count(distinct(usuario_id)) as usuario_id FROM hc_dispensacion_medicamentos_tmp WHERE evolucion_id = a.evolucion_id) = 1
                 THEN (
                     CASE WHEN(SELECT count(distinct(usuario_id)) as usuario_id FROM hc_dispensacion_medicamentos_tmp WHERE evolucion_id = a.evolucion_id and usuario_id = ${obj.usuarioId}) = 1
-                        THEN '0'                                  
+                        THEN '0'
                         ELSE '1' END
                 )
             WHEN (SELECT count(distinct(usuario_id)) as usuario_id FROM hc_dispensacion_medicamentos_tmp WHERE evolucion_id = a.evolucion_id) = 0
@@ -267,7 +267,7 @@ class Query {
                 THEN (
                     CASE WHEN (SELECT count(distinct(usuario_id)) as usuario_id FROM hc_dispensacion_medicamentos_tmp WHERE evolucion_id = a.evolucion_id and usuario_id = ${obj.usuarioId}) = 1
                         THEN (
-                            CASE WHEN (a.sw_finalizado = '0' OR a.sw_finalizado is NULL) 
+                            CASE WHEN (a.sw_finalizado = '0' OR a.sw_finalizado is NULL)
                                 THEN (
                                     CASE WHEN (a.sw_pendiente = '0' OR a.sw_pendiente is NULL OR a.sw_pendiente = '1')
                                         THEN (
@@ -291,7 +291,7 @@ class Query {
                         ELSE '5' END
                 )
             WHEN (SELECT count(distinct(usuario_id)) as usuario_id FROM hc_dispensacion_medicamentos_tmp WHERE evolucion_id = a.evolucion_id) = 0
-            
+
                 THEN (
                     CASE WHEN (a.sw_finalizado = '0' OR a.sw_finalizado is NULL)
                         THEN (
@@ -951,7 +951,7 @@ class Query {
                         "dc.evolucion_id", "dd.codigo_producto", "sys.usuario_id", "sys.usuario");
 
             })
-            //union 3       
+            //union 3
             .union(function () {
                 this.select(colSubQueryC)
                     .from("esm_formula_externa AS d")
@@ -1310,11 +1310,11 @@ class Query {
         producto.sw_domicilio = (typeof producto.sw_domicilio === 'boolean') ? producto.sw_domicilio : false;
 
         var sql = `insert into hc_pendientes_por_dispensar(
-            evolucion_id, 
-            codigo_medicamento, 
-            cantidad, 
-            usuario_id, 
-            todo_pendiente, 
+            evolucion_id,
+            codigo_medicamento,
+            cantidad,
+            usuario_id,
+            todo_pendiente,
             fecha_registro,
             fecha_pendiente,
             sw_domicilio )
@@ -1374,7 +1374,7 @@ class Query {
         }
 
         /**
-         * 
+         *
          * +Descripcion Se valida si es una nueva entrega de la formula
          *              actualizarCampoPendiente: 0
          *              ó si es una dispensacion de pendientes
@@ -1485,13 +1485,13 @@ class Query {
             .select()
             .from('dispensacion_estados')
             .where({ evolucion_id: obj.evolucion_id });
-        
+
         if (transaccion) query.transacting(transaccion);
 
         console.log("Query de consultarUltimaEntregaFormula", query.toString());
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, null, null, null, transaccion);
-        
+
     }
 
 
@@ -1552,7 +1552,7 @@ class Query {
            '0',
            :8,
            :9,
-           :10        
+           :10
            );`;
 
             query = knex.raw(sql, { 1: obj.pacienteId, 2: obj.formulaId, 3: obj.dirrecion, 4: obj.telefono, 5: obj.tipoDptoId, 6: obj.tipoMpioId, 7: obj.centroUtilidadId, 8: obj.observacionDomicilio, 9: obj.bodegaId, 10: obj.evolucion_id });
@@ -1631,7 +1631,7 @@ class Query {
         if (obj.tipoVariable === 1) {
             query.andWhere('a.modulo', obj.modulo)
         }
-        
+
         if (transaccion) query.transacting(transaccion);
         console.log("Query de estadoParametrizacionReformular", query.toString());
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
@@ -2256,7 +2256,7 @@ class Query {
         //ACA ES
         var query = knex.raw(`select * from hc_pendientes_por_dispensar
                                 where evolucion_id = ${evolucion_id}
-                                and codigo_medicamento = '${codigo_medicamento}' 
+                                and codigo_medicamento = '${codigo_medicamento}'
                                 order by fecha_pendiente`);
 
         console.log("Query de consultarProductosPendientes", query.toString());
@@ -2700,7 +2700,7 @@ class Query {
         console.log("\n\nQuery de actualizarDespachoMedicamentoEvento ->   ", query.toString());
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'Error alactualizar el evento del despacho del medicamento', null, null, transaccion);
-        
+
     }
 
     async insertarDespachoMedicamentoEvento(parametro, transaccion=null)
@@ -2746,9 +2746,9 @@ class Query {
 
 
         var query = knex.select(columnas).from(subQuery).groupBy('codigo_medicamento', 'fecha_registro');
-        
+
         if (transaccion) query.transacting(transaccion);
-        
+
         console.log("Query de consultarPendientesMedicamento", query.toString());
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result,'Error al consultar el evento del despacho del medicamento', null, null, transaccion);
@@ -2783,7 +2783,7 @@ class Query {
 
     async actualizarFechaMinimaMaxima(obj, transaccion = null)
     {
-        
+
         var parametros;
         if (obj.numero_entrega === 0) {
             parametros = {
@@ -3146,7 +3146,7 @@ class Query {
         console.log("Query de listarUltimaDispensacionFormula_Farmacia_Apoyo >>> ", query.toString());
         let result = await this.Glb.builderSelectResponse(query);
         return this.Glb.checkQueryAll(result);
-        
+
     }
 
     async listarUltimaDispensacionFormula(obj)
@@ -3171,13 +3171,13 @@ class Query {
             "todo.fecha_entrega as fecha_entrega",
             "todo.grupo_id",
             "todo.tipo_entrega",
-    
-    
+
+
             "todo.bodegas_doc_id",
             "todo.numeracion",
             "todo.fecha_documento"
         ];
-    
+
         var colSubQuery = ["k.codigo_producto",
             "k.numero_unidades",
             knex.raw("TO_CHAR(k.fecha_vencimiento,'YYYY-MM-DD')AS fecha_vencimiento"),
@@ -3196,14 +3196,14 @@ class Query {
             "k.dias_de_entregado",
             "k.fecha_entrega as fecha_entrega",
             "k.tipo_entrega",
-    
-    
-    
+
+
+
             "k.bodegas_doc_id",
             "k.numeracion",
             "k.fecha_documento"
         ];
-    
+
         var colSubQueryA = ["dd.codigo_producto",
             "dd.cantidad as numero_unidades",
             "dd.fecha_vencimiento",
@@ -3222,7 +3222,7 @@ class Query {
             "inv.grupo_id",
             "d.numero_entrega_actual",
             knex.raw("'1' as tipo_entrega"),
-    
+
             "hc.bodegas_doc_id",
             "hc.numeracion",
             "d.fecha_registro as fecha_documento"
@@ -3245,12 +3245,12 @@ class Query {
             "inv.grupo_id",
             "d.numero_entrega_actual",
             knex.raw("'0' as tipo_entrega"),
-    
+
             "hc.bodegas_doc_id",
             "hc.numeracion",
             "d.fecha_registro as fecha_documento"
         ];
-    
+
         var colSubQueryD = ["dd.codigo_producto",
             "dd.cantidad as cantidad_entrega",
             "dd.fecha_vencimiento",
@@ -3271,12 +3271,12 @@ class Query {
             "d.fecha_registro",
             "inv.grupo_id",
             "d.numero_entrega_actual",
-    
+
             "tmp.bodegas_doc_id",
             "tmp.numeracion",
             "d.fecha_registro as fecha_documento"
         ];
-    
+
         var colSubQueryC = [
             "a.codigo_producto",
             "a.cantidad_entrega as numero_unidades",
@@ -3296,12 +3296,12 @@ class Query {
             "a.fecha_entrega as fecha_entrega",
             "a.grupo_id",
             knex.raw("'1' as tipo_entrega"),
-    
+
             "a.bodegas_doc_id",
             "a.numeracion",
             "a.fecha_documento"
         ];
-    
+
         var subQueryD = knex.select(colSubQueryD)
             .from("hc_formulacion_despachos_medicamentos_pendientes as tmp")
             .innerJoin("bodegas_documentos AS d", function () {
@@ -3321,10 +3321,10 @@ class Query {
             .where(function () {
                 this.where("tmp.evolucion_id", obj.evolucion_id)
                     .andWhere(knex.raw("d.todo_pendiente != '1'"));
-    
+
             }).as("a");
-    
-    
+
+
         var subQueryAUnionB = knex.select(colSubQueryA)
             .from("hc_formulacion_despachos_medicamentos_pendientes as hc")
             .innerJoin("bodegas_documentos AS d", function () {
@@ -3366,9 +3366,9 @@ class Query {
                         this.where("hc.evolucion_id", obj.evolucion_id);
                     });
             }).as("k");
-    
+
         var subQueryB = knex.column(colSubQuery).from(subQueryAUnionB).as("todo");
-    
+
         var subQuery = knex.column(colQueryTodo)
             .from(subQueryB)
             .where(knex.raw("todo.entrega = (SELECT max(numero_entrega_actual) from dispensacion_estados where evolucion_id = " + obj.evolucion_id + " )"))
@@ -3385,7 +3385,7 @@ class Query {
                         .andWhere(knex.raw("d2.todo_pendiente != '1'"))
                     );
             }).as("entrega");
-    
+
         var colQuery = ["entrega.codigo_producto",
             knex.raw("round(entrega.numero_unidades)as numero_unidades"),
             "entrega.fecha_vencimiento",
@@ -3406,7 +3406,7 @@ class Query {
             knex.raw("to_char(entrega.fecha_entrega, 'YYYY-MM-DD')as fecha_entrega"),
             "entrega.grupo_id",
             "entrega.tipo_entrega",
-    
+
             "entrega.bodegas_doc_id",
             "entrega.numeracion",
             "entrega.fecha_documento"
@@ -3415,21 +3415,21 @@ class Query {
             .from(subQuery)
             //.where(knex.raw("entrega.fecha_entrega ilike '%'||(SELECT fecha_ultima_entrega FROM dispensacion_estados WHERE evolucion_id = " + obj.evolucion_id + ")||'%'"));
             .where(knex.raw(`(entrega.bodegas_doc_id , entrega.numeracion) in (select bodegas_doc_id, numeracion from (
-                select a.bodegas_doc_id , a.numeracion, b.fecha_registro  
+                select a.bodegas_doc_id , a.numeracion, b.fecha_registro
                 from hc_formulacion_despachos_medicamentos a
-                inner join bodegas_documentos b on a.bodegas_doc_id = b.bodegas_doc_id  and a.numeracion = b.numeracion 
+                inner join bodegas_documentos b on a.bodegas_doc_id = b.bodegas_doc_id  and a.numeracion = b.numeracion
                 where evolucion_id = ${obj.evolucion_id}
                 union all
-                select a.bodegas_doc_id , a.numeracion , b.fecha_registro 
+                select a.bodegas_doc_id , a.numeracion , b.fecha_registro
                 from hc_formulacion_despachos_medicamentos_pendientes a
-                inner join bodegas_documentos b on a.bodegas_doc_id = b.bodegas_doc_id  and a.numeracion = b.numeracion 
+                inner join bodegas_documentos b on a.bodegas_doc_id = b.bodegas_doc_id  and a.numeracion = b.numeracion
                 where evolucion_id = ${obj.evolucion_id}
             ) x order by fecha_registro desc limit 1)`));
-    
-    
+
+
         if(obj.ultimoDespacho)
             query.orderBy("fecha_documento", "desc");
-        
+
         console.log("Query de listarUltimaDispensacionFormula >>> ", query.toString());
         let result = await this.Glb.builderSelectResponse(query);
         return this.Glb.checkQueryAll(result);
@@ -3439,7 +3439,9 @@ class Query {
     {
         var query = knex.select("dataurl")
             .from('firma_paciente')
-            .where('evolucion_id', obj.evolucion_id);
+            .where('evolucion_id', obj.evolucion_id)
+            .andWhere('bodegas_doc_id', obj.bodegasDocId)
+            .andWhere('numeracion', obj.numeracion);
 
         console.log("Query de firmaPaciente >>> ", query.toString());
         let result = await this.Glb.builderSelectResponse(query);

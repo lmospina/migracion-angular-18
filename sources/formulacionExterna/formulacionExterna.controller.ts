@@ -556,5 +556,31 @@ export default class formulacionExternaController {
         res.send(this.Glb.r({error: false, payload:response}));
     }
 
+    async imprimirMedicamentosDispensados(req:Request, res:Response){
+        let data:any = req.body;
+        let campos = [
+            {op: 'formula_id', txt: 'Id Formula'},
+        ];
+
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        data.serverUrl = this.Glb.getReqReferer(req);
+        let response = await this.FeHelper.imprimirMedicamentosDispensados(data);
+        res.send(this.Glb.r({error: false, payload:response}));
+    }
+
+    async imprimirMedicamentosPendientesPorDispensar(req:Request, res:Response){
+        let data:any = req.body;
+        let campos = [
+            {op: 'formula_id', txt: 'Id Formula'},
+        ];
+
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        data.serverUrl = this.Glb.getReqReferer(req);
+        let response = await this.FeHelper.imprimirMedicamentosPendientesPorDispensar(data);
+        res.send(this.Glb.r({error: false, payload:response}));
+    }
+
 
 }

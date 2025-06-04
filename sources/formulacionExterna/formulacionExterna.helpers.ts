@@ -19,6 +19,43 @@ class formulacionExternaHelper {
 
     }
 
+    async __generarPdf(datos) {
+
+        let info = {
+            name: this.Glb.ramdom(10) + "_" + this.Glb.dateFrmt1(new Date()),
+            // htmlUrl: './sources/pedidosFarmacias/reports/pedido.html',
+            htmlUrl: './sources/formulacionExterna/reports/' + datos.archivoHtml,
+            helpers: { formatMoney: this.Glb.formatMoney },
+            fechaActual: this.Glb.dateFrmt2(new Date()),
+            makeHtml: true,
+            nombreUsuario: datos.usuarioImprime,
+            serverUrl: datos.serverUrl,
+            margin: "100px",
+            footer: {
+                contents: {
+                    default: `<br><p style='margin: 0 !important; padding: 0 !important; text-align: right !important; font-size: 11px !important;'>PRB</p>`
+                }
+            },
+            format: 'Letter',
+            datos: datos
+        };
+
+        console.log(datos.formula.formula_papel)
+
+        const obj = {
+            name: info.name,
+            html: info.htmlUrl,
+            data: { info },
+            helpers: info.helpers,
+            makeHtml: info.makeHtml
+        };
+
+        const response = await this.Glb.generatePdf(obj);
+        return response;
+    }
+
+
+
     async esUsuarioFarmaciaApoyo(obj) {
         var userFA = await this.FeQuery.esUsuarioFarmaciaApoyo(obj);
 
@@ -348,20 +385,20 @@ class formulacionExternaHelper {
         return tmp.resultado
     }
 
-    async tramitesDispensacion(obj){
+    async tramitesDispensacion(obj) {
 
         let existeTramite = await this.FeQuery.validarTramiteDispensacion(obj)
 
-        if (existeTramite.length > 0){ //REVISAR QUE DEVUELVE EXISTE TRAMITE
+        if (existeTramite.length > 0) { //REVISAR QUE DEVUELVE EXISTE TRAMITE
             return { error: false }
-        }else{
+        } else {
             let productos = obj.temporales
             let sql = ``;
 
-            for(let producto of productos){
+            for (let producto of productos) {
                 try {
                     if (producto.total > 0) {
-                        sql = await this.FeQuery.SQLTramitesDispensacion( sql, { ...producto, formula_id: obj.formula_id, id: obj.id }, false);
+                        sql = await this.FeQuery.SQLTramitesDispensacion(sql, { ...producto, formula_id: obj.formula_id, id: obj.id }, false);
                     }
                 } catch (err) {
                     console.log("err =>>>>>>>>>>> ", err);
@@ -395,7 +432,7 @@ class formulacionExternaHelper {
 
             var dispensacionFormulaPendientes = await this.__generarDispensacionFormulaPendientes({ ...obj, ...tmp }, trx);
 
-            var result = {
+            var result: any = {
                 formula_id: obj.formula_id,
                 generoPendientes: dispensacionFormulaPendientes.generoPendientes,
                 productos: dispensacionFormulaPendientes.productos
@@ -409,11 +446,44 @@ class formulacionExternaHelper {
             obj.generoPendientes = parseInt(validacionDomicilios[0].pendientes) > 0;
 
             console.log("obj para ver validacionDomicilios >>>>> ", obj);
-            var handleDomicilios = (obj.sw_domicilio || obj.tieneDomicilios) ? await this.FeQuery.handleDomicilios(obj, trx) : null;
+            //var handleDomicilios = (obj.sw_domicilio || obj.tieneDomicilios) ? await this.FeQuery.handleDomicilios(obj, trx) : null;
 
-            trx.commit();
+            let handleDomicilios = null;
+            if (obj.sw_domicilio || obj.tieneDomicilios) {
+                handleDomicilios = await this.FeQuery.handleDomicilios(obj, trx);
+            } else if (obj.domicilio === false) {
+                handleDomicilios = await this.FeQuery.insertarDatosResidenciaDispensacionFarmacia(obj, trx);
+            } else {
+                handleDomicilios = { error: false };
+            }
 
-            return true;
+            // TramitesDispensacion solo si hubo domicilio y handleDomicilios fue exitoso
+            if (handleDomicilios?.error !== true && obj.sw_domicilio && handleDomicilios?.payload?.length > 0) {
+                await this.tramitesDispensacion({
+                    temporales: result.productos,
+                    formula_id: obj.formula_id,
+                    id: handleDomicilios.payload[0]
+                });
+            }
+
+            // Actualiza dirección del paciente
+            if (handleDomicilios?.error !== true) {
+                await this.FeQuery.actualizarDireccionPaciente(obj, trx);
+            }
+
+            // Actualiza flag de sincronización
+            if (handleDomicilios?.error !== true) {
+                await this.FeQuery.actualizarSwSincronizacionDispensacion({
+                    formula_id: obj.formula_id,
+                    sw_sincronizacion_dispensacion: '0'
+                }, trx);
+            }
+
+            await trx.commit();
+
+            // Retornar resultado al caller
+            result.errorDomicilio = handleDomicilios?.error;
+            return result;
 
         } catch (error) {
             trx.rollback();
@@ -451,7 +521,6 @@ class formulacionExternaHelper {
         var listarMedicamentosPendientesSinDispensarPendientes = await this.FeQuery.listarMedicamentosPendientesSinDispensarPendientes(obj, transaccion);
 
 
-
         tmp.pendientesPorDispensar = listarMedicamentosPendientesSinDispensarPendientes;
         if (tmp.pendientesPorDispensar.length > 0) {
             tmp.generoPendientes = true;
@@ -460,7 +529,7 @@ class formulacionExternaHelper {
         await this.__insertarMedicamentosPendientesPendientes(obj, tmp.pendientesPorDispensar, transaccion);
         await this.FeQuery.eliminarDispensacionMedicamentosTmp(obj, transaccion);
 
-        return { generoPendientes: tmp.generoPendientes, productos: tmp.pendientesPorDispensar};
+        return { generoPendientes: tmp.generoPendientes, productos: tmp.pendientesPorDispensar };
     }
 
     async __generarDocumentoEntradaFarmaciaApoyo(obj, transaccion = null) {
@@ -583,7 +652,7 @@ class formulacionExternaHelper {
         return await this.FeQuery.actualizarEstadoPendienteAEntregado({}, sql, true, transaccion);
     }
 
-    async __insertarMedicamentosPendientes(obj, productosPendientes, transaccion = null){
+    async __insertarMedicamentosPendientes(obj, productosPendientes, transaccion = null) {
         transaccion = (transaccion != null) ? transaccion : await this.FeQuery.knex.transaction();
         var sql = ``;
 
@@ -944,6 +1013,139 @@ class formulacionExternaHelper {
             throw { error: true, msg: "Error al insertar fórmula TMP", detalle: error };
         }
     }
+
+    async imprimirMedicamentosPendientesDispensados(obj: any, transaccion = null){
+        
+    }
+
+    async imprimirMedicamentosPendientesPorDispensar(obj: any, transaccion = null) {
+        try {
+            const args = obj.body.data;
+            console.log("imprimirMedicamentosPendientesPorDispensar args ------------------------------ ", args);
+
+            const date = new Date();
+            const fecha_impresion = date.getFullYear() + '-' +
+                ("0" + (date.getMonth() + 1)).slice(-2) + '-' +
+                ("0" + date.getDate()).slice(-2) + '  (' +
+                ("0" + date.getHours()).slice(-2) + ':' +
+                ("0" + date.getMinutes()).slice(-2) + ':' +
+                ("0" + date.getSeconds()).slice(-2) + ')';
+
+            // 1. Obtener pendientes
+            const pendientes = await this.FeQuery.listarMedicamentosPendientesPorDispensarNoOcultos(args.formula_id);
+            if (pendientes.length === 0) throw 'No hay pendientes por dispensar';
+
+            // 2. Obtener cabecera
+            const resultadoCabecera = await this.FeQuery.obtenerCabeceraFormula(args.formula_id);
+            if (resultadoCabecera.length === 0) throw 'Error recuperando formula';
+
+            const formula = resultadoCabecera[0];
+
+            // 3. Obtener diagnósticos
+            const diagnosticos = await this.FeQuery.obtenerDiagnosticosDeFormula(args.formula_id);
+
+            // 4. Validación y envío de SMS si aplica
+            // if (args.valida_sms) {
+            //     const parametrosSms = {
+            //         formula_id: args.formula_id,
+            //         telefono: args.telefono,
+            //         cabecera: formula,
+            //         valida_domicilio: args.sw_domicilio
+            //     };
+
+            //     console.log("args.valida_sms -------------------------- ", args);
+
+            //     await new Promise((resolve, reject) => {
+            //         __enviarNotificacionSms(this, parametrosSms, (err, response) => {
+            //             if (err) {
+            //                 console.error("Error al enviar SMS:", err);
+            //                 return reject(err);
+            //             }
+            //             resolve(response);
+            //         });
+            //     });
+            // }
+
+            // 5. Generar PDF
+            const parametrosPDF = {
+                serverUrl: args.serverUrl,
+                formula,
+                pendientes,
+                diagnosticos,
+                fecha_impresion,
+                archivoHtml: 'medicamentosPendientesPorDispensar.html',
+                reporte: "Medicamentos_pendientes_por_dispensar_"
+            };
+
+            const pdf = await this.__generarPdf(parametrosPDF);
+
+            return pdf.payload
+
+        } catch (err) {
+            console.error("Error en imprimirMedicamentosDispensados: ", err);
+            throw { error: true, msg: "Error al imprimir Medicamentos Dispensados", detalle: err };
+        }
+    }
+
+    async imprimirMedicamentosDispensados(obj: any, transaccion = null) {
+        try {
+            const args = obj;
+            const date = new Date();
+
+            const fecha_impresion = date.getFullYear() + '-' +
+                ("0" + (date.getMonth() + 1)).slice(-2) + '-' +
+                ("0" + date.getDate()).slice(-2) +
+                '  (' +
+                ("0" + date.getHours()).slice(-2) + ':' +
+                ("0" + date.getMinutes()).slice(-2) + ':' +
+                ("0" + date.getSeconds()).slice(-2) + ')';
+
+            const fecha_imp = date.getFullYear() + '-' +
+                ("0" + (date.getMonth() + 1)).slice(-2) + '-' +
+                ("0" + date.getDate()).slice(-2);
+
+            // Obtener la cabecera
+            const resultadoCabecera = await this.FeQuery.obtenerCabeceraFormula(args.formula_id);
+            const formula = resultadoCabecera[0];
+
+            // Formateo de campos monetarios
+            const letras = this.FeQuery.Glb.numeroLetra(formula.valor_cuota_moderadora.toString());
+            formula.valor_cuota_moderadora_letras = letras.charAt(0).toUpperCase() + letras.slice(1).toUpperCase();
+            formula.valor_cuota_m =  this.FeQuery.Glb.money(formula.valor_cuota_moderadora);
+            formula.tiene_Copago = parseInt(formula.valor_cuota_m) > 0;
+
+            console.log("tmp.formula ------------------------------------- ", formula);
+
+            // Obtener medicamentos
+            const dispensados = await this.FeQuery.listarMedicamentosEsmXLote(args.formula_id, args.imprimir_actual);
+
+            // Obtener diagnósticos
+            const diagnosticos = await this.FeQuery.obtenerDiagnosticosDeFormula(args.formula_id);
+
+            // Preparar datos del PDF
+            const parametrosPDF = {
+                serverUrl: args.serverUrl,
+                formula: formula,
+                dispensados: dispensados,
+                diagnosticos: diagnosticos,
+                esDispensacionPendientes: false,
+                fecha_impresion: fecha_impresion,
+                fecha_imp: fecha_imp,
+                archivoHtml: 'medicamentosDispensados.html',
+                reporte: "Medicamentos_dispensados_"
+            };
+
+            // Generar PDF
+            const pdf = await this.__generarPdf(parametrosPDF);
+
+            return pdf.payload
+
+        } catch (err) {
+            console.error("Error en imprimirMedicamentosDispensados: ", err);
+            throw { error: true, msg: "Error al imprimir Medicamentos Dispensados", detalle: err };
+        }
+    }
+
 
 
     // async __obtenerAfiliadosExternos(obj, transaccion = null) {

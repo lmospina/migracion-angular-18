@@ -122,6 +122,12 @@ router.route('/insertarMedicamentoTmp')
 router.route('/marcarMedicamento')
     .post((req: any, res: any) => tcWrapper(formulacionExterna.marcarMedicamento, wrap, req, res)());
 
+router.route('/imprimirMedicamentosDispensados')
+    .post((req: any, res: any) => tcWrapper(formulacionExterna.imprimirMedicamentosDispensados, wrap, req, res)());
+
+router.route('/imprimirMedicamentosPendientesPorDispensar')
+    .post((req: any, res: any) => tcWrapper(formulacionExterna.imprimirMedicamentosPendientesPorDispensar, wrap, req, res)());
+
 router.route('/obtenerDiagnosticosFormula')
     .get((req: any, res: any) => tcWrapper(formulacionExterna.obtenerDiagnosticosFormula, wrap, req, res)());
 

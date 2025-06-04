@@ -58,8 +58,6 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
 
     async entregaMedicamentos() {
 
-        var todo_pendiente = (this.medicamentosTemporales.length == 0) ? false : true;
-
         if (this.sw_domicilio_entrega === true && this.barrioSeleccionado.nivel_de_riesgo == 'Alto') {
             this._snackBar.open("No se permite el envío a domicilio para este barrio.", 'w')
             return;
@@ -71,6 +69,27 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
             this.generarEntregaPendientes()
         }
 
+    }
+
+    async imprimirMedicamentosPendientesDispensados( formula_id, telefono, valida_sms, sw_domicilio){
+
+    }
+
+    async imprimirMedicamentosPendientesPorDispensar(formula_id, telefono,  sw_domicilio){
+        let obj = {
+            formula_id: formula_id,
+            telefono: telefono,
+            sw_domicilio: sw_domicilio
+        }
+        let pdf = await this.service.post('imprimirMedicamentosPendientesPorDispensar', obj)
+    }
+
+    async imprimirMedicamentosDispensados(formula_id, imprimir_actual_o_todo){
+        let obj = {
+            formula_id: formula_id,
+            imprimir_actual: imprimir_actual_o_todo
+        }
+        let pdf = await this.service.post('imprimirMedicamentosDispensados', obj)
     }
 
     async generarEntrega() {
@@ -120,15 +139,15 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
 
         if (respuesta && !respuesta.error) {
             if (!this.data.todo_pendiente) {
-                //this.imprimirMedicamentosDispensados(respuesta.data.formula_id, true);
+                this.imprimirMedicamentosDispensados(respuesta.data.formula_id, true);
             }
 
             if (respuesta.data.generoPendientes) {
-                // this.imprimirMedicamentosPendientesPorDispensar(
-                //     respuesta.data.formula_id,
-                //     this.telefono,
-                //     this.data.sw_domicilio
-                // );
+                this.imprimirMedicamentosPendientesPorDispensar(
+                    respuesta.data.formula_id,
+                    this.telefono,
+                    this.data.sw_domicilio
+                );
             }
 
             this.formula_id = { formula_id: respuesta.data.formula_id };
@@ -140,7 +159,7 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
         //this.onClose(response.payload); cerrar modal de entrega
     }
 
-    async generarEntregaPendientes1() {
+    async generarEntregaPendientes() {
 
         this.service.comunicacionesService.showLoader();
         const formula = this.data.formula;
@@ -198,8 +217,8 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
 
         this._snackBar.open("Se realizó la dispensación.", 's');
 
-        // Imprimir medicamentos dispensados
-        // this.imprimirMedicamentosPendientesDispensados(formula.formula_id, true, false);
+        // Imprimir medicamentos dispensados - pendiente por terminar
+        this.imprimirMedicamentosPendientesDispensados(formula.formula_id, true, false);
 
         // Si aún hay pendientes, imprimir reporte
         if (response.data?.generoPendientes) {
@@ -216,97 +235,99 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
     }
 
 
-    async generarEntregaPendientes() {
-
-    // let paciente = this.data.paciente;
-    //     var observacionEntrega = observacionEntrega + " No. Formula: " + this.data.formula_papel + " Paciente " + paciente.tipoId + paciente.id + " " + paciente.nombre + " " + paciente.apellido;
-    //     let valor_cuota_moderadora = 0
-
-    //     let responseTodoPendiente = await this.service.get('validaTodoPendiente',this.data.formula_id)
-
-    this.service.comunicacionesService.showLoader();
-
-    var todo_pendiente = (this.medicamentosTemporales.length == 0) ? 1 : 0;
-    var observacion = this.observacion + " No. Formula: " + this.formula.formula_papel + " Paciente " + this.formula.tipo_id_paciente + this.formula.paciente_id + " " + this.formula.nombre_paciente;
 
 
-    var obj = {
-        formula_id: this.formula.formula_id,
-        observacion: observacion,
-        todo_pendiente: todo_pendiente,
-        plan: this.formula.plan_id,
-        direccion: this.direccion_domicilio,
-        telefono: this.numero_domicilio,
-        observacionDomicilio: this.observacion_domicilio,
-        pacienteId: this.formula.paciente_id,
-        tipoDptoId: this.formula.tipoDptoId,
-        tipoMpioId: this.formula.tipoMpioId,
-        sw_domicilio_entrega: this.formula.sw_domicilio_entrega,
-        domicilio: this.sw_domicilio_entrega,
+    // async generarEntregaPendientes() {
+
+    //     // let paciente = this.data.paciente;
+    //     //     var observacionEntrega = observacionEntrega + " No. Formula: " + this.data.formula_papel + " Paciente " + paciente.tipoId + paciente.id + " " + paciente.nombre + " " + paciente.apellido;
+    //     //     let valor_cuota_moderadora = 0
+
+    //     //     let responseTodoPendiente = await this.service.get('validaTodoPendiente',this.data.formula_id)
+
+    //     this.service.comunicacionesService.showLoader();
+
+    //     var todo_pendiente = (this.medicamentosTemporales.length == 0) ? 1 : 0;
+    //     var observacion = this.observacion + " No. Formula: " + this.formula.formula_papel + " Paciente " + this.formula.tipo_id_paciente + this.formula.paciente_id + " " + this.formula.nombre_paciente;
+
+
+    //     var obj = {
+    //         formula_id: this.formula.formula_id,
+    //         observacion: observacion,
+    //         todo_pendiente: todo_pendiente,
+    //         plan: this.formula.plan_id,
+    //         direccion: this.direccion_domicilio,
+    //         telefono: this.numero_domicilio,
+    //         observacionDomicilio: this.observacion_domicilio,
+    //         pacienteId: this.formula.paciente_id,
+    //         tipoDptoId: this.formula.tipoDptoId,
+    //         tipoMpioId: this.formula.tipoMpioId,
+    //         sw_domicilio_entrega: this.formula.sw_domicilio_entrega,
+    //         domicilio: this.sw_domicilio_entrega,
+    //     }
+
+
+    //     let generarEntregaPendientes = await this.service.post('generarEntregaPendientes', obj);
+    //     console.log(" generarEntregaPendientes >>>>> ", generarEntregaPendientes);
+    //     if (this._snackBar.valError(generarEntregaPendientes)) return;
+    //     this._snackBar.open("se realizo la dispensacion.", 's')
+
+
+    //     this.service.comunicacionesService.hideLoader();
+    //     this.onClose(1, generarEntregaPendientes.payload);
+
+    // }
+
+    validarDomicilio() {
+        if (this.sw_domicilio_entrega == true) {
+            if (!this.direccion_domicilio || !this.numero_domicilio || this.direccion_domicilio == '' || this.numero_domicilio == '')
+                return true;
+        }
+        return false;
     }
 
-
-    let generarEntregaPendientes = await this.service.post('generarEntregaPendientes', obj);
-    console.log(" generarEntregaPendientes >>>>> ", generarEntregaPendientes);
-    if (this._snackBar.valError(generarEntregaPendientes)) return;
-    this._snackBar.open("se realizo la dispensacion.", 's')
-
-
-    this.service.comunicacionesService.hideLoader();
-    this.onClose(1, generarEntregaPendientes.payload);
-
-}
-
-validarDomicilio() {
-    if (this.sw_domicilio_entrega == true) {
-        if (!this.direccion_domicilio || !this.numero_domicilio || this.direccion_domicilio == '' || this.numero_domicilio == '')
-            return true;
+    onChangeDomicilio() {
+        this.sw_domicilio_entrega = !this.sw_domicilio_entrega;
     }
-    return false;
-}
-
-onChangeDomicilio() {
-    this.sw_domicilio_entrega = !this.sw_domicilio_entrega;
-}
 
     async consultarBarrios(terminoBusqueda) {
 
-    console.log("ENTRA A BARRIOS")
-    let obj = {
-        termino_busqueda: terminoBusqueda.toUpperCase()
+        console.log("ENTRA A BARRIOS")
+        let obj = {
+            termino_busqueda: terminoBusqueda.toUpperCase()
+        }
+
+        let listaBarrios = await this.service.get('consultarBarrios', obj);
+        this.listaBarrios = listaBarrios.payload
+        return this.listaBarrios
     }
 
-    let listaBarrios = await this.service.get('consultarBarrios', obj);
-    this.listaBarrios = listaBarrios.payload
-    return this.listaBarrios
-}
+    onClose(tipo = 0, dispensacion = null) {
 
-onClose(tipo = 0, dispensacion = null) {
+        this.dialogRef.close({ tipo });
+    }
 
-    this.dialogRef.close({ tipo });
-}
+    ngOnInit(): void {
+        this.formula = this.data.formula;
+        this.medicamentosTemporales = this.data.medicamentosTemporales;
+        console.log("this.medicamentosTemporales >>> ", this.medicamentosTemporales);
 
-ngOnInit(): void {
-    this.formula = this.data.formula;
-    this.medicamentosTemporales = this.data.medicamentosTemporales;
-    console.log("this.medicamentosTemporales >>> ", this.medicamentosTemporales);
+        this.inicializarTabla()
+    }
 
-    this.inicializarTabla()
-}
+    /********************** INICIA CODIGO TABLA **********************/
 
-/********************** INICIA CODIGO TABLA **********************/
+    columnas: any = { ...this.tabla.columnas };
 
-columnas: any = { ...this.tabla.columnas };
-
-/**
- * Descripcion: funcion encargada de settear los campos de la tabla
- * @returns {void}
-*/
-inicializarTabla() {
-    let columns: any = [
-        { name: 'Medicamento', prop: 'molecula', width: 500 },
-        { name: 'Cantidad', prop: 'cantidad_despachada', width: 100 },
-    ];
-    this.columnas.cols = columns;
-}
+    /**
+     * Descripcion: funcion encargada de settear los campos de la tabla
+     * @returns {void}
+    */
+    inicializarTabla() {
+        let columns: any = [
+            { name: 'Medicamento', prop: 'molecula', width: 500 },
+            { name: 'Cantidad', prop: 'cantidad_despachada', width: 100 },
+        ];
+        this.columnas.cols = columns;
+    }
 }

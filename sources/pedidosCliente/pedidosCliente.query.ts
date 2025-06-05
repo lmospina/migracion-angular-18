@@ -2031,6 +2031,9 @@ class Query {
 
     async __insertarEncabezadoPedidoCliente(cotizacion:any, transaccion:any = null){
         // let urgenciaId = 0;
+
+        console.log("");
+        
         let sql = `
             INSERT INTO ventas_ordenes_pedidos(
                 empresa_id,
@@ -2079,7 +2082,7 @@ class Query {
                 a.urgencia_id,
                 'Dusoft nuevo'
                 from ventas_ordenes_pedidos_tmp a
-                left join vnts_contratos_clientes AS b on b.tipo_id_tercero = a.tipo_id_tercero and b.tercero_id = a.tercero_id and b.empresa_id = '${(cotizacion.empresaId == 'BQ' ? 'BQ' : ((cotizacion.empresaId == 'EC')? 'EC' :'03'))}'
+                left join vnts_contratos_clientes AS b on b.tipo_id_tercero = a.tipo_id_tercero and b.tercero_id = a.tercero_id and b.empresa_id = '${(cotizacion.empresaId == 'BQ' ? 'BQ' :'03')}'
                 where a.pedido_cliente_id_tmp = :1
                 and b.estado = '1'
             ) returning pedido_cliente_id as numero_pedido; `;

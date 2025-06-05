@@ -1217,7 +1217,7 @@ class DocumentosBodegasQuery {
             const query = knex.raw(sql, { 1: parametros.empresa_id || parametros.empresaId, 2: parametros.prefijo, 3: parametros.numero });
 
             if (transaccion) query.transacting(transaccion);
-            console.log("consulta en getDoc >>> "/*, query.toString()*/);
+            console.log("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nconsulta en getDoc >>> ", query.toString());
             return await this.Glb.builderSelectResponse(query, false, transaccion);
         } catch (error) {
             console.log("error >>>>>>>>>>>>>>>>>>>>>>>>>> ", error);

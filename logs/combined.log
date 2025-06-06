@@ -2184,3 +2184,23 @@ Unmatched or missing {{/if}}, in template:
 2025-04-23 14:22:34 [INFO]: PDF creado en memoria
 2025-04-23 14:22:34 [INFO]: PDF guardado en disco: Kf1n1_04-23-2025.pdf
 2025-04-23 14:22:34 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-06-05 15:03:10 [INFO]: Ruta Assets : ./src/assets
+2025-06-05 15:03:10 [INFO]: HTML creado correctamente: documentoI002ICD84807.html
+2025-06-05 15:03:10 [INFO]: PDF creado en memoria
+2025-06-05 15:03:10 [INFO]: PDF guardado en disco: documentoI002ICD84807.pdf
+2025-06-05 15:03:10 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-06-05 15:10:07 [INFO]: Ruta Assets : ./src/assets
+2025-06-05 15:10:07 [INFO]: HTML creado correctamente: documentoI002ICD84808.html
+2025-06-05 15:10:08 [INFO]: PDF creado en memoria
+2025-06-05 15:10:08 [INFO]: PDF guardado en disco: documentoI002ICD84808.pdf
+2025-06-05 15:10:08 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-06-05 15:17:37 [INFO]: Ruta Assets : ./src/assets
+2025-06-05 15:17:37 [INFO]: HTML creado correctamente: documentoI002ICD84809.html
+2025-06-05 15:17:37 [INFO]: PDF creado en memoria
+2025-06-05 15:17:37 [INFO]: PDF guardado en disco: documentoI002ICD84809.pdf
+2025-06-05 15:17:37 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-06-05 15:37:52 [INFO]: Ruta Assets : ./src/assets
+2025-06-05 15:37:52 [INFO]: HTML creado correctamente: documentoI002ICC165558.html
+2025-06-05 15:37:53 [INFO]: PDF creado en memoria
+2025-06-05 15:37:53 [INFO]: PDF guardado en disco: documentoI002ICC165558.pdf
+2025-06-05 15:37:53 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial

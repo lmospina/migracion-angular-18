@@ -1,0 +1,294 @@
+<html>
+
+<head>
+    <title>Reporte</title>
+    <style>
+        @media print {
+            @page {
+                size: landscape;
+                /* Configura la impresión en orientación horizontal */
+                margin: 1cm;
+                /* Opcional: ajusta los márgenes */
+            }
+
+            body {
+                -webkit-print-color-adjust: exact;
+                /* Asegura la impresión de colores (para navegadores basados en WebKit) */
+            }
+
+            p {
+                font-size: 9px;
+                text-align: center;
+            }
+
+            d {
+                font-size: 9px;
+            }
+
+            f {
+                font-size: 6px;
+            }
+
+            a {
+                font-size: 6px;
+            }
+
+            thead a {
+                font-weight: normal;
+                text-decoration: none;
+            }
+
+            .header-table,
+            .data-table {
+                font-size: 9px;
+                width: 100%;
+                border-collapse: collapse;
+                margin-bottom: 15px;
+            }
+
+            .footer-table {
+                font-size: 9px;
+                width: 100%;
+                border-spacing: 45px 5px;
+                margin-top: 40px;
+            }
+
+            .header-table td,
+            .footer-table td {
+                padding: 4px;
+                text-align: center;
+            }
+
+            .data-table th,
+            .data-table td {
+                border: 1px solid black;
+                padding: 4px;
+                text-align: center;
+            }
+
+            .data-table td f {
+                display: block;
+                text-align: left !important;
+                margin: 0;
+            }
+
+            .header-table {
+                margin-bottom: 15px;
+            }
+
+            .data-table th {
+                background-color: #f2f2f2;
+            }
+
+            .title-table {
+                width: 100%;
+                margin-bottom: 20px;
+                border-collapse: collapse;
+            }
+
+            .title-table td {
+                border: 1px solid black;
+                text-align: center;
+                padding: 4px;
+                vertical-align: middle;
+            }
+
+            .title-table .left,
+            .title-table .right {
+                width: 20%;
+            }
+
+            .title-table .center {
+                width: 60%;
+            }
+
+            .title-table img {
+                max-width: 60%;
+                height: auto;
+            }
+        }
+
+        body {
+            font-family: sans_serif, Verdana, helvetica, Arial;
+            margin: 15px;
+        }
+
+        p {
+            font-size: 11px;
+            text-align: center;
+        }
+
+        d {
+            font-size: 11px;
+        }
+
+        f {
+            font-size: 10px;
+        }
+
+        a {
+            font-size: 9px;
+        }
+
+        thead a {
+            font-weight: normal;
+            text-decoration: none;
+        }
+
+        .header-table,
+        .data-table {
+            font-size: 10px;
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+        }
+
+        .footer-table {
+            font-size: 11px;
+            width: 100%;
+            border-spacing: 45px 5px;
+            margin-top: 40px;
+        }
+
+        .header-table td,
+        .footer-table td {
+            padding: 4px;
+            text-align: center;
+        }
+
+        .data-table th,
+        .data-table td {
+            border: 1px solid black;
+            padding: 4px;
+            text-align: center;
+        }
+
+        .data-table td f {
+            display: block;
+            text-align: left !important;
+            margin: 0;
+        }
+
+        .header-table {
+            margin-bottom: 15px;
+        }
+
+        .data-table th {
+            background-color: #f2f2f2;
+        }
+
+        .title-table {
+            width: 100%;
+            margin-bottom: 20px;
+            border-collapse: collapse;
+        }
+
+        .title-table td {
+            border: 1px solid black;
+            text-align: center;
+            padding: 4px;
+            vertical-align: middle;
+        }
+
+        .title-table .left,
+        .title-table .right {
+            width: 20%;
+        }
+
+        .title-table .center {
+            width: 60%;
+        }
+
+        .title-table img {
+            max-width: 60%;
+            height: auto;
+        }
+    </style>
+</head>
+
+<body>
+
+    <table class="title-table">
+        <tr>
+            <td class="left">
+                <img src="{{:cabecera.logo}}" alt="Logo Duana">
+            </td>
+            <td class="center">
+                <b>
+                    <p>GESTIÓN LOGÍSTICA</p>
+                </b>
+                <b>
+                    <p>REPORTE DE MEDICAMENTOS Y DISPOSITIVOS MÉDICOS PRÓXIMOS A VENCER Y/O NO CONFORMES</p>
+                </b>
+            </td>
+
+            <td class="right">
+                <p><b>GLG_FT_01_V2</b></p>
+                <p><b>VERSIÓN 02</b></p>
+            </td>
+
+        </tr>
+    </table>
+
+    <table class="header-table">
+        <tr>
+            <td width="5%"><b>FECHA: </b></td>
+            <td width="20%" style="border-bottom: 1px solid black;">{{:cabecera.fecha_registro}}</td>
+            <td width="10%"><b>VENCIDO: </b></td>
+            <td width="5%" style="border: 1px solid black;"></td>
+            <td width="10%"><b>AVERIADO: </b></td>
+            <td width="5%" style="border: 1px solid black;"></td>
+            <td width="10%"><b>DETERIORADO: </b></td>
+            <td width="5%" style="border: 1px solid black;"></td>
+            <td width="10%"><b>PROBLEMA TECNICO: </b></td>
+            <td width="5%" style="border: 1px solid black;"></td>
+        </tr>
+    </table>
+
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ITEM</th>
+                <th>BODEGA<br><a>(Identificar la bodega a la que pertenece el Producto)</a></th>
+                <th>CODIGO DEL PRODUCTO</th>
+                <th>DESCRIPCIÓN PRODUCTO</th>
+                <th>PRESENTACIÓN FARMACEUTICA</th>
+                <th>LABORATORIO</th>
+                <th>CANTIDAD</th>
+                <th>LOTE</th>
+                <th>FECHA DE CADUCIDAD<br><a>(DD-MM-AA)</a></th>
+            </tr>
+        </thead>
+        <tbody>
+            {{for detalle}}
+            <tr>
+                <td>{{:#index + 1}}</td>
+                <td>{{:~root.cabecera.bodega}}</td>
+                <td>{{:codigo_producto}}</td>
+                <td>{{:descripcion}}</td>
+                <td>{{:presentacion}}</td>
+                <td>{{:laboratorio}}</td>
+                <td>{{:cantidad}}</td>
+                <td>{{:lote}}</td>
+                <td>{{:fecha_vencimiento}}</td>
+            </tr>
+            {{/for}}
+        </tbody>
+        <tfoot>
+            <table class="footer-table">
+                <tr>
+                    <td style="border-bottom: 1px solid black;" colspan="2"></td>
+                    <td style="border-bottom: 1px solid black;" colspan="2"></td>
+                    <td style="border-bottom: 1px solid black;" colspan="2"></td>
+                </tr>
+                <tr>
+                    <td colspan="2" width="20%"><b>NOMBRE DEL SEPARADOR QUE REALIZA LA REVISIÓN</b></td>
+                    <td colspan="2" width="20%"><b>NOMBRE DEL ASISTENTE LOGÍSTICO A CARGO DE PRODUCTO NO CONFORME Y VENCIMIENTOS</b></td>
+                    <td colspan="2" width="20%"><b>NOMBRE DEL FUNCIONARIO DE GESTIÓN CONTROL INTERNO</b></td>
+                </tr>
+            </table>
+        </tfoot>
+    </table>
+</body>
+
+</html>

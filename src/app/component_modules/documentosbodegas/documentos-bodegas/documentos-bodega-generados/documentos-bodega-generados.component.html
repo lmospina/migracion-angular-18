@@ -63,9 +63,17 @@
                                     (click)="generarPDfDocumentoBodega(row, 'GCI_FT_15_V6')">
                                     <span>GCI_FT_15_V6</span>
                                 </button>
-                                <button mat-menu-item *ngIf="['EAA', 'EAV', 'AVD', 'AAD'].includes(row.prefijo)"
-                                (click)="generarPDfDocumentoBodega(row, 'GCI_FT_08_V8')">
-                                    <span>GCI_FT_08_V8</span>
+                                <button mat-menu-item *ngIf="['EAA', 'EAV'].includes(row.prefijo) && empresaId == 'FD'"
+                                (click)="generarPDfDocumentoBodega(row, 'GCI_FT_08_V9')">
+                                    <span>GCI_FT_08_V9</span>
+                                </button>
+                                <button mat-menu-item *ngIf="['EAA', 'EAV'].includes(row.prefijo) && empresaId == 'EC'"
+                                (click)="generarPDfDocumentoBodega(row, 'GLG_FT_01_V2')">
+                                    <span>GLG_FT_01_V2</span>
+                                </button>
+                                <button mat-menu-item *ngIf="['AVD', 'AAD'].includes(row.prefijo) && empresaId == '03'"
+                                (click)="generarPDfDocumentoBodega(row, 'GLG_FT_01_V2')">
+                                    <span>GLG_FT_01_V2</span>
                                 </button>
                             </mat-menu>
 

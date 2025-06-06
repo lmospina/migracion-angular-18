@@ -815,6 +815,8 @@ class documentosBodegasHelpers {
         resultado['establecimiento'] = detalles[0].establecimiento;
         resultado['control_interno'] = detalles[0].control_interno;
         resultado['impuestos'] = valores;
+        resultado['bodega'] = detalles[0].bodega;
+        resultado['farmacia'] = detalles[0].farmacia;
         resultado['logo'] = logo;
         resultado['tipo_diferencia'] = 'F';
 
@@ -870,6 +872,8 @@ class documentosBodegasHelpers {
         resultado['establecimiento'] = detalles[0].establecimiento;
         resultado['control_interno'] = detalles[0].control_interno;
         resultado['impuestos'] = valores;
+        resultado['bodega'] = detalles[0].bodega;
+        resultado['farmacia'] = detalles[0].farmacia;
         resultado['logo'] = logo;
         resultado['tipo_diferencia'] = 'S';
 

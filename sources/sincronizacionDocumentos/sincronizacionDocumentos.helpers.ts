@@ -36,7 +36,11 @@ class sDocHelper {
     {
         // throw { msg: 'INTERRUPCIÓN FORZADA!!!'};
         try {
-            
+
+            var validar_variable_sincronizar = await this.sDocQuery.validar_variable_sincronizar(obj);
+
+
+            if (validar_variable_sincronizar[0].valor == '1') return 'Sincronizacion inactivada por el momento.';
 
             let session = {
                 empresa: obj.empresaId,

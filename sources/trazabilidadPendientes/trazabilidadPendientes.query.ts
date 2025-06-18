@@ -116,7 +116,7 @@ class Query {
                     where
                         usuario_id = HP.usuario_id
                 ) as usuario,
-                to_char(HP.fecha_pendiente, 'YYYY-MM-DD HH24:MI:SS') as fecha_pendiente,
+                to_char(HP.fecha_registro, 'YYYY-MM-DD HH24:MI:SS') as fecha_pendiente,
                 to_char(e.fecha_registro, 'YYYY-MM-DD HH24:MI:SS') as fecha_entrega,
                 case
                     when w.sw_pos = '0' then 'POS'
@@ -392,7 +392,7 @@ class Query {
                     where
                         usuario_id = b.usuario_id
                 ) as usuario,
-                to_char(b.fecha_pendiente, 'YYYY-MM-DD HH24:MI:SS') as fecha_pendiente,
+                to_char(b.fecha_registro, 'YYYY-MM-DD HH24:MI:SS') as fecha_pendiente,
                 '' as fecha_entrega,
                 case
                     when w.sw_pos = '0' then 'POS'

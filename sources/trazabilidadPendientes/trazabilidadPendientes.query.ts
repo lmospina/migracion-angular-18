@@ -168,17 +168,19 @@ class Query {
 			    END AS tiene_novedad_entrega,
                 fp.id as id_firma_paciente,
                 CASE
-				    WHEN dest.id_estado_sms = 4 AND fp.id IS NULL THEN
-				        CASE
-				            WHEN HP.sw_domicilio THEN 'PDT ENTREGA DOMICILIO'
-				            ELSE 'PDT RECOGER EN FCIA'
-				        END
-				    ELSE (
-				        SELECT descripcion
-				        FROM estados_sms
-				        WHERE id = dest.id_estado_sms
-				    )
-				END AS estado_sms
+                    WHEN vop.estado = '3' OR spbp.estado = '3' THEN
+                        'EN DESPACHO'
+                    WHEN dest.id_estado_sms = 4 AND fp.id IS NULL THEN
+                        CASE
+                            WHEN HP.sw_domicilio THEN 'PDT ENTREGA DOMICILIO'
+                            ELSE 'PDT RECOGER EN FCIA'
+                        END
+                    ELSE (
+                        SELECT descripcion
+                        FROM estados_sms
+                        WHERE id = dest.id_estado_sms
+                    )
+                END AS estado_sms
             FROM
                 HC_PENDIENTES_POR_DISPENSAR AS HP
                 INNER JOIN HC_FORMULACION_ANTECEDENTES AS HF ON (
@@ -444,17 +446,19 @@ class Query {
 			    END AS tiene_novedad_entrega,
                 fp.id as id_firma_paciente,
                 CASE
-				    WHEN a.id_estado_sms = 4 AND fp.id IS NULL THEN
-				        CASE
-				            WHEN b.sw_domicilio THEN 'PDT ENTREGA DOMICILIO'
-				            ELSE 'PDT RECOGER EN FCIA'
-				        END
-				    ELSE (
-				        SELECT descripcion
-				        FROM estados_sms
-				        WHERE id = a.id_estado_sms
-				    )
-				END AS estado_sms
+                    WHEN vop.estado = '3' OR spbp.estado = '3' THEN
+                        'EN DESPACHO'
+                    WHEN a.id_estado_sms = 4 AND fp.id IS NULL THEN
+                        CASE
+                            WHEN b.sw_domicilio THEN 'PDT ENTREGA DOMICILIO'
+                            ELSE 'PDT RECOGER EN FCIA'
+                        END
+                    ELSE (
+                        SELECT descripcion
+                        FROM estados_sms
+                        WHERE id = a.id_estado_sms
+                    )
+                END AS estado_sms
             from
                 dispensacion_estados as a
                 inner join HC_PENDIENTES_POR_DISPENSAR as b on (
@@ -704,17 +708,19 @@ class Query {
 			    END AS tiene_novedad_entrega,
                 fp.id as id_firma_paciente,
                 CASE
-				    WHEN a.id_estado_sms = 4 AND fp.id IS NULL THEN
-				        CASE
-				            WHEN c.sw_domicilio THEN 'PDT ENTREGA DOMICILIO'
-				            ELSE 'PDT RECOGER EN FCIA'
-				        END
-				    ELSE (
-				        SELECT descripcion
-				        FROM estados_sms
-				        WHERE id = a.id_estado_sms
-				    )
-				END AS estado_sms
+                    WHEN vop.estado = '3' OR spbp.estado = '3' THEN
+                        'EN DESPACHO'
+                    WHEN a.id_estado_sms = 4 AND fp.id IS NULL THEN
+                        CASE
+                            WHEN c.sw_domicilio THEN 'PDT ENTREGA DOMICILIO'
+                            ELSE 'PDT RECOGER EN FCIA'
+                        END
+                    ELSE (
+                        SELECT descripcion
+                        FROM estados_sms
+                        WHERE id = a.id_estado_sms
+                    )
+                END AS estado_sms
             from
                 esm_formula_externa a
                 INNER JOIN esm_pendientes_por_dispensar c ON a.formula_id = c.formula_id

@@ -1014,8 +1014,73 @@ class formulacionExternaHelper {
         }
     }
 
-    async imprimirMedicamentosPendientesDispensados(obj: any, transaccion = null){
-        
+    // async imprimirMedicamentosPendientesDispensados(obj: any, transaccion = null){
+    // }
+
+    async imprimirMedicamentosPendientesDispensados(obj: any, transaccion = null) {
+        try {
+            const args = obj;
+            const date = new Date();
+
+            const fecha_impresion = date.getFullYear() + '-' +
+                ("0" + (date.getMonth() + 1)).slice(-2) + '-' +
+                ("0" + date.getDate()).slice(-2) +
+                '  (' +
+                ("0" + date.getHours()).slice(-2) + ':' +
+                ("0" + date.getMinutes()).slice(-2) + ':' +
+                ("0" + date.getSeconds()).slice(-2) + ')';
+
+            const fecha_imp = date.getFullYear() + '-' +
+                ("0" + (date.getMonth() + 1)).slice(-2) + '-' +
+                ("0" + date.getDate()).slice(-2);
+
+            // Obtener la cabecera de la fórmula
+            const resultadoCabecera = await this.FeQuery.obtenerCabeceraFormula(args.formula_id);
+            const formula = resultadoCabecera[0];
+
+            // Transformaciones monetarias y de letras
+            const letras = this.FeQuery.Glb.numeroLetra(formula.valor_cuota_moderadora.toString());
+            formula.valor_cuota_moderadora_letras = letras.charAt(0).toUpperCase() + letras.slice(1).toUpperCase();
+            formula.valor_cuota_m = this.FeQuery.Glb.money(formula.valor_cuota_moderadora);
+            formula.tiene_Copago = parseInt(formula.valor_cuota_m) > 0;
+
+            console.log("tmp.formula (cabecera) ------------------------ ", formula);
+
+            // Obtener medicamentos pendientes dispensados
+            const pendientesDispensados = await this.FeQuery.obtenerPendientesEnt(args.formula_id, args.imprimir_actual);
+
+            // Obtener diagnósticos
+            const diagnosticos = await this.FeQuery.obtenerDiagnosticosDeFormula(args.formula_id);
+
+            // Preparar parámetros para el PDF
+            const parametrosPDF = {
+                serverUrl: args.serverUrl, // Este campo debe venir en obj
+                formula: formula,
+                dispensados: pendientesDispensados,
+                diagnosticos: diagnosticos,
+                esDispensacionPendientes: true,
+                fecha_impresion: fecha_impresion,
+                fecha_imp: fecha_imp,
+                archivoHtml: 'medicamentosDispensados.html',
+                reporte: "Medicamentos_dispensados_"
+            };
+
+            // Generar el PDF
+            const pdf = await this.__generarPdf(parametrosPDF);
+
+            return {
+                nombre_pdf: pdf.payload,
+                resultados: pendientesDispensados
+            };
+
+        } catch (err) {
+            console.error("Error en imprimirMedicamentosPendientesDispensados: ", err);
+            throw {
+                error: true,
+                msg: "Error al imprimir Medicamentos Pendientes Dispensados",
+                detalle: err
+            };
+        }
     }
 
     async imprimirMedicamentosPendientesPorDispensar(obj: any, transaccion = null) {

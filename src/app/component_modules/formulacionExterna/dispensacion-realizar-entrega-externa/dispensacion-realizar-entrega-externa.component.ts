@@ -71,8 +71,12 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
 
     }
 
-    async imprimirMedicamentosPendientesDispensados( formula_id, telefono, valida_sms, sw_domicilio){
-
+    async imprimirMedicamentosPendientesDispensados( formula_id, imprimir_actual){
+        let obj = {
+            formula_id: formula_id,
+            imprimir_actual: imprimir_actual
+        }
+        let pdf = await this.service.post('imprimirMedicamentosPendientesDispensados', obj)
     }
 
     async imprimirMedicamentosPendientesPorDispensar(formula_id, telefono,  sw_domicilio){
@@ -154,8 +158,6 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
         } else {
             this._snackBar.valError(respuesta)
         }
-
-
         //this.onClose(response.payload); cerrar modal de entrega
     }
 
@@ -218,7 +220,7 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
         this._snackBar.open("Se realizó la dispensación.", 's');
 
         // Imprimir medicamentos dispensados - pendiente por terminar
-        this.imprimirMedicamentosPendientesDispensados(formula.formula_id, true, false);
+        this.imprimirMedicamentosPendientesDispensados(formula.formula_id, true);
 
         // Si aún hay pendientes, imprimir reporte
         if (response.data?.generoPendientes) {

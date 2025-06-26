@@ -277,6 +277,27 @@ class Query {
         return this.Glb.query({ result, transaccion });
     }
 
+    async obtenerPendientesEnt(obj, transaccion = null){
+        const date = new Date();
+        const fecha_hoy = date.getFullYear() + '-' + ("0" + (date.getMonth() + 1)).slice(-2) + '-' + ("0" + date.getDate()).slice(-2);
+
+        var subQuery = `( case when (select count(numeracion) from esm_formulacion_despachos_medicamentos_pendientes where formula_id = ${formula_id})> 1 then false else true end) as mostrar_couta`
+        var columnas = [
+            "ip.producto_id AS codigo_producto",
+            knex.raw("round(dd.cantidad) AS numero_unidades"),
+            knex.raw("to_char(dd.fecha_vencimiento, 'YYYY-mm-dd') as fecha_vencimiento"),
+            "dd.lote",
+            knex.raw("fc_descripcion_producto_alterno(dd.codigo_producto) AS descripcion_prod"),
+            "dd.sw_pactado",
+            "dd.total_costo",
+            "d.todo_pendiente",
+            "d.numeracion",
+            "d.bodegas_doc_id",
+            knex.raw(subQuery)
+            //TERMINAR CONSULTA
+        ];
+    }
+
     async eliminarDispensacionMedicamentoTmp(obj, transaccion = null) {
         var query = knex('esm_dispensacion_medicamentos_tmp')
             .where('esm_dispen_tmp_id', obj.esm_dispen_tmp_id)

@@ -1499,7 +1499,8 @@ class Query {
                     a.estado_multiple_pedido,
                     z.sw_tipo_producto,
                     z.sw_unidad_medida,
-                    h.condiciones_cliente
+                    h.condiciones_cliente,
+                    h.dias_plazo
                     from ventas_ordenes_pedidos_tmp a
                     inner join terceros b on a.tipo_id_tercero = b.tipo_id_tercero and a.tercero_id = b.tercero_id
                     JOIN terceros_clientes z ON a.tipo_id_tercero = z.tipo_id_tercero AND a.tercero_id = z.tercero_id AND z.empresa_id = a.empresa_id

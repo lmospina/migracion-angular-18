@@ -10,7 +10,7 @@
 
 <div class="formulario-deshabilitado">
     <app-dft-select-srch-ngx style="cursor: no-drop;" _width="18%" [config]="config" [data]="listaTransportadoras" placeholder = "Transportadora"
-      class="dft_mr_right_5 dft_mr_left_5" [activo]="true" [value]="transportadora">
+      class="dft_mr_right_5 dft_mr_left_5" [activo]="true" [value]="transportadora" class="desactivado">
     </app-dft-select-srch-ngx>
 
     <mat-form-field style="width: 15%; cursor: no-drop;" class="dft_mr_right_5 dft_mr_left_5">
@@ -32,7 +32,7 @@
 
     <mat-form-field style="width: 15%; cursor: no-drop;" class="dft_mr_right_5 dft_mr_left_5">
         <mat-label>Temperatura</mat-label>
-        <input matInput placeholder="Temperatura °C" [(ngModel)]="temperatura" disabled>
+        <input matInput placeholder="Temperatura °C" [(ngModel)]="temperatura" (keypress)="actualizarCamposCabecera($event)" [disabled]="neveras==0 || data.estado == 2">
     </mat-form-field>
 
     <div style="display: inline-block; text-align: center; cursor: no-drop;" class="dft_mr_right_5 dft_mr_left_5">
@@ -68,7 +68,7 @@
     </div>
 
     <app-dft-select-srch-ngx style="cursor: no-drop;" _width="21%" [config]="config" [data]="listaProveedores" placeholder = "Proveedor"
-      class="dft_mr_right_5 dft_mr_left_5" [activo]="true" [value]="proveedor">
+      class="dft_mr_right_5 dft_mr_left_5" [activo]="true" [value]="proveedor"  class="desactivado">
     </app-dft-select-srch-ngx>
 
     <mat-form-field style="width: 15%; cursor: no-drop;" class="dft_mr_right_5 dft_mr_left_5">
@@ -82,7 +82,7 @@
     </mat-form-field>
 
     <app-dft-select-srch-ngx style="cursor: no-drop;" _width="18%" [config]="config" [data]="listaNovedades" placeholder = "Novedad"
-      class="dft_mr_right_5 dft_mr_left_5" [activo]="true" [value]="novedad">
+      class="dft_mr_right_5 dft_mr_left_5" [activo]="true" [value]="novedad"  class="desactivado">
     </app-dft-select-srch-ngx>
 
     <app-dft-date-picker style="cursor: no-drop;" _width="15%" class="dft_mr_right_5 dft_mr_left_5" _typeFecha="I" _label="Fecha Ingreso"

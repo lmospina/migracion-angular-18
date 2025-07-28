@@ -129,6 +129,7 @@ const ApiRoutes = {
         modificarAutorizacionCompras: ruta('modificarAutorizacionCompras', ordenesC),
         modificarObservacion: ruta('modificarObservacion', ordenesC),
         guardarBodega: ruta('guardarBodega', ordenesC),
+        updateRecepcion: ruta('updateRecepcion', ordenesC),
     },
 
     getionarPedidosClientes : {

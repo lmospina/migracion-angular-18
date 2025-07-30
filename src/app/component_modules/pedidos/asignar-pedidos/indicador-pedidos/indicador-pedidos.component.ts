@@ -22,21 +22,7 @@ export class IndicadorPedidosComponent implements OnInit {
     page = {...this.tabla.pagination};
     columnas:any = {...this.tabla.columnas};
     empresas:Array<any> = JSON.parse(localStorage.getItem("farmacias"));
-    estadosPedido:Array<any> = [
-        {estado:"", descripcion:"Todos"},
-        {estado:"no_asignados", descripcion:"No Asignado"},
-        {estado:"asignados", descripcion:"Asignado"},
-        {estado:"por_autorizar", descripcion:"Por Autorizar"},
-        {estado:"separacion_finalizada", descripcion:"Separacion Finalizada"},
-        {estado:"en_auditoria", descripcion:"En Auditoría"},
-        {estado:"auditados", descripcion:"Auditado"},
-        {estado:"auditados_pdtes", descripcion:"Auditado con pendientes"},
-        {estado:"en_zona_despacho", descripcion:"En zona de despacho"},
-        {estado:"en_zona_despacho_pdtes", descripcion:"En zona de despacho con pendientes"},
-        {estado:"despachado", descripcion:"Despachado"},
-        {estado:"despachado_pendientes", descripcion:"Despachado con pendientes"},
-        {estado:"anulado", descripcion:"Anulado"}
-    ];
+    estadosPedido:Array<any> = this.texto.estadosPedido;
     estadosSeleccionados:Array<any> = [];
     fechaInicial:string;
     fechaFinal:string;

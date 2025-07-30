@@ -240,12 +240,7 @@ class Query {
                 andWhere("aa.pedido_cliente_id", "=",knex.raw("a.numero_pedido::integer"))
                 subQuery.orderBy("aa.fecha_registro", "desc").limit(1).as("nombre_separador");
 
-        let strEstado = "case when a.estado = '0' then 'Inactivo '\
-            when a.estado = '1' then 'Activo'\
-            when a.estado = '2' then 'Anulado'\
-            when a.estado = '3' then 'Entregado'\
-            when a.estado = '4' then 'Autorizar cartera'\
-            when a.estado = '5' then 'Denegado cartera' end";
+
         let columns = [
             estadoFacturaFiscal,
             "a.empresa_id",
@@ -266,21 +261,9 @@ class Query {
             "c.nombre as nombre_vendedor",
             "a.estado",
             knex.raw('(select count(*) from ventas_ordenes_pedidos_d d where d.pedido_cliente_id = a.pedido_cliente_id) as num_productos'),
-            knex.raw(strEstado + ' as descripcion_estado'),
+            knex.raw('descripcion_estado_actual_ped_cliente(a.estado) as descripcion_estado'),
             "a.estado_pedido as estado_actual_pedido",
-            knex.raw("case when a.estado_pedido = '0' AND a.estado = '1' then 'No Asignado'\
-                        when a.estado_pedido = '1' then 'Asignado'\
-                        when a.estado_pedido = '2' then 'Auditado'\
-                        when a.estado_pedido = '3' then 'En Zona Despacho'\
-                        when a.estado_pedido = '4' then 'Despachado'\
-                        when a.estado_pedido = '5' then 'Despachado con Pendientes'\
-                        when a.estado_pedido = '6' then 'Separacion Finalizada'\
-                        when a.estado_pedido = '7' then 'En Auditoria'\
-                        when a.estado_pedido = '8' then 'Auditado con pdtes'\
-                        when a.estado_pedido = '9' then 'En zona con pdtes'\
-                        when a.estado = '4' then 'Autorizar cartera'\
-                        when a.estado_pedido = '10' then 'Por Autorizar' when a.estado_pedido = '11' then 'Denegado'\
-                        when a.estado <> '1' then ("+ strEstado +") end as descripcion_estado_actual_pedido"),
+            knex.raw("descripcion_estado_ped_cliente(a.estado_pedido, a.estado)  as descripcion_estado_actual_pedido"),
             "d.estado as estado_separacion",
             knex.raw("to_char(a.fecha_registro, 'yyyy-mm-dd hh24:mi:ss') as fecha_registro"),
             knex.raw("to_char(a.fecha_registro, 'yyyy-mm-dd') as fecha"),
@@ -1555,22 +1538,9 @@ class Query {
             "a.bodega_destino",
             "a.empresa_id",
             "a.usuario_id",
-            knex.raw("case when a.estado = '0' then 'Inactivo '\
-                 when a.estado = '1' then 'Activo'\
-                 when a.estado = '2' then 'Anulado'\
-                 when a.estado = '3' then 'Entregado' end as descripcion_estado"),
+            knex.raw("descripcion_estado_actual_ped_cliente(a.estado) as descripcion_estado"),
             "a.estado_pedido as estado_actual_pedido",
-            knex.raw("case when a.estado_pedido = '0' then 'No Asignado'\
-                 when a.estado_pedido = '1' then 'Asignado'\
-                 when a.estado_pedido = '2' then 'Auditado'\
-                 when a.estado_pedido = '3' then 'En Zona Despacho'\
-                 when a.estado_pedido = '4' then 'Despachado'\
-                 when a.estado_pedido = '5' then 'Despachado con Pendientes'\
-                 when a.estado_pedido = '6' then 'Separacion Finalizada'\
-                 when a.estado_pedido = '7' then 'En Auditoria'\
-                 when a.estado_pedido = '8' then 'Auditado con pdtes'\
-                 when a.estado_pedido = '9' then 'En zona con pdtes'\
-                 when a.estado_pedido = '10' then 'Por Autorizar' end as descripcion_estado_actual_pedido"),
+            knex.raw("descripcion_estado_ped(a.estado_pedido) as descripcion_estado_actual_pedido"),
             "d.estado as estado_separacion",
             "a.observacion",
             "a.observacion_cartera",
@@ -2184,19 +2154,22 @@ class Query {
         * @param {usuarioId} stringnumber : Id del usuario que registra la asignacion.
         * @returns {response {error: bool, payload: any[]}}
     */
-     async actualizarResponsablesPedidos(numeroPedido: string|number, estadoPedido: string, responsable: any, usuarioId:string|number, transaccion = null){
+     async actualizarResponsablesPedidos(numeroPedido: string|number, estadoPedido: string, responsable: any, usuarioId:string|number, transaccion = null, estadoAnterior = false){
         let resp;
         if(estadoPedido == '1' && responsable !== null){
             resp = responsable
         }else{
             resp = (estadoPedido == '1' || estadoPedido == '2' || estadoPedido == '6' || estadoPedido == '7') ? knex.raw(`(SELECT operario_id FROM operarios_bodega WHERE usuario_id = ${usuarioId} LIMIT 1)`) : null;
         }
-        let query = knex("ventas_ordenes_pedidos_estado").
+
+        let updt:any = {responsable_id: resp, fecha: 'NOW()', usuario_id: usuarioId};
+        if(estadoAnterior) updt.estado_anterior = knex.raw(`(TRIM((select estado_pedido from ventas_ordenes_pedidos where pedido_cliente_id = ${numeroPedido})))`);
+        let query = knex("ventas_ordenes_pedidos_estado").  
                 where("pedido_cliente_id", numeroPedido).
                 andWhere("estado", estadoPedido).
                 whereRaw("(sw_terminado is null or sw_terminado = '0')").
                 returning('venta_orden_pedido_estado_id').
-                update({responsable_id: resp, fecha: 'NOW()', usuario_id: usuarioId});
+                update(updt);
         console.log('actualizarResponsablesPedidos', this.Glb.sql(query));
         if (transaccion) query.transacting(transaccion);
         let result =  await this.Glb.builderSelectResponse(query, false, transaccion);
@@ -2212,12 +2185,12 @@ class Query {
         * @param {usuarioId} stringnumber : Id del usuario que registra la asignacion.
         * @returns {response {error: bool, payload: any[]}}
     */
-     async insertarResponsablesPedidos(numeroPedido: string|number, estadoPedido: string, responsable: any, usuarioId:string|number, transaccion:any = null){
+     async insertarResponsablesPedidos(numeroPedido: string|number, estadoPedido: string, responsable: any, usuarioId:string|number, transaccion:any = null, estadoAnterior = false){
         let resp = (responsable === '0') ? `(SELECT operario_id FROM operarios_bodega WHERE usuario_id = '${usuarioId}' LIMIT 1)` : `${responsable}`;
         let sql = ` INSERT INTO
-                        ventas_ordenes_pedidos_estado (estado, fecha, responsable_id, pedido_cliente_id, usuario_id)
+                        ventas_ordenes_pedidos_estado (estado, fecha, responsable_id, pedido_cliente_id, usuario_id ${estadoAnterior ? ', estado_anterior' : ''})
                     VALUES
-                        ('${estadoPedido}', 'now()', ${resp}, '${numeroPedido}', '${usuarioId}')
+                        ('${estadoPedido}', 'now()', ${resp}, '${numeroPedido}', '${usuarioId}' ${estadoAnterior ? `, (TRIM((select estado_pedido from ventas_ordenes_pedidos where pedido_cliente_id = ${numeroPedido})))` : ''})
                     RETURNING
                     venta_orden_pedido_estado_id`;
         let query = knex.raw(sql);
@@ -2833,22 +2806,9 @@ class Query {
             "a.centro_destino",
             "a.bodega_destino",
             "a.empresa_id",
-            knex.raw("case when a.estado = '0' then 'Inactivo '\
-                 when a.estado = '1' then 'Activo'\
-                 when a.estado = '2' then 'Anulado'\
-                 when a.estado = '3' then 'Entregado' end as descripcion_estado"),
+            knex.raw("descripcion_estado_actual_ped_cliente(a.estado) as descripcion_estado"),
             "a.estado_pedido as estado_actual_pedido",
-            knex.raw("case when a.estado_pedido = '0' then 'No Asignado'\
-                 when a.estado_pedido = '1' then 'Asignado'\
-                 when a.estado_pedido = '2' then 'Auditado'\
-                 when a.estado_pedido = '3' then 'En Zona Despacho'\
-                 when a.estado_pedido = '4' then 'Despachado'\
-                 when a.estado_pedido = '5' then 'Despachado con Pendientes'\
-                 when a.estado_pedido = '6' then 'Separacion Finalizada'\
-                 when a.estado_pedido = '7' then 'En Auditoria'\
-                 when a.estado_pedido = '8' then 'Auditado con pdtes'\
-                 when a.estado_pedido = '9' then 'En zona con pdtes'\
-                 when a.estado_pedido = '10' then 'Por Autorizar' end as descripcion_estado_actual_pedido"),
+            knex.raw("descripcion_estado_ped_cliente(a.estado_pedido, a.estado) as descripcion_estado_actual_pedido"),
             "d.estado as estado_separacion",
             "a.observacion",
             "a.observacion_cartera",
@@ -2909,20 +2869,12 @@ class Query {
         let columnas = [
             "a.pedido_cliente_id as numero_pedido",
             "a.estado",
-            knex.raw("case when a.estado='0' then 'No Asignado'\
-                 when a.estado='1' then 'Asignado'\
-                 when a.estado='2' then 'Auditado'\
-                 when a.estado='3' then 'En Zona Despacho'\
-                 when a.estado='4' then 'Despachado'\
-                 when a.estado='5' then 'Despachado con Pendientes'\
-                 when a.estado='6' then 'Separacion Finalizada'\
-                 when a.estado='7' then 'En Auditoria'\
-                 when a.estado='8' then 'Auditado con pdtes'\
-                 when a.estado='9' then 'En zona con pdtes' end as descripcion_estado"),
+            knex.raw("descripcion_estado_ped(a.estado) as descripcion_estado"),
             "b.operario_id",
             "b.nombre as nombre_responsable",
             "b.usuario_id as usuario_id_responsable",
             "a.usuario_id",
+            "a.estado_anterior",
             "c.nombre as nombre_usuario",
             "a.fecha as fecha_asignacion",
             "a.fecha_registro",
@@ -2982,7 +2934,7 @@ class Query {
 
     async eliminarResponsablesPedidos(numeroPedido, estado = null, transaccion = null){
         let query = knex("ventas_ordenes_pedidos_estado").
-        where("pedido_cliente_id", numeroPedido).
+        where(knex.raw(Array.isArray(numeroPedido) ? `pedido_cliente_id in (${numeroPedido.join(',')})` :`pedido_cliente_id = ${numeroPedido}`)).
         whereRaw("(sw_terminado is null or sw_terminado = '0')").del();
         if(estado || estado == '0')
             query.where("estado", estado);
@@ -3013,21 +2965,9 @@ class Query {
             "c.nombre as nombre_vendedor",
             "a.estado",
             knex.raw("(select count(*) from ventas_ordenes_pedidos_d detail where detail.pedido_cliente_id = a.pedido_cliente_id)::numeric as num_productos"),
-            knex.raw("case when a.estado = '0' then 'Inactivo'\
-                        when a.estado = '1' then 'Activo'\
-                        when a.estado = '2' then 'Anulado'\
-                        when a.estado = '3' then 'Entregado' end as descripcion_estado"),
+            knex.raw("descripcion_estado_actual_ped_cliente(a.estado) as descripcion_estado"),
             "a.estado_pedido as estado_actual_pedido",
-            knex.raw("case when a.estado_pedido = '0' then 'No Asignado'\
-                        when a.estado_pedido = '1' then 'Asignado'\
-                        when a.estado_pedido = '2' then 'Auditado'\
-                        when a.estado_pedido = '3' then 'En Zona Despacho'\
-                        when a.estado_pedido = '4' then 'Despachado'\
-                        when a.estado_pedido = '5' then 'Despachado con Pendientes'\
-                        when a.estado_pedido = '6' then 'Separacion Finalizada'\
-                        when a.estado_pedido = '7' then 'En Auditoria'\
-                        when a.estado_pedido = '8' then 'Auditado con pdtes'\
-                        when a.estado_pedido = '9' then 'En zona con pdtes' end as descripcion_estado_actual_pedido"),
+            knex.raw("descripcion_estado_ped(a.estado_pedido) as descripcion_estado_actual_pedido"),
             "f.estado as estado_separacion",
             knex.raw("case when f.estado = '0' then 'Separacion en Proceso'\
                         when f.estado = '1' then 'Separacion Finalizada' end as descripcion_estado_separacion"),

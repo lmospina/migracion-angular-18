@@ -95,7 +95,8 @@ export default class AppHelper {
         "buttonEstdos _color_white _bg_primary",
         "buttonEstdos _color_white _bg_info",
         "buttonEstdos _color_white _bg_warning",
-        "buttonEstdos _color_white _bg_warning"
+        "buttonEstdos _color_white _bg_warning",
+        "buttonEstdos _color_white _bg_danger"
     ];
      //contiene  la lista de las clases de los estados de los pedidos farmacoa, cada clase esta en la posición segun el "id" estado
      public estadosPedidosFarmacia: string[] =  [
@@ -110,6 +111,7 @@ export default class AppHelper {
         "buttonEstdos _color_white _bg_primary",
         "buttonEstdos _color_white _bg_info",
         "buttonEstdos _color_white _bg_warning",
+        "buttonEstdos _color_white _bg_danger",
         "buttonEstdos _color_white _bg_danger"
     ];
 

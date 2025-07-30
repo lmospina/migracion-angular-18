@@ -9,6 +9,35 @@ import { HttpParams } from '@angular/common/http';
 })
 export default class Texto {
 
+    estadosPedido:Array<any> = [
+        {value: '', estado:"", descripcion:"Todos"},
+        {value: 0, estado:"no_asignados", descripcion:"No Asignado"},
+        {value: 1, estado:"asignados", descripcion:"Asignado"},
+        {value: 2, estado:"auditados", descripcion:"Auditado"},
+        {value: 3, estado:"en_zona_despacho", descripcion:"En zona de despacho"},
+        {value: 4, estado:"despachado", descripcion:"Despachado"},
+        {value: 5, estado:"despachado_pendientes", descripcion:"Despachado con pendientes"},
+        {value: 6, estado:"separacion_finalizada", descripcion:"Separacion Finalizada"},
+        {value: 7, estado:"en_auditoria", descripcion:"En Auditoría"},
+        {value: 8, estado:"auditados_pdtes", descripcion:"Auditado con pendientes"},
+        {value: 9, estado:"en_zona_despacho_pdtes", descripcion:"En zona de despacho con pendientes"},
+        {value: 10, estado:"por_autorizar", descripcion:"Por Autorizar"},
+        {value: 11, estado:"anulado", descripcion:"Anulado"},
+        {value: 12, estado:"en_tramite", descripcion:"En Tramite"}
+    ];
+
+
+    estadosPedidoCliente:Array<any> = [
+        {value: '', estado:"", descripcion:"Todos"},
+        {value: 0, estado:"inactivo", descripcion:"Inactivo", esEstado: true},
+        {value: 1, estado:"activo", descripcion:"Activo", esEstado: true},
+        {value: 2, estado:"anulado", descripcion:"Anulado", esEstado: true},
+        {value: 3, estado:"entregado", descripcion:"Entregado", esEstado: true},
+        {value: 4, estado:"autorizar_cartera", descripcion:"Autorizar cartera", esEstado: true},
+        {value: 5, estado:"denegado_cartera", descripcion:"Denegado cartera", esEstado: true, divide: true},
+        ...this.estadosPedido
+    ];
+
 
     public capitalize (text) {
         return text.replace(/(^|\s)([a-z])/g, function (m, p1, p2) { return p1 + p2.toUpperCase(); });

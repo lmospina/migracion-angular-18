@@ -26,24 +26,7 @@ export class AsignarPedidosClientesComponent implements OnInit, AfterViewInit {
     page = {...this.tabla.pagination};
     columnas:any = {...this.tabla.columnas};
     tiposUrgencia:Array<any> = [];
-    estadosPedido:Array<any> = [
-        {value: '', estado:"", descripcion:"Todos"},
-        {value: 0, estado:"no_asignados", descripcion:"No Asignado"},
-        {value: 1, estado:"asignados", descripcion:"Asignado"},
-        {value: 2, estado:"auditados", descripcion:"Auditado"},
-        {value: 3, estado:"en_zona_despacho", descripcion:"En zona de despacho"},
-        {value: 4, estado:"despachado", descripcion:"Despachado"},
-        {value: 5, estado:"despachado_pendientes", descripcion:"Despachado con pendientes"},
-        {value: 6, estado:"separacion_finalizada", descripcion:"Separacion Finalizada"},
-        {value: 7, estado:"en_auditoria", descripcion:"En Auditoría"},
-        {value: 8, estado:"auditados_pdtes", descripcion:"Auditado con pendientes"},
-        {value: 9, estado:"en_zona_despacho_pdtes", descripcion:"En zona de despacho con pendientes"},
-        {value: 10, estado:"por_autorizar", descripcion:"Por Autorizar"},
-        {value: 11, estado:"denegado", descripcion:"Denegado"},
-        {value: 2, estado:"anulado", descripcion:"Anulado", esEstado: true},
-        {value: 4, estado:"autorizar_cartera", descripcion:"Autorizar cartera", esEstado: true}
-
-    ];
+    estadosPedido:Array<any> = this.texto.estadosPedidoCliente;
     estadoSeleccionado:any = this.estadosPedido[0];
     tipoUrgencia:any;
     fechaInicial:string;

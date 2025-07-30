@@ -18,7 +18,7 @@ import { modificarRemision } from '../modificarRemision/modificar-remision.compo
 export class GenerarPlantilla implements OnInit {
 
     //--------------------------Variables y Constructor--------------------------//
-
+    ESTADO_DEPACHADA: string = '2';
     config = {ctrl: this}
     listaTransportadoras: any = []
     valueTransportadora: any
@@ -63,6 +63,7 @@ export class GenerarPlantilla implements OnInit {
 
     async ngOnInit(): Promise<void> {
         this.numeroPlantilla = this.data.guiaId
+        console.log('this.data :::::::::::::::::::::', this.data);
         
         await this.listarTransportadoras('')
         await this.plantillaEstado()
@@ -221,16 +222,32 @@ export class GenerarPlantilla implements OnInit {
         }
     }
 
-    eliminarDocumento(){
+
+    eliminarDocumento(mensaje: string, url: string){
+        console.log('this.listaDocPlantillaDespacho ::::::::', this.listaDocPlantillaDespacho);
+        
         const dialogRef = this.dialog.open(DialogConfirmarComponent, {
-            data: {title: 'Mensaje del Sistema', mensaje: '¿Eliminar documentos?'},
+            data: {title: 'Mensaje del Sistema', mensaje: mensaje +  ' : ' + this.listaDocPlantillaDespacho.filter(item => item.check === true).map(item => item.prefijo + '-' + item.numero).join(', ')},
         });
 
         dialogRef.afterClosed().subscribe(async result => {
             if(result === true){
-                await this.eliminarDocumentoPlanilla()
+                await this.eliminarDocumentoPlanilla(url)
             }
         })
+    }
+
+    async eliminarDocumentoPlanilla(url: string){
+        this.pdService.comunicacionesService.showLoader()
+        let obj = {
+            planilla_id: this.numeroPlantilla,
+            documentos: this.listaDocPlantillaDespacho.filter(item => item.check === true)
+        }
+        let result = await this.pdService.post(url, obj)
+        this.pdService.comunicacionesService.hideLoader()
+        await this.buscarProductos()
+        if(this._snackBar.valError(result)) return []
+        this._snackBar.open('Documentos eliminados Correctamente', 's')
     }
 
     async generarReporte(){
@@ -325,10 +342,12 @@ export class GenerarPlantilla implements OnInit {
     }
 
     async consultarDocumentosPlanillaDespacho(obj){
-        this.totalCajas = 0
-        this.totalNeveras = 0
-        this.totalBolsas = 0
+        this.totalCajas = 0;
+        this.totalNeveras = 0;
+        this.totalBolsas = 0;
+        this.loading = true;
         let result = await this.pdService.get('consultarDocumentosPlanillaDespacho', obj)
+        this.loading = false;
         if(this._snackBar.valError(result)) return []
         if (result.payload.length > 0) {
             result.payload.forEach(element => {
@@ -351,18 +370,6 @@ export class GenerarPlantilla implements OnInit {
         return this.listaDocPlantillaDespacho
     }
 
-    async eliminarDocumentoPlanilla(){
-        this.pdService.comunicacionesService.showLoader()
-        let obj = {
-            planilla_id: this.numeroPlantilla,
-            listado: this.listaDocPlantillaDespacho
-        }
-        let result = await this.pdService.post('eliminarDocumentoPlanilla', obj)
-        this.pdService.comunicacionesService.hideLoader()
-        await this.buscarProductos()
-        if(this._snackBar.valError(result)) return []
-        this._snackBar.open('Documentos eliminados Correctamente', 's')
-    }
 
     async reportePlanillaDespacho(){
         this.comunicacionesService.showLoader();
@@ -404,6 +411,10 @@ export class GenerarPlantilla implements OnInit {
         this.comunicacionesService.hideLoader();
         if(this._snackBar.valError(result)) return []
         this._snackBar.open('Planilla Actualizada correctamente')
+    }
+
+    inhabilitarCampos(){
+        return this.data.modificar && this.data.estadoPlantilla == this.ESTADO_DEPACHADA;
     }
 
     // var parametros = {

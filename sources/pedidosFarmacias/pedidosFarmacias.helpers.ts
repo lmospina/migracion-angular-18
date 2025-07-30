@@ -1021,6 +1021,14 @@ PedidosFarmaciasHelper {
             return true;
         } else throw {msg: 'El estado actual del pedido no permite modificarlo'}
     }
+
+
+
+    async obtenerObjEstadoEspecificoPedidos(obj:any, trxn = null){
+        let estadosPedidos = await this.psfsQry.obtenerResponsablesDelPedido(obj.pedidos, trxn);
+        let objEstado = this.Global.obtenerPrimerEstadoAnteriorValido({...obj, estadosPedidos});
+        return objEstado;
+    }
 }
 
 export default PedidosFarmaciasHelper;

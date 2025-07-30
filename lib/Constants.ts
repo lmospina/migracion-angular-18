@@ -26,6 +26,23 @@ const Cnts = {
             CENTRO_UTILIDAD: 'EC',
             BODEGA: 'EC',
         }
-    }
+    },
 }
+
+export const ESTADOS_PEDIDO = {
+    NO_ASIGNADO: '0',
+    ASIGNADO: '1',
+    AUDITADO: '2',
+    ZONA_DESPACHO: '3',
+    DESPACHADO: '4',
+    DESPACHADO_CON_PENDIENTES: '5',
+    SEPARACION_FINALIZADA: '6',
+    EN_AUDITORIA: '7',
+    AUDITADO_CON_PENDIENTES: '8',
+    ZONA_CON_PENDIENTES: '9',
+    POR_AUTORIZAR: '10',
+    ANULADO: '11',
+    EN_TRAMITE: '12',
+};
+
 export default Cnts;

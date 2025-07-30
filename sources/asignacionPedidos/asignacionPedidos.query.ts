@@ -60,22 +60,7 @@ class AsignacionPedidosQuery {
                 (
                     SELECT
                 ob.nombre AS separador,
-                    CASE
-                        WHEN a.estado = '2' THEN 'Anulado'
-                        WHEN a.estado_pedido = '0'
-                            AND a.estado != '4' THEN 'No Asignado'
-                        WHEN a.estado_pedido = '1' THEN 'Asignado'
-                        WHEN a.estado_pedido = '2' THEN 'Auditado'
-                        WHEN a.estado_pedido = '3' THEN 'En Zona Despacho'
-                        WHEN a.estado_pedido = '4' THEN 'Despachado'
-                        WHEN a.estado_pedido = '5' THEN 'Despachado con Pendientes'
-                        WHEN a.estado_pedido = '6' THEN 'Separacion Finalizada'
-                        WHEN a.estado_pedido = '7' THEN 'En Auditoria'
-                        WHEN a.estado_pedido = '8' THEN 'Auditado con pdtes'
-                        WHEN a.estado_pedido = '9' THEN 'En zona con pdtes'
-                        WHEN a.estado = '4' THEN 'Debe autorizar cartera'
-                        WHEN a.estado_pedido = '10' THEN 'Por Autorizar'
-                    END AS descripcion_estado_actual_pedido,
+                descripcion_estado_ped_cliente(a.estado_pedido, a.estado) AS descripcion_estado_actual_pedido,
                     to_char(a.fecha_registro, 'dd-mm-yyyy hh:mm:ss') AS fecha_registro,
                     f.descripcion AS descripcion_tipo_producto,
                     urg.descripcion AS urgencia,
@@ -116,20 +101,7 @@ class AsignacionPedidosQuery {
             UNION ALL
             SELECT
                             ob.nombre AS separador,
-                            CASE
-                                WHEN a.estado = '0' THEN 'No Asignado'
-                                WHEN a.estado = '1' THEN 'Asignado'
-                                WHEN a.estado = '2' THEN 'Auditado'
-                                WHEN a.estado = '3' THEN 'En Zona Despacho'
-                                WHEN a.estado = '4' THEN 'Despachado'
-                                WHEN a.estado = '5' THEN 'Despachado con Pendientes'
-                                WHEN a.estado = '6' THEN 'Separacion Finalizada'
-                                WHEN a.estado = '7' THEN 'En Auditoria'
-                                WHEN a.estado = '8' THEN 'Auditado con pdtes'
-                                WHEN a.estado = '9' THEN 'En zona con pdtes'
-                                WHEN a.estado = '10' THEN 'Por Autorizar'
-                                WHEN a.estado = '11' THEN 'Anulado'
-                            END AS descripcion_estado_actual_pedido,
+                            descripcion_estado_ped(a.estado) AS descripcion_estado_actual_pedido,
                             to_char(a.fecha_registro, 'dd-mm-yyyy hh:mm:ss') AS fecha_registro,
                             i.descripcion AS descripcion_tipo_producto,
                             urg.descripcion AS urgencia,
@@ -197,22 +169,7 @@ class AsignacionPedidosQuery {
                 (
                     SELECT
                 ob.nombre AS separador,
-                    CASE
-                        WHEN a.estado = '2' THEN 'Anulado'
-                        WHEN a.estado_pedido = '0'
-                            AND a.estado != '4' THEN 'No Asignado'
-                        WHEN a.estado_pedido = '1' THEN 'Asignado'
-                        WHEN a.estado_pedido = '2' THEN 'Auditado'
-                        WHEN a.estado_pedido = '3' THEN 'En Zona Despacho'
-                        WHEN a.estado_pedido = '4' THEN 'Despachado'
-                        WHEN a.estado_pedido = '5' THEN 'Despachado con Pendientes'
-                        WHEN a.estado_pedido = '6' THEN 'Separacion Finalizada'
-                        WHEN a.estado_pedido = '7' THEN 'En Auditoria'
-                        WHEN a.estado_pedido = '8' THEN 'Auditado con pdtes'
-                        WHEN a.estado_pedido = '9' THEN 'En zona con pdtes'
-                        WHEN a.estado = '4' THEN 'Debe autorizar cartera'
-                        WHEN a.estado_pedido = '10' THEN 'Por Autorizar'
-                    END AS descripcion_estado_actual_pedido,
+                descripcion_estado_ped_cliente(a.estado_pedido, a.estado) AS descripcion_estado_actual_pedido,
                     to_char(a.fecha_registro, 'dd-mm-yyyy hh:mm:ss') AS fecha_registro,
                     f.descripcion AS descripcion_tipo_producto,
                     urg.descripcion AS urgencia,
@@ -243,20 +200,7 @@ class AsignacionPedidosQuery {
                     group by 1,2,3,4,5,6,8,9
             UNION ALL SELECT
                             ob.nombre AS separador,
-                            CASE
-                                WHEN a.estado = '0' THEN 'No Asignado'
-                                WHEN a.estado = '1' THEN 'Asignado'
-                                WHEN a.estado = '2' THEN 'Auditado'
-                                WHEN a.estado = '3' THEN 'En Zona Despacho'
-                                WHEN a.estado = '4' THEN 'Despachado'
-                                WHEN a.estado = '5' THEN 'Despachado con Pendientes'
-                                WHEN a.estado = '6' THEN 'Separacion Finalizada'
-                                WHEN a.estado = '7' THEN 'En Auditoria'
-                                WHEN a.estado = '8' THEN 'Auditado con pdtes'
-                                WHEN a.estado = '9' THEN 'En zona con pdtes'
-                                WHEN a.estado = '10' THEN 'Por Autorizar'
-                                WHEN a.estado = '11' THEN 'Anulado'
-                            END AS descripcion_estado_actual_pedido,
+                            descripcion_estado_ped(a.estado) AS descripcion_estado_actual_pedido,
                             to_char(a.fecha_registro, 'dd-mm-yyyy') AS fecha_registro,
                             i.descripcion AS descripcion_tipo_producto,
                             urg.descripcion AS urgencia,

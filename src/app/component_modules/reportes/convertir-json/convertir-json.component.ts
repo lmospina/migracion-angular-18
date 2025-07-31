@@ -49,6 +49,7 @@ export class ConvertirJsonComponent {
         raw: true,
         defval: null, // Opción para que los valores vacíos sean null en lugar de eliminar la clave
       });
+      this.isJsonTransformed = false;
     };
     
     reader.readAsArrayBuffer(file);

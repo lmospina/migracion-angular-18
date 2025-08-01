@@ -778,14 +778,14 @@ class Query {
 
         let i = movimientos_producto.payload.length
         let params = movimientos_producto.payload
-        let lengthDatos = params.length
-        let count = 0
+        // let lengthDatos = params.length
+        let count = params.length- 1;
         let item: any
 
         if (movimientos_producto.payload.length > 0) {
 
             const existencia_inicial = await that.obtenerExistenciaInicial(obj)
-
+            
             let stock_actual = 0
 
             if (existencia_inicial.error) {
@@ -795,11 +795,16 @@ class Query {
                     stock_actual = parseInt(existencia_inicial.payload[0]['existencia_inicial'])
                 }
 
-                while (count < lengthDatos) {
+                
+
+                while (count >= 0) {
                     let llave = Object.keys(params)[count];
 
                     item = params[llave];
-                    count++
+                    console.log("item.prefijo ----------------------------- ", item.prefijo);
+                    console.log("item.tipo_documento ----------------------------- ", item.tipo_documento);
+                    console.log('stock_actual inicio :::::::::::::::::::::::::::::::', stock_actual);
+                    count--
 
                     let cantidad = parseInt(item.cantidad);
 
@@ -809,9 +814,6 @@ class Query {
                         stock_actual += cantidad;
                     }
                     item.stock_actual = stock_actual;
-
-                    console.log("item.prefijo ----------------------------- ", item.prefijo);
-                    console.log("item.tipo_documento ----------------------------- ", item.tipo_documento);
 
                     const detalle_movimiento = await that.obtenerDetalleMovimientosProducto(empresaSeleccionada, item.tipo_documento, item.prefijo, item.numero)
 

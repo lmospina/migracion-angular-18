@@ -17,7 +17,7 @@ import { T } from '@angular/cdk/keycodes';
 export class FacturasGeneradasComponent implements OnInit {
 
 
-    pedidoClienteId:string = '321608';
+    pedidoClienteId:string = '';
     tipoIdTercero:any = {};
     tiposIdTercero:Array<any> = [{ text: "Todos", tipo:'Todos', divide:true},];
     terceroId:string = '';

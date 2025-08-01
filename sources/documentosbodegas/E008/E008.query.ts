@@ -638,7 +638,7 @@ class E008Query {
                 }
                 else { //finalizados
                     //en auditoria se necesia filtrar por la empresa de donde sale el pedido ademas por centro de utilidad y bodega
-                    this.whereRaw("a.estado IN ('1','2') and  c.bodega_destino = :1 and c.centro_destino = :2", {1: bodegaId, 2: centroUtilidadId});
+                    this.whereRaw("a.estado IN ('1','2') and c.estado NOT IN ('2') and  c.bodega_destino = :1 and c.centro_destino = :2", {1: bodegaId, 2: centroUtilidadId});
                 }
 
 

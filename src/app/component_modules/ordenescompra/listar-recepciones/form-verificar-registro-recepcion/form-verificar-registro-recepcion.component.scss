@@ -6,9 +6,13 @@
 .formulario-deshabilitado {
     // background-color: rgba(128, 128, 128, 0.5); /* Grisáceo con transparencia */
     background-color: #a5a5a54b; /* Grisáceo con transparencia */
-    pointer-events: none; /* Deshabilita los eventos del ratón para evitar interacciones */
+    // pointer-events: none; /* Deshabilita los eventos del ratón para evitar interacciones */
 }
 
-
+.desactivado {
+    // display: none;
+    pointer-events: none;
+    // opacity: 0;
+  }
 ngx-datatable { min-height: 530px; }
   

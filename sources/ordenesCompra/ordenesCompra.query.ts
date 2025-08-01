@@ -112,6 +112,17 @@ class Query {
         return this.Global.checkQueryAll(result)
     }
 
+    async updateRecepcion(obj: any, transaccion = null) {
+        let sql = " update recepcion_mercancia set temperatura_neveras = :2 where  id = :1 ; ";
+
+        let query = knex.raw(sql, { 1: obj.recepcion_id, 2: obj.temperatura });
+        if (transaccion)
+            query.transacting(transaccion)
+        // console.log("updateRecepcion Query ---------------------------------- ", this.Global.sql(query));
+        let result = await this.Global.builderSelectResponse(query, true, transaccion);
+        return this.Global.checkQueryAll(result, 'Se ha presentado un error al actualizar la recepcion de mercancia', null, null, transaccion);
+    }
+
     async obtenerProductosRecepcion(recepcionId: String, ordenCompraId: String) {
         let sql = `
             SELECT

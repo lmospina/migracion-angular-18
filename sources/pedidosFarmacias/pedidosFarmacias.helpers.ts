@@ -205,7 +205,7 @@ PedidosFarmaciasHelper {
         * Descripcion: Crea un pedido farmacia a partir del temporal de farmacia
         * @return {response {error: bool, payload: any[]}}
     */
-     async generarPedidoFarmacia(farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, empresaId: string, centroUtilidadId: string, bodegaId: string, multiple: number, tipoProductoId: string, urgenciaId: string, observacion: string, usuarioId: string) {
+    async generarPedidoFarmacia(farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, empresaId: string, centroUtilidadId: string, bodegaId: string, multiple: number, tipoProductoId: string, urgenciaId: string, observacion: string, usuarioId: string) {
         console.log('Todos pasan por aquiiiiiiiii', usuarioId);
         let numeroPedido = null
         let productosContaria = [];
@@ -245,6 +245,14 @@ PedidosFarmaciasHelper {
             centroUtilidad: centroUtilidadDestino,
             bodega: bodegaDestino,
         }, trx)
+        }
+        //Validacion Temportal por error al crear pedidos con stock en 0, que despues aparecen como urgencia 24h
+        let ped = await this.psfsQry.consultarPedido([numeroPedido], null, trx);
+        console.log('urgenciaId ::::::::', urgenciaId, numeroPedido);
+        console.log('ped :::::::::::::::::::::', ped);
+        if(ped.observacion.includes('STOCK_0') && ped.urgencia_id != 4){
+            trx.rollback();
+            throw {msg: 'Se ha presentado un error con la urgencia del pedido, debería ser Stock en 0'}    
         }
         trx.commit();
         console.log('Todos pasan por aquiiiiiiiii');

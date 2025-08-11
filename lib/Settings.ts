@@ -11,6 +11,7 @@ const Settings:any = {
     logDir: 'files/logs/',
     version: '0.0.1',
     prod,
+    enviarSms: false,
     bakendPort: prod ? Server.ProdBakendPort : Server.DevBakendPort,
     frontendPort: prod ? Server.ProdFrontendPort : Server.DevFrontendPort,
     rutaAssets: Server.rutaAssets

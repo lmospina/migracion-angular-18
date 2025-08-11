@@ -42,7 +42,16 @@ export const ESTADOS_PEDIDO = {
     ZONA_CON_PENDIENTES: '9',
     POR_AUTORIZAR: '10',
     ANULADO: '11',
-    EN_TRAMITE: '12',
+    EN_TRANSITO: '12',
+};
+
+export const ESTADOS_SMS_FCIA = {
+    EN_RUTA: 1,
+    PDT_RECOGER_FCIA: 2,
+    NO_ENTREGA_X_AUSENTISMO: 3,
+    ENTREGADO: 4,
+    PDT_ENTREGA_DOMICILIO: 5,
+    ARR_ENTREGADOS: [3, 4]
 };
 
 export default Cnts;

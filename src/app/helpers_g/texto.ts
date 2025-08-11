@@ -9,21 +9,26 @@ import { HttpParams } from '@angular/common/http';
 })
 export default class Texto {
 
+
+    estadosPedidoGeneral:Array<any> = [
+        {value: 0, estado:"no_asignados", descripcion:"No Asignado", class: ' _bg_danger'},
+        {value: 1, estado:"asignados", descripcion:"Asignado", class: ' _bg_warning'},
+        {value: 2, estado:"auditados", descripcion:"Auditado", class: ' _bg_primary'},
+        {value: 3, estado:"en_zona_despacho", descripcion:"Zona Despacho", class: ' _bg_info'},
+        {value: 4, estado:"despachado", descripcion:"Despachado", class: ' _bg_success btn-xs '},
+        {value: 5, estado:"despachado_pendientes", descripcion:"Despachado con Pdtes", class: ' _bg_danger'},
+        {value: 6, estado:"separacion_finalizada", descripcion:"Separacion Finalizada", class: ' _bg_warning'},
+        {value: 7, estado:"en_auditoria", descripcion:"En Auditoría", class: ' _bg_primary'},
+        {value: 8, estado:"auditados_pdtes", descripcion:"Auditado con Pdtes", class: ' _bg_primary'},
+        {value: 9, estado:"en_zona_despacho_pdtes", descripcion:"Zona con Pdtes", class: ' _bg_info'},
+        {value: 10, estado:"por_autorizar", descripcion:"Por Autorizar", class: ' _bg_warning'},
+        {value: 11, estado:"anulado", descripcion:"Anulado", class: ' _bg_warning'},
+        {value: 12, estado:"en_transito", descripcion:"En Transito", class: ' _bg_danger'},
+    ];
+
     estadosPedido:Array<any> = [
         {value: '', estado:"", descripcion:"Todos"},
-        {value: 0, estado:"no_asignados", descripcion:"No Asignado"},
-        {value: 1, estado:"asignados", descripcion:"Asignado"},
-        {value: 2, estado:"auditados", descripcion:"Auditado"},
-        {value: 3, estado:"en_zona_despacho", descripcion:"En zona de despacho"},
-        {value: 4, estado:"despachado", descripcion:"Despachado"},
-        {value: 5, estado:"despachado_pendientes", descripcion:"Despachado con pendientes"},
-        {value: 6, estado:"separacion_finalizada", descripcion:"Separacion Finalizada"},
-        {value: 7, estado:"en_auditoria", descripcion:"En Auditoría"},
-        {value: 8, estado:"auditados_pdtes", descripcion:"Auditado con pendientes"},
-        {value: 9, estado:"en_zona_despacho_pdtes", descripcion:"En zona de despacho con pendientes"},
-        {value: 10, estado:"por_autorizar", descripcion:"Por Autorizar"},
-        {value: 11, estado:"anulado", descripcion:"Anulado"},
-        {value: 12, estado:"en_tramite", descripcion:"En Tramite"}
+        ...this.estadosPedidoGeneral
     ];
 
 
@@ -35,7 +40,7 @@ export default class Texto {
         {value: 3, estado:"entregado", descripcion:"Entregado", esEstado: true},
         {value: 4, estado:"autorizar_cartera", descripcion:"Autorizar cartera", esEstado: true},
         {value: 5, estado:"denegado_cartera", descripcion:"Denegado cartera", esEstado: true, divide: true},
-        ...this.estadosPedido
+        ...this.estadosPedidoGeneral
     ];
 
 

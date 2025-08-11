@@ -1,6 +1,6 @@
 import { Component, Inject, OnInit } from '@angular/core';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service'
-import ComunicacionesService from 'src/app/services/comunicaciones.service';
+// import ComunicacionesService from 'src/app/services/comunicaciones.service';
 import { planillasDespachoService } from 'src/app/services/planillasDespacho/planillasDespacho.service'
 import { MAT_DIALOG_DATA, MatDialogRef, MatDialog} from '@angular/material/dialog';
 import { GestionarPlanillasComponent } from '../gestionar-planillas.component'
@@ -50,7 +50,7 @@ export class GenerarPlantilla implements OnInit {
 
     constructor(public dialogRef: MatDialogRef<GestionarPlanillasComponent>,
         @Inject(MAT_DIALOG_DATA) public data: any,
-        private comunicacionesService:ComunicacionesService,
+        // private comunicacionesService:ComunicacionesService,
         private pdService: planillasDespachoService,
         private _snackBar: SnackBarService,
         public tabla: Tabla,
@@ -270,7 +270,7 @@ export class GenerarPlantilla implements OnInit {
     //-----------------------------------Tabla-----------------------------------//
 
     subscribeOpenedMenu(){
-        this.comunicacionesService.opened_.subscribe(opened_ => {
+        this.pdService.comunicacionesService.opened_.subscribe(opened_ => {
           this.opened_ = opened_;
           this.tabla.resizeTable(600);
         })
@@ -372,9 +372,9 @@ export class GenerarPlantilla implements OnInit {
 
 
     async reportePlanillaDespacho(){
-        this.comunicacionesService.showLoader();
+        this.pdService.comunicacionesService.showLoader();
         let result = await this.pdService.post('reportePlanillaDespacho', {planilla_id: this.numeroPlantilla})
-        this.comunicacionesService.hideLoader();
+        this.pdService.comunicacionesService.hideLoader();
         if(this._snackBar.valError(result)) return []
         // var response_pdf = result.payload.namePdf.replace('.pdf', '.pdf')
         let namePdf = '../../../../assets/documents_generated/generals/' + result.payload.namePdf
@@ -387,9 +387,9 @@ export class GenerarPlantilla implements OnInit {
             this._snackBar.open('No se puede despachar si no se a seleccionado ningun documento', 'e')
             return
         }else{
-            this.comunicacionesService.showLoader();
+            this.pdService.comunicacionesService.showLoader();
             let result = await this.pdService.post('despacharPlanilla', {planilla_id: this.numeroPlantilla, transportador_id: this.valueTransportadora.id})
-            this.comunicacionesService.hideLoader();
+            this.pdService.comunicacionesService.hideLoader();
             if(this._snackBar.valError(result)) return []
             this._snackBar.open('Planilla despachada correctamente')
         }
@@ -397,7 +397,7 @@ export class GenerarPlantilla implements OnInit {
     }
 
     async modificarPlanilla(){
-        this.comunicacionesService.showLoader();
+        this.pdService.comunicacionesService.showLoader();
         let obj = {
             transportador_id: this.valueTransportadora.id,
             nombre_conductor: this.valueConductor?.toUpperCase(),
@@ -408,7 +408,7 @@ export class GenerarPlantilla implements OnInit {
             numeroPlanilla: this.numeroPlantilla
         }
         let result = await this.pdService.post('modificarPlanilla', obj)
-        this.comunicacionesService.hideLoader();
+        this.pdService.comunicacionesService.hideLoader();
         if(this._snackBar.valError(result)) return []
         this._snackBar.open('Planilla Actualizada correctamente')
     }

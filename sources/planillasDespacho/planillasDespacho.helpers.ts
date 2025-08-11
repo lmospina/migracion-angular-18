@@ -11,7 +11,8 @@ import pedidosFarmaciasQuery from '../pedidosFarmacias/pedidosFarmacias.query';
 import PedidosFarmaciasHelper from '../pedidosFarmacias/pedidosFarmacias.helpers';
 import pedidosClientesHelpers from '../pedidosCliente/pedidosCliente.helpers';
 import pedidosClientesQuery from '../pedidosCliente/pedidosCliente.query';
-import { ESTADOS_PEDIDO } from '../../lib/Constants';
+import { ESTADOS_PEDIDO, ESTADOS_SMS_FCIA } from '../../lib/Constants';
+import Stns from '../../lib/Settings';
 
 
 class PlanillasDespachoHelper {
@@ -397,16 +398,16 @@ class PlanillasDespachoHelper {
         let result = await this.pdQuery.ingresar_documentos_planilla(tabla, parametros, trx);
 
         if(obj.tipo == this.pdQuery.FARMACIAS){
-            await pdfQuery.asignarResponsablesPedidos(obj.numero_pedido, ESTADOS_PEDIDO.EN_TRAMITE, '0', obj.usuarioId, trx, true);
+            await pdfQuery.asignarResponsablesPedidos(obj.numero_pedido, ESTADOS_PEDIDO.EN_TRANSITO, '0', obj.usuarioId, trx, true);
             // let ped = await pdfQuery.consultarPedido([obj.numero_pedido], null, trx);
             // await pdfQuery.registrarEstadoAnteriorPedido({
             //     numero_pedido: obj.numero_pedido,
-            //     estado: ESTADOS_PEDIDO.EN_TRAMITE,
+            //     estado: ESTADOS_PEDIDO.EN_TRANSITO,
             //     estado_anterior: ped.estado_actual_pedido
             // }, trx)
         }
         if(obj.tipo == this.pdQuery.CLIENTES){
-            await pdcHelpers.asignarResponsablesPedidos(obj.numero_pedido, ESTADOS_PEDIDO.EN_TRAMITE, '0', obj.usuarioId, trx, true)
+            await pdcHelpers.asignarResponsablesPedidos(obj.numero_pedido, ESTADOS_PEDIDO.EN_TRANSITO, '0', obj.usuarioId, trx, true)
         }
 
         if(!trxn) trx.commit();
@@ -450,13 +451,13 @@ class PlanillasDespachoHelper {
             for (const item of objEstados.pedidosFmcs) {
                 await pdfQuery.actualizarEstadoActualPedido(item, objEstados.objEstadoFmcs[item].estado_anterior, trx);
             }
-            await pdfQuery.eliminarResponsablesPedidos(objEstados.pedidosFmcs, ESTADOS_PEDIDO.EN_TRAMITE, trx);
+            await pdfQuery.eliminarResponsablesPedidos(objEstados.pedidosFmcs, ESTADOS_PEDIDO.EN_TRANSITO, trx);
         }
         if(objEstados.pedidosClts.length){
             for (const item of objEstados.pedidosClts) {
                 await pdcHelpers.pscsQry.actualizarEstadoActualPedido(item, objEstados.objEstadoClts[item].estado_anterior, trx);
             }
-            await pdcHelpers.pscsQry.eliminarResponsablesPedidos(objEstados.pedidosClts, ESTADOS_PEDIDO.EN_TRAMITE, trx);
+            await pdcHelpers.pscsQry.eliminarResponsablesPedidos(objEstados.pedidosClts, ESTADOS_PEDIDO.EN_TRANSITO, trx);
         }
         if(!trxn) trx.commit();
         return {};
@@ -483,7 +484,7 @@ class PlanillasDespachoHelper {
         let objEstadoFmcs:any;
         let objEstadoClts:any;
         let params:any = {
-            estados: [ESTADOS_PEDIDO.EN_TRAMITE], 
+            estados: [ESTADOS_PEDIDO.EN_TRANSITO], 
             validar: true,
             campoValidar: 'estado_anterior'
         }
@@ -680,7 +681,8 @@ class PlanillasDespachoHelper {
         let result = await this.__despachar_documentos_planilla(documentos_planilla, trx)
 
         await this.pdQuery.modificar_estado_planilla_despacho(obj.planilla_id, estado, trx)
-
+        
+        // trx.rollback();
         if(!trxn) trx.commit();
 
         return
@@ -703,7 +705,7 @@ class PlanillasDespachoHelper {
         }
 
         const resultado = await this.filtrarPorDocumentoUnico(result);
-
+        
         let resultSms
 
         if (smsSolo) {
@@ -742,7 +744,7 @@ class PlanillasDespachoHelper {
         let rutas = await this.pdQuery.obtenerRutasPorCedulas(params)
         
         let resultado = await this.validarYFormatearTelefonos(obj);
-
+        
         resultado.forEach(async element => {
             let horaMensaje = ''
 
@@ -760,32 +762,45 @@ class PlanillasDespachoHelper {
 
             let estado: any
 
-            if (element.formula_id_esm) {
-                if (transportadoraId == 99 || transportadoraId == 100){ //|| transportadoraId == 1 // pruebas
-                    estado = 2
-                    await this.pdQuery.actualizarEstadoSmsExterna(element.formula_id_esm, estado)
-                }else{
-                    estado = 1
-                    await this.pdQuery.actualizarEstadoSmsExterna(element.formula_id_esm, estado)
+            if(![ESTADOS_SMS_FCIA.ENTREGADO].includes(element.id_estado_sms)){
+                if (element.formula_id_esm) {
+                    if (transportadoraId == 99 || transportadoraId == 100){ //|| transportadoraId == 1 // pruebas
+                        estado = ESTADOS_SMS_FCIA.PDT_RECOGER_FCIA;
+                        await this.pdQuery.actualizarEstadoSmsExterna(element.formula_id_esm, estado)
+                    }else{
+                        estado = ESTADOS_SMS_FCIA.EN_RUTA;
+                        await this.pdQuery.actualizarEstadoSmsExterna(element.formula_id_esm, estado)
+                    }
+                }else if(element.evolucion_id_de){
+                    if (transportadoraId == 99 || transportadoraId == 100){
+                        estado = ESTADOS_SMS_FCIA.PDT_RECOGER_FCIA;
+                        await this.pdQuery.actualizarEstadoSmsHc(element.evolucion_id_de, estado)
+                    }else {
+                        estado = ESTADOS_SMS_FCIA.EN_RUTA;
+                        await this.pdQuery.actualizarEstadoSmsHc(element.evolucion_id_de, estado)
+                    }
                 }
-            }else if(element.evolucion_id_de){
-                if (transportadoraId == 99 || transportadoraId == 100){
-                    estado = 2
-                    await this.pdQuery.actualizarEstadoSmsHc(element.evolucion_id_de, estado)
-                }else {
-                    estado = 1
-                    await this.pdQuery.actualizarEstadoSmsHc(element.evolucion_id_de, estado)
-                }
-            }
 
-            let mensaje = `DUANA & CIA: Sr.(a) ${element.primer_nombre} ${element.primer_apellido}`+ mensajeAdd
+                let mensaje = `DUANA & CIA: Sr.(a) ${element.primer_nombre} ${element.primer_apellido}`+ mensajeAdd
 
-            console.log("mensaje ---------------------------------- ", mensaje);
-            console.log("element.celular_telefono ---------------------------------- ", element.celular_telefono);
+                console.log("mensaje ---------------------------------- ", mensaje);
+                console.log("element.celular_telefono ---------------------------------- ", element.celular_telefono);
 
-            responseSms = await this.Glb.envioSMS(parametrosSms.url_api, parametrosSms.usuario, password, parametrosSms.remitente, element.celular_telefono, mensaje);
 
-            await this.pdQuery.insertarLogSMS({formula_id: element.formula_id, celular: element.celular_telefono, respuesta_servicio: responseSms, mensaje: mensaje})
+                const tel = Stns.prod ? element.celular_telefono : ['573147939753'] //Pedro;
+                if(Stns.prod || Stns.enviarSms)
+                    responseSms = await this.Glb.envioSMS(parametrosSms.url_api, parametrosSms.usuario, password, parametrosSms.remitente, tel, mensaje);
+                else
+                    responseSms = '{}';
+                await this.pdQuery.insertarLogSMS({
+                    formula_id: element.formula_id, 
+                    celular: element.celular_telefono, 
+                    respuesta_servicio: responseSms, 
+                    mensaje: mensaje
+                })
+            } 
+            
+            
         });
 
         return responseSms
@@ -860,12 +875,14 @@ class PlanillasDespachoHelper {
                 // var estado_actual_pedido = documento_bodega[0].estado_pedido;
                 var estado_actual_pedido = (tipo == this.pdQuery.FARMACIAS ? objEstados.objEstadoFmcs : objEstados.objEstadoClts)[documento_bodega[0].numero_pedido].estado_anterior;
                 console.log("ESTADO: estado_actual_pedido", estado_actual_pedido);
+                console.log("ESTADO: numero_pedido", numero_pedido);
+                
                 if (estado_actual_pedido == ESTADOS_PEDIDO.ZONA_DESPACHO) {
                     // si es Zona de despacho  => pasa a Despachado
-                    estado_pedido = ESTADOS_PEDIDO.ZONA_DESPACHO;
+                    estado_pedido = ESTADOS_PEDIDO.DESPACHADO;
                 } else if (estado_actual_pedido == ESTADOS_PEDIDO.ZONA_CON_PENDIENTES) {
                     // si es Zona con pdtes => pasa a Despachado con pdtes
-                    estado_pedido = ESTADOS_PEDIDO.ZONA_CON_PENDIENTES;
+                    estado_pedido = ESTADOS_PEDIDO.DESPACHADO_CON_PENDIENTES;
                 } else if (estado_actual_pedido == ESTADOS_PEDIDO.AUDITADO ){
                     estado_pedido = ESTADOS_PEDIDO.DESPACHADO;
                 } else if (estado_actual_pedido == ESTADOS_PEDIDO.AUDITADO_CON_PENDIENTES ){
@@ -876,16 +893,16 @@ class PlanillasDespachoHelper {
 
                 console.log("ESTADO: estado_pedido ------------------------------ ", estado_pedido);
                 console.log("estado actual pedido: ------------------------------- ", estado_actual_pedido);
-
+                
                 if (tipo == '0') {
-                    console.log("Ingresa en tipo 0 ------------------------- ");
+                    console.log("Ingresa en tipo 0 ------------------------- ", numero_pedido, estado_pedido, '0', usuario_id);
                     // Farmacias
                     let responsable_estado_pedido = await pdfQuery.asignarResponsablesPedidos(numero_pedido, estado_pedido, '0', usuario_id, trx)
-                    // console.log("responsable_estado_pedido tipo === '0' ------------------------ ", responsable_estado_pedido);
+                    // console.log("responsable_estado_pedido tipo === '0' ------------------------ ", responsable_estado_pedido);                    
 
                     // that.e_pedidos_farmacias.onNotificarPedidosActualizados({numero_pedido: numero_pedido}); //Notificacion
 
-                    await pdfQuery.terminar_estado_pedido(numero_pedido, [estado_actual_pedido, estado_pedido, ESTADOS_PEDIDO.EN_TRAMITE], '1', trx)
+                    await pdfQuery.terminar_estado_pedido(numero_pedido, [estado_actual_pedido, estado_pedido, ESTADOS_PEDIDO.EN_TRANSITO], '1', trx)
 
                     count++; // Incrementa count
                     continue; // Salta a la siguiente iteración del bucle
@@ -899,7 +916,7 @@ class PlanillasDespachoHelper {
 
                     // that.e_pedidos_clientes.onNotificarPedidosActualizados({numero_pedido: numero_pedido});
 
-                    await pdcQuery.terminarEstadoPedido(numero_pedido, [estado_actual_pedido, estado_pedido, ESTADOS_PEDIDO.EN_TRAMITE], '1', trx)
+                    await pdcQuery.terminarEstadoPedido(numero_pedido, [estado_actual_pedido, estado_pedido, ESTADOS_PEDIDO.EN_TRANSITO], '1', trx)
                     count++; // Incrementa count
                     continue; // Salta a la siguiente iteración del bucle
                 }

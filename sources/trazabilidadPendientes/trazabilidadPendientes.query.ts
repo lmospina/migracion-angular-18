@@ -2,6 +2,7 @@
 import knex from '../../config/db_connection';
 import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
+import { ESTADOS_PEDIDO, ESTADOS_SMS_FCIA } from '../../lib/Constants';
 
 class Query {
 
@@ -141,7 +142,7 @@ class Query {
 			    tdp.numero_traslado,
 			    tdp.pdf_agotado,
                 tdp.empresa_id_traslado || tdp.prefijo_traslado || tdp.numero_traslado as traslado_id,
-			    vop.estado AS estado_pedido_duana,
+			    vop.estado_pedido AS estado_pedido_duana,
 			    spbp.estado AS estado_pedido_farmacia,
 			    cop.estado as estado_orden_compra,
 			    ibmtf.sw_estado as estado_traslado,
@@ -171,8 +172,10 @@ class Query {
 			    END AS tiene_novedad_entrega,
                 fp.id as id_firma_paciente,
                 CASE
-                    WHEN vop.estado = '3' OR spbp.estado = '3' THEN
+                    WHEN vop.estado_pedido = '${ESTADOS_PEDIDO.ZONA_DESPACHO}' OR spbp.estado = '${ESTADOS_PEDIDO.ZONA_DESPACHO}' THEN
                         'EN DESPACHO'
+                    WHEN (vop.estado_pedido = '${ESTADOS_PEDIDO.EN_TRANSITO}' OR spbp.estado = '${ESTADOS_PEDIDO.EN_TRANSITO}') AND dest.id_estado_sms <> ${ESTADOS_SMS_FCIA.ENTREGADO} AND (tdp.pedido_farmacia IN (SELECT numero_pedido FROM inv_planillas_documentos_en_tramite_eliminados_log)  OR dest.id_estado_sms <> ${ESTADOS_SMS_FCIA.NO_ENTREGA_X_AUSENTISMO}) THEN
+                            'EN RUTA'
                     WHEN dest.id_estado_sms = 4 AND fp.id IS NULL THEN
                         CASE
                             WHEN HP.sw_domicilio THEN 'PDT ENTREGA DOMICILIO'
@@ -235,43 +238,8 @@ class Query {
                 and e.numeracion = HP.numeracion
                 LEFT JOIN tramites_dispensacion_pendientes tdp ON HP.codigo_medicamento = tdp.codigo_medicamento
 			    AND HF.NUMERO_FORMULA = tdp.formula_id
-                LEFT JOIN (
-                    SELECT
-                        vop.pedido_cliente_id,
-                        vop.estado,
-                        vop.venta_orden_pedido_estado_id
-                    FROM
-                        ventas_ordenes_pedidos_estado vop
-
-                    INNER JOIN (
-                        SELECT
-                            pedido_cliente_id,
-                            MAX(venta_orden_pedido_estado_id) AS max_id
-                        FROM
-                            ventas_ordenes_pedidos_estado
-                        GROUP BY
-                            pedido_cliente_id
-                    ) latest ON vop.pedido_cliente_id = latest.pedido_cliente_id
-                            AND vop.venta_orden_pedido_estado_id = latest.max_id
-                ) vop ON tdp.pedido_duana = vop.pedido_cliente_id
-			    LEFT JOIN (
-                    SELECT
-                        spbp.solicitud_prod_a_bod_ppal_id,
-                        spbp.estado,
-                        spbp.solicitud_prod_a_bod_ppal_est_id
-                    FROM
-                        solicitud_productos_a_bodega_principal_estado spbp
-                    INNER JOIN (
-                        SELECT
-                            solicitud_prod_a_bod_ppal_id,
-                            MAX(solicitud_prod_a_bod_ppal_est_id) AS max_id
-                        FROM
-                            solicitud_productos_a_bodega_principal_estado
-                        GROUP BY
-                            solicitud_prod_a_bod_ppal_id
-                    ) latest ON spbp.solicitud_prod_a_bod_ppal_id = latest.solicitud_prod_a_bod_ppal_id
-                            AND spbp.solicitud_prod_a_bod_ppal_est_id = latest.max_id
-                ) spbp ON tdp.pedido_farmacia = spbp.solicitud_prod_a_bod_ppal_id
+                LEFT JOIN ventas_ordenes_pedidos vop ON tdp.pedido_duana = vop.pedido_cliente_id
+			    LEFT JOIN solicitud_productos_a_bodega_principal spbp ON tdp.pedido_farmacia = spbp.solicitud_prod_a_bod_ppal_id
 			    LEFT JOIN compras_ordenes_pedidos cop ON tdp.orden_compra = cop.orden_pedido_id
 			    LEFT JOIN inv_bodegas_movimiento_traslados_farmacia ibmtf ON tdp.numero_traslado = ibmtf.numero
                 AND tdp.empresa_id_traslado = ibmtf.empresa_id
@@ -422,7 +390,7 @@ class Query {
 			    tdp.numero_traslado,
 			    tdp.pdf_agotado,
                 tdp.empresa_id_traslado || tdp.prefijo_traslado || tdp.numero_traslado as traslado_id,
-			    vop.estado AS estado_pedido_duana,
+			    vop.estado_pedido AS estado_pedido_duana,
 			    spbp.estado AS estado_pedido_farmacia,
 			    cop.estado as estado_orden_compra,
 			    ibmtf.sw_estado as estado_traslado,
@@ -452,8 +420,10 @@ class Query {
 			    END AS tiene_novedad_entrega,
                 fp.id as id_firma_paciente,
                 CASE
-                    WHEN vop.estado = '3' OR spbp.estado = '3' THEN
+                    WHEN vop.estado_pedido = '${ESTADOS_PEDIDO.ZONA_DESPACHO}' OR spbp.estado = '${ESTADOS_PEDIDO.ZONA_DESPACHO}' THEN
                         'EN DESPACHO'
+                    WHEN (vop.estado_pedido = '${ESTADOS_PEDIDO.EN_TRANSITO}' OR spbp.estado = '${ESTADOS_PEDIDO.EN_TRANSITO}') AND a.id_estado_sms <> ${ESTADOS_SMS_FCIA.ENTREGADO} AND (tdp.pedido_farmacia IN (SELECT numero_pedido FROM inv_planillas_documentos_en_tramite_eliminados_log)  OR a.id_estado_sms <> ${ESTADOS_SMS_FCIA.NO_ENTREGA_X_AUSENTISMO}) THEN
+                            'EN RUTA'
                     WHEN a.id_estado_sms = 4 AND fp.id IS NULL THEN
                         CASE
                             WHEN b.sw_domicilio THEN 'PDT ENTREGA DOMICILIO'
@@ -500,42 +470,8 @@ class Query {
                 left JOIN planes h ON h.plan_id = g.plan_id
                 LEFT JOIN tramites_dispensacion_pendientes tdp ON b.codigo_medicamento = tdp.codigo_medicamento
 			    AND c.NUMERO_FORMULA = tdp.formula_id
-                LEFT JOIN (
-                    SELECT
-                        vop.pedido_cliente_id,
-                        vop.estado,
-                        vop.venta_orden_pedido_estado_id
-                    FROM
-                        ventas_ordenes_pedidos_estado vop
-                    INNER JOIN (
-                        SELECT
-                            pedido_cliente_id,
-                            MAX(venta_orden_pedido_estado_id) AS max_id
-                        FROM
-                            ventas_ordenes_pedidos_estado
-                        GROUP BY
-                            pedido_cliente_id
-                    ) latest ON vop.pedido_cliente_id = latest.pedido_cliente_id
-                            AND vop.venta_orden_pedido_estado_id = latest.max_id
-                ) vop ON tdp.pedido_duana = vop.pedido_cliente_id
-			    LEFT JOIN (
-                    SELECT
-                        spbp.solicitud_prod_a_bod_ppal_id,
-                        spbp.estado,
-                        spbp.solicitud_prod_a_bod_ppal_est_id
-                    FROM
-                        solicitud_productos_a_bodega_principal_estado spbp
-                    INNER JOIN (
-                        SELECT
-                            solicitud_prod_a_bod_ppal_id,
-                            MAX(solicitud_prod_a_bod_ppal_est_id) AS max_id
-                        FROM
-                            solicitud_productos_a_bodega_principal_estado
-                        GROUP BY
-                            solicitud_prod_a_bod_ppal_id
-                    ) latest ON spbp.solicitud_prod_a_bod_ppal_id = latest.solicitud_prod_a_bod_ppal_id
-                            AND spbp.solicitud_prod_a_bod_ppal_est_id = latest.max_id
-                ) spbp ON tdp.pedido_farmacia = spbp.solicitud_prod_a_bod_ppal_id
+                LEFT JOIN ventas_ordenes_pedidos vop ON tdp.pedido_duana = vop.pedido_cliente_id
+			    LEFT JOIN solicitud_productos_a_bodega_principal spbp ON tdp.pedido_farmacia = spbp.solicitud_prod_a_bod_ppal_id
                 LEFT JOIN compras_ordenes_pedidos cop ON tdp.orden_compra = cop.orden_pedido_id
 			    LEFT JOIN inv_bodegas_movimiento_traslados_farmacia ibmtf ON tdp.numero_traslado = ibmtf.numero
                 AND tdp.empresa_id_traslado = ibmtf.empresa_id
@@ -687,7 +623,7 @@ class Query {
 			    tdp.numero_traslado,
 			    tdp.pdf_agotado,
                 tdp.empresa_id_traslado || tdp.prefijo_traslado || tdp.numero_traslado as traslado_id,
-			    vop.estado AS estado_pedido_duana,
+			    vop.estado_pedido AS estado_pedido_duana,
 			    spbp.estado AS estado_pedido_farmacia,
 			    cop.estado as estado_orden_compra,
 			    ibmtf.sw_estado as estado_traslado,
@@ -717,8 +653,10 @@ class Query {
 			    END AS tiene_novedad_entrega,
                 fp.id as id_firma_paciente,
                 CASE
-                    WHEN vop.estado = '3' OR spbp.estado = '3' THEN
+                    WHEN vop.estado_pedido = '${ESTADOS_PEDIDO.ZONA_DESPACHO}' OR spbp.estado = '${ESTADOS_PEDIDO.ZONA_DESPACHO}' THEN
                         'EN DESPACHO'
+                        WHEN (vop.estado_pedido = '${ESTADOS_PEDIDO.EN_TRANSITO}' OR spbp.estado = '${ESTADOS_PEDIDO.EN_TRANSITO}') AND a.id_estado_sms <> ${ESTADOS_SMS_FCIA.ENTREGADO} AND (tdp.pedido_farmacia IN (SELECT numero_pedido FROM inv_planillas_documentos_en_tramite_eliminados_log)  OR a.id_estado_sms <> ${ESTADOS_SMS_FCIA.NO_ENTREGA_X_AUSENTISMO}) THEN
+                            'EN RUTA'
                     WHEN a.id_estado_sms = 4 AND fp.id IS NULL THEN
                         CASE
                             WHEN c.sw_domicilio THEN 'PDT ENTREGA DOMICILIO'
@@ -745,42 +683,8 @@ class Query {
                 and c.codigo_medicamento = d.codigo_producto
                 LEFT JOIN tramites_dispensacion_pendientes tdp ON c.codigo_medicamento  = tdp.codigo_medicamento
 			    AND a.formula_id  = tdp.formula_id
-			    LEFT JOIN (
-                    SELECT
-                        vop.pedido_cliente_id,
-                        vop.estado,
-                        vop.venta_orden_pedido_estado_id
-                    FROM
-                        ventas_ordenes_pedidos_estado vop
-                    INNER JOIN (
-                        SELECT
-                            pedido_cliente_id,
-                            MAX(venta_orden_pedido_estado_id) AS max_id
-                        FROM
-                            ventas_ordenes_pedidos_estado
-                        GROUP BY
-                            pedido_cliente_id
-                    ) latest ON vop.pedido_cliente_id = latest.pedido_cliente_id
-                            AND vop.venta_orden_pedido_estado_id = latest.max_id
-                ) vop ON tdp.pedido_duana = vop.pedido_cliente_id
-			    LEFT JOIN (
-                    SELECT
-                        spbp.solicitud_prod_a_bod_ppal_id,
-                        spbp.estado,
-                        spbp.solicitud_prod_a_bod_ppal_est_id
-                    FROM
-                        solicitud_productos_a_bodega_principal_estado spbp
-                    INNER JOIN (
-                        SELECT
-                            solicitud_prod_a_bod_ppal_id,
-                            MAX(solicitud_prod_a_bod_ppal_est_id) AS max_id
-                        FROM
-                            solicitud_productos_a_bodega_principal_estado
-                        GROUP BY
-                            solicitud_prod_a_bod_ppal_id
-                    ) latest ON spbp.solicitud_prod_a_bod_ppal_id = latest.solicitud_prod_a_bod_ppal_id
-                            AND spbp.solicitud_prod_a_bod_ppal_est_id = latest.max_id
-                ) spbp ON tdp.pedido_farmacia = spbp.solicitud_prod_a_bod_ppal_id
+			    LEFT JOIN ventas_ordenes_pedidos vop ON tdp.pedido_duana = vop.pedido_cliente_id
+			    LEFT JOIN solicitud_productos_a_bodega_principal spbp ON tdp.pedido_farmacia = spbp.solicitud_prod_a_bod_ppal_id
 			    LEFT JOIN compras_ordenes_pedidos cop ON tdp.orden_compra = cop.orden_pedido_id
 			    LEFT JOIN inv_bodegas_movimiento_traslados_farmacia ibmtf ON tdp.numero_traslado = ibmtf.numero
                 AND tdp.empresa_id_traslado = ibmtf.empresa_id
@@ -872,8 +776,10 @@ class Query {
 
         const query = knex.raw(queryFinal);
         console.log("listarPendientes Query ------------------------ ", query.toString());
-        return await this.Glb.rawSelectResponse(query);
+        let result = await this.Glb.builderSelectResponse(query, true);
+        return this.Glb.checkQueryAll(result)
     }
+
 
     async contarPendientes(obj: any, transaccion = null) {
         const sql = `

@@ -3,7 +3,7 @@ import Settings from '../lib/Settings';
 import knex from '../config/db_connection';
 import { format as fnsFormat, parseISO } from 'date-fns'
 import Libs from '../lib/Libs';
-import Cnts from '../lib/Constants';
+import Cnts, { ESTADOS_PEDIDO } from '../lib/Constants';
 import { glob } from './glob';
 import { format } from 'sql-formatter';
 import Redis from '../config/redis';
@@ -1140,7 +1140,7 @@ class Global {
     }
 
     // obtenerEstadoAnteriorValido(estadosPedidos, ){
-    //     const ESTADOS_VALIDOS = [ESTADOS_PEDIDO.EN_TRAMITE];
+    //     const ESTADOS_VALIDOS = [ESTADOS_PEDIDO.EN_TRANSITO];
     //     const estadoAnteriorPeds = {};
     //     for (const item of estadosPedidos) {
     //         const numero = item.numero_pedido;

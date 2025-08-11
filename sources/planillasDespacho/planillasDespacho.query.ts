@@ -1594,6 +1594,7 @@ class PlanillasDespachoQuery {
         var columnas = [
             "tdp.formula_id",
             knex.raw("coalesce(tdp.pedido_duana, tdp.pedido_farmacia) as numero_pedido"),
+            knex.raw("coalesce(efe.id_estado_sms, de.id_estado_sms) as id_estado_sms"),
             "p.celular_telefono",
             "p.primer_nombre",
             "p.primer_apellido",

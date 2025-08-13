@@ -1163,9 +1163,9 @@ class Global {
         if(obj.validar){
             obj.pedidos.forEach(item => {
                 if(estadoAnteriorPeds.hasOwnProperty(`´${item}`)) throw `Pedido ${item} no idneitifcado.`;
-                if(estadoAnteriorPeds[item] == null) throw `El estado anterior del pedido ${item} no idneitifcado.`;
+                if(estadoAnteriorPeds[item] == null) throw {msg: `El estado anterior del pedido ${item} no idneitifcado.`};
                 if(obj.campoValidar){
-                    if(estadoAnteriorPeds[item]?.[obj.campoValidar] == null) throw `El pedido ${item} no contiene el campo requerido.`;
+                    if(estadoAnteriorPeds[item]?.[obj.campoValidar] == null) throw {msg: `El pedido ${item} no contiene el campo requerido.`};
                 }
             });
         }

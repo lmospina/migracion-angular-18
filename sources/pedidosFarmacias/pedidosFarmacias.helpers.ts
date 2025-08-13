@@ -247,12 +247,14 @@ PedidosFarmaciasHelper {
         }, trx)
         }
         //Validacion Temportal por error al crear pedidos con stock en 0, que despues aparecen como urgencia 24h
-        let ped = await this.psfsQry.consultarPedido([numeroPedido], null, trx);
-        console.log('urgenciaId ::::::::', urgenciaId, numeroPedido);
-        console.log('ped :::::::::::::::::::::', ped);
-        if(ped.observacion.includes('STOCK_0') && ped.urgencia_id != 4){
-            trx.rollback();
-            throw {msg: 'Se ha presentado un error con la urgencia del pedido, debería ser Stock en 0'}    
+        if(numeroPedido){
+            let ped = await this.psfsQry.consultarPedido([numeroPedido], null, trx);
+            console.log('urgenciaId ::::::::', urgenciaId, numeroPedido);
+            console.log('ped :::::::::::::::::::::', ped);
+            if(ped.observacion.includes('STOCK_0') && ped.urgencia_id != 4){
+                trx.rollback();
+                throw {msg: 'Se ha presentado un error con la urgencia del pedido, debería ser Stock en 0'}    
+            }
         }
         trx.commit();
         console.log('Todos pasan por aquiiiiiiiii');
@@ -1028,6 +1030,14 @@ PedidosFarmaciasHelper {
             await this.psfsQry.actualizarEncabezadoPedido(obj);
             return true;
         } else throw {msg: 'El estado actual del pedido no permite modificarlo'}
+    }
+
+
+
+    async obtenerObjEstadoEspecificoPedidos(obj:any, trxn = null){
+        let estadosPedidos = await this.psfsQry.obtenerResponsablesDelPedido(obj.pedidos, trxn);
+        let objEstado = this.Global.obtenerPrimerEstadoAnteriorValido({...obj, estadosPedidos});
+        return objEstado;
     }
 }
 

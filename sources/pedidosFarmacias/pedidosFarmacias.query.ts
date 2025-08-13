@@ -2,7 +2,7 @@ import knex from '../../config/db_connection';
 import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
 import Stns from '../../lib/Settings';
-import Cnts from '../../lib/Constants';
+import Cnts, { ESTADOS_PEDIDO } from '../../lib/Constants';
 
 class Query {
 
@@ -186,18 +186,7 @@ class Query {
             knex.raw("extract(day from (now() - a.fecha_registro)) as dias"),
             "taburg.icon as icono_urgencia",
             knex.raw("(select count(*) from solicitud_productos_a_bodega_principal_detalle d where d.solicitud_prod_a_bod_ppal_id = a.solicitud_prod_a_bod_ppal_id) as cant_productos"),
-            knex.raw("case when a.estado = '0' then 'No Asignado' \
-                        when a.estado = '1' then 'Asignado' \
-                        when a.estado = '2' then 'Auditado' \
-                        when a.estado = '3' then 'En Zona Despacho' \
-                        when a.estado = '4' then 'Despachado' \
-                        when a.estado = '5' then 'Despachado con Pendientes' \
-                        when a.estado = '6' then 'Separacion Finalizada' \
-                        when a.estado = '7' then 'En Auditoria'  \
-                        when a.estado = '8' then 'Auditado con pdtes' \
-                        when a.estado = '9' then 'En zona con pdtes'\
-                        when a.estado = '10' then 'Por Autorizar'\
-                        when a.estado = '11' then 'Anulado' end as descripcion_estado_actual_pedido"),
+            knex.raw("descripcion_estado_ped(a.estado) as descripcion_estado_actual_pedido"),
             "f.estado as estado_separacion",
             knex.raw("to_char(a.fecha_registro, 'dd-mm-yyyy') as fecha_registro"),
             "b.descripcion as nombre_centro_utilidad",
@@ -1531,18 +1520,7 @@ class Query {
             "a.usuario_id",
             "e.nombre as nombre_usuario",
             "a.estado as estado_actual_pedido",
-            knex.raw("case when a.estado = '0' then 'No Asignado'\
-                 when a.estado = '1' then 'Asignado'\
-                 when a.estado = '2' then 'Auditado'\
-                 when a.estado = '3' then 'En Zona Despacho'\
-                 when a.estado = '4' then 'Despachado'\
-                 when a.estado = '5' then 'Despachado con Pendientes'\
-                 when a.estado = '6' then 'Separacion Finalizada'\
-                 when a.estado = '7' then 'En auditoria'\
-                 when a.estado = '8' then 'Auditado con pdtes'\
-                 when a.estado = '9' then 'En zona con pdtes'\
-                 when a.estado = '10' then 'Por Autorizar'\
-                 when a.estado = '11' then 'Anulado' end as descripcion_estado_actual_pedido"),
+            knex.raw("descripcion_estado_ped(a.estado) as descripcion_estado_actual_pedido"),
             "f.estado as estado_separacion",
             knex.raw("to_char(a.fecha_registro, 'dd-mm-yyyy HH24:MI:SS.MS') as fecha_registro"),
             "a.fecha_registro as fecha_registro_pedido",
@@ -1848,21 +1826,12 @@ class Query {
         let columnas = [
             "a.solicitud_prod_a_bod_ppal_id as numero_pedido",
             "a.estado",
-            knex.raw("case when a.estado='0' then 'Registrado'\
-                 when a.estado='1' then 'Asignado'\
-                 when a.estado='2' then 'Auditado'\
-                 when a.estado='3' then 'En Zona Despacho'\
-                 when a.estado='4' then 'Despachado'\
-                 when a.estado='5' then 'Despachado con Pendientes'\
-                 when a.estado='6' then 'Separacion Finalizada'\
-                 when a.estado='7' then 'En Auditoria'\
-                 when a.estado='8' then 'Auditado con pdtes'\
-                 when a.estado='9' then 'En zona con pdtes'\
-                 when a.estado='11' then 'Anulado' end as descripcion_estado"),
+            knex.raw("descripcion_estado_ped(a.estado) as descripcion_estado"),
             "b.operario_id",
             "b.nombre as nombre_responsable",
             "b.usuario_id as usuario_id_responsable",
             "a.usuario_id",
+            "a.estado_anterior",
             "c.nombre as nombre_usuario",
             "a.fecha as fecha_asignacion",
             "a.fecha_registro",
@@ -1884,7 +1853,7 @@ class Query {
 
     async eliminarResponsablesPedidos(numeroPedido, estado = null, transaccion = null){
         let query = knex("solicitud_productos_a_bodega_principal_estado").
-        where("solicitud_prod_a_bod_ppal_id", numeroPedido).
+        where(knex.raw(Array.isArray(numeroPedido) ? `solicitud_prod_a_bod_ppal_id in (${numeroPedido.join(',')})` :`solicitud_prod_a_bod_ppal_id = ${numeroPedido}`)).
         whereRaw("(sw_terminado is null or sw_terminado = '0')").del();
         if(estado || estado == '0')
             query.where("estado", estado);
@@ -1920,20 +1889,9 @@ class Query {
             "a.usuario_id",
             "e.nombre as nombre_usuario",
             "a.estado as estado_actual_pedido",
-            knex.raw("case when a.estado = '0' then 'No Asignado'\
-                 when a.estado = '1' then 'Asignado'\
-                 when a.estado = '2' then 'Auditado'\
-                 when a.estado = '3' then 'En Zona Despacho'\
-                 when a.estado = '4' then 'Despachado'\
-                 when a.estado = '5' then 'Despachado con Pendientes'\
-                 when a.estado = '6' then 'Separacion Finalizada'\
-                 when a.estado = '7' then 'En Auditoria'\
-                 when a.estado = '8' then 'Auditado con pdtes'\
-                 when a.estado = '9' then 'En zona con pdtes' end as descripcion_estado_actual_pedido"),
+            knex.raw("descripcion_estado_ped(a.estado) as descripcion_estado_actual_pedido"),
             "h.estado as estado_separacion",
-            knex.raw("case when h.estado = '0' then 'Separacion en Proceso'\
-                 when h.estado = '1' then 'Separacion Finalizada'\
-                 when h.estado = '2' then 'En Auditoria' end as descripcion_estado_separacion"),
+            knex.raw("descripcion_estado_separacion_ped(h.estado) as descripcion_estado_separacion"),
             knex.raw("a.fecha_registro::date as fecha_registro"),
             knex.raw("(select count(*) from solicitud_productos_a_bodega_principal_detalle x where x.solicitud_prod_a_bod_ppal_id = a.solicitud_prod_a_bod_ppal_id) as num_productos"),
             "f.responsable_id",
@@ -2298,7 +2256,7 @@ class Query {
         return this.Glb.checkQueryAll(result, 'Error al actualizar la cabecera del pedido', null, 'Error al actualizar la cabecera del pedido.');
     }
 
-    async asignarResponsablesPedidos(numero_pedido, estado_pedido, responsable, usuario, transaccion = null){
+    async asignarResponsablesPedidos(numero_pedido, estado_pedido, responsable, usuario, transaccion = null, estadoAnterior = false){
         let query = knex.column("*").
             from("solicitud_productos_a_bodega_principal_estado as a").
             where("a.solicitud_prod_a_bod_ppal_id", numero_pedido).
@@ -2309,7 +2267,7 @@ class Query {
         console.log("asignarResponsablesPedidos result --------------------- ",responsable_estado_pedido);
 
         if (responsable_estado_pedido.payload.length > 0) {
-            await this.actualizar_responsables_pedidos(numero_pedido, estado_pedido, responsable, usuario, transaccion)
+            await this.actualizar_responsables_pedidos(numero_pedido, estado_pedido, responsable, usuario, transaccion, estadoAnterior)
             await this.actualizar_estado_actual_pedido(numero_pedido, estado_pedido, transaccion)
 
             if (transaccion)
@@ -2317,7 +2275,7 @@ class Query {
             return
         }else{
             console.log(`Antes de "that.insertar_responsables_pedidos" (farmacia) con: numero_pedido: ${numero_pedido}, estado_pedido: ${estado_pedido}, responsable: ${responsable}, usuario: ${usuario}`);
-            await this.insertar_responsables_pedidos(numero_pedido, estado_pedido, responsable, usuario, transaccion)
+            await this.insertar_responsables_pedidos(numero_pedido, estado_pedido, responsable, usuario, transaccion, estadoAnterior)
             console.log('Sql en insertar_responsa ', estado_pedido);
             await this.actualizar_estado_actual_pedido(numero_pedido, estado_pedido, transaccion)
 
@@ -2327,19 +2285,35 @@ class Query {
         }
 
     }
+    
+    async registrarEstadoAnteriorPedido(obj, transaccion = null){
+        let query = knex("solicitud_productos_a_bodega_principal_estado").
+            where("solicitud_prod_a_bod_ppal_id", obj.numero_pedido).
+            where("estado", obj.estado).
+            update({estado_anterior: obj.estado_anterior});
 
-    async actualizar_responsables_pedidos(numero_pedido, estado_pedido, responsable, usuario, transaccion = null){
+        if (transaccion) query.transacting(transaccion);
+        console.log("actualizar_estado_actual_pedido Query ---------------------------------- ", this.Glb.sql(query))
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({result, cero: 'Error al registrar el estado anterior del pedido', transaccion});
+    }
+
+    async actualizar_responsables_pedidos(numero_pedido, estado_pedido, responsable, usuario, transaccion = null, estadoAnterior = false){
         if(estado_pedido == '1' && responsable !== null){
             var resp = responsable
         }else{
             var resp = (estado_pedido == '1' || estado_pedido == '2' || estado_pedido == '6' || estado_pedido == '7') ? knex.raw(`(SELECT operario_id FROM operarios_bodega WHERE usuario_id = ${usuario} LIMIT 1)`) : null;
         }
+
+        let updt: any = {responsable_id: resp, fecha: 'NOW()', usuario_id: usuario};
+        if(estadoAnterior) updt.estado_anterior = knex.raw(`(TRIM((select estado from solicitud_productos_a_bodega_principal spabp  where spabp.solicitud_prod_a_bod_ppal_id = ${numero_pedido})))`);
+
         var query = knex("solicitud_productos_a_bodega_principal_estado").
             where("solicitud_prod_a_bod_ppal_id", numero_pedido).
             andWhere("estado", estado_pedido).
             whereRaw("(sw_terminado is null or sw_terminado = '0')").
             returning('solicitud_prod_a_bod_ppal_est_id').
-            update({responsable_id: resp, fecha: 'NOW()', usuario_id: usuario});
+            update(updt);
 
         if (transaccion)
             query.transacting(transaccion);
@@ -2361,7 +2335,7 @@ class Query {
         return this.Glb.checkQueryAll(result);
     }
 
-    async insertar_responsables_pedidos(numero_pedido, estado_pedido, responsable, usuario, transaccion = null){
+    async insertar_responsables_pedidos(numero_pedido, estado_pedido, responsable, usuario, transaccion = null, estadoAnterior = false){
         var _resultado;
         console.log("insertar_responsables_pedidos --------------- ", estado_pedido);
         if (estado_pedido == '9' || estado_pedido == '3'){
@@ -2371,12 +2345,13 @@ class Query {
             console.log("***************** insertar_responsables_pedidos ************************* ");
             var resp = (responsable === '0') ? `(SELECT operario_id FROM operarios_bodega WHERE usuario_id = '${usuario}' LIMIT 1)` : `${responsable}`;
             var sql = ` INSERT INTO
-                            solicitud_productos_a_bodega_principal_estado (estado, fecha, responsable_id, solicitud_prod_a_bod_ppal_id, usuario_id)
+                            solicitud_productos_a_bodega_principal_estado (estado, fecha, responsable_id, solicitud_prod_a_bod_ppal_id, usuario_id ${estadoAnterior ? ', estado_anterior' : ''})
                         VALUES
-                            ('${estado_pedido}', 'now()', ${resp}, '${numero_pedido}', '${usuario}')
+                            ('${estado_pedido}', 'now()', ${resp}, '${numero_pedido}', '${usuario}' ${estadoAnterior ? `, (TRIM((select estado from solicitud_productos_a_bodega_principal spabp  where spabp.solicitud_prod_a_bod_ppal_id = ${numero_pedido})))` : ''})
                         RETURNING
                             solicitud_prod_a_bod_ppal_est_id`
-
+            console.log('insertar_responsables_pedidos .::::::', sql);
+            
             var query = knex.raw(sql)
 
             let result0 = await this.Glb.builderSelectResponse(query, true);

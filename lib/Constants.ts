@@ -26,6 +26,32 @@ const Cnts = {
             CENTRO_UTILIDAD: 'EC',
             BODEGA: 'EC',
         }
-    }
+    },
 }
+
+export const ESTADOS_PEDIDO = {
+    NO_ASIGNADO: '0',
+    ASIGNADO: '1',
+    AUDITADO: '2',
+    ZONA_DESPACHO: '3',
+    DESPACHADO: '4',
+    DESPACHADO_CON_PENDIENTES: '5',
+    SEPARACION_FINALIZADA: '6',
+    EN_AUDITORIA: '7',
+    AUDITADO_CON_PENDIENTES: '8',
+    ZONA_CON_PENDIENTES: '9',
+    POR_AUTORIZAR: '10',
+    ANULADO: '11',
+    EN_TRANSITO: '12',
+};
+
+export const ESTADOS_SMS_FCIA = {
+    EN_RUTA: 1,
+    PDT_RECOGER_FCIA: 2,
+    NO_ENTREGA_X_AUSENTISMO: 3,
+    ENTREGADO: 4,
+    PDT_ENTREGA_DOMICILIO: 5,
+    ARR_ENTREGADOS: [3, 4]
+};
+
 export default Cnts;

@@ -69,9 +69,8 @@ import Fecha from './fecha';
 })
 export default class AppHelper {
     //contiene  la lista de las clases de los estados de los cotizaciones, cada clase esta en la posición segun el "id" estado
-    texto: Texto;
-    fecha: Fecha;
     public limit = 25;
+    public estilosBoton = 'buttonEstdos _color_white ';
 
     public estadosCotizaciones: string[] =  [
         "buttonEstdos _color_white _bg_danger",
@@ -83,35 +82,9 @@ export default class AppHelper {
         "buttonEstdos _color_white _bg_warning"
     ];
     //contiene  la lista de las clases de los estados de los pedidos, cada clase esta en la posición segun el "id" estado
-    public estadosPedidos: string[] =  [
-        "buttonEstdos _color_white _bg_danger",
-        "buttonEstdos _color_white _bg_warning",
-        "buttonEstdos _color_white _bg_primary",
-        "buttonEstdos _color_white _bg_info",
-        "buttonEstdos _color_white _bg_success btn-xs",
-        "buttonEstdos _color_white _bg_danger",
-        "buttonEstdos _color_white _bg_warning",
-        "buttonEstdos _color_white _bg_primary",
-        "buttonEstdos _color_white _bg_primary",
-        "buttonEstdos _color_white _bg_info",
-        "buttonEstdos _color_white _bg_warning",
-        "buttonEstdos _color_white _bg_warning"
-    ];
+    public estadosPedidos: string[] =  this.obtenerClaesesEstadoPedido();
      //contiene  la lista de las clases de los estados de los pedidos farmacoa, cada clase esta en la posición segun el "id" estado
-     public estadosPedidosFarmacia: string[] =  [
-        "buttonEstdos _color_white _bg_danger",
-        "buttonEstdos _color_white _bg_warning",
-        "buttonEstdos _color_white _bg_primary",
-        "buttonEstdos _color_white _bg_info",
-        "buttonEstdos _color_white _bg_success btn-xs",
-        "buttonEstdos _color_white _bg_danger",
-        "buttonEstdos _color_white _bg_warning",
-        "buttonEstdos _color_white _bg_primary",
-        "buttonEstdos _color_white _bg_primary",
-        "buttonEstdos _color_white _bg_info",
-        "buttonEstdos _color_white _bg_warning",
-        "buttonEstdos _color_white _bg_danger"
-    ];
+     public estadosPedidosFarmacia: string[] =  this.obtenerClaesesEstadoPedido();
 
 
     public estadosFormulas: string[] =  [
@@ -151,20 +124,7 @@ export default class AppHelper {
         {name: 'Gerencia',class: '_bg_info', id: '9', cod: 'Ge'},
     ];
 
-    estadoPedido: Array<any> = [
-        {class: ' _bg_danger', id: '0', cod: 'No Asignado'},
-        {class: ' _bg_warning', id: '1', cod: 'Asignado'},
-        {class: ' _bg_primary', id: '2', cod: 'Auditado'},
-        {class: ' _bg_info', id: '3', cod: 'Zona Despacho'},
-        {class: ' _bg_success btn-xs', id: '4', cod: 'Despachado'},
-        {class: ' _bg_danger', id: '5', cod: 'Despachado con Pdte'},
-        {class: ' _bg_warning', id: '6', cod: 'Separacion Finalizada'},
-        {class: ' _bg_primary', id: '7', cod: 'Auditoria'},
-        {class: ' _bg_primary', id: '8', cod: 'Auditado con Pdte'},
-        {class: ' _bg_info', id: '9', cod: 'Zona con Pdte'},
-        {class: ' _bg_warning', id: '10', cod: 'Por Autorizar'},
-        {class: ' _bg_warning', id: '11', cod: 'Anulado'},
-    ];
+    estadoPedido: Array<any> = this.texto.estadosPedido;
 
     estadoOrdenCompra: Array<any> = [
         {class: '_bg_warning', id: '0', cod: 'Recibida'},
@@ -192,10 +152,7 @@ export default class AppHelper {
      //Objeto incial para tabla
      public columnas:any = { cols: [], allColumns: [] };
 
-     constructor(texto: Texto, fecha: Fecha, private zone: NgZone){
-        this.texto = texto;
-        this.fecha = fecha;
-     }
+     constructor(public texto: Texto, public fecha: Fecha, private zone: NgZone){}
 
      // Por documentar
      public resizeTable(time: number) {
@@ -224,9 +181,14 @@ export default class AppHelper {
          * @param {number} idx : indice del array
          * @returns {string} la clase segun el indive
      */
-     public getDescripcionEstadoPedido(idx: number) {
+    public getDescripcionEstadoPedido(idx: number) {
         return this.estadosPedidos[idx];
-   }
+    }
+
+
+    public obtenerClaesesEstadoPedido() {
+        return this.texto.estadosPedidoGeneral.map((item) => `${this.estilosBoton} ${item.class}`);
+    }
 
     /**
          * +Descripcion: Devuelve la clase segun en indice que recibe
@@ -285,7 +247,7 @@ export default class AppHelper {
      * @returns
      */
     public obtenerEstadoPedido(id) {
-        return this.estadoPedido.find((item) => item.id == id);
+        return this.estadoPedido.find((item) => `${item.value}` == id);
     }
 
     /**

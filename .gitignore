@@ -52,6 +52,7 @@ Thumbs.db
 /files/logs/*
 /logs/*
 /logs
+logs/*.log
 
 # Files generated and uploaded
 src/assets/documents_generated/*

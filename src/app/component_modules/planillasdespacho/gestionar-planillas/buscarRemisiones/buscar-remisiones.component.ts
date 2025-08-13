@@ -205,8 +205,7 @@ export class BuscarRemisiones implements OnInit {
             esPlanillas: true
         }
         
-        let result = await this.consultarCantidadCajaNevera(obj)
-
+        let result = await this.consultarCantidadCajaNevera(obj);
         if (row.cajas == result.totalCajas && row.nevera == result.totalNeveras && row.bolsa == result.totalBolsas) {
             
             row.cantidad_cajas = result.totalCajas
@@ -551,6 +550,7 @@ export class BuscarRemisiones implements OnInit {
             empresa_cliente: '',
             centro_cliente: '',
             bodega_cliente: '',
+            numero_pedido: row.numero_pedido,
             tipo: this.valueSeleccion.value
         }
 

@@ -1257,16 +1257,16 @@ class PedidosClienteHelper {
     }
 
 
-    async asignarResponsablesPedidos(numeroPedido, estadoPedido, responsable, usuarioId, trx = null) {
+    async asignarResponsablesPedidos(numeroPedido, estadoPedido, responsable, usuarioId, trx = null, estadoAnterior = false) {
 
         console.log('En funcion "asignar_responsables_pedidos"');
         //consulta si eñ estado ya se encuentra registrado para ese pedido
         let responsableEstadoPedido =  await this.pscsQry.consultarResponsableEstadoPedido(numeroPedido, estadoPedido, trx);
         console.log('responsableEstadoPedido ********************************', responsableEstadoPedido);
         if (responsableEstadoPedido.length > 0) {
-            await this.pscsQry.actualizarResponsablesPedidos(numeroPedido, estadoPedido, responsable, usuarioId, trx);
+            await this.pscsQry.actualizarResponsablesPedidos(numeroPedido, estadoPedido, responsable, usuarioId, trx, estadoAnterior);
         } else {
-            await  this.pscsQry.insertarResponsablesPedidos(numeroPedido, estadoPedido, responsable, usuarioId, trx);
+            await  this.pscsQry.insertarResponsablesPedidos(numeroPedido, estadoPedido, responsable, usuarioId, trx, estadoAnterior);
         }
         await this.pscsQry.actualizarEstadoActualPedido(numeroPedido, estadoPedido, trx);
         /*
@@ -2237,6 +2237,12 @@ class PedidosClienteHelper {
         if(pedidos.length) throw {msg: 'La cotizacion ya genero un pedido'};
         await this.pscsQry.eliminarCotizacion(data.numeroCotizacion);
         return true;
+    }
+
+    async obtenerObjEstadoEspecificoPedidos(obj:any, trxn = null){
+        let estadosPedidos = await this.pscsQry.obtenerResponsablesDelPedido(obj.pedidos, trxn);
+        let objEstado = this.Global.obtenerPrimerEstadoAnteriorValido({...obj, estadosPedidos});
+        return objEstado;
     }
 
 

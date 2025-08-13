@@ -30,27 +30,7 @@ export class ListarPedidosClientesComponent implements OnInit {
     ];
 
 
-    estados:Array<any> = [
-        { descripcion: 'Todos', value: ''},
-        { descripcion: 'Inactivo', value: 0, estado: true },
-        { descripcion: 'Activo', value: 1, estado: true },
-        { descripcion: 'Anulado', value: 2, estado: true },
-        { descripcion: 'Entregado', value: 3, estado: true },
-        { descripcion: 'Autorizar cartera', value: 4, estado: true },
-        { descripcion: 'Denegado cartera', value: '5', estado: true, divide: true},
-        { descripcion: 'No Asignado', value: 0, estado: false },
-        { descripcion: 'Asignado', value: 1, estado: false },
-        { descripcion: 'Auditado', value: 2, estado: false },
-        { descripcion: 'En Zona Despacho', value: 3, estado: false },
-        { descripcion: 'Despachado', value: 4, estado: false },
-        { descripcion: 'Despachado con Pendientes', value: 5, estado: false },
-        { descripcion: 'Separacion Finalizada', value: 6, estado: false },
-        { descripcion: 'En Auditoria', value: 7, estado: false },
-        { descripcion: 'Auditado con pdtes', value: 8, estado: false },
-        { descripcion: 'En zona con pdtes', value: 9, estado: false },
-        { descripcion: 'Por Autorizar' , value: 10, estado: false },
-        { descripcion: 'Denegado', value: 11, estado: false },
-    ];
+    estados:Array<any> = this.texto.estadosPedidoCliente;
 
     estado: any = this.estados[0];
 
@@ -90,6 +70,7 @@ export class ListarPedidosClientesComponent implements OnInit {
     private router: Router,
     private _snackBar: SnackBarService,
     public form: Form,
+    public texto: Texto,
     public fecha: Fecha,
     public tabla: Tabla) { }
 
@@ -170,15 +151,15 @@ export class ListarPedidosClientesComponent implements OnInit {
       * @returns {void}
     */
     async listarPedidos() {
-        console.log('localStorage.getItem("data")', localStorage.getItem("data"));
+        
         let obj = {
             emp: '',
             fechaInicial: this.fechaInicial,
             fechaFinal: this.fechaFinal,
             tipoBusqueda: this.tipoBusqueda.value,
             terminoBusqueda: this.filtroBusqueda,
-            estado: this.estado.value >= 0 && this.estado.estado == true ? this.estado.value : '',
-            estado_pedido: this.estado.value >= 0 && this.estado.estado == false ? this.estado.value : '',
+            estado: this.estado.value >= 0 && this.estado.esEstado == true ? this.estado.value : '',
+            estado_pedido: this.estado.value >= 0 && !this.estado.esEstado ? this.estado.value : '',
             empresaId: JSON.parse(localStorage.getItem("data") || '{}').empresa_id,
             bodegaId: JSON.parse(localStorage.getItem("data") || '{}').bodega_id,
             pagina: this.page.number

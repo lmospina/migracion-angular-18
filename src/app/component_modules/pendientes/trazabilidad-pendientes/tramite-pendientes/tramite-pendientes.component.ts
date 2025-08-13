@@ -1,5 +1,5 @@
 import { Component, OnInit, Inject, ViewChild } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialogRef  } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatTabGroup } from '@angular/material/tabs';
 import { EnFarmacia } from './enFarmacia/en-farmacia.component';
 import { IngresarTraslado } from './traslado/ingresar-traslado.component';
@@ -21,7 +21,8 @@ export class TramitePendientesComponent implements OnInit {
 
     selectedIndex = 0;
     maxIndex = 3;
-    objTramite = {}
+    objTramite = {};
+    isSaving = false;
 
     constructor(
         @Inject(MAT_DIALOG_DATA) public data: any,
@@ -51,6 +52,17 @@ export class TramitePendientesComponent implements OnInit {
         }
     }
 
+    async onClicGuardarTramites() {
+        if (this.isSaving) return; // Protección extra por si acaso
+        this.isSaving = true;
+
+        try {
+            await this.guardarTramites();
+        } finally {
+            this.isSaving = false; // Si quieres que se pueda volver a dar clic después
+        }
+    }
+
     async guardarTramites() {
 
         this.objTramite = {
@@ -60,7 +72,7 @@ export class TramitePendientesComponent implements OnInit {
             prefijo_traslado: this.ingresarTraslado.getPrefijoTraslado(),
             numero_traslado: this.ingresarTraslado.getNumeroTraslado(),
             pedido_duana: this.pedidoBodega.getPedidoDuana(),
-            pedido_farmacia:  this.pedidoBodega.getPedidoFarmacia(),
+            pedido_farmacia: this.pedidoBodega.getPedidoFarmacia(),
             orden_compra: this.compras.getOrdenCompra(),
             en_farmacia: this.enFarmacia.getObservacion()
         }
@@ -69,7 +81,7 @@ export class TramitePendientesComponent implements OnInit {
 
         this.dialogRef.close({ success: true });
         if (this._snackBar.valError(result)) return;
-        this._snackBar.open('Trámite guardado correctamente','s')
+        this._snackBar.open('Trámite guardado correctamente', 's')
 
 
     }
@@ -84,7 +96,7 @@ export class TramitePendientesComponent implements OnInit {
             prefijo_traslado: this.ingresarTraslado.getPrefijoTraslado(),
             numero_traslado: this.ingresarTraslado.getNumeroTraslado(),
             pedido_duana: this.pedidoBodega.getPedidoDuana(),
-            pedido_farmacia:  this.pedidoBodega.getPedidoFarmacia(),
+            pedido_farmacia: this.pedidoBodega.getPedidoFarmacia(),
             orden_compra: this.compras.getOrdenCompra(),
             en_farmacia: this.enFarmacia.getObservacion()
         }
@@ -93,7 +105,7 @@ export class TramitePendientesComponent implements OnInit {
 
         this.dialogRef.close({ success: true });
         if (this._snackBar.valError(result)) return;
-        this._snackBar.open('Trámite actualizado correctamente','s')
+        this._snackBar.open('Trámite actualizado correctamente', 's')
 
     }
 

@@ -1004,10 +1004,10 @@ class Query {
         * Descripcion: Actualiza la observacion de la cabecera del temporal
         * @return {response {error: bool, payload: any[]}}
     */
-     async actualizarCabeceraTemporal(observacion: string, farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, empresaOrigenProducto: string, centroUtilidadOrigenProducto: string, bodegaOrigenProducto: string, usuarioId: string) {
-        let sql = ` UPDATE solicitud_bodega_principal_aux SET observacion = :1
+     async actualizarCabeceraTemporal(data) {
+        let sql = ` UPDATE solicitud_bodega_principal_aux SET observacion = :1, urgencia_id = :9
                     WHERE farmacia_id = :2 and centro_utilidad = :3 and bodega = :4 and usuario_id = :5 and empresa_destino = :6 and  centro_destino = :7 and   bogega_destino = :8`;
-        let query = knex.raw(sql, {1: observacion, 2: farmaciaDestino, 3: centroUtilidadDestino, 4: bodegaDestino, 5: usuarioId, 6: empresaOrigenProducto, 7: centroUtilidadOrigenProducto, 8: bodegaOrigenProducto});
+        let query = knex.raw(sql, {1: data.observacion, 2: data.farmaciaDestino, 3: data.centroUtilidadDestino, 4: data.bodegaDestino, 5: data.usuarioId, 6: data.empresaId, 7: data.centroUtilidadId, 8: data.bodegaId, 9: data.urgenciaId});
         let result = await this.Glb.builderSelectResponse(query);
         return this.Glb.checkQueryAll(result, 'Error al actualizar el temporal');
     }

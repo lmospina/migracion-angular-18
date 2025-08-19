@@ -280,11 +280,13 @@ export default class PedidosFarmaciasController {
             {op: 'centroUtilidadId', txt: 'centro utilidad origen'},
             {op: 'bodegaId', txt: 'bodega origen'},
             {op: 'observacion', txt: 'observacion'},
+            {op: 'urgenciaId', txt: 'urgencia', strict: false},
             {op: 'usuarioId', txt: 'usuario'},
         ];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-        let response = await this.psfsHlp.psfsQry.actualizarCabeceraTemporal(data.observacion, data.farmaciaDestino, data.centroUtilidadDestino, data.bodegaDestino, data.empresaId, data.centroUtilidadId, data.bodegaId, data.usuarioId);
+        
+        let response = await this.psfsHlp.psfsQry.actualizarCabeceraTemporal(data);
         res.send(this.Glb.r({error: false, payload: response}));
     }
 

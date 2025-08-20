@@ -171,8 +171,8 @@
                                 <mat-icon class="gray-icon" title="Domicilio" *ngIf="row.entrega === 'DOMICILIO'">
                                     motorcycle
                                 </mat-icon>
-                                <mat-icon class="error"  [title]="row.novedad_entrega"
-                                *ngIf="row.tiene_novedad_entrega">error</mat-icon>
+                                <mat-icon class="error" [title]="row.novedad_entrega"
+                                    *ngIf="row.tiene_novedad_entrega">error</mat-icon>
                             </span>
                         </div>
                     </ng-container>
@@ -189,9 +189,16 @@
                                 row[col.prop] }}</span>
                             <span style="display: inline; line-height: 1.2;" *ngIf="row.pedido_multiple!=null">{{
                                 row[col.prop] }} - {{ row.pedido_multiple }}</span>
-                            <button
+                            <!-- <button
                                 class="buttonEstdos _color_white {{ tabla.obtenerEstadoPedido(row.estado_pedido_duana)?.class }}">
                                 {{ tabla.obtenerEstadoPedido(row.estado_pedido_duana)?.descripcion }}
+                            </button> -->
+                            <button class="buttonEstdos _color_white {{
+                                tabla.obtenerEstadoPedido(row.pedido_multiple != null ? row.estado_pedido_multiple : row.estado_pedido_duana)?.class}}">
+                                {{
+                                tabla.obtenerEstadoPedido(row.pedido_multiple != null ? row.estado_pedido_multiple :
+                                row.estado_pedido_duana)?.descripcion
+                                }}
                             </button>
                         </div>
                     </ng-container>
@@ -255,7 +262,8 @@
                                 <button mat-menu-item (click)="obtenerOpciones(3, row)">
                                     <span>Agotado</span>
                                 </button>
-                                <button mat-menu-item *ngIf="row.sw_estado === 'ENTREGADO'" (click)="obtenerOpciones(4, row)">
+                                <button mat-menu-item *ngIf="row.sw_estado === 'ENTREGADO'"
+                                    (click)="obtenerOpciones(4, row)">
                                     <span>Ultima entrega</span>
                                 </button>
                                 <button mat-menu-item *ngIf="row.tiene_novedad_entrega"

@@ -144,6 +144,7 @@ class Query {
                 tdp.empresa_id_traslado || tdp.prefijo_traslado || tdp.numero_traslado as traslado_id,
 			    vop.estado_pedido AS estado_pedido_duana,
 			    spbp.estado AS estado_pedido_farmacia,
+                spbp_multiple.estado as estado_pedido_multiple,
 			    cop.estado as estado_orden_compra,
 			    ibmtf.sw_estado as estado_traslado,
                 HP.hc_pendiente_dispensacion_id AS id_pendiente,
@@ -265,6 +266,7 @@ class Query {
                     and fp.numeracion = HP.numeracion
                 left join domicilios_formula df on tdp.detalles_domicilio = df.id
                 left join ventas_ordenes_pedido_multiple_clientes vopmc on tdp.pedido_duana = vopmc.id_orden_pedido_destino
+                left join solicitud_productos_a_bodega_principal spbp_multiple on vopmc.id_orden_pedido_final = spbp_multiple.solicitud_prod_a_bod_ppal_id
                 left join barrios_y_veredas_cali byvc on  df.id_barrio_domicilio = byvc.id
             WHERE
                 CAST(HP.fecha_registro AS DATE) BETWEEN
@@ -392,6 +394,7 @@ class Query {
                 tdp.empresa_id_traslado || tdp.prefijo_traslado || tdp.numero_traslado as traslado_id,
 			    vop.estado_pedido AS estado_pedido_duana,
 			    spbp.estado AS estado_pedido_farmacia,
+                spbp_multiple.estado as estado_pedido_multiple,
 			    cop.estado as estado_orden_compra,
 			    ibmtf.sw_estado as estado_traslado,
                 b.hc_pendiente_dispensacion_id AS id_pendiente,
@@ -497,6 +500,7 @@ class Query {
                     and fp.numeracion = b.numeracion
                 left join domicilios_formula df on tdp.detalles_domicilio = df.id
                 left join ventas_ordenes_pedido_multiple_clientes vopmc on tdp.pedido_duana = vopmc.id_orden_pedido_destino
+                left join solicitud_productos_a_bodega_principal spbp_multiple on vopmc.id_orden_pedido_final = spbp_multiple.solicitud_prod_a_bod_ppal_id
                 left join barrios_y_veredas_cali byvc on  df.id_barrio_domicilio = byvc.id
             where
                 CAST(b.fecha_registro AS DATE) BETWEEN
@@ -625,6 +629,7 @@ class Query {
                 tdp.empresa_id_traslado || tdp.prefijo_traslado || tdp.numero_traslado as traslado_id,
 			    vop.estado_pedido AS estado_pedido_duana,
 			    spbp.estado AS estado_pedido_farmacia,
+                spbp_multiple.estado as estado_pedido_multiple,
 			    cop.estado as estado_orden_compra,
 			    ibmtf.sw_estado as estado_traslado,
                 c.esm_pendiente_dispensacion_id AS id_pendiente,
@@ -708,6 +713,7 @@ class Query {
                     and fp.numeracion = c.numeracion
                 left join domicilios_formula df on tdp.detalles_domicilio = df.id
                 left join ventas_ordenes_pedido_multiple_clientes vopmc on tdp.pedido_duana = vopmc.id_orden_pedido_destino
+                left join solicitud_productos_a_bodega_principal spbp_multiple on vopmc.id_orden_pedido_final = spbp_multiple.solicitud_prod_a_bod_ppal_id
                 left join barrios_y_veredas_cali byvc on  df.id_barrio_domicilio = byvc.id
             where
                 d.sw_ocultar = '0'

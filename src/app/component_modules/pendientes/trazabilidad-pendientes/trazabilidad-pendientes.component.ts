@@ -196,7 +196,7 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
 
             this.listadoPendientes = pendientes.payload;
             this.filtradosPendientes = this.listadoPendientes
-            
+
             this.inicializarTabla()
             this.ngAfterViewInit()
             this.tabla.resizeTable(200);
@@ -245,6 +245,7 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
             fecha_pendiente: "FECHA PENDIENTE",
             fecha_registro2: "FECHA ENTREGA",
             pedido_duana: "PED. DUANA",
+            pedido_multiple: "PED. FINAL",
             pedido_farmacia: "PED. COSMITET",
             orden_compra: "ORDEN COMPRA",
             traslado_id: "TRASLADO",
@@ -303,6 +304,7 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
             fecha_registro2: "FECHA ENTREGA",
             stado_sms: "ESTADO PDT",
             pedido_duana: "PED. DUANA",
+            pedido_multiple: "PED. FINAL",
             pedido_farmacia: "PED. COSMITET",
             orden_compra: "ORDEN COMPRA",
             traslado_id: "TRASLADO",

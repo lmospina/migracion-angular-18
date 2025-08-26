@@ -342,9 +342,6 @@ class PlanillasDespachoHelper {
     }
 
     async ingresar_planilla_despacho(obj: any, trxn = null){
-        let trx = trxn ? trxn : await this.pdQuery.knex.transaction();
-        glob.trx = trx;
-
         var parametros = {
             transportador_id: obj.transportador_id,
             nombre_conductor: obj.nombre_conductor,
@@ -355,6 +352,8 @@ class PlanillasDespachoHelper {
             usuario_id: obj.usuarioId
         };
 
+        let trx = trxn ? trxn : await this.pdQuery.knex.transaction();
+        glob.trx = trx;
         let result = await this.pdQuery.ingresar_planilla_despacho(parametros, trx)
         if(!trxn) trx.commit();
         return result
@@ -657,8 +656,6 @@ class PlanillasDespachoHelper {
     }
 
     async despacharPlanilla(obj: any, trxn = null){
-        let trx = trxn ? trxn : await this.pdQuery.knex.transaction();
-        glob.trx = trx;
         var estado = '2'// 0 = Anulada, 1 = Activa, 2 = Desachada
         let validaEfc = false
 
@@ -678,6 +675,8 @@ class PlanillasDespachoHelper {
             let resultado = await this.__trazabilidadPacientes(documentos_planilla, obj.transportador_id, obj.planilla_id, false)
         }
 
+        let trx = trxn ? trxn : await this.pdQuery.knex.transaction();
+        glob.trx = trx;
         let result = await this.__despachar_documentos_planilla(documentos_planilla, trx)
 
         await this.pdQuery.modificar_estado_planilla_despacho(obj.planilla_id, estado, trx)
@@ -929,13 +928,12 @@ class PlanillasDespachoHelper {
     }
 
     async modificarDocumentoPlanilla(obj: any, trxn = null){
-        let trx = trxn ? trxn : await this.pdQuery.knex.transaction();
-        glob.trx = trx;
-
         let tabla = ["inv_planillas_detalle_farmacias", "inv_planillas_detalle_clientes", "inv_planillas_detalle_empresas"];
         let tablaSeleccionada = tabla[parseInt(obj.tipo)]
-        obj['tabla'] = tablaSeleccionada
+        obj['tabla'] = tablaSeleccionada;
 
+        let trx = trxn ? trxn : await this.pdQuery.knex.transaction();
+        glob.trx = trx;
         let result = await this.pdQuery.modificarDocumentoPlanilla(obj, trx)
 
         // if(!trxn) trx.rollback();

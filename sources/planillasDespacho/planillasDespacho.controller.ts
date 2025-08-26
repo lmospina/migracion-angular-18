@@ -253,7 +253,7 @@ export default class PlanillasDespachoController {
      */
     async ingresarDocumentosPlanillaDespacho(req:any, res:any){
         var data: any = req.body
-        this.Glb.validacionCampos(data, [
+        let validacion = this.Glb.validacionCampos(data, [
             {op: 'planilla_id', txt: 'Plantilla Id'},
             {op: 'numero', txt: 'Numero'},
             {op: 'numero_pedido', txt: 'Numero Pedido'},

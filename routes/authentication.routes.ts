@@ -15,7 +15,7 @@ router.route('/forgot-password')
 
 router.route('/obtenerEmpresasAll')
     .get((req:any, res:any) => tcWrapper(Authentication.obtenerEmpresas, wrap, req, res)());
-    
+
 router.route('/obtenerBodegasCentrosUtilidadEmpresa')
     .get((req:any, res:any) => tcWrapper(Authentication.obtenerBodegasCentrosUtilidadEmpresa, wrap, req, res)());
 
@@ -53,6 +53,10 @@ router.route('/obtenerParametrizacionUsuario')
 router.route('/obtenerCentrosUtilidadEmpresa')
     .get((req:any, res:any, next:any) => Authentication.validarSesion(req,res,next),
     (req:any, res:any) => tcWrapper(Authentication.obtenerCentrosUtilidadEmpresa, wrap, req, res)());
+
+router.route('/obtenerCentrosUtilidadUsuario')
+    .get((req:any, res:any, next:any) => Authentication.validarSesion(req,res,next),
+    (req:any, res:any) => tcWrapper(Authentication.obtenerCentrosUtilidadUsuario, wrap, req, res)());
 
 router.route('/obtenerBodegasEmpresaCentroUtilidad')
     .get((req:any, res:any, next:any) => Authentication.validarSesion(req,res,next),

@@ -57,6 +57,7 @@ const ApiRoutes = {
         obtenerBodegasCentrosUtilidadEmpresa: ruta('obtenerBodegasCentrosUtilidadEmpresa', auth, false),
         obtenerParametrizacionUsuario: ruta('obtenerParametrizacionUsuario', auth, false),
         obtenerCentrosUtilidadEmpresa: ruta('obtenerCentrosUtilidadEmpresa', auth, false),
+        obtenerCentrosUtilidadUsuario: ruta('obtenerCentrosUtilidadUsuario', auth, false),
         obtenerBodegasEmpresaCentroUtilidad: ruta('obtenerBodegasEmpresaCentroUtilidad', auth, false),
         enviarClaveTemporal: ruta('enviarClaveTemporal', auth, false),
         ClaveTemporalCambiarPassword: ruta('ClaveTemporalCambiarPassword', auth, false),

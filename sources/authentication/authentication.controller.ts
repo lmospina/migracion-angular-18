@@ -309,6 +309,25 @@ export default class AuthenticationController {
         }
     }
 
+    async obtenerCentrosUtilidadUsuario(req:Request, res:Response){
+        const newToken = res.getHeader("newToken");
+        const empresa_id = req.query['empresa_id'];
+        const usuario_id = req.query['usuario_id'];
+        console.log("los parametros de obtenerCentroUtilidadEmpresa: ", empresa_id);
+        try{
+            const centrosUtilidadUsuario:any = await this.AuthenticationHelper.obtenerCentrosUtilidadUsuario(empresa_id, usuario_id, false, undefined, "");
+            //console.log("respuesta de centrosUtilidadUsuario : ", centrosUtilidadUsuario);
+            centrosUtilidadUsuario.newToken = newToken;
+            res.send(centrosUtilidadUsuario);
+            return true;
+        }catch(err){
+            console.log("entra en error obtenercentrosUtilidadUsuario");
+            const response = { error: true, payload:err, newToken: newToken};
+            res.send(response);
+            return false;
+        }
+    }
+
     async obtenerBodegasEmpresaCentroUtilidad(req:Request, res:Response){
 
         //si llega acá es porque paso la validación del token
@@ -317,7 +336,7 @@ export default class AuthenticationController {
 
         const token = req.header('token');
         console.log("obtenerBodegasEmpresaCentroUtilidad ------------------ ", req.query);
-        
+
 
         const empresa_id = req.query['empresa_id'];
         const centro_utilidad_id = req.query['centro_utilidad_id'];
@@ -351,10 +370,10 @@ export default class AuthenticationController {
         res.send(this.Global.r({payload}));
     }
 
-    
 
 
-    
+
+
 
 
 

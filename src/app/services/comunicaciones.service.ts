@@ -873,12 +873,43 @@ export default class ComunicacionesService {
         //   return obtenerCentrosUtilidadEmpresa;
     }
 
+    async obtenerCentrosUtilidadUsuario(empresa_id: any, usuario_id: any){
+        let obtenerCentrosUtilidadUsuario: any = await this.ReqObtenerCentrosUtilidadUsuario(empresa_id, usuario_id);
+
+        console.log("está esperando...");
+
+        try {
+            console.log("RESPONSE EN EL OTRO .THEN ", obtenerCentrosUtilidadUsuario);
+            if (!obtenerCentrosUtilidadUsuario.error) {
+                console.log("obtenerCentrosUtilidadUsuario exitoso");
+                this.obtenerCentrosUtilidadUsuarioExitoso(obtenerCentrosUtilidadUsuario.payload);
+                console.log("obtenerCentrosUtilidadUsuario LA RESPUESTA EXITOSA QUE DE CLASE REQUEST = ", obtenerCentrosUtilidadUsuario);
+                //this.renovarToken(obtenerCentrosUtilidadUsuario.newToken);
+                return obtenerCentrosUtilidadUsuario;
+            } else {
+                console.log("entró en el segundo throw res");
+                throw obtenerCentrosUtilidadUsuario.payload;
+            }
+        } catch (error) {
+            console.log("Error en la Prueba");
+            return { error: true, payload: error };
+        }
+    }
+
     async ReqObtenerCentrosUtilidadEmpresa(empresa_id: any) {
         var parametros = { empresa_id: empresa_id };
         var urlString = ApiRoutes.authentication.obtenerCentrosUtilidadEmpresa;
         console.log("Inicia la petición");
         const obtenerCentrosUtilidadEmpresa = await this.getRequest(urlString, parametros);
         return obtenerCentrosUtilidadEmpresa;
+    }
+
+    async ReqObtenerCentrosUtilidadUsuario(empresa_id: any, usuario_id: any) {
+        var parametros = { empresa_id: empresa_id, usuario_id: usuario_id };
+        var urlString = ApiRoutes.authentication.obtenerCentrosUtilidadUsuario;
+        console.log("Inicia la petición");
+        const obtenerCentrosUtilidadUsuario = await this.getRequest(urlString, parametros);
+        return obtenerCentrosUtilidadUsuario;
     }
 
     async obtenerParametrizacionUsuario(empresaId: any, usuarioId: any) {
@@ -907,6 +938,12 @@ export default class ComunicacionesService {
     }
 
     obtenerCentrosUtilidadEmpresaExitoso(centrosUtilidad: any) {
+        this.centrosUtilidadSource.next(centrosUtilidad);
+        //this.centrosUtilidadSource.next(centrosUtilidad[0].centro_utilidad_id);
+        return this.centrosUtilidad;
+    }
+
+    obtenerCentrosUtilidadUsuarioExitoso(centrosUtilidad: any) {
         this.centrosUtilidadSource.next(centrosUtilidad);
         //this.centrosUtilidadSource.next(centrosUtilidad[0].centro_utilidad_id);
         return this.centrosUtilidad;

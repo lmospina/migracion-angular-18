@@ -961,12 +961,12 @@ class Query {
         * Descripcion: Consulta si ya hay un pedido temporal en la farmacia
         * @return {response {error: bool, payload: any[]}}
     */
-     async consultarPedidoFarmaciaTemporal(farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, usuarioId: string) {
+     async consultarPedidoFarmaciaTemporal(obj) {
         let sql = " SELECT farmacia_id, centro_utilidad, bodega, empresa_destino, centro_destino, bogega_destino as bodega_destino, observacion, usuario_id, urgencia_id, multiple::int\
                 FROM solicitud_Bodega_principal_aux\
-                WHERE farmacia_id = :1 and centro_utilidad = :2 and bodega = :3 and usuario_id = :4";
+                WHERE farmacia_id = :1 and centro_utilidad = :2 and bodega = :3 and usuario_id = :4 and empresa_destino = :5 and centro_destino = :6 and bogega_destino = :7";
 
-        let query = knex.raw(sql, {1: farmaciaDestino, 2: centroUtilidadDestino, 3: bodegaDestino, 4: usuarioId})
+        let query = knex.raw(sql, {1: obj.farmaciaDestino, 2: obj.centroUtilidadDestino, 3: obj.bodegaDestino, 4: obj.usuarioId, 5: obj.empresaId, 6: obj.centroUtilidadId, 7: obj.bodegaId})
         console.log("consultarPedidoFarmaciaTemporal Query ---------------------------------- ", query.toString());
         let result = await this.Glb.builderSelectResponse(query);
         return this.Glb.checkQueryAll(result);

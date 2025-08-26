@@ -418,9 +418,9 @@ class E008Helper {
         // console.log('gestionarJustificacionesTemporalesPendientes ::::::::::::::::::::::::::::');
         // console.log('docTmpId:' + docTmpId, 'usuarioId:' + usuarioId, 'codigoProducto:' + codigoProducto, 'justificacionSeparador:' + justificacionSeparador, 'observacionSeparador:' + observacionSeparador, 'justificacionAuditor:' + justificacionAuditor, 'observacionAuditor:' + observacionAuditor, 'cantidadPendiente:' + cantidadPendiente, 'existencia:' + existencia);
 
+        let justificaciones = docTmpId ?  await this.e008Qry.consultarJustificacionesTemporalesPendientes(docTmpId, usuarioId, codigoProducto) : [];
         let trx = trxn ? trxn : await this.e008Qry.knex.transaction();
         glob.trx = trx;
-        let justificaciones = docTmpId ?  await this.e008Qry.consultarJustificacionesTemporalesPendientes(docTmpId, usuarioId, codigoProducto) : [];
         if(justificaciones.length) await this.e008Qry.actualizarJustificacionesTemporalesPendientes(docTmpId, usuarioId, codigoProducto, justificacionSeparador, justificacionAuditor, cantidadPendiente, existencia, observacionSeparador, observacionAuditor, trx);
         else await this.e008Qry.ingresarJustificacionesTemporalesPendientes(docTmpId, usuarioId, codigoProducto, justificacionSeparador, justificacionAuditor, cantidadPendiente, existencia, observacionSeparador, observacionAuditor, trx)
         if(!trxn) trx.commit();
@@ -652,8 +652,8 @@ class E008Helper {
     */
      async auditarProductoDocumentoTemporal(docTmpId, usuarioSeparador, codigoProducto, itemId, numeroPedido, auditado, justificacion, producto){
             let trx =  await this.e008Qry.knex.transaction();
-            let deletes = 0;
             glob.trx = trx;
+            let deletes = 0;
             console.log('auditado && codigoProducto && !itemId', auditado && codigoProducto && !itemId);
             console.log('!auditado', !auditado);
             //puede venir por codigo para auditarlo todo o por un solo item id

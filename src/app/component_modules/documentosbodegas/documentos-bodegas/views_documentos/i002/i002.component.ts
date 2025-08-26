@@ -641,7 +641,6 @@ export class I002Component implements OnInit {
 
     async crearDocumento(){
         // this.limpiarDatos()
-        this.service.comunicacionesService.showLoader()
         let obj = {
             docTempId: this.listaGetDocTempotal.doc_tmp_id,
             ordenPedidoId: this.valueOrdenesCompra.descripcion,
@@ -652,12 +651,14 @@ export class I002Component implements OnInit {
 
         
         this._snackBar.open("Se encuentra en proceso espere ......")
-        
+        this.service.comunicacionesService.showLoader();
         const response = await this.service.post('execCrearDocumento', obj);
-        await this.generarPDF_Autorizacion(response.payload)
-        this.service.comunicacionesService.hideLoader()
-        console.log("veamos el response >>> ", response);
+        this.service.comunicacionesService.hideLoader();
         if (this._snackBar.valError(response)) return;
+        this.service.comunicacionesService.showLoader();
+        await this.generarPDF_Autorizacion(response.payload);
+        this.service.comunicacionesService.hideLoader();
+        console.log("veamos el response >>> ", response);
 
 
         // Convertir el array de productos en un objeto agrupado por código_producto

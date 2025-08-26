@@ -1356,7 +1356,7 @@ class documentosBodegasHelpers {
             }
             return true;
         });
-        if (uniqueProd.length) { trx.rollback(); throw { msg: `El producto ${uniqueProd[0].codigo_producto} ${uniqueProd[0].lote} ${uniqueProd[0].fecha_vencimiento} se enuentra duplicado en el ingreso` }; }
+        //if (uniqueProd.length) { trx.rollback(); throw { msg: `El producto ${uniqueProd[0].codigo_producto} ${uniqueProd[0].lote} ${uniqueProd[0].fecha_vencimiento} se enuentra duplicado en el ingreso` }; }
 
         
         detalleMovimineto = resultDespacho

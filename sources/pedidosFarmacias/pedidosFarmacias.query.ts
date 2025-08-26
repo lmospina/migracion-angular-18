@@ -1050,8 +1050,6 @@ class Query {
                     RETURNING solicitud_prod_a_bod_ppal_id`;
 
         let query = knex.raw(sql, {1: farmaciaDestino, 2: centroUtilidadDestino, 3: bodegaDestino, 4: usuarioId, 5: observacion || "", 6: tipoProductoId, 7: pedidoCliente, 8: urgenciaId, 9: empresaId, 10: centroUtilidadId, 11: bodegaId});
-
-        console.log("ERROR EN LA CONSULTA", query.toString());
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query ,true, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al crear el pedido farmacia', 'solicitud_prod_a_bod_ppal_id', null, transaccion);
@@ -2287,7 +2285,7 @@ class Query {
         }
 
     }
-
+    
     async registrarEstadoAnteriorPedido(obj, transaccion = null){
         let query = knex("solicitud_productos_a_bodega_principal_estado").
             where("solicitud_prod_a_bod_ppal_id", obj.numero_pedido).
@@ -2353,7 +2351,7 @@ class Query {
                         RETURNING
                             solicitud_prod_a_bod_ppal_est_id`
             console.log('insertar_responsables_pedidos .::::::', sql);
-
+            
             var query = knex.raw(sql)
 
             let result0 = await this.Glb.builderSelectResponse(query, true);

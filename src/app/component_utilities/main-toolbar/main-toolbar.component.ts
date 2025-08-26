@@ -30,7 +30,6 @@ export class MainToolbarComponent implements OnInit {
     telefonosEmpresa = "";
     centroUtilidadSeleccionado = "";
     bodegaSeleccionada = "";
-    parametrizacionUsuario: any = JSON.parse(localStorage.getItem("bodegasFarmacias"))
     empresas = [];
     centrosUtilidad = [];
     bodegas = [];
@@ -95,10 +94,6 @@ export class MainToolbarComponent implements OnInit {
         //this.comunicacionesService.seleccionarEmpresa();
         //console.log("acaba de seleccionar la empresa")
         //this.comunicacionesService.obtenerCentrosUtilidadEmpresa('FD');
-
-        let usuarioLogueado = JSON.parse(localStorage.getItem("usuario"))
-        let usuario_id = usuarioLogueado.rol.usuario_id
-
         let emp = this.empresas.filter(item => { return item.empresa_id == this.empresaSeleccionada })[0];
         let nombreEmpresa = emp.razon_social;
         this.nombreEmpresaFull = nombreEmpresa;
@@ -106,9 +101,7 @@ export class MainToolbarComponent implements OnInit {
         this.direccionEmpresa = emp.direccion;
         this.telefonosEmpresa = emp.telefonos;
 
-        //this.comunicacionesService.obtenerCentrosUtilidadEmpresa(empresa);
-        this.comunicacionesService.obtenerCentrosUtilidadUsuario(empresa, usuario_id);
-
+        this.comunicacionesService.obtenerCentrosUtilidadEmpresa(empresa);
         this.centrosUtilidad = [];
         this.bodegas = [];
         this.centroUtilidadSeleccionado = "";

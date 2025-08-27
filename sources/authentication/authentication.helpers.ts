@@ -49,7 +49,7 @@ class AuthenticationHelper {
     conexiones = _conexiones;
 
     const _usuario = await this.AuthenticationQuery.login(nombre_usuario, contrasenia, admin)
-
+    
     if (_usuario.length === 0) {
         throw {msg:'Usuario o Contraseña Invalidos'};
     } else {
@@ -58,12 +58,12 @@ class AuthenticationHelper {
       usuario.device = device;
       usuario.appId = appId;
       usuario.socket_id = usuario.socket || usuario.socket_id;
+      
 
-
-      var parametrosPermisos = {
-          usuario_id:usuario.usuario_id,
+      var parametrosPermisos = { 
+          usuario_id:usuario.usuario_id, 
           empresa_id:usuario.empresa_id,
-          modulos:['dashboard'],
+          modulos:['dashboard'], 
           convertirJSON:true,
           limpiarCache:true,
           guardarResultadoEnCache:false
@@ -71,7 +71,7 @@ class AuthenticationHelper {
 
       // const usuarioVerify = await this.verifyUser(obj, true)
       var params = {usuario_id:_usuario[0].usuario_id, empresa_id:_usuario[0].empresa_id, modulos:[]};
-
+      
       const parametrizacionUsuario = await this.generarObjParametrizacionUsuario(params);
       if(parametrizacionUsuario.error){ throw parametrizacionUsuario };
 
@@ -79,7 +79,7 @@ class AuthenticationHelper {
       parametrizacionUsuario.payload.bodegasPedidos = bodegasPedidos;
 
       var opciones = (parametrizacionUsuario.payload.modulosJson && parametrizacionUsuario.payload.modulosJson.dashboard) ? parametrizacionUsuario.payload.modulosJson.dashboard.opciones : {};
-
+      
       if((conexiones.length > 0 && !opciones.sw_multiples_conexiones) && usuario.device!=='android'){
         throw {msg:"El usuario tiene sesiones activas",status: 409, payload: {conexiones : conexiones}};
       } else {
@@ -88,7 +88,7 @@ class AuthenticationHelper {
         usuario.auth_token = token
         _sesion_usuario = await this.AuthenticationQuery.set(usuario, trx)
       }
-
+      
       /* Se debe activar cuando este funcionando lo de cambio de contraseña
       if (usuario.pass_vencido) {
         throw {msg:'La contraseña ha caducado', obj: {auth_token: _sesion_usuario.auth_token, usuario_id: usuario.usuario_id} };
@@ -113,7 +113,7 @@ class AuthenticationHelper {
 
   async verifyUser(obj: any, claveTemporal: any) {
     console.log("verifyUser ------------------------- ", claveTemporal, '\n !!claveTemporal ---------------------- ', !!claveTemporal);
-
+    
     //verifica si el usuario se debe autenticar por clave temporal o por su contraseña
     //y dependiendo de eso obtiene la información del usuario.
     //si es false (no hubo error al verificar clave temporal) entonces obtiene el usuario por username
@@ -168,7 +168,7 @@ class AuthenticationHelper {
       //guarda la parametrizacion del usuario con el usuario_id como clave, fecha de logueo y boolean
       //logout, para controlar el logout por parte de usuario y por parte del cronjob
       const guardarSesionUsuario = await this.guardarSesionUsuario(parametrizacion);
-
+      
       if (guardarSesionUsuario.error) { return guardarSesionUsuario } else { return { error: false, payload: guardarSesionUsuario.payload } };
     } catch (err) {
       console.log("Error en registrarEnRedis: ", err);
@@ -279,7 +279,7 @@ class AuthenticationHelper {
       // const guardarTokenCache = await this.redis_client.setex(token, tiempo_expiracion, usuario_id, tokenOld);
       const guardarTokenCache = await this.redis_client.setex(token, tiempo_expiracion, usuario_id);
       console.log("guardarTokenCache ------------------------- ", guardarTokenCache);
-
+      
     } catch (err) {
       return { error: true, payload: err };
     }
@@ -528,7 +528,7 @@ class AuthenticationHelper {
     if (!permisoConexionesMultiples || (permisoConexionesMultiples && tiempoTranscurrido > this.token_expiration)) {
       //borrar hash de sesion de usuario
       await this.AuthenticationQuery.closeSession(usuario_id, trx)
-
+      
       trx.commit()
       const eliminaSesion = await this.redis_client.del(usuario_id)
         .then((data: any) => {
@@ -550,7 +550,7 @@ class AuthenticationHelper {
   async cerrarSesiones(obj: any){
     let trx = await this.AuthenticationQuery.knex.transaction()
     glob.trx = trx
-
+    
     let result = await this.AuthenticationQuery.closeSession(obj[0].usuario_id, trx)
 
     trx.commit()

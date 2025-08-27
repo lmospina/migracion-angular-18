@@ -1133,7 +1133,7 @@ class Global {
 
 
 
-    async crearTrx(trxn){
+    async crearTrx(trxn = null){
         let trx = trxn ? trxn : await knex.transaction();
         glob.trx = trx;
         return trx;

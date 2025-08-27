@@ -389,12 +389,6 @@ export default class AuthenticationController {
     }
 
 
-
-
-
-
-
-
     //validar sesion debe generar un nuevo token, guardarlo y darselo al usuario.
 
     /*

@@ -437,8 +437,8 @@ export default class ComunicacionesService {
     loginExitoso(response: any) {
         console.log('Por que no llegaaa', response);
 
-        //console.log("así es la respuesta..............................");
-        //console.log(response);
+        console.log("así es la respuesta..............................");
+        console.log(response);
         //guarda el token de usuario en localstorage
         localStorage.setItem('userToken', response.token);
         //guarda el objeto de usuario en localstorage
@@ -896,6 +896,29 @@ export default class ComunicacionesService {
         }
     }
 
+    async obtenerCentrosUtilidadUsuarioEmpresa (empresa_id: any, usuario_id: any){
+        let obtenerCentrosUtilidadUsuarioEmpresa: any = await this.ReqObtenerCentrosUtilidadUsuarioEmpresa(empresa_id, usuario_id);
+
+        console.log("está esperando...");
+
+        try {
+            console.log("RESPONSE EN EL OTRO .THEN ", obtenerCentrosUtilidadUsuarioEmpresa);
+            if (!obtenerCentrosUtilidadUsuarioEmpresa.error) {
+                console.log("obtenerCentrosUtilidadUsuarioEmpresa exitoso");
+                this.obtenerCentrosUtilidadUsuarioExitoso(obtenerCentrosUtilidadUsuarioEmpresa.payload);
+                console.log("obtenerCentrosUtilidadUsuarioEmpresa LA RESPUESTA EXITOSA QUE DE CLASE REQUEST = ", obtenerCentrosUtilidadUsuarioEmpresa);
+                //this.renovarToken(obtenerCentrosUtilidadUsuarioEmpresa.newToken);
+                return obtenerCentrosUtilidadUsuarioEmpresa;
+            } else {
+                console.log("entró en el segundo throw res");
+                throw obtenerCentrosUtilidadUsuarioEmpresa.payload;
+            }
+        } catch (error) {
+            console.log("Error en la Prueba");
+            return { error: true, payload: error };
+        }
+    }
+
     async ReqObtenerCentrosUtilidadEmpresa(empresa_id: any) {
         var parametros = { empresa_id: empresa_id };
         var urlString = ApiRoutes.authentication.obtenerCentrosUtilidadEmpresa;
@@ -910,6 +933,14 @@ export default class ComunicacionesService {
         console.log("Inicia la petición");
         const obtenerCentrosUtilidadUsuario = await this.getRequest(urlString, parametros);
         return obtenerCentrosUtilidadUsuario;
+    }
+
+    async ReqObtenerCentrosUtilidadUsuarioEmpresa(empresa_id: any, usuario_id: any) {
+        var parametros = { empresa_id: empresa_id, usuario_id: usuario_id };
+        var urlString = ApiRoutes.authentication.obtenerCentrosUtilidadUsuarioEmpresa;
+        console.log("Inicia la petición");
+        const obtenerCentrosUtilidadUsuarioEmpresa = await this.getRequest(urlString, parametros);
+        return obtenerCentrosUtilidadUsuarioEmpresa;
     }
 
     async obtenerParametrizacionUsuario(empresaId: any, usuarioId: any) {

@@ -107,7 +107,7 @@ export class MainToolbarComponent implements OnInit {
         this.telefonosEmpresa = emp.telefonos;
 
         //this.comunicacionesService.obtenerCentrosUtilidadEmpresa(empresa);
-        this.comunicacionesService.obtenerCentrosUtilidadUsuario(empresa, usuario_id);
+        this.comunicacionesService.obtenerCentrosUtilidadUsuarioEmpresa(empresa, usuario_id);
 
         this.centrosUtilidad = [];
         this.bodegas = [];

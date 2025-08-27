@@ -811,6 +811,17 @@ class AuthenticationHelper {
     return resultado;
   }
 
+  async obtenerCentrosUtilidadUsuarioEmpresa(empresa_id: any, login_id: any) {
+    const resultado = await this.AuthenticationQuery.obtenerCentrosUtilidadUsuarioEmpresa(empresa_id, login_id)
+      .then(function (resultado: any) {
+        return { error: false, payload: resultado.rows };
+      })
+      .catch(function (err: any) {
+        return { error: true, payload: err };
+      });
+    return resultado;
+  }
+
   async obtenerBodegasUsuario(empresa_id: any, login_id: any, centro_utilidad_id: any, empresa_id_perfil: any) {
     const resultado = await this.AuthenticationQuery.obtenerBodegasUsuario(empresa_id, login_id, centro_utilidad_id, empresa_id_perfil)
       .then(function (resultado: any) {

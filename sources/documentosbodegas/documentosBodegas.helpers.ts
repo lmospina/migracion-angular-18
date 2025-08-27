@@ -1346,17 +1346,20 @@ class documentosBodegasHelpers {
 
 
         let resultDespacho = await this.dsbsQry.consultar_detalle_documento_despacho_trx(parametros.numeracionDocumento, parametros.prefijoDocumento, parametros.empresaId, trx)
-
-        const uniqueSet = new Set();
-        const uniqueProd = resultDespacho.filter(obj => {
-            const compositeKey = `${obj.codigo_producto}-${obj.lote}-${obj.cantidad}-${obj.fecha_vencimiento}`;
-            if (!uniqueSet.has(compositeKey)) {
-                uniqueSet.add(compositeKey);
-                return false;
-            }
-            return true;
-        });
-        //if (uniqueProd.length) { trx.rollback(); throw { msg: `El producto ${uniqueProd[0].codigo_producto} ${uniqueProd[0].lote} ${uniqueProd[0].fecha_vencimiento} se enuentra duplicado en el ingreso` }; }
+        if(!obj.esMultiple){
+            const uniqueSet = new Set();
+            const uniqueProd = resultDespacho.filter(obj => {
+                const compositeKey = `${obj.codigo_producto}-${obj.lote}-${obj.cantidad}-${obj.fecha_vencimiento}`;
+                if (!uniqueSet.has(compositeKey)) {
+                    uniqueSet.add(compositeKey);
+                    return false;
+                }
+                return true;
+            });
+            if (uniqueProd.length) { trx.rollback(); throw { msg: `El producto ${uniqueProd[0].codigo_producto} ${uniqueProd[0].lote} ${uniqueProd[0].fecha_vencimiento} se enuentra duplicado en el ingreso` }; }
+        }
+        
+        
 
         
         detalleMovimineto = resultDespacho

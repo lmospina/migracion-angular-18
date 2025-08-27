@@ -955,7 +955,8 @@ class E008Helper {
             centroUtilidadId:  obj.centroUtilidadPedido,
             bodegaId:  obj.bodegaPedido,
             usuarioId:  obj.usuarioId,
-            serverUrl:  obj.serverUrl
+            serverUrl:  obj.serverUrl,
+            esMultiple: true
         }, obj.trx);
         console.log('docTmpId :::::::::::::::::::::::::::::::', obj.docI002);
         console.log('obj.pedidoMultiple.sw_tipo_pedido :::::::::::::::::::::::::::::::', obj.pedidoMultiple.sw_tipo_pedido);

@@ -424,10 +424,19 @@ class PlanillasDespachoHelper {
     }
 
     async gestionarLios(obj: any, trxn = null){
-        let trx = trxn ? trxn : await this.pdQuery.knex.transaction();
-        glob.trx = trx;
+        let pdfQuery:pedidosFarmaciasQuery = this.pdfQuery();
+        let pdcHelpers:pedidosClientesHelpers = this.pdcHelpers();
+        let trx = await this.Glb.crearTrx(trxn);
 
         let result = await this.pdQuery.insertarLioDocumento(obj, trx)
+
+        const promesas = obj.documentos.map(doc => {
+            if(doc.tipo == this.pdQuery.CLIENTES)
+                return pdcHelpers.asignarResponsablesPedidos(doc.numero_pedido, ESTADOS_PEDIDO.EN_TRANSITO, '0', obj.usuarioId, trx, true)
+            if(doc.tipo == this.pdQuery.FARMACIAS)
+                return pdfQuery.asignarResponsablesPedidos(doc.numero_pedido, ESTADOS_PEDIDO.EN_TRANSITO, '0', obj.usuarioId, trx, true);
+        });
+        await Promise.all(promesas);
 
         // if(!trxn) trx.rollback();
         if(!trxn) trx.commit();
@@ -435,7 +444,7 @@ class PlanillasDespachoHelper {
     }
 
     async eliminarDocumentoPlanilla(obj: any, trxn = null){
-        let pdfHlpr:PedidosFarmaciasHelper = this.pdfHlpr();
+        // let pdfHlpr:PedidosFarmaciasHelper = this.pdfHlpr();
         let pdfQuery:pedidosFarmaciasQuery = this.pdfQuery();
         let pdcHelpers:pedidosClientesHelpers = this.pdcHelpers();
         const trx = await this.Glb.crearTrx(trxn);

@@ -2320,7 +2320,7 @@ class Query {
 
         // console.log("actualizar_responsables_pedidos Query ---------------------------------- ", this.Global.sql(query));
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
-        return this.Glb.checkQueryAll(result);
+        return this.Glb.query({result, cero: 'Error al actualizar responsables del pedido', transaccion});
     }
 
     async actualizar_estado_actual_pedido(numero_pedido, estado_pedido, transaccion = null){
@@ -2332,7 +2332,7 @@ class Query {
             query.transacting(transaccion);
         console.log("actualizar_estado_actual_pedido Query ---------------------------------- ", this.Glb.sql(query))
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
-        return this.Glb.checkQueryAll(result);
+        return this.Glb.query({result, cero: 'Error el actualizar el estado actual el pedido', transaccion});
     }
 
     async insertar_responsables_pedidos(numero_pedido, estado_pedido, responsable, usuario, transaccion = null, estadoAnterior = false){
@@ -2354,8 +2354,8 @@ class Query {
             
             var query = knex.raw(sql)
 
-            let result0 = await this.Glb.builderSelectResponse(query, true);
-            let result = this.Glb.checkQueryAll(result0);
+            let result0 = await this.Glb.builderSelectResponseTrx(query, transaccion);
+            let result = this.Glb.query({result: result0, cero: 'Error al insertar el responsable pedido', transaccion});
 
             console.log("result ---------------- ", result);
 

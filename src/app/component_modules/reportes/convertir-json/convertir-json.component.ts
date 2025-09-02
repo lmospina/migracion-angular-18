@@ -49,6 +49,7 @@ export class ConvertirJsonComponent {
         raw: true,
         defval: null, // Opción para que los valores vacíos sean null en lugar de eliminar la clave
       });
+      this.isJsonTransformed = false;
     };
     
     reader.readAsArrayBuffer(file);
@@ -113,6 +114,22 @@ export class ConvertirJsonComponent {
     event.stopPropagation();
     this.isDragOver = false; // Quita el resaltado del área de carga
   }
+
+
+    descargarArchivoJson(): void {
+        const data = JSON.stringify(this.jsonData, null, 2);
+        const blob = new Blob([data], { type: 'application/json' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'convertido';
+        document.body.appendChild(a);
+        a.click();
+
+    
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+    }
   
   /**
    * Maneja el evento cuando se suelta un archivo en el área de carga.

@@ -14,6 +14,9 @@ class PlanillasDespachoQuery {
     Glb: Global;
     knex: any = knex;
 
+    FARMACIAS = '0';
+    CLIENTES = '1'
+
     constructor() {
         this.Error = new Error();
         this.Cnts = Cnts;
@@ -192,6 +195,7 @@ class PlanillasDespachoQuery {
             a.cantidad_neveras,
             a.cantidad_bolsas,
             a.temperatura_neveras,
+            to_char(a.fecha_registro, 'yyyy-mm-dd hh:mm:ss') as fecha_registro,
             a.observacion,
             '' as descripcion_sede,
             '' as direccion_sede,
@@ -277,6 +281,7 @@ class PlanillasDespachoQuery {
             a.cantidad_neveras,
             a.cantidad_bolsas,
             a.temperatura_neveras,
+            to_char(a.fecha_registro, 'yyyy-mm-dd hh:mm:ss') as fecha_registro,
             a.observacion,
             f.nombre_tercero as descripcion_sede,
             f.direccion as direccion_sede,
@@ -347,6 +352,7 @@ class PlanillasDespachoQuery {
             a.cantidad_neveras,
             a.cantidad_bolsas,
             a.temperatura_neveras,
+            to_char(a.fecha_registro, 'yyyy-mm-dd hh:mm:ss') as fecha_registro,
             a.observacion,
             '' as descripcion_sede,
             '' as direccion_sede,
@@ -385,7 +391,7 @@ class PlanillasDespachoQuery {
         ${sqlPage};`
 
         var query = knex.raw(sql, {1: planillaId, 2: terminoBusqueda});
-        // console.log("consultarDocumentosPlanillaDespacho Query ---------------------------------- ", this.Glb.sql(query))
+        console.log("consultarDocumentosPlanillaDespacho Query ---------------------------------- ", this.Glb.sql(query))
         let result = await this.Glb.builderSelectResponse(query ,true)
         return this.Glb.checkQueryAll(result)
     }
@@ -1588,6 +1594,7 @@ class PlanillasDespachoQuery {
         var columnas = [
             "tdp.formula_id",
             knex.raw("coalesce(tdp.pedido_duana, tdp.pedido_farmacia) as numero_pedido"),
+            knex.raw("coalesce(efe.id_estado_sms, de.id_estado_sms) as id_estado_sms"),
             "p.celular_telefono",
             "p.primer_nombre",
             "p.primer_apellido",
@@ -1661,7 +1668,159 @@ class PlanillasDespachoQuery {
         return this.Glb.checkQueryAll(result);
     }
     
+    async insertarRutas(obj, transaccion = null){
+        let query = knex('rutas_despacho').insert(
+            obj.datos.map(ruta => {
+              return {
+                cedula: ruta.cedula,
+                conteo_paradas: ruta.conteo_paradas,
+                nombre_ubicacion: ruta.nombre_ubicacion,
+                id_ubicacion: ruta.id_ubicacion,
+                distancia_recorrida: ruta.distancia_recorrida,
+                tiempo_manejo: ruta.tiempo_manejo,
+                hora_llegada: ruta.hora_llegada,
+                hora_salida: ruta.hora_salida,
+                tiempo_trabajo: ruta.tiempo_trabajo,
+                ganancia_recaudada: ruta.ganancia_recaudada,
+                monto_recojo: ruta.monto_recojo,
+                monto_entrega: ruta.monto_entrega,
+                recojo_acumulado: ruta.recojo_acumulado,
+                entrega_subtractiva: ruta.entrega_subtractiva,
+                carga: ruta.carga,
+                observaciones: ruta.observaciones,
+                usuario_id: obj.usuarioId
+              };
+            })
+          );
+          
+        
+        if (transaccion) 
+            query.transacting(transaccion)
 
+        // console.log("insertarRutas Query ---------------------------------- ", this.Glb.sql(query));
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion)
+        return await this.Glb.checkQueryAll(result, 'Error al insertar rutas', null, null, transaccion)
+    }
+
+    async listarRutas(obj: any){
+        const pagina = obj.page || 1 // Puedes ajustar la variable según tu implementación
+        const elementosPorPagina = obj.pageSize  // Puedes ajustar la variable según tu implementación
+        const offset = (pagina - 1) * elementosPorPagina
+
+        let query = knex
+            .select([
+                "b.numero_placa_externo",
+                "b.nombre_conductor",
+                knex.raw("to_char(b.fecha_despacho, 'dd-mm-yyyy') as fecha_despacho"),
+                "a.cedula",
+                "a.nombre_ubicacion",
+                "a.hora_llegada",
+                "a.hora_salida",
+                "a.fecha_registro",
+                knex.raw("to_char(a.firma_paciente, 'dd-mm-yyyy HH24:MI:SS') as firma_paciente"),
+                "a.observaciones",
+                "a.estado"
+            ])
+            .from("rutas_despacho as a")
+            .leftJoin("inv_planillas_despacho as b", "a.id_planilla_despacho", "b.id")
+            .whereBetween(knex.raw("DATE(a.fecha_registro)"), [obj.fechaInicial, obj.fechaFinal])
+            .andWhere("a.estado", true)
+            .limit(elementosPorPagina)
+            .offset(offset)
+            .orderBy("a.id", "desc");
+
+        // console.log("listarRutas Query ---------------------------------- ", query.toString())
+        let result = await this.Glb.builderSelectResponse(query, true)
+        return this.Glb.checkQueryAll(result, 'No se encontro informacion para la fecha suministrada')
+    }
+
+    async desactivarEstadoRutas(transaccion = null){
+        const fechaActual = new Date();
+        const fechaFormateada = fechaActual.toISOString().split('T')[0]; // 'YYYY-MM-DD'
+
+        let query = knex('rutas_despacho')
+            .update({ estado: false })
+            .whereRaw('DATE(fecha_registro) = ?', [fechaFormateada]);
+        
+        if (transaccion) 
+            query.transacting(transaccion)
+
+        // console.log("desactivarEstadoRutas Query ---------------------------------- ", this.Glb.sql(query));
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion)
+        return await this.Glb.checkQueryAll(result, 'Error al actualizar el estado de las rutas', null, null, transaccion)
+    }
+
+    /**
+     * Adiciona una planilla de despacho a las rutas del dia actual, segun las cedulas pasadas por parametro.
+     * @param {Object} obj - un objeto que contiene la planilla id y un arreglo de cedulas.
+     * @param {number} obj.planilla_id - el id de la planilla de despacho.
+     * @param {Object[]} obj.cedulas - un arreglo de objetos que contiene la cedula del paciente.
+     * @returns {Object} un objeto que contiene una respuesta estandar.     
+     */
+    async adicionarPlanillaRutas(obj){
+        const fechaActual = new Date();
+        const fechaFormateada = fechaActual.toISOString().split('T')[0]; // 'YYYY-MM-DD'
+
+        const cedulas = obj.cedulas.map((item: any) => item.paciente_id);
+
+        let query = knex('rutas_despacho')
+            .update({ id_planilla_despacho: obj.planilla_id })
+            .whereRaw('DATE(fecha_registro) = ?', [fechaFormateada])
+            .whereIn('cedula', cedulas)
+            .andWhere("estado", true)
+        
+        // console.log("adicionarPlanillaRutas Query ---------------------------------- ", this.Glb.sql(query));
+        let result = await this.Glb.builderSelectResponse(query, true)
+        return await this.Glb.checkQueryAll(result)
+    }
+
+    async obtenerRutasPorCedulas(obj) {
+        const fechaActual = new Date();
+        const fechaFormateada = fechaActual.toISOString().split('T')[0]; // 'YYYY-MM-DD'
+        let cedulas
+        
+        if (Array.isArray(obj.cedulas)) {
+            cedulas = obj.cedulas.map((item: any) => item.paciente_id);
+        } else {
+            cedulas = [obj.cedulas.paciente_id]
+        }
+    
+        let query = knex('rutas_despacho')
+            .select('*') // Trae todos los campos
+            .whereRaw('DATE(fecha_registro) = ?', [fechaFormateada])
+            .whereIn('cedula', cedulas);
+    
+        // console.log("obtenerRutasPorCedulas Query ---------------------------------- ", this.Glb.sql(query));
+    
+        let result = await this.Glb.builderSelectResponse(query, true);
+        return await this.Glb.checkQueryAll(result);
+    }
+
+
+
+
+    async registrarEliminadosPlanilla(obj, transaccion = null){
+        let docsInsert = obj.documentos.map(doc => {
+            return {
+                inv_planillas_despacho_id: doc.planilla_id,
+                empresa_id: doc.empresa_id,
+                prefijo: doc.prefijo,
+                numero: doc.numero,
+                tipo: doc.tipo,
+                numero_pedido: doc.numero_pedido,
+                usuario_id: doc.usuario_id,
+                fecha_registro_planilla: doc.fecha_registro,
+                fecha_eliminacion_planilla: 'now()'
+            };
+        });
+        let query = knex("inv_planillas_documentos_en_tramite_eliminados_log").insert(docsInsert);
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query , true, transaccion);
+        result = await this.Glb.query({result, cero: 'Error al insertar los logs de documentos eliminados.', transaccion});
+        console.log('result :::::::::::::::', result, docsInsert.length);
+        if(result != docsInsert.length) throw {msg: 'Se ha presentado un error al insertar todos los logs.'}
+        return result;
+    }
 
 }
 export default PlanillasDespachoQuery;

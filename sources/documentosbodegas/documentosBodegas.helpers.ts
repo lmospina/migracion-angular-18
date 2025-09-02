@@ -815,6 +815,8 @@ class documentosBodegasHelpers {
         resultado['establecimiento'] = detalles[0].establecimiento;
         resultado['control_interno'] = detalles[0].control_interno;
         resultado['impuestos'] = valores;
+        resultado['bodega'] = detalles[0].bodega;
+        resultado['farmacia'] = detalles[0].farmacia;
         resultado['logo'] = logo;
         resultado['tipo_diferencia'] = 'F';
 
@@ -870,6 +872,8 @@ class documentosBodegasHelpers {
         resultado['establecimiento'] = detalles[0].establecimiento;
         resultado['control_interno'] = detalles[0].control_interno;
         resultado['impuestos'] = valores;
+        resultado['bodega'] = detalles[0].bodega;
+        resultado['farmacia'] = detalles[0].farmacia;
         resultado['logo'] = logo;
         resultado['tipo_diferencia'] = 'S';
 
@@ -1337,11 +1341,27 @@ class documentosBodegasHelpers {
             result9.prefijo = parametros.prefijoDocumento;
             result9.numero = parametros.numeracionDocumento;
 
-            let resultIngresoAutori = this.__ingresoAutorizacion(result9, trx)
+            let resultIngresoAutori = await this.__ingresoAutorizacion(result9, trx)
         }
 
 
         let resultDespacho = await this.dsbsQry.consultar_detalle_documento_despacho_trx(parametros.numeracionDocumento, parametros.prefijoDocumento, parametros.empresaId, trx)
+        if(!obj.esMultiple){
+            const uniqueSet = new Set();
+            const uniqueProd = resultDespacho.filter(obj => {
+                const compositeKey = `${obj.codigo_producto}-${obj.lote}-${obj.cantidad}-${obj.fecha_vencimiento}`;
+                if (!uniqueSet.has(compositeKey)) {
+                    uniqueSet.add(compositeKey);
+                    return false;
+                }
+                return true;
+            });
+            if (uniqueProd.length) { trx.rollback(); throw { msg: `El producto ${uniqueProd[0].codigo_producto} ${uniqueProd[0].lote} ${uniqueProd[0].fecha_vencimiento} se enuentra duplicado en el ingreso` }; }
+        }
+        
+        
+
+        
         detalleMovimineto = resultDespacho
         if (!detalleMovimineto.length) { trx.rollback(); throw { msg: 'Error al consultar el detalle del documento' }; }
         let resultProducIngresado = await this.dsbsQry.productos_ingreso_ingreso_orden_compra(obj.ordenPedidoId)
@@ -1368,7 +1388,7 @@ class documentosBodegasHelpers {
 
         if (!trxn) trx.commit();
 
-        let result10 = await this.dsbsQry.getDoc(parametros, trxn)
+        let result10 = await this.dsbsQry.getDoc(parametros, trxn);
         cabecera = result10.payload[0];
 
         let result11 = await this.dsbsQry.consultar_detalle_documento_despacho(parametros, trxn)
@@ -1397,8 +1417,8 @@ class documentosBodegasHelpers {
             valorRetFte: 0
         };
 
-        let result14 = await this.__impuestos(detalle, impuesto[0], valores, cabecera, trx)
-
+        let result14 = await this.__impuestos(detalle, impuesto[0], valores, cabecera, trx);
+        
         const fechas = new Date();
         const formato = 'dd-MM-yyyy'; // Cambia el formato según tus necesidades
         const formatoFechas = format(fechas, formato);

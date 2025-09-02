@@ -16,9 +16,10 @@ const knex = require('knex')({
         database : 'dusoftduana'
         } : {
         host : '10.21.0.8',
-        user : 'admin',//'dusoft',
-        password : '.123mauro*',//'P3qRZavtsm5UBxxP',
-        database : 'duana'//'duana',
+        user : 'duana_usr_sandbox',//'dusoft',
+        password : 'Stark.Labs.Gamma.2025',//'P3qRZavtsm5UBxxP',
+        database : 'dusoftduana_sandbox',
+        port: 5434
         /*ssl: {
             rejectUnauthorized: false
         }*/

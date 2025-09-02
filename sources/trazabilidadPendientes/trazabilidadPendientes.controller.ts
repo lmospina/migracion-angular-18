@@ -26,9 +26,9 @@ export default class trazabilidadPendientesController {
         ]
         // let validacion = this.Global.validarCampos(data, campos);
         // if(validacion) throw {msg: validacion};
-        let response = await this.Helper.listarPendientes(data);
+        let payload = await this.Helper.listarPendientes(data);
         console.log("Aqui estoy enviando la respuesta", res.send)
-        res.send(this.Glb.r({error: false, payload:response}));
+        res.send(this.Glb.r({payload}));
     }
 
     async contarPendientes(req: Request, res: Response) {
@@ -155,7 +155,7 @@ export default class trazabilidadPendientesController {
     async envioSms(req: Request, res: Response){
         let data: any = req.body
         data.serverUrl = this.Glb.getReqReferer(req)
-        let response = await this.pdHlpr.__trazabilidadPacientes(data, null, true);
+        let response = await this.pdHlpr.__trazabilidadPacientes(data, null, null, true);
 
         res.send(this.Glb.r({error: false, payload:response}))
     }

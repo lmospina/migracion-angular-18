@@ -28,7 +28,7 @@ class RotulosHelper {
     Err: Error;
     Glb: Global;
 
-    
+
 
     constructor() {
         this.vdQry = new ValidacionDespachosQuery()
@@ -77,7 +77,7 @@ class RotulosHelper {
             operario: '',
             registro_salida_bodega_id: ''
         }
-        
+
         let resultado = await this.vdQry.listarOneSalidaDetalle(obj)
 
         if (resultado.length === 0 || obj.numeroGuia.trim() === "") {
@@ -126,7 +126,7 @@ class RotulosHelper {
                 if (estadoAc[0].estado === '3' || estadoAc[0].estado === '2') {
                     detalle.sw_estado = 4;
                     detalle.estado_pedido = 4;
-                } else if (estadoAc[0].estado === '9' || estadoAc[0].estado === '8') {    
+                } else if (estadoAc[0].estado === '9' || estadoAc[0].estado === '8') {
                     detalle.sw_estado = 5;
                     detalle.estado_pedido = 5;
                 } else {
@@ -153,7 +153,7 @@ class RotulosHelper {
                         detalle.estado_pedido = estadoAc[0].estado_pedido;
                         return true;
                     }else{
-                        throw {status: 403, msg: "El Document**o " + detalle.prefijo + "-" + detalle.numero + " se encuentra en estado : " + estadoAc[0].estado_pedido};                
+                        throw {status: 403, msg: "El Document**o " + detalle.prefijo + "-" + detalle.numero + " se encuentra en estado : " + estadoAc[0].estado_pedido};
                     }
                 }
                 detalle.estadoEntrega = 3;
@@ -164,12 +164,12 @@ class RotulosHelper {
 
             detalle.usuario = obj.usuarioId;
 
-            if (detalle.tipo === '0') {//0-farmacia 1-cliente 2-empresa      
-                // obj.that.e_pedidos_farmacias.onNotificarPedidosActualizados({numero_pedido: detalle.numero_pedido});                    
+            if (detalle.tipo === '0') {//0-farmacia 1-cliente 2-empresa
+                // obj.that.e_pedidos_farmacias.onNotificarPedidosActualizados({numero_pedido: detalle.numero_pedido});
                 await this.pdfQry.insertarResponsablesPedidos(detalle.numero_pedido, detalle.sw_estado, obj.operario, detalle.usuario)
-            } else if (detalle.tipo === '1') {            
+            } else if (detalle.tipo === '1') {
                 // obj.that.e_pedidos_clientes.onNotificarPedidosActualizados({numero_pedido: detalle.numero_pedido});
-                await this.pdcQry.insertarResponsablesPedidos(detalle.numero_pedido, detalle.sw_estado, obj.operario, detalle.usuario)    
+                await this.pdcQry.insertarResponsablesPedidos(detalle.numero_pedido, detalle.sw_estado, obj.operario, detalle.usuario)
             } else {
                 return true;
             }
@@ -185,12 +185,12 @@ class RotulosHelper {
         let response = await this.__validarExistenciaMultiplesDocumentos(obj.numero, obj.empresaId, [], [])
         return response
     }
-    
+
     async __validarExistenciaMultiplesDocumentos(documentos, empresa, documentosAprobados, documentosNoAprobados){
         let detalle
         let lengthDatos = documentos.length
         let count = 0
-        
+
         while (count <= lengthDatos) {
             detalle = documentos[count]
             detalle.prefijo = detalle.prefijo.toUpperCase()
@@ -209,7 +209,7 @@ class RotulosHelper {
             }
         }
     }
-    
+
     async registrarAprobacion(obj:any){
         var args = obj;
         var totalCajas = 0;
@@ -235,11 +235,11 @@ class RotulosHelper {
         let trx = trxn ? trxn : await this.vdQry.knex.transaction();
         glob.trx = trx;
         let idPlanilla: any;
-        
+
         let result = await this.vdQry.registrarAprobacion(obj, trx);
         if (result.length > 0) {
             console.log("entra aqui --------------------- ");
-            
+
             idPlanilla = result[0].id_aprobacion_planillas
             await this.__registrarDetalleAprobacion(idPlanilla, obj.detalle, obj.usuarioId, obj, trx)
         }else{
@@ -254,16 +254,16 @@ class RotulosHelper {
 
     async __registrarDetalleAprobacion(idPlanilla, documentos, usuario_id, obj, trx){
 
-        console.log("entra en __registrarDetalleAprobacion ------------------------ ");
-        
-        
+        console.log("entra en __registrarDetalleAprobacion ------------------------ ", documentos);
+
+
         let result = await this.vdQry.registrarDetalleAprobacion(idPlanilla, documentos, obj, trx)
         console.log("result ------------------------ ", result);
-        
 
-        documentos.estadoPedido = ''
-        documentos.tipo = ''
-        
+
+        documentos.estadoPedido = documentos[0].estado
+        documentos.tipo =  documentos[0].tipo
+
         await this.vdQry.modificarEstadoPedido(documentos, trx)
 
         await this.vdQry.registraEstadoPedido(documentos, usuario_id, trx)
@@ -274,7 +274,7 @@ class RotulosHelper {
     async uploadFile(obj:any){
         let trx = await this.vdQry.knex.transaction();
         glob.trx = trx;
-        
+
         let array = []
 
         if (obj.multiple) {
@@ -326,18 +326,18 @@ class RotulosHelper {
         let trcQry:TercerosQry = this.tcrQry();
 
         var parametros = {
-            empresaId:obj.empresaId, 
+            empresaId:obj.empresaId,
             paisId: obj.paisId,
             departamentoId: obj.departamentoId,
             ciudadId: obj.ciudad_id,
-            terminoBusqueda:(obj.terminoBusqueda === undefined) ? '' : obj.terminoBusqueda,      
+            terminoBusqueda:(obj.terminoBusqueda === undefined) ? '' : obj.terminoBusqueda,
             estado : (!obj.estado) ? '0': obj.estado
         };
 
         let response = await trcQry.listarClientesCiudad(parametros)
         return response
     }
-     
+
 
     async documentosDespachosPorCliente(obj:any){
         let plntQry:platillasQry = this.plntQry();
@@ -373,7 +373,7 @@ class RotulosHelper {
     async eliminarImagen(obj:any, trxn = null){
         let trx = trxn ? trxn : await this.vdQry.knex.transaction();
         glob.trx = trx;
-        
+
         let result = await this.vdQry.eliminarImagen(obj, trx)
         if (result > 0) {
             // const basePath = path.join(cnst.rutaUploadFiles);
@@ -394,7 +394,7 @@ class RotulosHelper {
     // async listarImagenes(obj:any){
     //     let result = await this.vdQry.listarImagenes(obj)
 
-    //     for (let img of result) {            
+    //     for (let img of result) {
     //         if (!img.img_base64) {
     //             const prefixToRemove = "validacionDespachos/";
     //             if (img.path.startsWith(prefixToRemove)) {
@@ -407,14 +407,14 @@ class RotulosHelper {
     //             img.img_base64 = base64Image; // Asigna la imagen convertida a la propiedad img_base64
     //         }
     //     }
-        
+
     //     // console.log("result listarImagenes ------------------------- ", result);
-    //     return result        
+    //     return result
     // }
 
     async listarImagenes(obj: any) {
         let result = await this.vdQry.listarImagenes(obj);
-    
+
         for (let img of result) {
             // Siempre verifica y ajusta el prefijo del path
             const prefixToRemove = "validacionDespachos/";
@@ -422,9 +422,9 @@ class RotulosHelper {
                 // Si es así, elimina ese prefijo
                 img.path = img.path.replace(prefixToRemove, '');
             }
-    
+
             const fullPath = path.join(cnst.rutaUploadFiles, img.path); // Ruta completa a la imagen
-            
+
             if (!img.img_base64) {
                 // Si no tiene base64, convierte la imagen y asigna el valor
                 try {
@@ -443,10 +443,10 @@ class RotulosHelper {
                 }
             }
         }
-        
+
         return result; // Retorna todas las imágenes, con o sin modificaciones
     }
-    
+
 
     // async convertirImagenABase64(filePath: string): Promise<string> {
     //     try {
@@ -467,7 +467,7 @@ class RotulosHelper {
             return `data:image/jpeg;base64,${base64Image}`; // Agrega el prefijo y retorna
         } catch (err) {
             console.warn(`Archivo no encontrado en la ruta principal: ${filePath}, intentando en la ruta de respaldo...`);
-    
+
             // Intenta leer desde la ruta de respaldo
             try {
                 const backupPath = path.join(cnst.rutaUploadFilesBackup, path.basename(filePath)); // Construye la ruta de respaldo
@@ -481,7 +481,7 @@ class RotulosHelper {
             }
         }
     }
-     
+
 }
 
 export default RotulosHelper;

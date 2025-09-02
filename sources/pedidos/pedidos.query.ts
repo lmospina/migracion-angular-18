@@ -417,8 +417,8 @@ class PedidosQuery {
             parametros['5'] = filtro.codigoLote;
             parametros['6'] = filtro.fechaVencimiento;
         }
-        if(filtro.tmpId && filtro.usuarioId)
-            excluirTempotal = " and (aa.doc_tmp_id , aa.usuario_id) NOT IN ((" + filtro.tmpId + ", " +filtro.usuarioId + ")) ";
+        if( ('tmpId' in filtro && 'usuarioId' in filtro != null ) && (filtro.tmpId != null && filtro.usuarioId != null))
+            {excluirTempotal = " and (aa.doc_tmp_id , aa.usuario_id) NOT IN ((" + filtro.tmpId + ", " +filtro.usuarioId + ")) ";}
         if(!filtro.filterVencimiento)
             vencimiento = "and to_char(a.fecha_vencimiento, 'yyyy-mm-dd')::DATE > to_char(now(), 'yyyy-mm-dd')::DATE ";
 
@@ -438,12 +438,29 @@ class PedidosQuery {
                         a.existencia_actual - (
                             coalesce(
                             (
-                                    select sum(cantidad)
-                                    from inv_bodegas_movimiento_tmp_d aa
-                                    inner join inv_bodegas_movimiento_tmp ibd on aa.usuario_id = ibd.usuario_id and aa.doc_tmp_id = ibd.doc_tmp_id
-                                    inner join inv_bodegas_documentos ib on ib.bodegas_doc_id = ibd.bodegas_doc_id and aa.empresa_id = ib.empresa_id and aa.centro_utilidad = ib.centro_utilidad and aa.bodega = ib.bodega
-                                    inner join documentos d on d.documento_id = ib.documento_id
-                                    where d.tipo_doc_general_id = 'E008' and aa.codigo_producto = a.codigo_producto and aa.lote = a.lote and aa.fecha_vencimiento = a.fecha_vencimiento and aa.empresa_id = a.empresa_id and aa.centro_utilidad = a.centro_utilidad and aa.bodega = a.bodega ${excluirTempotal})::integer, 0)
+                                select
+                                sum(cantidad)
+                            from
+                                inv_bodegas_movimiento_tmp_d aa
+                                inner join login_empresas as le on le.login_id = aa.usuario_id
+                                and le.empresa_id = aa.empresa_id
+                            where
+                                aa.codigo_producto = a.codigo_producto
+                                and aa.lote = a.lote
+                                and aa.fecha_vencimiento = a.fecha_vencimiento
+                                and aa.empresa_id = a.empresa_id
+                                and aa.centro_utilidad = a.centro_utilidad
+                                and aa.bodega = a.bodega
+                                and(
+                                    (
+                                        aa.empresa_id = '03'
+                                        and le.rol_id in ('9', '6', '11', '8')
+                                    )
+                                    or (
+                                        aa.empresa_id = 'EC'
+                                        and le.rol_id in ('44', '43', '55')
+                                    )
+                                ) ${excluirTempotal})::integer, 0)
                         ) as disponible,
                         0 as cantidad_nueva,
                         0 as cantidad_restar

@@ -208,15 +208,16 @@ export default class PedidosFarmaciasController {
      async consultarPedidoFarmaciaTemporal(req:Request, res:Response){
         let data:any = req.query;
         console.log('listarProductos Farmacias ==========>', data);
-        let campos = [
+        this.Glb.validacionCampos(data, [
+            {op: 'empresaId', txt: 'empresa'},
+            {op: 'centroUtilidadId', txt: 'centro de utilidad'},
+            {op: 'bodegaId', txt: 'bodega'},
             {op: 'farmaciaDestino', txt: 'farmacia'},
             {op: 'centroUtilidadDestino', txt: 'centro de utilidad farmacia'},
             {op: 'bodegaDestino', txt: 'bodega farmacia'},
             {op: 'usuarioId', txt: 'usuario'},
-        ];
-        let validacion = this.Glb.validarCampos(data, campos);
-        if(validacion) throw {msg: validacion};
-        let response = await this.psfsHlp.psfsQry.consultarPedidoFarmaciaTemporal(data.farmaciaDestino, data.centroUtilidadDestino, data.bodegaDestino, data.usuarioId);
+        ])
+        let response = await this.psfsHlp.psfsQry.consultarPedidoFarmaciaTemporal(data);
         res.send(this.Glb.r({error: false, payload: response}));
     }
 
@@ -280,11 +281,13 @@ export default class PedidosFarmaciasController {
             {op: 'centroUtilidadId', txt: 'centro utilidad origen'},
             {op: 'bodegaId', txt: 'bodega origen'},
             {op: 'observacion', txt: 'observacion'},
+            {op: 'urgenciaId', txt: 'urgencia', strict: false},
             {op: 'usuarioId', txt: 'usuario'},
         ];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-        let response = await this.psfsHlp.psfsQry.actualizarCabeceraTemporal(data.observacion, data.farmaciaDestino, data.centroUtilidadDestino, data.bodegaDestino, data.empresaId, data.centroUtilidadId, data.bodegaId, data.usuarioId);
+        
+        let response = await this.psfsHlp.psfsQry.actualizarCabeceraTemporal(data);
         res.send(this.Glb.r({error: false, payload: response}));
     }
 

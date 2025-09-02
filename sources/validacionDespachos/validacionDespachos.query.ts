@@ -12,7 +12,7 @@ class ValidacionDespachosQuery {
         this.Glb = new Global()
     }
 
-    async listarTransportadoras(obj:any){
+    async listarTransportadoras(obj: any) {
         let sql = `select
                 a.transportadora_id,
                 a.descripcion,
@@ -32,7 +32,7 @@ class ValidacionDespachosQuery {
         return this.Glb.checkQueryAll(result)
     }
 
-    async listarRegistroEntrada(obj:any){
+    async listarRegistroEntrada(obj: any) {
         const pagina = obj.page || 1 // Puedes ajustar la variable según tu implementación
         const elementosPorPagina = obj.pageSize  // Puedes ajustar la variable según tu implementación
         const offset = (pagina - 1) * elementosPorPagina
@@ -46,7 +46,7 @@ class ValidacionDespachosQuery {
                     or e.nombre ilike '%${obj.busqueda}%'
                     or b.nombre_tercero ilike '%${obj.busqueda}%'`
         }
-        // obj.busqueda 
+        // obj.busqueda
 
         let sql = `select
                 "a"."prefijo_id",
@@ -87,8 +87,8 @@ class ValidacionDespachosQuery {
                 "a"."fecha_registro" desc
             limit ${elementosPorPagina}
             offset ${offset}`
-    
-        let query =  knex.raw(sql)
+
+        let query = knex.raw(sql)
         // console.log("listarRegistroEntrada Query ---------------------------------- "/*, query.toString()*/)
         let result = await this.Glb.rawSelectResponse(query)
         return this.Glb.checkQueryAll(result)
@@ -103,30 +103,30 @@ class ValidacionDespachosQuery {
             "tipo_id_tercero",
             "tercero_id",
             "direccion",
-            knex.raw("nombre_tercero as descripcion" ),
+            knex.raw("nombre_tercero as descripcion"),
             "telefono",
             "email"
         ]
-    
+
         var query = knex.select(columnas).
-                from('terceros')
-                .where(function () {
-                    if (parametros.empresaId !== undefined) {
-                        this.andWhere('empresa_id', parametros.empresaId)                       
-                    }
-                })
-                
+            from('terceros')
+            .where(function () {
+                if (parametros.empresaId !== undefined) {
+                    this.andWhere('empresa_id', parametros.empresaId)
+                }
+            })
+
         query.andWhere("nombre_tercero", Cnts.db.LIKE, "%" + parametros.terminoBusqueda + "%")
         query.orWhere("tercero_id", Cnts.db.LIKE, "%" + parametros.terminoBusqueda + "%")
 
 
         // console.log("listarTerceros Query ---------------------------------- ", query.toString())
-        let result = await this.Glb.builderSelectResponse(query ,true)
+        let result = await this.Glb.builderSelectResponse(query, true)
         return this.Glb.checkQueryAll(result)
     }
 
 
-    async listarPrefijosEspecialEmpresa(obj:any){
+    async listarPrefijosEspecialEmpresa(obj: any) {
         let sql = `select
                 distinct ("a"."prefijo"),
                 "a"."prefijo" as descripcion,
@@ -149,14 +149,14 @@ class ValidacionDespachosQuery {
             from
                 "prefijos_especiales" as "a"`
 
-        let query =  knex.raw(sql)
+        let query = knex.raw(sql)
         // console.log("listarPrefijosEspecialEmpresa Query ---------------------------------- "/*, query.toString()*/)
-        let result = await this.Glb.builderSelectResponse(query ,true)
+        let result = await this.Glb.builderSelectResponse(query, true)
         return this.Glb.checkQueryAll(result)
     }
 
 
-    async registroEntrada(obj: any, transaccion = null){
+    async registroEntrada(obj: any, transaccion = null) {
         var query = knex("inv_registro_entrada_bodega").
             insert(
                 {
@@ -182,7 +182,7 @@ class ValidacionDespachosQuery {
     }
 
 
-    async modificarRegistroEntradaBodega(obj: any, transaccion = null){
+    async modificarRegistroEntradaBodega(obj: any, transaccion = null) {
         var query = knex("inv_registro_entrada_bodega").
             where('registro_entrada_bodega_id', obj.registro_entrada_bodega_id).
             update(
@@ -205,9 +205,9 @@ class ValidacionDespachosQuery {
         // console.log("modificarRegistroEntradaBodega Query ---------------------------------- "/*, query.toString()*/)
         return this.Glb.checkQueryAll(result)
     }
-    
 
-    async listarRegistroSalida(obj:any){
+
+    async listarRegistroSalida(obj: any) {
         const pagina = obj.page || 1 // Puedes ajustar la variable según tu implementación
         const elementosPorPagina = obj.pageSize  // Puedes ajustar la variable según tu implementación
         const offset = (pagina - 1) * elementosPorPagina
@@ -240,7 +240,7 @@ class ValidacionDespachosQuery {
                 to_char(a.fecha_envio,
                     'YYYY-FMMM-FMDD') as fecha_envio,
                 to_char(a.fecha_envio,
-                    'HH12:MI AM') as hora_envio, 
+                    'HH12:MI AM') as hora_envio,
                 to_char(a.fecha_envio,
                     'YYYY-MM-DD HH24:MI:SS') as fecha_envio2,
                 (select
@@ -289,51 +289,51 @@ class ValidacionDespachosQuery {
             limit ${elementosPorPagina}
             offset ${offset}`
 
-        let query =  knex.raw(sql)
+        let query = knex.raw(sql)
         // console.log("listarRegistroSalida Query ---------------------------------- "/*, query.toString()*/)
         let result = await this.Glb.rawSelectResponse(query)
         return this.Glb.checkQueryAll(result)
     }
 
-    async listarOneSalidaDetalle(obj){
+    async listarOneSalidaDetalle(obj) {
         var column = ["a.registro_salida_bodega_id"]
         var query = knex.column(column)
-                .select()
-                .from('inv_registro_salida_bodega as a')
-                .where(function () {
-                    this.andWhere("a.numero_guia", obj.numeroGuia)
-                    this.andWhere(knex.raw("a.numero_guia not in ('100')"))
-                })
+            .select()
+            .from('inv_registro_salida_bodega as a')
+            .where(function () {
+                this.andWhere("a.numero_guia", obj.numeroGuia)
+                this.andWhere(knex.raw("a.numero_guia not in ('100')"))
+            })
 
         // console.log("listarOneSalidaDetalle Query ---------------------------------- "/*, query.toString()*/)
         let result = await this.Glb.rawSelectResponse(query)
         return this.Glb.checkQueryAll(result)
     }
 
-    async registroSalida(obj: any, transaccion = null ){
+    async registroSalida(obj: any, transaccion = null) {
         var query = knex("inv_registro_salida_bodega").
             insert(
-                    {
-                        "prefijo_id": obj.prefijo,
-                        "numero": obj.numero,
-                        "numero_guia": obj.numeroGuia,
-                        "tipo_id_tercero": obj.tipoIdtercero,
-                        "tercero_id": obj.terceroId,
-                        "cantidad_caja": obj.cantidadCaja,
-                        "cantidad_nevera": obj.cantidadNevera,
-                        "cantidad_bolsa": obj.cantidadBolsa,
-                        "tipo_pais_id": obj.tipoPaisId,
-                        "tipo_dpto_id": obj.tipoDptoid,
-                        "tipo_mpio_id": obj.tipoMpioId,
-                        "placa": obj.placa,
-                        "conductor": obj.conductor,
-                        "ayudante": obj.ayudante,
-                        "usuario_id": obj.usuarioId,
-                        "fecha_envio": obj.fechaEnvio,
-                        "fecha_registro": 'now()',
-                        "observacion": obj.observacion,
-                        "operario_id": obj.operarioId
-                    }).returning('registro_salida_bodega_id')
+                {
+                    "prefijo_id": obj.prefijo,
+                    "numero": obj.numero,
+                    "numero_guia": obj.numeroGuia,
+                    "tipo_id_tercero": obj.tipoIdtercero,
+                    "tercero_id": obj.terceroId,
+                    "cantidad_caja": obj.cantidadCaja,
+                    "cantidad_nevera": obj.cantidadNevera,
+                    "cantidad_bolsa": obj.cantidadBolsa,
+                    "tipo_pais_id": obj.tipoPaisId,
+                    "tipo_dpto_id": obj.tipoDptoid,
+                    "tipo_mpio_id": obj.tipoMpioId,
+                    "placa": obj.placa,
+                    "conductor": obj.conductor,
+                    "ayudante": obj.ayudante,
+                    "usuario_id": obj.usuarioId,
+                    "fecha_envio": obj.fechaEnvio,
+                    "fecha_registro": 'now()',
+                    "observacion": obj.observacion,
+                    "operario_id": obj.operarioId
+                }).returning('registro_salida_bodega_id')
 
         if (transaccion)
             query.transacting(transaccion)
@@ -342,9 +342,9 @@ class ValidacionDespachosQuery {
         return this.Glb.checkQueryAll(result)
     }
 
-    async registroSalidaDetalle(obj: any, transaccion = null ){
+    async registroSalidaDetalle(obj: any, transaccion = null) {
         var query = knex("inv_registro_salida_bodega_detalle").
-        insert(
+            insert(
                 {
                     "prefijo_id": obj.prefijo,
                     "numero": obj.numero,
@@ -363,12 +363,12 @@ class ValidacionDespachosQuery {
         return this.Glb.checkQueryAll(result)
     }
 
-    async listarEmpresas(empresaNombre:String){
+    async listarEmpresas(empresaNombre: String) {
         var column = [
             "empresa_id",
-            "razon_social as descripcion"  
+            "razon_social as descripcion"
         ]
-    
+
         var query = knex.column(column)
             .select()
             .from('empresas')
@@ -379,7 +379,7 @@ class ValidacionDespachosQuery {
         return this.Glb.checkQueryAll(result)
     }
 
-    async listarDespachosAprobados(obj:any){
+    async listarDespachosAprobados(obj: any) {
         const pagina = obj.page || 1 // Puedes ajustar la variable según tu implementación
         const elementosPorPagina = obj.pageSize  // Puedes ajustar la variable según tu implementación
         const offset = (pagina - 1) * elementosPorPagina
@@ -401,7 +401,7 @@ class ValidacionDespachosQuery {
             "todo.prefijo",
             "todo.numero"
         ]
-    
+
         var columnas_subquery = [
             knex.raw("distinct on (fecha_registro, a.id_aprobacion_planillas, observacion, b.empresa_id, b.razon_social, c.nombre, a.sw_otras_salidas,\
                         a.cantidad_cajas, a.cantidad_neveras, a.cantidad_bolsas) fecha_registro"),
@@ -416,53 +416,53 @@ class ValidacionDespachosQuery {
             "a.cantidad_neveras",
             "a.cantidad_bolsas"
         ]
-    
+
         var subQuery = knex.select(knex.raw(columnas_subquery + ", d.prefijo,d.numero"))
-                .from('aprobacion_despacho_planillas as a')
-                .innerJoin("empresas as b", "b.empresa_id", "a.empresa_id")
-                .innerJoin("system_usuarios as c", "c.usuario_id", "a.usuario_id")
-                .innerJoin("aprobacion_despacho_planillas_d as d", "d.id_aprobacion_planillas", "a.id_aprobacion_planillas")
-                .where(function () {
-                    if (obj.prefijo){
-                        this.andWhere(knex.raw("d.prefijo :: varchar " + Cnts.db.LIKE + "'%" + obj.prefijo + "%'"))
-                    }else if (obj.numero){
-                        this.andWhere(knex.raw("d.numero  :: varchar " + Cnts.db.LIKE + "'%" + obj.numero + "%'"))
-                    }
-                })
-                // .union(function () {
-                //     this.select(knex.raw(columnas_subquery + ", a.prefijo,a.numero"))
-                //             .from('aprobacion_despacho_planillas as a')
-                //             .innerJoin("empresas as b", "b.empresa_id", "a.empresa_id")
-                //             .innerJoin("system_usuarios as c", "c.usuario_id", "a.usuario_id")
-                //             .leftJoin("aprobacion_despacho_planillas_d as d", "d.id_aprobacion_planillas", "a.id_aprobacion_planillas")
-                //             .where(function () {
-                //                 if (obj.prefijo){
-                //                     this.andWhere(knex.raw("a.prefijo :: varchar " + Cnts.db.LIKE + "'%" + obj.prefijo + "%'"))
-                //                 }else if (obj.numero){
-                //                     this.andWhere(knex.raw("a.numero  :: varchar " + Cnts.db.LIKE + "'%" + obj.numero + "%'"))
-                //                 }
-                //             })
-                // })
-    
+            .from('aprobacion_despacho_planillas as a')
+            .innerJoin("empresas as b", "b.empresa_id", "a.empresa_id")
+            .innerJoin("system_usuarios as c", "c.usuario_id", "a.usuario_id")
+            .innerJoin("aprobacion_despacho_planillas_d as d", "d.id_aprobacion_planillas", "a.id_aprobacion_planillas")
+            .where(function () {
+                if (obj.prefijo) {
+                    this.andWhere(knex.raw("d.prefijo :: varchar " + Cnts.db.LIKE + "'%" + obj.prefijo + "%'"))
+                } else if (obj.numero) {
+                    this.andWhere(knex.raw("d.numero  :: varchar " + Cnts.db.LIKE + "'%" + obj.numero + "%'"))
+                }
+            })
+        // .union(function () {
+        //     this.select(knex.raw(columnas_subquery + ", a.prefijo,a.numero"))
+        //             .from('aprobacion_despacho_planillas as a')
+        //             .innerJoin("empresas as b", "b.empresa_id", "a.empresa_id")
+        //             .innerJoin("system_usuarios as c", "c.usuario_id", "a.usuario_id")
+        //             .leftJoin("aprobacion_despacho_planillas_d as d", "d.id_aprobacion_planillas", "a.id_aprobacion_planillas")
+        //             .where(function () {
+        //                 if (obj.prefijo){
+        //                     this.andWhere(knex.raw("a.prefijo :: varchar " + Cnts.db.LIKE + "'%" + obj.prefijo + "%'"))
+        //                 }else if (obj.numero){
+        //                     this.andWhere(knex.raw("a.numero  :: varchar " + Cnts.db.LIKE + "'%" + obj.numero + "%'"))
+        //                 }
+        //             })
+        // })
+
         var query = knex.select(columnas)
-                .from(knex.raw("( " + subQuery + " ) as todo"))
-                .where(function () {
-                    if (!obj.registroUnico) {
-                        this.andWhere(knex.raw("todo.fecha_registro between '" + obj.fechaInicial + " 00:00:00' and '" + obj.fechaFinal + " 23:59:00'"))
-                    } else {
-                        this.andWhere('todo.id_aprobacion_planillas', obj.idPlantilla)
-                    }
-    
-                })
+            .from(knex.raw("( " + subQuery + " ) as todo"))
+            .where(function () {
+                if (!obj.registroUnico) {
+                    this.andWhere(knex.raw("todo.fecha_registro between '" + obj.fechaInicial + " 00:00:00' and '" + obj.fechaFinal + " 23:59:00'"))
+                } else {
+                    this.andWhere('todo.id_aprobacion_planillas', obj.idPlantilla)
+                }
+
+            })
         query.limit(elementosPorPagina).
-        offset(offset).orderBy("fecha_registro", "desc")
+            offset(offset).orderBy("fecha_registro", "desc")
 
         // console.log("listarDespachosAprobados Query ---------------------------------- ", query.toString())
         let result = await this.Glb.rawSelectResponse(query)
         return this.Glb.checkQueryAll(result)
     }
 
-    async validarExistenciaDocumento(obj:any ){
+    async validarExistenciaDocumento(obj: any) {
         var sql = "SELECT b.numero, b.prefijo, a.empresa_id \
                FROM aprobacion_despacho_planillas as a\
                INNER JOIN aprobacion_despacho_planillas_d as b \
@@ -470,20 +470,20 @@ class ValidacionDespachosQuery {
                WHERE b.prefijo = :1\
                AND b.numero = :2 AND a.empresa_id = :3"
 
-        let query =  knex.raw(sql, {1: obj.prefijo, 2: obj.numero, 3: obj.empresa_id})
+        let query = knex.raw(sql, { 1: obj.prefijo, 2: obj.numero, 3: obj.empresa_id })
         // console.log("listarRegistroSalida Query ---------------------------------- "/*, query.toString()*/)
         let result = await this.Glb.rawSelectResponse(query)
         return this.Glb.checkQueryAll(result)
     }
 
-    async listarImagenes(obj:any){
+    async listarImagenes(obj: any) {
         var column = [
             "id",
             "id_aprobacion",
             "path",
             "img_base64"
         ]
-    
+
         var query = knex.column(column)
             .select()
             .from('aprobacion_despacho_planillas_imagenes')
@@ -494,36 +494,36 @@ class ValidacionDespachosQuery {
         return this.Glb.checkQueryAll(result)
     }
 
-    async registrarAprobacion(obj, transaccion = null){
+    async registrarAprobacion(obj, transaccion = null) {
 
         let sw_otras_salidas = ''
         if (obj.selectSalida) {
             sw_otras_salidas = '1'
-        }else if (!obj.selectSalida){
+        } else if (!obj.selectSalida) {
             sw_otras_salidas = '0'
         }
 
         let sql = "INSERT INTO aprobacion_despacho_planillas (empresa_id, observacion, fecha_registro, cantidad_cajas, cantidad_neveras, cantidad_bolsas, usuario_id, sw_otras_salidas) \
                         VALUES ( :1, :2,  NOW(), :3, :4, :5, :6, :7) returning id_aprobacion_planillas"
 
-        let query = knex.raw(sql, {1: obj.empresaId, 2: obj.observacion, 3: obj.cantidadTotalCajas, 4: obj.cantidadTotalNeveras, 5: obj.cantidadTotalBolsas, 6: obj.usuarioId, 7: sw_otras_salidas})
-        if (transaccion) 
+        let query = knex.raw(sql, { 1: obj.empresaId, 2: obj.observacion, 3: obj.cantidadTotalCajas, 4: obj.cantidadTotalNeveras, 5: obj.cantidadTotalBolsas, 6: obj.usuarioId, 7: sw_otras_salidas })
+        if (transaccion)
             query.transacting(transaccion)
         // console.log("registrarAprobacion Query ---------------------------------- ", query.toString())
         let result = await this.Glb.builderSelectResponse(query, true, transaccion)
         return this.Glb.checkQueryAll(result, 'Se ha presentado un error al insertar la aprobacion.', null, null, transaccion)
     }
 
-    async registrarDetalleAprobacion(idPlanilla, obj, cabecera, transaccion = null){
+    async registrarDetalleAprobacion(idPlanilla, obj, cabecera, transaccion = null) {
 
         let sw_otras_salidas = ''
         if (obj.selectSalida) {
             sw_otras_salidas = '1'
-        }else if (!obj.selectSalida){
+        } else if (!obj.selectSalida) {
             sw_otras_salidas = '0'
         }
-        
-        let query = knex('aprobacion_despacho_planillas_d').returning('id_aprobacion_planillas').insert(obj.map(documentos =>{
+
+        let query = knex('aprobacion_despacho_planillas_d').returning('id_aprobacion_planillas').insert(obj.map(documentos => {
             return {
                 id_aprobacion_planillas: idPlanilla,
                 prefijo: documentos.prefijo,
@@ -534,35 +534,41 @@ class ValidacionDespachosQuery {
                 sw_otras_salidas: sw_otras_salidas,
             }
         }))
-        if (transaccion) 
+        if (transaccion)
             query.transacting(transaccion)
         // console.log("registrarDetalleAprobacion Query ---------------------------------- ", query.toString())
         let result = await this.Glb.builderSelectResponse(query, true, transaccion)
         return await this.Glb.checkQueryAll(result, 'Se ha presentado un error al insertar el detalle de la aprobacion.', null, null, transaccion)
     }
 
-    async modificarEstadoPedido(documentos, transaccion = null){
+    async modificarEstadoPedido(documentos, transaccion = null) {
         let query: any
         let estado = 3
-    
+
+        console.log('\n\n\n\n\n\nOBJ QUE LLEGA A modificarEstadoPedido: \n', documentos)
+
         if (documentos.estadoPedido === '8') {
             estado = 9
         }
-    
+
         if (documentos.tipo === '0') {
             // query = knex('solicitud_productos_a_bodega_principal')
             //         .where('solicitud_prod_a_bod_ppal_id', documento.numeroPedido)
             //         .update({
             //             estado: estado
             //         })
+            console.log('ENTRA EN EL IF TIPO DOCUMENTO 0')
             query = knex('solicitud_productos_a_bodega_principal')
-                .where(knex.raw(`(solicitud_prod_a_bod_ppal_id) in (${documentos.map(doc => `('${doc.numeroPedido}')`).join(',')})`))
+                .where(knex.raw(`(solicitud_prod_a_bod_ppal_id) in (${documentos.map(doc => `('${doc.numero_pedido}')`).join(',')})`))
                 .update({
                     estado: estado
                 })
 
             if (transaccion)
                 query.transacting(transaccion)
+
+            console.log("modificarEstadoPedido Query ---------------------------------- ", query.toString())
+
             let result = await this.Glb.builderSelectResponse(query, true, transaccion)
             return await this.Glb.checkQueryAll(result, 'Se ha presentado un error al actualizar el estado pedido.', null, null, transaccion)
         } else if (documentos.tipo === '1') {
@@ -573,24 +579,24 @@ class ValidacionDespachosQuery {
             //             estado_pedido: estado
             //         })
             query = knex('ventas_ordenes_pedidos')
-                .where(knex.raw(`(empresa_id, pedido_cliente_id) in (${documentos.map(doc => `('${doc.empre}', '${doc.numeroPedido}')`).join(',')})`))
+                .where(knex.raw(`(empresa_id, pedido_cliente_id) in (${documentos.map(doc => `('${doc.empresa_id}', '${doc.numero_pedido}')`).join(',')})`))
                 .update({
                     estado_pedido: estado
                 })
-                
+
             if (transaccion)
                 query.transacting(transaccion)
             let result = await this.Glb.builderSelectResponse(query, true, transaccion)
             return await this.Glb.checkQueryAll(result, 'Se ha presentado un error al actualizar el estado pedido.', null, null, transaccion)
         } else {
-            return []            
+            return []
         }
     }
 
-    async registraEstadoPedido(documentos, usuarioId, transaccion = null){
+    async registraEstadoPedido(documentos, usuarioId, transaccion = null) {
         var query: any
         var estado = 3
-    
+
         if (documentos.estadoPedido === '8') {
             estado = 9
         }
@@ -605,17 +611,17 @@ class ValidacionDespachosQuery {
             query = knex('solicitud_productos_a_bodega_principal_estado')
                 .insert(documentos.map(doc => {
                     return {
-                        solicitud_prod_a_bod_ppal_id: doc.numeroPedido,
-                        responsable_id: '(SELECT operario_id FROM operarios_bodega WHERE usuario_id = ${usuario_id} LIMIT 1)', 
-                        fecha: 'NOW()',
+                        solicitud_prod_a_bod_ppal_id: doc.numero_pedido,
+                        responsable_id: knex.raw(`(SELECT operario_id FROM operarios_bodega WHERE usuario_id = ? LIMIT 1)`, [usuarioId]),
+                        fecha: knex.raw('NOW()'),
                         estado: estado,
                         usuario_id: usuarioId,
                         sw_terminado: '1'
                     }
-                }))
-            if (transaccion) 
+                }));
+            if (transaccion)
                 query.transacting(transaccion)
-                // console.log("registrarDetalleAprobacion Query ---------------------------------- ", query.toString())
+            // console.log("registrarDetalleAprobacion Query ---------------------------------- ", query.toString())
             let result = await this.Glb.builderSelectResponse(query, true, transaccion)
             return await this.Glb.checkQueryAll(result, 'Se ha presentado un error al insertar el estado pedido.', null, null, transaccion)
         } else if (documentos.tipo === '1') {
@@ -624,60 +630,61 @@ class ValidacionDespachosQuery {
             //             usuario_id: usuario_id, sw_terminado: '1'
             //         })
             query = knex('ventas_ordenes_pedidos_estado')
-            .insert(documentos.map(doc => {
-                return {
-                    pedido_cliente_id: doc.numeroPedido,
-                    responsable_id: '(SELECT operario_id FROM operarios_bodega WHERE usuario_id = ${usuario_id} LIMIT 1)', 
-                    fecha: 'NOW()',
-                    estado: estado,
-                    usuario_id: usuarioId,
-                    sw_terminado: '1'
-                }
-            }))
-            if (transaccion) 
+                .insert(documentos.map(doc => {
+                    return {
+                        pedido_cliente_id: doc.numero_pedido,
+                        responsable_id: knex.raw(`(SELECT operario_id FROM operarios_bodega WHERE usuario_id = ? LIMIT 1)`, [usuarioId]),
+                        fecha: knex.raw('NOW()'),
+                        estado: estado,
+                        usuario_id: usuarioId,
+                        sw_terminado: '1'
+                    }
+                }));
+
+            if (transaccion)
                 query.transacting(transaccion)
-                // console.log("registrarDetalleAprobacion Query ---------------------------------- ", query.toString())
+            // console.log("registrarDetalleAprobacion Query ---------------------------------- ", query.toString())
             let result = await this.Glb.builderSelectResponse(query, true, transaccion)
-            return await this.Glb.checkQueryAll(result, 'Se ha presentado un error al insertar el estado pedido.', null, null, transaccion)    
+            return await this.Glb.checkQueryAll(result, 'Se ha presentado un error al insertar el estado pedido.', null, null, transaccion)
         } else {
             return []
         }
     }
 
-    async uploadFile(obj:any, transaccion = null){
+    async uploadFile(obj: any, transaccion = null) {
         let query = knex("aprobacion_despacho_planillas_imagenes").returning("id").insert(obj.map(imagen => {
-            return{
+            return {
                 id_aprobacion: imagen.idPlantilla,
                 path: imagen.path,
                 img_base64: imagen.img_base64
             }
         }))
-        if (transaccion) 
-                query.transacting(transaccion)
+        if (transaccion)
+            query.transacting(transaccion)
         let result = await this.Glb.builderSelectResponse(query, true, transaccion)
         // console.log("uploadFile Query ---------------------------------- "/*, query.toString()*/)
         return await this.Glb.checkQueryAll(result, 'Se ha presentado un error al insertar la imagen cargada.', null, null, transaccion)
     }
 
-    async listarDocumentosOtrasSalidas(obj){
+    async listarDocumentosOtrasSalidas(obj) {
         const fecha = await this.Glb.rangoFechaValidacionDespachos()
 
         var sql = `SELECT DISTINCT ON  (b.prefijo) b.numero, b.prefijo as descripcion, a.observacion, false as check FROM
-                aprobacion_despacho_planillas AS a 
+                aprobacion_despacho_planillas AS a
                 inner join aprobacion_despacho_planillas_d as b on a.id_aprobacion_planillas = b.id_aprobacion_planillas
                 WHERE b.sw_otras_salidas = '1'
                  AND a.fecha_registro >= :2
-                 
-                 
+
+
                  AND (b.prefijo ${Cnts.db.LIKE} :1 OR b.numero::VARCHAR ${Cnts.db.LIKE} :1)`;
 
         const query = knex.raw(sql, { 1: "%" + obj.terminoBusqueda + "%", 2: fecha })
         // console.log("listarDocumentosOtrasSalidas Query ---------------------------------- ", this.Glb.sql(query));
-        let result = await this.Glb.builderSelectResponse(query , true);
+        let result = await this.Glb.builderSelectResponse(query, true);
         return this.Glb.checkQueryAll(result);
     }
 
-    async listarNumeroPrefijoOtrasSalidas(obj){
+    async listarNumeroPrefijoOtrasSalidas(obj) {
         var columnas = [
             knex.raw(" '2' as tipo"),
             "a.numero",
@@ -688,8 +695,8 @@ class ValidacionDespachosQuery {
             "a.cantidad_neveras",
             "a.cantidad_bolsas"
         ];
-    
-    
+
+
         var query = knex.select(columnas)
             .from("aprobacion_despacho_planillas_d as a")
             .innerJoin("aprobacion_despacho_planillas as b", "b.id_aprobacion_planillas", "a.id_aprobacion_planillas")
@@ -699,16 +706,16 @@ class ValidacionDespachosQuery {
             .orderBy('a.numero', 'desc');
 
         // console.log("listarNumeroPrefijoOtrasSalidas Query ---------------------------------- ", this.Glb.sql(query));
-        let result = await this.Glb.builderSelectResponse(query , true);
+        let result = await this.Glb.builderSelectResponse(query, true);
         return this.Glb.checkQueryAll(result);
     }
 
-    async eliminarImagen(obj:any, transaccion = null){
+    async eliminarImagen(obj: any, transaccion = null) {
         let query = knex("aprobacion_despacho_planillas_imagenes").
             del().
             where("id", obj.id)
 
-        if (transaccion) 
+        if (transaccion)
             query.transacting(transaccion)
         console.log("eliminarImagen Query ---------------------------------- ", this.Glb.sql(query))
         let result = await this.Glb.builderSelectResponse(query, true, transaccion)

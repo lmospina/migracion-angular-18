@@ -238,6 +238,21 @@ class Query {
 
     }
 
+    async validar_variable_sincronizar(obj, transaccion=null)
+    {
+
+        var sql = `select * from system_modulos_variables where  variable = 'varibale_sincronizar_FI' ;`
+
+        var query = knex.raw(sql);
+
+
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        
+        return this.Glb.checkQueryAll(result, 'No se encontró la parametrizacion de la cabecera para sincronizar con el Fi.', null, null, transaccion);
+
+    }
+
     
    
 

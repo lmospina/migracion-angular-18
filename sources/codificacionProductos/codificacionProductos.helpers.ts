@@ -2,19 +2,20 @@
 import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
 import CPQuery from './codificacionProductos.query'
+import { glob } from '../../global_helpers/glob';
 
 
 class OrdenesComprasHelper {
   CPQuery: CPQuery
   Error: Error;
-  Global: any;
+  Glb: Global;
   
 
   constructor() {
     // this.TestQuery = new TestQuery();
     this.CPQuery = new CPQuery();
     this.Error = new Error();
-    this.Global = new Global();
+    this.Glb = new Global();
   }
 
   // async listarFacturas(obj: any){
@@ -452,11 +453,7 @@ class OrdenesComprasHelper {
   }
 
   async actulizaEstadoProducto(obj, transaction = null){
-    let trx;
-    if(transaction)
-      trx = transaction;
-    else
-      trx = await this.CPQuery.knex.transaction();
+    let trx = await this.Glb.crearTrx(transaction);
 
     const resultado = await this.CPQuery.actulizaEstadoProducto(obj)
     if(resultado.error) {trx.rollback(); return resultado };
@@ -484,13 +481,10 @@ class OrdenesComprasHelper {
  * @returns {Promise<Object>} - Promesa que se resuelve en un objeto que indica el resultado de la operación.
  */
   async validacionesInsertInsumo(obj:any, transaction = null){
-    let trx;
-    if(transaction)
-      trx = transaction;
-    else
-      trx = await this.CPQuery.knex.transaction();
+    
 
-      let validaAsignaClase = await this.CPQuery.validaAsignaClase(obj)
+      let validaAsignaClase = await this.CPQuery.validaAsignaClase(obj);
+      let trx = await this.Glb.crearTrx(transaction);
       if (validaAsignaClase.error) {
         let validaAsignaSubClase = await this.CPQuery.validaAsignaSubclase(obj)
         if (validaAsignaSubClase.error) {
@@ -576,16 +570,12 @@ class OrdenesComprasHelper {
   }
 
   async actualizaInsumo(obj:any,transaction = null ){
-    let trx;
-    if (transaction)
-      trx = transaction;
-    else
-      trx = await this.CPQuery.knex.transaction();
-
     // Insertar auditoría de insumo original
     let insertAuditoria1 = await this.CPQuery.insertAuditoria(obj, 'Original');
 
     let validaAsignaClase = await this.CPQuery.validaAsignaClase(obj);
+
+    let trx = await this.Glb.crearTrx(transaction);
     if (validaAsignaClase.error) {
       // Validación de asignación de subclase si no se pudo asignar la clase
       let validaAsignaSubClase = await this.CPQuery.validaAsignaSubclase(obj);
@@ -624,7 +614,7 @@ class OrdenesComprasHelper {
             return { error: false, payload: { codProducto: obj.codProducto } }; // Devuelve el resultado exitoso de la operación
         }
       }
-    }else{
+    } else {
       if (validaAsignaClase.payload.length <= 0) {
         // Asignación de clase al grupo
         let asignarClaseGrupo = await this.CPQuery.asignarClaseGrupo(obj, trx)
@@ -712,14 +702,11 @@ class OrdenesComprasHelper {
 
 
   async validacionesInsertMedicamento(obj:any,transaction = null ){
-    let trx;
-    if (transaction)
-      trx = transaction;
-    else
-      trx = await this.CPQuery.knex.transaction();
+    
 
     // Validación de asignación de clase
     let validaAsignaClase = await this.CPQuery.validaAsignaClase(obj);
+    let trx = await this.Glb.crearTrx(transaction);
     if (validaAsignaClase.error) {
       // Validación de asignación de subclase si no se pudo asignar la clase
       let validaAsignaSubClase = await this.CPQuery.validaAsignaSubclase(obj);
@@ -843,16 +830,13 @@ class OrdenesComprasHelper {
   }
 
   async actualizaMedicamento(obj:any,transaction = null ){
-    let trx;
-    if(transaction)
-      trx = transaction;
-    else
-      trx = await this.CPQuery.knex.transaction();
+    
 
     let insertAuditoria1 = await this.CPQuery.insertAuditoriaMedicamento(obj, 'Original');
     let insertAuditoria11 = await this.CPQuery.insertAuditoria(obj, 'Original');
 
     let validaAsignaClase = await this.CPQuery.validaAsignaClase(obj);
+    let trx = await this.Glb.crearTrx(transaction);
     if (validaAsignaClase.error) {
       let validaAsignaSubClase = await this.CPQuery.validaAsignaSubclase(obj);
       if (validaAsignaSubClase.error) {
@@ -989,11 +973,7 @@ class OrdenesComprasHelper {
   }
 
   async nivelesVias(obj:any, transaction = null){
-    let trx;
-    if(transaction)
-      trx = transaction;
-    else
-      trx = await this.CPQuery.knex.transaction();
+    let trx = await this.Glb.crearTrx(transaction);
 
     let viasAdmin: any = []
 

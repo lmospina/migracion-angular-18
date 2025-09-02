@@ -3,7 +3,7 @@ import Settings from '../lib/Settings';
 import knex from '../config/db_connection';
 import { format as fnsFormat, parseISO } from 'date-fns'
 import Libs from '../lib/Libs';
-import Cnts from '../lib/Constants';
+import Cnts, { ESTADOS_PEDIDO } from '../lib/Constants';
 import { glob } from './glob';
 import { format } from 'sql-formatter';
 import Redis from '../config/redis';
@@ -708,6 +708,12 @@ class Global {
     }
 
 
+    async builderSelectResponseTrx(query: any, raw = false, transaccion = null, msg = undefined) {
+        if (transaccion) query.transacting(transaccion);
+        return await this.builderSelectResponse(query, raw, transaccion, msg);
+    }
+
+
     async imgageToBase64(route) {
         let spt = route.split('.');
         console.log('imgageToBase64', spt, spt.length);
@@ -833,6 +839,11 @@ class Global {
     }
 
 
+
+    validacionCampos(data: any, campos: any[]) {
+        let validacion = this.validarCampos(data, campos)
+        if(validacion) throw {msg: validacion}
+    }
 
     /**
         * Descripcion: Permite guardar un valor en el redos
@@ -1118,6 +1129,47 @@ class Global {
             if (err) throw { msg: `Error al generarar pdf ${name}` }
         });
         return name;
+    }
+
+
+
+    async crearTrx(trxn = null){
+        let trx = trxn ? trxn : await knex.transaction();
+        glob.trx = trx;
+        return trx;
+    }
+
+    // obtenerEstadoAnteriorValido(estadosPedidos, ){
+    //     const ESTADOS_VALIDOS = [ESTADOS_PEDIDO.EN_TRANSITO];
+    //     const estadoAnteriorPeds = {};
+    //     for (const item of estadosPedidos) {
+    //         const numero = item.numero_pedido;
+    //         if (!estadoAnteriorPeds.hasOwnProperty(numero)) 
+    //             estadoAnteriorPeds[numero] = null;
+    //         if (estadoAnteriorPeds[numero] === null && ESTADOS_VALIDOS.includes(item.estado)) 
+    //             estadoAnteriorPeds[numero] = item;
+    //     }
+    //     return estadoAnteriorPeds;
+    // }
+    obtenerPrimerEstadoAnteriorValido(obj){
+        const estadoAnteriorPeds = {};
+        for (const item of obj.estadosPedidos) {
+            const numero = item.numero_pedido;
+            if (!estadoAnteriorPeds.hasOwnProperty(numero)) 
+                estadoAnteriorPeds[numero] = null;
+            if (estadoAnteriorPeds[numero] === null && obj.estados.includes(item.estado)) 
+                estadoAnteriorPeds[numero] = item;
+        }
+        if(obj.validar){
+            obj.pedidos.forEach(item => {
+                if(estadoAnteriorPeds.hasOwnProperty(`´${item}`)) throw `Pedido ${item} no idneitifcado.`;
+                if(estadoAnteriorPeds[item] == null) throw {msg: `El estado anterior del pedido ${item} no idneitifcado.`};
+                if(obj.campoValidar){
+                    if(estadoAnteriorPeds[item]?.[obj.campoValidar] == null) throw {msg: `El pedido ${item} no contiene el campo requerido.`};
+                }
+            });
+        }
+        return estadoAnteriorPeds;
     }
 
 }

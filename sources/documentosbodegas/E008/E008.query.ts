@@ -212,20 +212,9 @@ class E008Query {
             case when c.estado = '0' then 'Inactivo'
                     when c.estado = '1' then 'Activo' end as descripcion_estado,
             c.estado_pedido as estado_actual_pedido,
-            case when c.estado_pedido = '0' then 'No Asignado'
-                    when c.estado_pedido = '1' then 'Asignado'
-                    when c.estado_pedido = '2' then 'Auditado'
-                    when c.estado_pedido = '3' then 'En Zona Despacho'
-                    when c.estado_pedido = '4' then 'Despachado'
-                    when c.estado_pedido = '5' then 'Despachado con Pendientes'
-                    when c.estado_pedido = '6' then 'Separacion Finalizada'
-                    when c.estado_pedido = '7' then 'En Auditoria'
-                    when c.estado_pedido = '8' then 'Auditado con pdtes'
-                    when c.estado_pedido = '9' then 'En zona con pdtes' end as descripcion_estado_actual_pedido,
+            descripcion_estado_ped(c.estado_pedido) as descripcion_estado_actual_pedido,
             a.estado as estado_separacion,
-            case when a.estado = '0' then 'Separacion en Proceso'
-                    when a.estado = '1' then 'Separacion Finalizada'
-                    when a.estado = '2' then 'En Auditoria' end as descripcion_estado_separacion,
+            descripcion_estado_separacion_ped(a.estado) as descripcion_estado_separacion,
             c.fecha_registro,
             b.fecha_registro as fecha_separacion_pedido,
             c.centro_destino,
@@ -258,20 +247,9 @@ class E008Query {
             c.usuario_id as usuario_genero,
             g.nombre as nombre_usuario,
             c.estado as esta_actual_pedido,
-            case when c.estado = '0' then 'No Asignado'
-                when c.estado = '1' then 'Asignado'
-                when c.estado = '2' then 'Auditado'
-                when c.estado = '3' then 'En Zona Despacho'
-                when c.estado = '4' then 'Despachado'
-                when c.estado = '5' then 'Despachado con Pendientes'
-                when c.estado = '6' then 'Separacion Finalizada'
-                when c.estado = '7' then 'En Auditoria'
-                when c.estado = '8' then 'Auditado con pdtes'
-                when c.estado = '9' then 'En zona con pdtes' end as descripcion_estado_actual_pedido,
+            descripcion_estado_ped(c.estado) as descripcion_estado_actual_pedido,
             a.estado as estado_separacion,
-            case when a.estado = '0' then 'Separacion en Proceso'
-                when a.estado = '1' then 'Separacion Finalizada'
-                when a.estado = '2' then 'En Auditoria' end as descripcion_estado_separacion,
+            descripcion_estado_separacion_ped(a.estado) as descripcion_estado_separacion,
             c.fecha_registro,
             b.fecha_registro as fecha_separacion_pedido,
             h.descripcion as zona,
@@ -503,17 +481,9 @@ class E008Query {
             "c.observacion",
             knex.raw("case when c.estado = '0' then 'Inactivo' when c.estado = '1' then 'Activo' end as descripcion_estado"),
             "c.estado_pedido as estado_actual_pedido",
-            knex.raw(`case when c.estado_pedido = '0' then 'No Asignado' when c.estado_pedido = '1' then 'Asignado'
-                        when c.estado_pedido = '2' then 'Auditado'
-                        when c.estado_pedido = '3' then 'En Zona Despacho'
-                        when c.estado_pedido = '4' then 'Despachado'
-                        when c.estado_pedido = '5' then 'Despachado con Pendientes'when c.estado_pedido = '6' then 'Separacion Finalizada'
-                        when c.estado_pedido = '7' then 'En Auditoria'
-                        when c.estado_pedido = '8' then 'Auditado con pdtes'
-                        when c.estado_pedido = '9' then 'En zona con pdtes' end as descripcion_estado_actual_pedido`),
+            knex.raw(`descripcion_estado_ped(c.estado_pedido) as descripcion_estado_actual_pedido`),
             "a.estado as estado_separacion",
-            knex.raw(`case when a.estado = '0' then 'Separacion en Proceso' when a.estado = '1' then 'Separacion Finalizada'
-                        when a.estado = '2' then 'En Auditoria' end as descripcion_estado_separacion`),
+            knex.raw(`descripcion_estado_separacion_ped(a.estado) as descripcion_estado_separacion`),
             knex.raw("to_char(c.fecha_registro, 'dd-mm-yyyy') as fecha_registro"),
             knex.raw("to_char(b.fecha_registro, 'dd-mm-yyyy') as fecha_separacion_pedido"),
             "c.empresa_id",
@@ -668,7 +638,7 @@ class E008Query {
                 }
                 else { //finalizados
                     //en auditoria se necesia filtrar por la empresa de donde sale el pedido ademas por centro de utilidad y bodega
-                    this.whereRaw("a.estado IN ('1','2') and  c.bodega_destino = :1 and c.centro_destino = :2", {1: bodegaId, 2: centroUtilidadId});
+                    this.whereRaw("a.estado IN ('1','2') and c.estado NOT IN ('2') and  c.bodega_destino = :1 and c.centro_destino = :2", {1: bodegaId, 2: centroUtilidadId});
                 }
 
 
@@ -701,20 +671,9 @@ class E008Query {
             "c.usuario_id as usuario_genero",
             "g.nombre as nombre_usuario",
             "c.estado as esta_actual_pedido",
-            knex.raw("case when c.estado = '0' then 'No Asignado'\
-                 when c.estado = '1' then 'Asignado'\
-                 when c.estado = '2' then 'Auditado'\
-                 when c.estado = '3' then 'En Zona Despacho'\
-                 when c.estado = '4' then 'Despachado'\
-                 when c.estado = '5' then 'Despachado con Pendientes'\
-                 when c.estado = '6' then 'Separacion Finalizada'\
-                 when c.estado = '7' then 'En Auditoria'\
-                 when c.estado = '8' then 'Auditado con pdtes'\
-                 when c.estado = '9' then 'En zona con pdtes' end as descripcion_estado_actual_pedido"),
+            knex.raw("descripcion_estado_ped(c.estado) as descripcion_estado_actual_pedido"),
             "a.estado as estado_separacion",
-            knex.raw("case when a.estado = '0' then 'Separacion en Proceso'\
-                 when a.estado = '1' then 'Separacion Finalizada'\
-                 when a.estado = '2' then 'En Auditoria' end as descripcion_estado_separacion"),
+            knex.raw("descripcion_estado_separacion_ped(a.estado) as descripcion_estado_separacion"),
             knex.raw("to_char(c.fecha_registro, 'dd-mm-yyyy') as fecha_registro"),
             knex.raw("to_char(b.fecha_registro, 'dd-mm-yyyy') as fecha_separacion_pedido")
         ];

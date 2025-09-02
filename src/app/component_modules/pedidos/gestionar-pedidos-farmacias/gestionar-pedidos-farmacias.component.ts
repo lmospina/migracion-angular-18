@@ -36,7 +36,8 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
         tipoUrgencia:undefined,
         numeroPedido: undefined,
         observacion: '',
-        observacionAnterior: '',
+        // observacionAnterior: '',
+        // urgenciaAnterior: '',
         productos: [],
 
     }
@@ -250,7 +251,7 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
             if(typeof result === "object"){
                 if(!this.pedido.esTemporal){
                     this.pedido.esTemporal = result.esTemporal;
-                    this.pedido.observacionAnterior = this.pedido.observacion;
+                    // this.pedido.observacionAnterior = this.pedido.observacion;
                     this.pedido.multiple = this.pedido.tipo;
                 } if(this.texto.isEmpty(this.pedido.tipoProductoId, true))
                     this.pedido.tipoProductoId = result.tipoProductoId;
@@ -308,7 +309,8 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
             this.pedido.observacion = encabezados[0].observacion;
             this.pedido.esTemporal = true;
             this.pedido.multiple = encabezados[0].multiple;
-            this.pedido.observacionAnterior = this.pedido.observacion;
+            // this.pedido.observacionAnterior = this.pedido.observacion;
+            // this.pedido.urgenciaAnterior = encabezados[0].urgencia_id;
             let detalle = await this.consultarDetallePedidoTemporal();
             console.log('detalle ****************************', detalle);
             if(detalle.length)
@@ -549,17 +551,20 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
     }
 
     async actualizarObservacion(){
-        if(this.pedido.observacion != this.pedido.observacionAnterior){
-            let observacion = await this.service.post('actualizarCabeceraTemporal', {
-                farmaciaDestino: this.pedido.farmacia.empresa_id,
-                centroUtilidadDestino: this.pedido.centroUtilidad.centro_utilidad_id,
-                bodegaDestino: this.pedido.bodega.bodega_id,
-                observacion: this.pedido.observacion
-            })
-            if(this._snackBar.valError(observacion)) return;
-            this.pedido.observacionAnterior = this.pedido.observacion;
-        } else
-            this._snackBar.open('Se actualizo correctamente la observación.');
+        // if(this.pedido.observacion != this.pedido.observacionAnterior){
+        this.service.comunicacionesService.showLoader();
+        let observacion = await this.service.post('actualizarCabeceraTemporal', {
+            farmaciaDestino: this.pedido.farmacia.empresa_id,
+            centroUtilidadDestino: this.pedido.centroUtilidad.centro_utilidad_id,
+            bodegaDestino: this.pedido.bodega.bodega_id,
+            urgenciaId: this.pedido.tipoUrgencia.urgencia_id,
+            observacion: this.pedido.observacion
+        })
+        this.service.comunicacionesService.hideLoader();
+        if(this._snackBar.valError(observacion)) return;
+            // this.pedido.observacionAnterior = this.pedido.observacion;
+        // }
+            this._snackBar.open('Se actualizo correctamente el termporal.');
     }
 
     async onGenerarPedido(){

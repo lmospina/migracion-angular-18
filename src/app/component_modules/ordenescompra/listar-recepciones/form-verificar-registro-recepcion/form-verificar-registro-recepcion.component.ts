@@ -8,6 +8,7 @@ import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 import { format, parse } from 'date-fns';
 import ComunicacionesService from 'src/app/services/comunicaciones.service';
 import { DialogConfirmarComponent } from 'src/app/component_utilities/dialog-confirmar/dialog-confirmar.component';
+import Form from 'src/app/helpers_g/form';
 
 @Component({
   selector: 'app-form-verificar-registro-recepcion',
@@ -54,6 +55,7 @@ export class FormVerificarRegistroRecepcionComponent implements OnInit {
     public dialog: MatDialog,
     public texto: Texto,
     public tabla: Tabla,
+    public form: Form,
   ){
       this.recepcionId = (data.id) ? data.id : 0
       this.numGuia = (data.numero_guia) ? data.numero_guia : ''
@@ -273,5 +275,27 @@ export class FormVerificarRegistroRecepcionComponent implements OnInit {
     if(this._snackBar.valError(result)) return []
     this._snackBar.open('Recepcion finalizada correctamente')
   }
+
+
+  
+  async actualizarCamposCabecera (event){
+
+    if (this.form.enterOrNoButton(event.which)) {
+
+      this.comunicacionesService.showLoader()
+    let obj = {
+      recepcion_id: this.recepcionId,
+      temperatura: this.temperatura
+    }
+
+    let result = await this.ocService.post('updateRecepcion', obj)
+    this.comunicacionesService.hideLoader()
+    if(this._snackBar.valError(result)) return []
+    this._snackBar.open('Temperatura actualizada correctamente')
+      
+    }
+
+  }
+
 
 }

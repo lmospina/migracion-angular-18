@@ -88,7 +88,9 @@ class Query {
         const query = knex('inv_bodegas_movimiento_ajustes as a')
             .select([
                 'a.*',
-                knex.raw("e.descripcion || '-' || d.descripcion as establecimiento")
+                knex.raw("e.descripcion || '-' || d.descripcion as establecimiento"),
+                knex.raw("e.descripcion as farmacia"),
+                knex.raw("d.descripcion as bodega")
             ])
             .join('inv_bodegas_movimiento as b', function () {
                 this.on('b.empresa_id', '=', 'a.empresa_id')

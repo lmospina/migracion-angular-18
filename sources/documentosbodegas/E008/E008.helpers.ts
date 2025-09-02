@@ -418,9 +418,9 @@ class E008Helper {
         // console.log('gestionarJustificacionesTemporalesPendientes ::::::::::::::::::::::::::::');
         // console.log('docTmpId:' + docTmpId, 'usuarioId:' + usuarioId, 'codigoProducto:' + codigoProducto, 'justificacionSeparador:' + justificacionSeparador, 'observacionSeparador:' + observacionSeparador, 'justificacionAuditor:' + justificacionAuditor, 'observacionAuditor:' + observacionAuditor, 'cantidadPendiente:' + cantidadPendiente, 'existencia:' + existencia);
 
+        let justificaciones = docTmpId ?  await this.e008Qry.consultarJustificacionesTemporalesPendientes(docTmpId, usuarioId, codigoProducto) : [];
         let trx = trxn ? trxn : await this.e008Qry.knex.transaction();
         glob.trx = trx;
-        let justificaciones = docTmpId ?  await this.e008Qry.consultarJustificacionesTemporalesPendientes(docTmpId, usuarioId, codigoProducto) : [];
         if(justificaciones.length) await this.e008Qry.actualizarJustificacionesTemporalesPendientes(docTmpId, usuarioId, codigoProducto, justificacionSeparador, justificacionAuditor, cantidadPendiente, existencia, observacionSeparador, observacionAuditor, trx);
         else await this.e008Qry.ingresarJustificacionesTemporalesPendientes(docTmpId, usuarioId, codigoProducto, justificacionSeparador, justificacionAuditor, cantidadPendiente, existencia, observacionSeparador, observacionAuditor, trx)
         if(!trxn) trx.commit();
@@ -652,8 +652,8 @@ class E008Helper {
     */
      async auditarProductoDocumentoTemporal(docTmpId, usuarioSeparador, codigoProducto, itemId, numeroPedido, auditado, justificacion, producto){
             let trx =  await this.e008Qry.knex.transaction();
-            let deletes = 0;
             glob.trx = trx;
+            let deletes = 0;
             console.log('auditado && codigoProducto && !itemId', auditado && codigoProducto && !itemId);
             console.log('!auditado', !auditado);
             //puede venir por codigo para auditarlo todo o por un solo item id
@@ -955,7 +955,8 @@ class E008Helper {
             centroUtilidadId:  obj.centroUtilidadPedido,
             bodegaId:  obj.bodegaPedido,
             usuarioId:  obj.usuarioId,
-            serverUrl:  obj.serverUrl
+            serverUrl:  obj.serverUrl,
+            esMultiple: true
         }, obj.trx);
         console.log('docTmpId :::::::::::::::::::::::::::::::', obj.docI002);
         console.log('obj.pedidoMultiple.sw_tipo_pedido :::::::::::::::::::::::::::::::', obj.pedidoMultiple.sw_tipo_pedido);
@@ -1194,6 +1195,8 @@ class E008Helper {
                         (obj.tipoPedido === 1 && pedido.identificacion_cliente === '254' && pedido.tipo_id_cliente === "AS") ||
                         (obj.tipoPedido === 1 && pedido.identificacion_cliente === '258' && pedido.tipo_id_cliente === "AS") ||
                         (obj.tipoPedido === 1 && pedido.identificacion_cliente === '259' && pedido.tipo_id_cliente === "AS") ||
+                        (obj.tipoPedido === 1 && pedido.identificacion_cliente === '901076575' && pedido.tipo_id_cliente === "NIT") ||
+                        (obj.tipoPedido === 1 && pedido.identificacion_cliente === '900596447' && pedido.tipo_id_cliente === "NIT") ||
                         (obj.tipoPedido === 1 && pedido.identificacion_cliente === '900228989' && pedido.tipo_id_cliente === "NIT") ||
                         (obj.tipoPedido === 1 && this.__validarDumian(pedido.identificacion_cliente, pedido.tipo_id_cliente))) {
             //Define bodega y documentoId dependiendo de identificacion_cliente y tipo_id_cliente
@@ -1394,6 +1397,12 @@ class E008Helper {
             case '830080649':
                 test = '830080649';
                 break;
+            case '900596447':
+                test = '900596447';
+                break;
+            case '901076575':
+                test = '901076575';
+                break;
             default:
                 test = 'ERROR TERCERO';
             }
@@ -1445,6 +1454,8 @@ class E008Helper {
                 (identificacion_cliente === '900470642' && tipo_id_cliente === "NIT") || //MEDICAL DUARTE Z.F SAS +
                 //(identificacion_cliente === '900228989' && tipo_id_cliente === "NIT") || //CLINICA SANTA SOFIA +
                 (identificacion_cliente === '800179870' && tipo_id_cliente === "NIT") ||//HOSPITAL SAN ANDRES DE TUMACO+
+                (identificacion_cliente === '900596447' && tipo_id_cliente === "NIT") ||//PREGUNTAR A PEDRO
+                (identificacion_cliente === '901076575' && tipo_id_cliente === "NIT") ||//PREGUNTAR A PEDRO
                 (identificacion_cliente === '830080649' && tipo_id_cliente === "NIT") // DUANA
                 ) {
 

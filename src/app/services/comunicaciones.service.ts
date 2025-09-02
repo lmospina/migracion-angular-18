@@ -437,8 +437,8 @@ export default class ComunicacionesService {
     loginExitoso(response: any) {
         console.log('Por que no llegaaa', response);
 
-        //console.log("así es la respuesta..............................");
-        //console.log(response);
+        console.log("así es la respuesta..............................");
+        console.log(response);
         //guarda el token de usuario en localstorage
         localStorage.setItem('userToken', response.token);
         //guarda el objeto de usuario en localstorage
@@ -873,12 +873,74 @@ export default class ComunicacionesService {
         //   return obtenerCentrosUtilidadEmpresa;
     }
 
+    async obtenerCentrosUtilidadUsuario(empresa_id: any, usuario_id: any){
+        let obtenerCentrosUtilidadUsuario: any = await this.ReqObtenerCentrosUtilidadUsuario(empresa_id, usuario_id);
+
+        console.log("está esperando...");
+
+        try {
+            console.log("RESPONSE EN EL OTRO .THEN ", obtenerCentrosUtilidadUsuario);
+            if (!obtenerCentrosUtilidadUsuario.error) {
+                console.log("obtenerCentrosUtilidadUsuario exitoso");
+                this.obtenerCentrosUtilidadUsuarioExitoso(obtenerCentrosUtilidadUsuario.payload);
+                console.log("obtenerCentrosUtilidadUsuario LA RESPUESTA EXITOSA QUE DE CLASE REQUEST = ", obtenerCentrosUtilidadUsuario);
+                //this.renovarToken(obtenerCentrosUtilidadUsuario.newToken);
+                return obtenerCentrosUtilidadUsuario;
+            } else {
+                console.log("entró en el segundo throw res");
+                throw obtenerCentrosUtilidadUsuario.payload;
+            }
+        } catch (error) {
+            console.log("Error en la Prueba");
+            return { error: true, payload: error };
+        }
+    }
+
+    async obtenerCentrosUtilidadUsuarioEmpresa (empresa_id: any, usuario_id: any){
+        let obtenerCentrosUtilidadUsuarioEmpresa: any = await this.ReqObtenerCentrosUtilidadUsuarioEmpresa(empresa_id, usuario_id);
+
+        console.log("está esperando...");
+
+        try {
+            console.log("RESPONSE EN EL OTRO .THEN ", obtenerCentrosUtilidadUsuarioEmpresa);
+            if (!obtenerCentrosUtilidadUsuarioEmpresa.error) {
+                console.log("obtenerCentrosUtilidadUsuarioEmpresa exitoso");
+                this.obtenerCentrosUtilidadUsuarioExitoso(obtenerCentrosUtilidadUsuarioEmpresa.payload);
+                console.log("obtenerCentrosUtilidadUsuarioEmpresa LA RESPUESTA EXITOSA QUE DE CLASE REQUEST = ", obtenerCentrosUtilidadUsuarioEmpresa);
+                //this.renovarToken(obtenerCentrosUtilidadUsuarioEmpresa.newToken);
+                return obtenerCentrosUtilidadUsuarioEmpresa;
+            } else {
+                console.log("entró en el segundo throw res");
+                throw obtenerCentrosUtilidadUsuarioEmpresa.payload;
+            }
+        } catch (error) {
+            console.log("Error en la Prueba");
+            return { error: true, payload: error };
+        }
+    }
+
     async ReqObtenerCentrosUtilidadEmpresa(empresa_id: any) {
         var parametros = { empresa_id: empresa_id };
         var urlString = ApiRoutes.authentication.obtenerCentrosUtilidadEmpresa;
         console.log("Inicia la petición");
         const obtenerCentrosUtilidadEmpresa = await this.getRequest(urlString, parametros);
         return obtenerCentrosUtilidadEmpresa;
+    }
+
+    async ReqObtenerCentrosUtilidadUsuario(empresa_id: any, usuario_id: any) {
+        var parametros = { empresa_id: empresa_id, usuario_id: usuario_id };
+        var urlString = ApiRoutes.authentication.obtenerCentrosUtilidadUsuario;
+        console.log("Inicia la petición");
+        const obtenerCentrosUtilidadUsuario = await this.getRequest(urlString, parametros);
+        return obtenerCentrosUtilidadUsuario;
+    }
+
+    async ReqObtenerCentrosUtilidadUsuarioEmpresa(empresa_id: any, usuario_id: any) {
+        var parametros = { empresa_id: empresa_id, usuario_id: usuario_id };
+        var urlString = ApiRoutes.authentication.obtenerCentrosUtilidadUsuarioEmpresa;
+        console.log("Inicia la petición");
+        const obtenerCentrosUtilidadUsuarioEmpresa = await this.getRequest(urlString, parametros);
+        return obtenerCentrosUtilidadUsuarioEmpresa;
     }
 
     async obtenerParametrizacionUsuario(empresaId: any, usuarioId: any) {
@@ -907,6 +969,12 @@ export default class ComunicacionesService {
     }
 
     obtenerCentrosUtilidadEmpresaExitoso(centrosUtilidad: any) {
+        this.centrosUtilidadSource.next(centrosUtilidad);
+        //this.centrosUtilidadSource.next(centrosUtilidad[0].centro_utilidad_id);
+        return this.centrosUtilidad;
+    }
+
+    obtenerCentrosUtilidadUsuarioExitoso(centrosUtilidad: any) {
         this.centrosUtilidadSource.next(centrosUtilidad);
         //this.centrosUtilidadSource.next(centrosUtilidad[0].centro_utilidad_id);
         return this.centrosUtilidad;

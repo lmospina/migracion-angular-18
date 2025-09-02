@@ -184,7 +184,9 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
                 bodega: this.bodegaSeleccionada,
                 estadoFormula: this.estadoFormulaSeleccionado,
             }
-            var pendientes = await this.TrazabilidadPendientesService.listarPendientes(obj)
+            var pendientes = await this.TrazabilidadPendientesService.get('listarPendientes', obj)
+            this.comunicacionesService.hideLoader();
+            if(this._snackBar.valError(pendientes)) return;
 
             pendientes.payload.forEach(element => {
                 element.numero_pedido = element.pedido_farmacia ? element.pedido_farmacia : element.pedido_duana
@@ -194,7 +196,7 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
 
             this.listadoPendientes = pendientes.payload;
             this.filtradosPendientes = this.listadoPendientes
-            this.comunicacionesService.hideLoader();
+
             this.inicializarTabla()
             this.ngAfterViewInit()
             this.tabla.resizeTable(200);
@@ -215,11 +217,12 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
             estadoFormula: 1,
         }
 
-        var pendientes = await this.TrazabilidadPendientesService.listarPendientes(obj)
+        var pendientes = await this.TrazabilidadPendientesService.get('listarPendientes', obj)
+        this.comunicacionesService.hideLoader();
+        if(this._snackBar.valError(pendientes)) return;
 
         var pendientesFiltrados = pendientes.payload;
         this.listadoPendientesCSV = pendientesFiltrados
-        this.comunicacionesService.hideLoader();
 
 
         const headerMapping: { [key: string]: string } = {
@@ -242,6 +245,7 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
             fecha_pendiente: "FECHA PENDIENTE",
             fecha_registro2: "FECHA ENTREGA",
             pedido_duana: "PED. DUANA",
+            pedido_multiple: "PED. FINAL",
             pedido_farmacia: "PED. COSMITET",
             orden_compra: "ORDEN COMPRA",
             traslado_id: "TRASLADO",
@@ -300,6 +304,7 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
             fecha_registro2: "FECHA ENTREGA",
             stado_sms: "ESTADO PDT",
             pedido_duana: "PED. DUANA",
+            pedido_multiple: "PED. FINAL",
             pedido_farmacia: "PED. COSMITET",
             orden_compra: "ORDEN COMPRA",
             traslado_id: "TRASLADO",

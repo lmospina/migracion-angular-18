@@ -40,7 +40,7 @@
     <button *ngIf="selectedIndex === 3 && data.id_tramite_pendiente" class="btn_primary dft_mr_left_5 dft_mr_top_5 dft_mr_right_5" mat-raised-button (click)="guardarCambiosTramites()" >
         Guardar Cambios
     </button>
-    <button *ngIf="selectedIndex === 3 && !data.id_tramite_pendiente" class="btn_primary dft_mr_left_5 dft_mr_top_5 dft_mr_right_5" mat-raised-button (click)="guardarTramites()" >
+    <button *ngIf="selectedIndex === 3 && !data.id_tramite_pendiente" class="btn_primary dft_mr_left_5 dft_mr_top_5 dft_mr_right_5" mat-raised-button [disabled]="isSaving" (click)="onClicGuardarTramites()" >
         Guardar Tramites
     </button>
     <button *ngIf="selectedIndex !== 3" class="btn_primary dft_mr_left_5 dft_mr_top_5 dft_mr_right_5" mat-raised-button (click)="siguienteTab()">

@@ -253,13 +253,12 @@ export default class PlanillasDespachoController {
      */
     async ingresarDocumentosPlanillaDespacho(req:any, res:any){
         var data: any = req.body
-        let campos = [
+        this.Glb.validacionCampos(data, [
             {op: 'planilla_id', txt: 'Plantilla Id'},
             {op: 'numero', txt: 'Numero'},
+            {op: 'numero_pedido', txt: 'Numero Pedido'},
             // {op: 'tipo', txt: 'tipo'},
-        ]
-        let validacion = this.Glb.validarCampos(data, campos)
-        if(validacion) throw {msg: validacion}
+        ])
         let response = await this.pdHelper.ingresar_documentos_planilla(data);
         res.send(this.Glb.r({ error: false, payload: response }));
     }
@@ -304,13 +303,10 @@ export default class PlanillasDespachoController {
      */
     async eliminarDocumentoPlanilla(req:any, res:any){
         var data: any = req.body
-        // let campos = [
-        //     {op: 'documentos', txt: 'Documentos'},
-        //     {op: 'numeroGuia', txt: 'Numero de Guia'},
-        //     {op: 'observacion', txt: 'Observacion'},
-        // ]
-        // let validacion = this.Glb.validarCampos(data, campos)
-        // if(validacion) throw {msg: validacion}
+        this.Glb.validacionCampos(data, [
+            {op: 'planilla_id', txt: 'numero planilla'},
+            {op: 'documentos', txt: 'Documentos', array: true}
+        ]);
         let response = await this.pdHelper.eliminarDocumentoPlanilla(data);
         res.send(this.Glb.r({ error: false, payload: response }));
     }

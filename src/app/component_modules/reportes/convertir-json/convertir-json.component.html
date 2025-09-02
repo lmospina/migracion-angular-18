@@ -40,6 +40,9 @@
     <button (click)="copyToClipboard()" [disabled]="isJsonTransformed" class="copy-btn">
         Copiar JSON
     </button>
+    <button (click)="descargarArchivoJson()" [disabled]="isJsonTransformed" class="copy-btn">
+        Descargar JSON
+    </button>
     <button (click)="adjustJson('usuarios')" [disabled]="isJsonTransformed" class="copy-btn" matTooltip="Convierte el JSON en formato de usuarios">
         Usuarios
     </button>

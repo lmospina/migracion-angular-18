@@ -14,7 +14,7 @@ class OrdenesComprasHelper {
   token_expiration:any;
   clave_temporal_expiracion:any;
   ttl:any;
-  Global: any;
+  Glb: any;
 
   constructor() {
     this.OrdenesComprasQuery = new OrdenesComprasQuery();
@@ -23,7 +23,7 @@ class OrdenesComprasHelper {
     this.token_expiration = 60 * 60; //(1 hora (el valor es en segundos))
     this.clave_temporal_expiracion = 60 * 3;//3 minuto;
     this.ttl = promisify(this.redis_client.ttl).bind(this.redis_client);
-    this.Global = new Global();
+    this.Glb = new Global();
   }
 
   tcrQry(): TercerosQry { return new TercerosQry(); }
@@ -287,13 +287,13 @@ class OrdenesComprasHelper {
   }
 
   async gestionarOrdenesAgrupadas(params: any){
-
-    let trx = await this.OrdenesComprasQuery.knex.transaction();
     var that = this;
     var ordenesAgrupadas = {};
     const agruparOrdenes = await this.OrdenesComprasQuery.agruparOrdenes(params);
 
     var parametros = {contexto : that, ordenes:agruparOrdenes, index:0, notificacion:params.notificacion, bodegasPedidos : params.bodegasPedidos};
+    
+    let trx = await this.Glb.crearTrx();
     const __gestionarOrdenesAgrupadas = await this.OrdenesComprasQuery.__gestionarOrdenesAgrupadas(parametros, trx)
     .then(resultado =>{
       trx.commit();
@@ -446,8 +446,6 @@ class OrdenesComprasHelper {
 
   async insertarDetalleOrdenCompra(obj:any){
     let entrar: any;
-    let trx = await this.OrdenesComprasQuery.knex.transaction();
-
     var datos = {
       numeroOrden: obj.numeroOrden,
       nuevoLote: obj.nuevoLote || false,
@@ -475,7 +473,7 @@ class OrdenesComprasHelper {
       datos.itemId = obj.itemId;
     }
     entrar = true;
-
+    let trx = await this.Glb.crearTrx();
     if (entrar) {
       if (!obj.modificar) { //!modificar
 
@@ -588,8 +586,7 @@ class OrdenesComprasHelper {
   }
 
   async insertarBodegaMovimientoTmpProducto(obj:any){
-    let trx = await this.OrdenesComprasQuery.knex.transaction();
-
+    let trx = await this.Glb.crearTrx();
     await this.OrdenesComprasQuery.insertarBodegaMovimientoTmpProducto(obj, trx)
 
     trx.commit();
@@ -597,7 +594,7 @@ class OrdenesComprasHelper {
   }
 
   async ingresarBodegaMovimientoTmpOrden(obj:any){
-    let trx = await this.OrdenesComprasQuery.knex.transaction();
+    let trx = await this.Glb.crearTrx();
     await this.OrdenesComprasQuery.ingresarBodegaMovimientoTmpOrden(obj, trx)
     trx.commit()
     return false
@@ -649,8 +646,7 @@ class OrdenesComprasHelper {
   }
 
   async insertarRecepcionMercancia(obj:any, trxn = null){
-    let trx = await this.OrdenesComprasQuery.knex.transaction();
-    global.trx = trx;
+    
 
     var usuario_id = obj.usuarioId;
     var seleccionarOtros = obj.seleccionarOtros;
@@ -658,7 +654,7 @@ class OrdenesComprasHelper {
       obj.observacion = "";
     }
     await this.OrdenesComprasQuery.validarRecepcionMe(obj)
-
+    let trx = await this.Glb.crearTrx(trxn);
     let insertarC = await this.OrdenesComprasQuery.insertarRecepcionMercancia(obj, trx) // ejemplo de lo que retornaria [ { id: 42422 } ]
 
     let parametrosOc = {
@@ -704,8 +700,7 @@ class OrdenesComprasHelper {
   }
 
   async modificarProductosRecepcionMercancia(obj:any,  trxn = null){
-    let trx = await this.OrdenesComprasQuery.knex.transaction();
-    global.trx = trx;
+    let trx = await this.Glb.crearTrx(trxn);
     let estadoOC = ''
     let cantPendiente = 0
 
@@ -745,8 +740,7 @@ class OrdenesComprasHelper {
   }
 
   async finalizarRecepcionMercancia(obj:any,  trxn = null){
-    let trx = await this.OrdenesComprasQuery.knex.transaction();
-    global.trx = trx;
+    let trx = await this.Glb.crearTrx(trxn);
     let estadoOC = '4';
 
     await this.OrdenesComprasQuery.finalizarRecepcionMercancia(obj, trx)
@@ -767,12 +761,12 @@ class OrdenesComprasHelper {
   }
 
   async modificarObservacion(obj:any,  trxn = null){
-    let trx = await this.OrdenesComprasQuery.knex.transaction();
-    global.trx = trx;
+    
 
     let result = await this.OrdenesComprasQuery.consultarOrdenCompra(obj.numero_orden, obj.empresaId)
     let orden_compra = result[0]
 
+    let trx = await this.Glb.crearTrx(trxn);
     if (orden_compra.tiene_ingreso_temporal == 0 && (orden_compra.estado == '1' || orden_compra.estado == '3' || orden_compra.estado == '4' || orden_compra.estado == '6')) {
 
       if (obj.observacion != orden_compra.observacion) {
@@ -815,8 +809,7 @@ class OrdenesComprasHelper {
   }
 
   async guardarBodega(obj:any,  trxn = null){
-    let trx = await this.OrdenesComprasQuery.knex.transaction()
-    global.trx = trx
+    let trx = await this.Glb.crearTrx(trxn);
     var args = obj
     var terceroDestino = args.terceroDestino || undefined
     var borrarBodega = args.borrarBodega

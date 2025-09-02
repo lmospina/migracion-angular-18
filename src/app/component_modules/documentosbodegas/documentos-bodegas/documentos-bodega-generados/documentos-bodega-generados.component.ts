@@ -24,6 +24,8 @@ export class DocumentosBodegaGeneradosComponent implements OnInit {
     ];
     loading: boolean = false;
     colums: any = { ...this.tabla.columnas };
+    data = JSON.parse(localStorage.getItem("data") || '{}');
+    empresaId = this.data?.empresa_id;
 
     page = { limit: this.tabla.limit, count: this.tabla.limit * 2, offset: 0, pageSize: this.tabla.limit, number: 1 }
 

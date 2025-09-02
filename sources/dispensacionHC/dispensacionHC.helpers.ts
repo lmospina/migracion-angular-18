@@ -5,6 +5,10 @@ import dispensacionHCQuery from './dispensacionHC.query';
 import AuthenticationHelper from '../authentication/authentication.helpers';
 import planillasDespachoQuery from '../planillasDespacho/planillasDespacho.query'
 import Global from '../../global_helpers/global.helpers';
+import Cnts from '../../lib/Constants';
+import Soap from '../../global_helpers/soap.helpers';
+import UrlsExternas from '../../lib/UrlsExternas';
+// import Settings from 'lib/Settings';
 
 
 
@@ -14,6 +18,10 @@ class dispensacionHCHelper {
     Authentication: AuthenticationHelper;
     pdQry: planillasDespachoQuery;
     Glb: Global;
+    Cnts = Cnts;
+    Settings: any;
+    soap: Soap;
+
 
 
 
@@ -22,6 +30,9 @@ class dispensacionHCHelper {
         const Authentication = new AuthenticationHelper();
         this.pdQry = new planillasDespachoQuery();
         this.Glb = new Global();
+        this.soap = new Soap();
+
+        // this.Settings = Settings;
 
     }
 
@@ -62,6 +73,10 @@ class dispensacionHCHelper {
                 // throw 'Error, no tiene los permiso requeridos ';
                 throw{ msg: 'Error, no tiene los permiso requeridos '};
             }
+
+            var paciente = await this.hcQuery.validar_paciente_no_afiliado(obj);
+            obj.plan_no_afiliado =  Cnts.VARIABLES.PLANES_NO_AFILIADOS.includes(paciente[0].plan_atencion);
+            
             return await this.hcQuery.listarFormulas(obj);
         })
 
@@ -222,29 +237,38 @@ class dispensacionHCHelper {
 
     }
 
-    async validarTiempoDispensacion(obj)
-    {
-        var fechaExtTicinco = this.Glb.restarDays(new Date(), 25);
-        var fechaToday = new Date();
-        var fechaRegistro = null;
-        var fechaDespacho = null;
 
-        var existencias_bodegas = await this.hcQuery.esFormulaFarmaciaApoyo(obj).then(async userFarmaciaApoyo => {
+    /**
+     * se hizo nuevo metodo para que retotorne la validacion y no presente errores 
+     * con los otros existenciasBodegas
+     * @param obj 
+     * @returns 
+     */
+    async validarTiempoDispensacion(obj) {
+        try {
+            var fechaExtTicinco = this.Glb.restarDays(new Date(), 25);
+            var fechaToday = new Date();
+            var fechaRegistro = null;
+            var fechaDespacho = null;
+
+            var userFarmaciaApoyo = await this.hcQuery.esFormulaFarmaciaApoyo(obj);
+
             obj.esUsuarioFarmaciaApoyo = userFarmaciaApoyo.length > 0 ? true : false;
             obj.farmacia_apoyo = (userFarmaciaApoyo.length > 0 ? userFarmaciaApoyo[0].farmacia_apoyo_id : null);
             obj.movimientoFormulaPaciente = 1;
             obj.fechaDia = this.Glb.dateFrmt3(fechaExtTicinco);
             obj.today = this.Glb.dateFrmt3(fechaToday);
 
-            return await this.hcQuery.consultarUltimoRegistroDispensacion(obj);
-        }).then(async resultado => {
-            if (resultado.length > 0) {
-                fechaRegistro =new  Date( resultado[0].fecha_registro);
+
+            var paciente = await this.hcQuery.validar_paciente_no_afiliado({tipoBusqueda: 'EV', filtroBusqueda: obj.evolucion_id});
+            // throw { msg: "ALTO DEBUG" };
+            
+
+            var ultimoRegistro =  await this.hcQuery.consultarUltimoRegistroDispensacion(obj);
+
+            if (ultimoRegistro.length > 0) {
+                fechaRegistro =new  Date( ultimoRegistro[0].fecha_registro);
             }
-
-
-            // var fechaRegistro_parse_date = fechaRegistro;
-
 
             if (fechaToday >= fechaRegistro) {
 
@@ -263,15 +287,20 @@ class dispensacionHCHelper {
                 }
             }
 
-            var diferencia_dias = this.Glb.diferenciafechaActualMsDias(fechaDespacho);
-            var habilitado = (diferencia_dias > 23 || (obj.autorizado == 1 || obj.autorizado == ""))? true:false; 
-                
-            return {status:204, habilitado, resultado};
+            var diferencia_dias = await this.Glb.diferenciafechaActualMsDias(fechaDespacho);
+            console.log("obj.autorizado == 1  >>> ", obj.autorizado == 1 );
             
-        })
+            var habilitado = (diferencia_dias > 23 || (obj.autorizado == 1 || obj.autorizado == ""))? true:false; 
 
-        return existencias_bodegas;
+            var existencia =  await this.hcQuery.existenciasBodegas(obj);
 
+            return {status:204, habilitado, resultado: existencia}; 
+
+            
+        } catch (error) {
+            console.log("Error en validarTiempoDispensacion >>>> ", error);
+            throw error;
+        }
     }
 
     async temporalLotes(obj) {
@@ -431,6 +460,7 @@ class dispensacionHCHelper {
 
             if (existe_tramite.length== 0 && (obj.tieneDomicilios == true ||obj.sw_domicilio == true )) {
                 await this.hcQuery.insertarTramitesDispensacion({...obj, id: id_domicilio[0].id}, productos_pendientes, trx);
+                await this.hcQuery.actualizarSwDomiclio({evolucion_id: obj.evolucion_id}, trx);
             }
     
             await this.hcQuery.actualizar_direccion_paciente(obj, trx);
@@ -545,9 +575,12 @@ class dispensacionHCHelper {
             };
 
 
-            let Numero_Formula = await this.hcQuery.consultarNumeroFormula(obj, );
+            let Numero_Formula = await this.hcQuery.consultarNumeroFormula(obj, null);
             numeroFormula = Numero_Formula[0].formula_id;
             tipoFormulaEvolucion = Numero_Formula[0].tipo_formula;
+
+            var paciente = await this.hcQuery.validar_paciente_no_afiliado(parametrosReformular);
+            parametrosReformular['plan_no_afiliado'] =  Cnts.VARIABLES.PLANES_NO_AFILIADOS.includes(paciente[0].plan_atencion);
 
             var formula = await this.hcQuery.listarFormulas(parametrosReformular, trx);
             if (formula.length==0) throw {msg: 'Consulta sin resultados.'};
@@ -586,8 +619,8 @@ class dispensacionHCHelper {
             var now2 = new Date();
             var formato = 'yyyy-MM-dd';
 
-            var fechaEntrega:any = now.setDate(now.getDate() + 30);
-            var fechaMinima:any = format(now2.setDate(now2.getDate() + 25), formato);
+            fechaEntrega = await format(now.setDate(now.getDate() + 30), formato);
+            fechaMinima = await format(now2.setDate(now2.getDate() + 25), formato);
 
             console.log("fechaEntrega >>>>>>>>> ", fechaEntrega, " - typeof = ", typeof fechaEntrega);
             console.log("fechaMinima >>>>>>>>> ", fechaMinima, " - typeof = ", typeof fechaMinima);
@@ -680,6 +713,7 @@ class dispensacionHCHelper {
 
             if (existe_tramite.length == 0 && (obj.tieneDomicilios == true || obj.sw_domicilio == true)) {
                 await this.hcQuery.insertarTramitesDispensacion({...obj, id: id_domicilio[0].id}, productos_pendientes, trx);
+                await this.hcQuery.actualizarSwDomiclio({evolucion_id: obj.evolucion_id}, trx);
             }
 
             await this.hcQuery.actualizar_direccion_paciente(obj, trx);
@@ -905,6 +939,9 @@ class dispensacionHCHelper {
         var consultarProductosTodoPendiente =  await this.hcQuery.consultarProductosTodoPendiente({ evolucion_id: obj.evolucion_id, estado: 1 });
         
         bodegasDocTodoPendiente =  (consultarProductosTodoPendiente.length > 0)? 1:0;
+
+        var paciente = await this.hcQuery.validar_paciente_no_afiliado(parametrosReformular);
+        parametrosReformular['plan_no_afiliado'] =  Cnts.VARIABLES.PLANES_NO_AFILIADOS.includes(paciente[0].plan_atencion);
         
         var listarFormulas = await this.hcQuery.listarFormulas(parametrosReformular);
 
@@ -948,8 +985,8 @@ class dispensacionHCHelper {
         var now2 = new Date();
         var formato = 'yyyy-MM-dd';
 
-        fechaEntrega = format(now.setDate(now.getDate() + 30), formato);
-        fechaMinima = format(now2.setDate(now2.getDate() + 25), formato);
+        fechaEntrega = await format(now.setDate(now.getDate() + 30), formato);
+        fechaMinima = await format(now2.setDate(now2.getDate() + 25), formato);
 
         console.log("fechaEntrega >>>>>>>>> ", fechaEntrega, " - typeof = ", typeof fechaEntrega);
         console.log("fechaMinima >>>>>>>>> ", fechaMinima, " - typeof = ", typeof fechaMinima);
@@ -1040,6 +1077,7 @@ class dispensacionHCHelper {
 
         if (existe_tramite.length== 0 && (obj.tieneDomicilios == true ||obj.sw_domicilio == true )) {
             await this.hcQuery.insertarTramitesDispensacion({...obj, id: id_domicilio[0].id}, productos_pendientes, trx);
+            await this.hcQuery.actualizarSwDomiclio({evolucion_id: obj.evolucion_id}, trx);
         }
 
         await this.hcQuery.actualizar_direccion_paciente(obj, trx);
@@ -1599,6 +1637,9 @@ class dispensacionHCHelper {
 
         productosPendientes = medicamentosPendientesPorDispensar;
 
+        var paciente = await this.hcQuery.validar_paciente_no_afiliado({ tipoBusqueda: 'EV', filtroBusqueda: parametros.evolucion_id });
+        parametros['plan_no_afiliado'] =  Cnts.VARIABLES.PLANES_NO_AFILIADOS.includes(paciente[0].plan_atencion);
+
         var detalleCabecera = await this.hcQuery.obtenerCabeceraFormula(parametros);
         if (detalleCabecera.length == 0) {throw{ msg: 'Consulta sin resultados'};}
         console.log("\n\n\ndetalleCabecera >>>> ", detalleCabecera);
@@ -1705,6 +1746,9 @@ class dispensacionHCHelper {
             parametros.estadoEntrega = 2;
         }
 
+        var paciente = await this.hcQuery.validar_paciente_no_afiliado({ tipoBusqueda: 'EV', filtroBusqueda: parametros.evolucion_id });
+        parametros['plan_no_afiliado'] =  Cnts.VARIABLES.PLANES_NO_AFILIADOS.includes(paciente[0].plan_atencion);
+
         // detalleCabecera = await this.hcQuery.obtenerCabeceraFormula(parametros);
         detalleCabecera = await this.hcQuery.obtenerCabeceraFormula(parametros);
 
@@ -1758,6 +1802,10 @@ class dispensacionHCHelper {
         ultimo: 1,
         estadoEntrega: 0
     };
+
+    var paciente = await this.hcQuery.validar_paciente_no_afiliado({ tipoBusqueda: 'EV', filtroBusqueda: parametros.evolucion_id });
+    parametros['plan_no_afiliado'] =  Cnts.VARIABLES.PLANES_NO_AFILIADOS.includes(paciente[0].plan_atencion);
+    // throw {msg: 'ALTO!!!!!!!!!!!!!!.'};
 
     detalleCabecera = await this.hcQuery.obtenerCabeceraFormula(parametros);
     if (detalleCabecera.length == 0) {throw{ msg: 'Consulta sin resultados'};}
@@ -1861,6 +1909,9 @@ class dispensacionHCHelper {
         obj['ultimoDespacho'] = true
 
         console.log("llegamos al helper!!!!!!!!!", obj);
+
+        var paciente = await this.hcQuery.validar_paciente_no_afiliado(obj);
+        obj['plan_no_afiliado'] =  Cnts.VARIABLES.PLANES_NO_AFILIADOS.includes(paciente[0].plan_atencion);
 
         //se busca la formula(s)
         var listaFormula = await this.hcQuery.listarFormulas(obj);
@@ -2037,6 +2088,263 @@ class dispensacionHCHelper {
             throw error
         }
 
+    }
+
+    async sincronizarDispensadosCosmitet(obj){
+
+        try {
+
+            var formulas_dispensadas = await this.hcQuery.formulasDispensadas(obj);
+
+            var pendientes_y_dispensados = await this.__CodificarFormulasDispensadas(formulas_dispensadas);
+
+            var formulas_ordenadas = await this.__generarCadaFormula(pendientes_y_dispensados, obj);
+            console.log("json_formulas >>> ", JSON.stringify(formulas_ordenadas));
+            
+            var respuesta_ws = await this.__wsSincronizarFormulasDispensadas(formulas_ordenadas);
+            
+
+            
+            return true;
+
+        } catch (error) {
+            console.log("veamos el error >>> ", error);
+
+        }
+
+    }
+
+    async __CodificarFormulasDispensadas(formulas)
+    {
+        var formulas_codificadas = formulas.map(producto => ({
+            
+                //cabecera
+                //"numeroFormula": String(producto.formula_id), este era el evolucion_id que se enviaba, ahora se envía el numero de formula desde hc_formulacion_antecedentes
+                "evolucion_id": String(producto.formula_id),
+                "numeroFormula": String(producto.numero_formula),
+                "tipoFormula": String(producto.tipo_formula),
+                "documentoId": String(producto.paciente_id),
+                "tipoDocumento": String(producto.tipo_id_paciente),
+                "numeroEntrega": String(producto.numero_entrega_actual),
+                "formulaFinalizada": String(producto.sw_finalizado) == "1" ? "true" : "false",
+                //detalle
+                "codigoProducto": String(producto.codigo_medicamento),//FOFO
+                "codigoCum": String(producto.codigo_cum),
+                "codigoProductoDespachado": String(producto.codigo_producto),
+                "cantidadDespachada": String(producto.cantidad),
+                "cantidadTotal": String(producto.cantidad_total),
+                "fecha_vencimiento": String(producto.fecha_vencimiento),
+                "lote": String(producto.lote),
+                "iva": String(producto.iva),
+                "codigo_invima": String(producto.codigo_invima),
+                "fechaDispensacion_o_pendiente": String(producto.fecha),
+                "swEstado": String(producto.sw_estado),
+                "costo": String(producto.costo),
+                "precioVenta": String(producto.precio),
+                "justificacionPendiente":  String(producto.justificacion_pendiente),
+                "swDomicilio":String(producto.sw_domicilio),
+                "nombreFarmacia":String(producto.nombre_farmacia),
+                "descripcion_justificacion_pendiente":String(producto.descripcion_justificacion_pendiente),
+                'bodegas_doc_id': String(producto.bodegas_doc_id),
+                'numeracion':  String(producto.numeracion),
+                'pdf_autorizacion':  String(producto.pdf_autorizacion),
+            
+        }));
+        
+        return formulas_codificadas;
+    }
+
+    async __generarCadaFormula (formulas, datosAdicionales)
+    {
+
+        var formulas_ordenadas =[];
+
+        var formObject = {
+            cabecera: {},
+            dispensados: [],
+            pendientes: [],
+            descartados: [],
+        }
+
+        var dispensado = {};
+        var pendiente = {};
+        var descartado = {};
+
+        /**
+         * se procesan cada una de los registros parar organizar la formula completa
+         */
+        for (const item of formulas) {
+
+            /**
+             *  si cabecera esta vacia (primera interacion) o ya es otra formula (formula nueva) debe eliminar todo y crear otra cabecera la formula
+             * si es una formula nueva se guarda la anetrior en formulas ordenas
+             */
+            if ((Object.keys(formObject.cabecera).length === 0) || (item.evolucion_id != formObject.cabecera['evolucion_id'])) {
+                if (item.evolucion_id != formObject.cabecera['evolucion_id']) {
+                    formulas_ordenadas.push(formObject)
+                }
+
+                formObject.cabecera = {
+                    evolucion_id: item.evolucion_id,
+                    numeroFormula: item.numeroFormula,
+                    tipoFormula: item.tipoFormula,
+                    documentoId: item.documentoId,
+                    tipoDocumento: item.tipoDocumento,
+                    numeroEntrega: item.numeroEntrega,
+                    formulaFinalizada: item.formulaFinalizada,
+                    bodegas_doc_id: item.bodegas_doc_id,
+                    numeracion: item.numeracion,
+                    pdf_autorizacion: item.pdf_autorizacion,
+                    pdf_dispensacion: await this.__agregarPDF({...item, ...datosAdicionales})
+                }
+
+                formObject.dispensados = [];
+                formObject.pendientes = [];
+                formObject.descartados = [];
+                dispensado = {};
+                pendiente = {};
+                descartado = {};
+            }
+
+
+            // si asegura de obtener el pdf de autorizacion si la formula cuenta con uno
+            formObject.cabecera['pdf_autorizacion'] = (item.pdf_autorizacion!= null)? item.pdf_autorizacion : formObject.cabecera['pdf_autorizacion'];
+
+
+            if (item.codigoProductoDespachado != '') {
+
+                dispensado = {
+                    codigoProducto: item.codigoProducto,
+                    codigoCum: item.codigoCum,
+                    codigoProductoDespachado: item.codigoProductoDespachado,
+                    fecha_vencimiento: item.fecha_vencimiento,
+                    lote: item.lote,
+                    iva: item.iva,
+                    codigo_invima: item.codigo_invima,
+                    fechaDispensacion: item.fechaDispensacion_o_pendiente,
+                    fechaPendiente: "null",
+                    cantidadDespachada: item.cantidadDespachada,
+                    cantidadTotal: item.cantidadTotal,
+                    costo: item.costo,
+                    precioVenta: item.precioVenta,
+                    nombreFarmacia: item.nombreFarmacia,
+                    swDomicilio: item.swDomicilio
+                }
+
+                formObject.dispensados.push(dispensado);
+
+            } else {
+
+                if (item.swEstado != "0" && item.swEstado != "1") {
+                    descartado = {
+                        codigoProducto: item.codigoProducto,
+                        codigoCum: item.codigoCum,
+                        codigoProductoDespachado: "null",
+                        lote: item.lote,
+                        iva: item.iva,
+                        codigo_invima: item.codigo_invima,
+                        fechaDispensacion: "null",
+                        fechaPendiente: item.fechaDispensacion_o_pendiente,
+                        cantidadDescartada: item.cantidadDespachada,
+                        cantidadTotal: item.cantidadTotal,
+                        costo: item.costo,
+                        precioVenta: item.precioVenta,
+                        justificacion: item.justificacionPendiente,
+                        nombreFarmacia: item.nombreFarmacia,
+                        swDomicilio: item.swDomicilio,
+                        descripcion_justificacion_pendiente: item.descripcion_justificacion_pendiente
+                    }
+                    formObject.descartados.push(descartado)
+                } else {
+                    pendiente = {
+                        codigoProducto: item.codigoProducto,
+                        codigoCum: item.codigoCum,
+                        codigoProductoDespachado: "null",
+                        iva: item.iva,
+                        codigo_invima: item.codigo_invima,
+                        fechaDispensacion: "null",
+                        fechaPendiente: item.fechaDispensacion_o_pendiente,
+                        cantidadPendiente: (item.cantidadDespachada),
+                        cantidadTotal: item.cantidadTotal,
+                        costo: item.costo,
+                        precioVenta: item.precioVenta,
+                        nombreFarmacia: item.nombreFarmacia,
+                        swDomicilio: item.swDomicilio
+                    }
+                    formObject.pendientes.push(pendiente);
+                }
+                
+            }
+
+
+        }
+        
+        return formulas_ordenadas;
+    }
+
+
+    async __agregarPDF(formula)
+    {
+        try {
+
+            var obj = {
+                evolucion_id: formula.evolucion_id,
+                tipoPacienteId: formula.tipoDocumento,
+                pacienteId: formula.documentoId,
+                pendientes: 0,
+                serverUrl: formula.serverUrl,
+                usuarioId: formula.usuarioId,
+                
+            }
+            var pdf = await this.listarMedicamentosDispensados(obj);
+
+            // console.log(" pdf - base64 >>> ", pdf.base64);
+            return pdf.base64
+            // throw {msg: 'ALTO!!!!!!!!!!!'};
+
+            
+        } catch (error) {
+            throw error;
+        }
+
+    }
+
+    async __wsSincronizarFormulasDispensadas (obj)
+    {
+        try {
+
+            var url = UrlsExternas.DISPENSACION_HC.FORMULAS_DISPENSADAS
+
+            var datos = {
+                param: JSON.stringify(obj)
+            };
+
+
+            console.log("\n\n\n\n\n\n\n datos >>>>>>>>>>>>>>>>>>> ", datos);
+
+            var ws_dispensation = {
+                login: 'duana_dispensacion',
+                password: 'duana_dispensacion',
+                trace: 1
+            };
+            
+
+            let respuestaWS:any = await this.soap.SOAPCall(url, `dispensacionFormulas`, datos, ws_dispensation);
+            
+            console.log("respuestaWS >>> ", respuestaWS);
+
+            var result_log = {
+                json_envio: JSON.stringify(obj),
+                json_respuesta:  JSON.stringify(respuestaWS)
+            };
+
+            var formulas_dispensadas = await this.hcQuery.actualizar_logs_sincronizacion_dispensacion(result_log);
+            
+           
+            return respuestaWS;
+        } catch (error) {
+            throw error;
+        }
     }
 
 }

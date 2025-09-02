@@ -130,13 +130,18 @@ class Soap {
 
     // }
 
-    async SOAPCall(url, metodo, data) {
+    async SOAPCall(url, metodo, data, datosCabecera = null) {
         return new Promise((resolve, reject) => {
             soap.createClient(url, {}, function(err, client) {
                 if (err) {
                     reject({msg: `Error al crear el cliente SOAP [${metodo}]`});
                 } else {
                     try {
+
+                        if (datosCabecera != null) {
+                            client.addSoapHeader(datosCabecera);
+                        }
+
                         client[metodo](data, function(err, result) {
                             console.log("result $$$$$$$$$ ", result);
                             

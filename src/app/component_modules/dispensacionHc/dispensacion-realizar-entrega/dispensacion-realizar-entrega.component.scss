@@ -47,7 +47,12 @@
   //   margin-top: 16px;
   // }
   
-  
+  .mat-form-field {
+    display: flow-root;
+    position: relative;
+    text-align: left;
+    margin: auto 1%;
+}
 
 
   

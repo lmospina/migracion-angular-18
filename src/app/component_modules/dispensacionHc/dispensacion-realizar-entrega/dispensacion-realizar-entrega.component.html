@@ -18,9 +18,9 @@
                 style="background-color: #2a4fc6; color: #FFFFFF; padding-top: 8px; padding-bottom: 8px;">
                 <b>Modo de Entrega </b>
             </div>
-            <div style="text-align: center; height: auto; padding-bottom: 8px;">
-                <input type="checkbox" id="check" [(ngModel)]="sw_domicilio" style="display: none;"
-                    (click)="onChangeDomicilio()"   [disabled]="prodBloqueados" >
+            <div class="container" style="text-align: center; height: auto; padding-bottom: 8px;">
+                <div style="width: 50%;">
+                <input type="checkbox" id="check" [(ngModel)]="sw_domicilio" style="display: none;"(click)="onChangeDomicilio()"   [disabled]="prodBloqueados" >
                 <span [ngStyle]="{
                               'background': (prodBloqueados)? '#777' : ((sw_domicilio) ? '#ff8100' : '#45a92c'),
                               'border': '1px solid #999999',
@@ -48,79 +48,83 @@
                     <label for="check" *ngIf="!sw_domicilio"
                         style="padding-left: 2em; padding-right: 0.5em; color: white;">En Farmacia</label>
                 </span>
+                </div>
+                <div style="width: 50%;">
+                <input type="checkbox" id="check1" [(ngModel)]="validaSms" style="display: none;">
+                <span [ngStyle]="{
+                              'background': ((validaSms) ? '#45a92c' : '#FF3B30'),
+                              'border': '1px solid #999999',
+                              'transitionDuration': '0.5s',
+                              'position': 'relative',
+                              'padding': '5px',
+                              'borderRadius': '1em',
+                              'margin-left': '10%;'
+                          }">
+                    <label for="check1">
+                        <span [ngStyle]="{
+                                  'display': 'block',
+                                  'width': '2em',
+                                  'position': 'absolute',
+                                  'top': '-0.07em',
+                                  'transitionDuration': '0.5s',
+                                  'bottom': 0,
+                                  'left': (validaSms) ? 'calc(100% - 2em + 2px)' : '-2px',
+                                  'background': 'white',
+                                  'border': '1px solid #999999',
+                                  'borderRadius': '1em'
+                              }"></span>
+                    </label>
+                    <label for="check1" *ngIf="validaSms"
+                        style="padding-left: 0.5em; padding-right: 2em; color: white;">Enviar SMS</label>
+                    <label for="check1" *ngIf="!validaSms"
+                        style="padding-left: 2em; padding-right: 0.5em; color: white;">No Enviar SMS</label>
+                </span>
+            </div>
             </div>
             <div [hidden]="!sw_domicilio">
-                <div class="" style="width: 100%;">
+            <div class="container" style="width: 100%;">
+                <div class="" style="width: 20%;">
 
                         <app-dft-select-srch-ngx [metodo]="buscarBarrios" [config]="config" [data]="listaBarrios" [value]="barrio" placeholder="Barrio"
-                                class="dft_mr_right_10" _width="calc(100% - 5px)" [deshabilitar]="false" (valueChange)="asignar('barrio',$event)" [activo]="true">
+                                class="" _width="90%" [deshabilitar]="false" (valueChange)="asignar('barrio',$event)" [activo]="true">
                         </app-dft-select-srch-ngx>
                 </div>
-                <div class="container" style="width: 100%;">
-                    <div class="quadrant mat-form-field" style="width: 70%;">
-                        <mat-form-field appearance="outline" class="">
-                            <mat-label>Celular</mat-label>
-                            <input matInput placeholder=""  [(ngModel)]="celular" maxlength="10" (ngModelChange)="validarCelular()">
-                            <div *ngIf="errorCelular" style="color: red;"> <!-- Mensaje en rojo -->
-                                {{ errorCelular }}
-                            </div>
-                        </mat-form-field>
-                    </div>
-                    <div>
-                        <mat-form-field appearance="outline" class="" >
-                            <mat-label>Telefono</mat-label>
-                            <input matInput placeholder="Buscar"  [(ngModel)]="telefono" >
-                        </mat-form-field>
-                    </div>
-                </div>
-                <div style="width: 100%;">
-                    <mat-form-field appearance="outline" class="" >
-                        <mat-label>Direccion </mat-label>
-                        <input matInput placeholder="Buscar"  [(ngModel)]="direccion_domicilio" style=" width: calc(100% - 5px);" >
+                <div style="width: 20%;">
+                    <mat-form-field appearance="outline" class="">
+                        <mat-label>Celular</mat-label>
+                        <input matInput placeholder="" [(ngModel)]="celular" maxlength="10" (ngModelChange)="validarCelular()">
+                        <div *ngIf="errorCelular" style="color: red;">
+                            <!-- Mensaje en rojo -->
+                            {{ errorCelular }}
+                        </div>
                     </mat-form-field>
                 </div>
-                 <div style="width: 100%;">
-                        <mat-label>Complemento direccion</mat-label>
-                        <textarea style=" width: calc(100% - 5px); height: 100%; position: relative;" rows="4"
-                        [(ngModel)]='observacion_domicilio' placeholder="Ingresar Observación"></textarea>
-                    
+                <div style="width: 20%;">
+                    <mat-form-field appearance="outline" class="" >
+                        <mat-label>Telefono</mat-label>
+                        <input matInput placeholder="Buscar"  [(ngModel)]="telefono" >
+                    </mat-form-field>
                 </div>
-
-                <div style="text-align: center; height: auto; padding-bottom: 8px; margin-top: 10px">
-                    <input type="checkbox" id="check1" [(ngModel)]="validaSms" style="display: none;"
-                        >
-                    <span [ngStyle]="{
-                                  'background': ((validaSms) ? '#45a92c' : '#FF3B30'),
-                                  'border': '1px solid #999999',
-                                  'transitionDuration': '0.5s',
-                                  'position': 'relative',
-                                  'padding': '5px',
-                                  'borderRadius': '1em'
-                              }">
-                        <label for="check1">
-                            <span [ngStyle]="{
-                                      'display': 'block',
-                                      'width': '2em',
-                                      'position': 'absolute',
-                                      'top': '-0.07em',
-                                      'transitionDuration': '0.5s',
-                                      'bottom': 0,
-                                      'left': (validaSms) ? 'calc(100% - 2em + 2px)' : '-2px',
-                                      'background': 'white',
-                                      'border': '1px solid #999999',
-                                      'borderRadius': '1em'
-                                  }"></span>
-                        </label>
-                        <label for="check1" *ngIf="validaSms"
-                            style="padding-left: 0.5em; padding-right: 2em; color: white;">Enviar SMS</label>
-                        <label for="check1" *ngIf="!validaSms"
-                            style="padding-left: 2em; padding-right: 0.5em; color: white;">No Enviar SMS</label>
-                    </span>
+                <div style="width: 20%;">
+                    <mat-form-field appearance="outline" class="" >
+                        <mat-label>Direccion </mat-label>
+                        <input matInput placeholder="Buscar"  [(ngModel)]="direccion_domicilio" style=" width: 90%" >
+                    </mat-form-field>
                 </div>
+                 <div style="width: 20%;">
+                        <!-- <mat-label>Complemento direccion</mat-label> -->
+                        <!-- <textarea style=" width: 90% height: 100%; position: relative;" rows="4"
+                        [(ngModel)]='observacion_domicilio' placeholder="Ingresar Observación"></textarea> -->
+                        <mat-form-field appearance="outline" class="" >
+                            <mat-label>Complemento direccion </mat-label>
+                            <input matInput  [(ngModel)]="observacion_domicilio" style=" width: 90%" >
+                        </mat-form-field>
+                </div>
+            </div>
             </div>
             <div [hidden]="sw_domicilio">
                 <div class="container" style="width: 100%;">
-                    <div class="quadrant mat-form-field" style="width: 70%;">
+                    <div class="quadrant mat-form-field" style="width: 50%;">
                         <mat-form-field appearance="outline" class="">
                             <mat-label>Celular</mat-label>
                             <input matInput placeholder=""  [(ngModel)]="celular" maxlength="10" (ngModelChange)="validarCelular()">
@@ -129,44 +133,12 @@
                             </div>
                         </mat-form-field>
                     </div>
-                    <div>
+                    <div class="quadrant mat-form-field" style="width: 50%;">
                         <mat-form-field appearance="outline" class="" >
-                            <mat-label>Telefono----</mat-label>
+                            <mat-label>Telefono</mat-label>
                             <input matInput placeholder=""  [(ngModel)]="telefono" >
                         </mat-form-field>
                     </div>
-
-                </div>
-                <div style="text-align: center; height: auto; padding-bottom: 8px; margin-top: 10px;">
-                    <input type="checkbox" id="check2" [(ngModel)]="validaSms" style="display: none;"
-                        >
-                    <span [ngStyle]="{
-                                  'background': ((validaSms) ? '#45a92c' : '#FF3B30'),
-                                  'border': '1px solid #999999',
-                                  'transitionDuration': '0.5s',
-                                  'position': 'relative',
-                                  'padding': '5px',
-                                  'borderRadius': '1em'
-                              }">
-                        <label for="check2">
-                            <span [ngStyle]="{
-                                      'display': 'block',
-                                      'width': '2em',
-                                      'position': 'absolute',
-                                      'top': '-0.07em',
-                                      'transitionDuration': '0.5s',
-                                      'bottom': 0,
-                                      'left': (validaSms) ? 'calc(100% - 2em + 2px)' : '-2px',
-                                      'background': 'white',
-                                      'border': '1px solid #999999',
-                                      'borderRadius': '1em'
-                                  }"></span>
-                        </label>
-                        <label for="check2" *ngIf="validaSms"
-                            style="padding-left: 0.5em; padding-right: 2em; color: white;">Enviar SMS</label>
-                        <label for="check2" *ngIf="!validaSms"
-                            style="padding-left: 2em; padding-right: 0.5em; color: white;">No Enviar SMS</label>
-                    </span>
                 </div>
             </div>
 
@@ -180,39 +152,24 @@
                 style="background-color: #2a4fc6; color: #FFFFFF; padding-top: 8px; padding-bottom: 8px;">
                 <b>Descipcion</b>
             </div>
-            <div style="height:100% ;">
-                <div style="height:50% ;">
-                    <!-- <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_ class="material striped"
-                                [rows]="listaTipoFormula" [headerHeight]="50" [columnMode]="tabla.ColumnMode.force" [rowHeight]="32"
-                                [limit]="tabla.limit" [footerHeight]="50" [scrollbarH]="tabla.scrollH">
-                                <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols;"
-                                    class="dft_row_width striped" [name]="col['name']" [width]="col['width']">
-                                    <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value" ngx-datatable-cell-template>
-                                        <span title="row[col.prop]" class="ng-star-inserted" style="padding:0px;" style="text-align:center"
-                                            [ngStyle]="{'background-color': TFseleccionado(row) ? '#337ab7':''}"
-                                            (click)="asignar('tipoFormula', $event)">
-                                            {{row[col['prop']]}}
-                                        </span>
-                                    </ng-template>
-                                </ngx-datatable-column>
-                    
-                            </ngx-datatable> -->
-    
+            <div class="container"  style="height: 100%;" class="dft_flex_nowrap dft_justify_center dft_align_center dft_mr_bottom_10 ">
+                <div style="height:30% ;">
                     <app-dft-select-srch-ngx class="dft_mr_right_10" _width="calc(100% - 5px)" [data]="listaTipoFormula"
                         class="dft_mr_right_10" [value]="listaTipoFormula" (valueChange)="asignar('tipoFormula', $event)">
                     </app-dft-select-srch-ngx>
     
                 </div>
-                <div style="height:50% ;">
-                    <br>
+                <div style="height:30% ;">                    
                     <input matInput [(ngModel)]='numeroReceratio' type="number" placeholder="numero recetatio"
                         [disabled]="!(tipoFormula.id == 11)" [required]="(tipoFormula.id == 11)">
                     <mat-divider></mat-divider>
-                    <br>
-    
-                    <textarea style=" width: calc(100% - 5px); height: 100%; position: relative;" rows="4"
-                        [(ngModel)]='observacion' placeholder="Ingresar Observación"></textarea>
-                    <mat-divider></mat-divider>
+                </div>
+                <div style="height:30% ;">
+
+                        <mat-form-field appearance="outline" class="" >
+                            <mat-label>Ingresar Observación </mat-label>
+                            <input matInput  [(ngModel)]="observacion" style=" width: 30%" >
+                        </mat-form-field>
     
                 </div>
             </div>
@@ -220,28 +177,7 @@
         </div>
     
         <div style=" border: 1px solid #2a4fc6;">
-            <!-- <div class="dft_flex_nowrap dft_justify_center dft_align_center dft_mr_bottom_10 "
-                style="background-color: #2a4fc6; color: #FFFFFF; padding-top: 8px; padding-bottom: 8px;">
-                <b>Medicamentos</b>
-            </div> -->
             <div>
-                <!-- <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_ class="material striped"
-                            [rows]="listaTipoFormula" [headerHeight]="50" [columnMode]="tabla.ColumnMode.force" [rowHeight]="32"
-                            [limit]="tabla.limit" [footerHeight]="50" [scrollbarH]="tabla.scrollH">
-                            <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols;" class="dft_row_width striped"
-                                [name]="col['name']" [width]="col['width']">
-                                <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value" ngx-datatable-cell-template>
-                                    <span title="row[col.prop]" class="ng-star-inserted" style="padding:0px;" style="text-align:center"
-                                        [ngStyle]="{'background-color': TFseleccionado(row) ? '#337ab7':''}"
-                                        (click)="asignar('tipoFormula', $event)">
-                                        {{row[col['prop']]}}
-                                    </span>
-                                </ng-template>
-                            </ngx-datatable-column>
-                        
-                        </ngx-datatable> -->
-
-
                         <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_ class="material striped" [rows]="medicamentosTemporales" [headerHeight]="50" [columnMode]="tabla.ColumnMode.force" [rowHeight]="32" [limit]="tabla.limit" [footerHeight]="50" [scrollbarH]="tabla.scrollH">
                             <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.colsTempo" class="dft_row_width" [name]="col['name']" [width]="col['width']">
                                 <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value" ngx-datatable-cell-template>
@@ -251,11 +187,8 @@
                                 </ng-template>
                             </ngx-datatable-column>
                         </ngx-datatable>
-    
             </div>
         </div>
-    
-    
     </div>
     <br>
     <mat-divider></mat-divider>

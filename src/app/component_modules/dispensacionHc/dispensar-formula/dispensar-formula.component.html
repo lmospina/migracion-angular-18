@@ -112,7 +112,8 @@
                         <button mat-menu-item  *ngIf="(row['numero_entrega_actual'] > 0 )" (click)="generarPDFtodoMedicamentosDispensados(row)">
                             <i class="bi bi-file-earmark-pdf-fill"></i> <span> Todo</span>
                         </button>
-                        <button mat-menu-item  *ngIf="(row['numero_entrega_actual'] > 0 && (row['sw_estado']==1 || row['sw_estado']==2) )" (click)="generarPDfPendientes(row)">
+                        <button mat-menu-item  *ngIf="(row['numero_entrega_actual'] > 0 && row['sw_estado']==1 || row['sw_estado']==2)" (click)="generarPDfPendientes(row)">
+                        <!-- <button mat-menu-item   (click)="generarPDfPendientes(row)"> -->
                             <i class="bi bi-file-earmark-pdf-fill"></i> <span> Pendientes</span>
                         </button>
                         <button mat-menu-item  *ngIf="(row['numero_entrega_actual'] > 0 )" (click)="generarPDFmedicamentosDispensados(row,0)">

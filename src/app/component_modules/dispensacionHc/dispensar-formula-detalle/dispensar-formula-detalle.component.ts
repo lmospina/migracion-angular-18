@@ -256,7 +256,7 @@ export class DispensarFormulaDetalleComponent implements OnInit {
       maxWidth: 'none !important',
       // maxHeight: '70vh',
       height: '80%',
-      width: '30%',
+      width: '80%',
       // disableClose: true,
       animation: { to: 'left' }
     });

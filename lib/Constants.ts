@@ -30,6 +30,10 @@ const Cnts = {
 
     DOCUMENTO_ID_ANULAR_DISPENSACION_MEDICAMENTO :{
         prefijo: (Settings.prod)? `IDFP`:`ITMD`
-    }
+    },
+    VARIABLES :{
+        PLANES_NO_AFILIADOS: (Settings.prod)? [880, 881, 882, 883]:
+        [7, 565]
+    },
 }
 export default Cnts;

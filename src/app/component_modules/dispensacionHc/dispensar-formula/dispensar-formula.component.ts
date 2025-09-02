@@ -26,7 +26,8 @@ export class DispensarFormulaComponent implements OnInit, AfterViewInit {
   @Output() ejecutarEnPadre = new EventEmitter<void>();
   loading: boolean = false;
   config  = {ctrl: this};
-  filtroBusqueda: string = '4886397';
+  // filtroBusqueda: string = '4886397';
+  filtroBusqueda: string = '4886427';
   fechaInicial: string = '';
   fechaFinal: string = '';
   estadoFormula: any = 0;
@@ -485,8 +486,12 @@ export class DispensarFormulaComponent implements OnInit, AfterViewInit {
     return result;
   }
   
-  sincronizar(row) {
-    this._snackBar.open("Falta proceso de sincronizar a cosmitet", 'w');
+  async sincronizar(row) {
+    console.log("row >>>>> ", row);
+    
+    // this._snackBar.open("Falta proceso de sincronizar a cosmitet", 'w');
+
+    let resul = await this.service.post('sincronizarDispensadosCosmitet', row);
     return '';
   }
 

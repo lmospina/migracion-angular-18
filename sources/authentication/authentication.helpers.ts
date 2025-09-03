@@ -32,8 +32,6 @@ class AuthenticationHelper {
 
 
   async login(obj: any, trxn = null){
-    let trx = trxn ? trxn : await this.AuthenticationQuery.knex.transaction()
-    glob.trx = trx
     var admin = obj.admin || false;
     let nombre_usuario = obj.userName;
     var contrasenia = obj.password;
@@ -82,12 +80,15 @@ class AuthenticationHelper {
       
       if((conexiones.length > 0 && !opciones.sw_multiples_conexiones) && usuario.device!=='android'){
         throw {msg:"El usuario tiene sesiones activas",status: 409, payload: {conexiones : conexiones}};
-      } else {
-        const token = await this.generarToken(usuario.usuario_id);
-        console.log("TOKEN PARA EL USUARIO LOGUEADO: \n", token);
-        usuario.auth_token = token
-        _sesion_usuario = await this.AuthenticationQuery.set(usuario, trx)
-      }
+      } 
+      const token = await this.generarToken(usuario.usuario_id);
+      console.log("TOKEN PARA EL USUARIO LOGUEADO: \n", token);
+      usuario.auth_token = token
+      // let trx = trxn ? trxn : await this.AuthenticationQuery.knex.transaction();
+      // glob.trx = trx;
+      let trx = await this.Global.crearTrx(trxn);
+      _sesion_usuario = await this.AuthenticationQuery.set(usuario, trx)
+      
       
       /* Se debe activar cuando este funcionando lo de cambio de contraseña
       if (usuario.pass_vencido) {
@@ -511,8 +512,8 @@ class AuthenticationHelper {
   }
 
   async eliminarSesion(usuario_id: string) {
-    let trx = await this.AuthenticationQuery.knex.transaction()
-    glob.trx = trx
+    // let trx = await this.AuthenticationQuery.knex.transaction()
+    // glob.trx = trx
     //obtener sesion de usuario mediante su usuario_id
     const sesionUsuario = await this.obtenerSesionUsuario(usuario_id);
     if (sesionUsuario.error) { return { error: false, payload: "la sesión no fue encontrada" } };
@@ -527,9 +528,10 @@ class AuthenticationHelper {
     //es porque todos los tokens logueados con esa cuenta han expirado, por tanto puede borrar la sesion de usuario
     if (!permisoConexionesMultiples || (permisoConexionesMultiples && tiempoTranscurrido > this.token_expiration)) {
       //borrar hash de sesion de usuario
-      await this.AuthenticationQuery.closeSession(usuario_id, trx)
+      // await this.AuthenticationQuery.closeSession(usuario_id, trx)
+      await this.AuthenticationQuery.closeSession(usuario_id)
       
-      trx.commit()
+      // trx.commit()
       const eliminaSesion = await this.redis_client.del(usuario_id)
         .then((data: any) => {
           return { error: false, payload: "Logout exitoso. Sesión eliminada correctamente" };
@@ -548,12 +550,13 @@ class AuthenticationHelper {
   }
 
   async cerrarSesiones(obj: any){
-    let trx = await this.AuthenticationQuery.knex.transaction()
-    glob.trx = trx
+    // let trx = await this.AuthenticationQuery.knex.transaction()
+    // glob.trx = trx
     
-    let result = await this.AuthenticationQuery.closeSession(obj[0].usuario_id, trx)
+    // let result = await this.AuthenticationQuery.closeSession(obj[0].usuario_id, trx)
+    let result = await this.AuthenticationQuery.closeSession(obj[0].usuario_id)
 
-    trx.commit()
+    // trx.commit()
     return result
   }
 

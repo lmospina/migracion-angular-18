@@ -1423,7 +1423,7 @@ class Query {
                 .where('codigo_producto', obj.codigoProducto)
             .update({
                 dueno_torre: obj.duenoTorre,
-                torre: obj.torre,
+                torre: obj.ubicacion,
                 nivel: obj.nivel,
                 rack: obj.rack,
                 picking: obj.picking,
@@ -1508,7 +1508,7 @@ class Query {
 
         if (transaccion)
             query.transacting(transaccion);
-
+        // console.log("obtenerIdTorreProducto Query ---------------------------------- ", this.Global.sql(query));
         let result = await this.Global.builderSelectResponse(query, true, transaccion)
         return await this.Global.checkQueryAll(result, 'Error al obtener id del producto en param_torreproducto', null, null, transaccion)
     }

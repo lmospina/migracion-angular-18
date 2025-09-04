@@ -20,48 +20,48 @@ export default  class AutorizacionesAjusteHlp {
     psfsHlp(): pedidosFarmaciasHelper { return new pedidosFarmaciasHelper(); }
 
     async obtenerDocumentosPorAutorizar(parametros){
-        let trx = await this.query.knex.transaction();
+        // let trx = await this.query.knex.transaction();
         try {
             await this.query.obtenerDocumentosPorAutorizar(parametros);
-            trx.commit()
+            // trx.commit()
         }catch (error) {
-            trx.rollback();
+            // trx.rollback();
             console.log("\n\n\n\n\n\n\n error ---- >>> ", error);
             throw error;
         }
     }
 
     async obtenerPermisoAutorizacionAjuste(parametros){
-        let trx = await this.query.knex.transaction();
+        // let trx = await this.query.knex.transaction();
         try {
             await this.query.obtenerPermisoAutorizacionAjuste(parametros);
-            trx.commit()
+            // trx.commit()
         }catch (error) {
-            trx.rollback();
+            // trx.rollback();
             console.log("\n\n\n\n\n\n\n error ---- >>> ", error);
             throw error;
         }
     }
 
     async autorizarDocumento(parametros){
-        let trx = await this.query.knex.transaction();
+        // let trx = await this.query.knex.transaction();
         try {
             await this.query.autorizarDocumento(parametros);
-            trx.commit()
+            // trx.commit()
         }catch (error) {
-            trx.rollback();
+            // trx.rollback();
             console.log("\n\n\n\n\n\n\n error ---- >>> ", error);
             throw error;
         }
     }
 
     async consultarItemsDocumento(parametros){
-        let trx = await this.query.knex.transaction();
+        // let trx = await this.query.knex.transaction();
         try {
             await this.query.consultarItemsDocumento(parametros);
-            trx.commit()
+            // trx.commit()
         }catch (error) {
-            trx.rollback();
+            // trx.rollback();
             console.log("\n\n\n\n\n\n\n error ---- >>> ", error);
             throw error;
         }

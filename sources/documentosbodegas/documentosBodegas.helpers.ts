@@ -382,7 +382,7 @@ class documentosBodegasHelpers {
     async crearDocumento(obj, transacion = null) {
 
         let trx = (transacion ? transacion : await this.dsbsQry.knex.transaction());
-
+        glob.trx = trx;
         var documento = [];
         var crearDocumento = await this.dsbsQry.consultarDocumentoBodegaTemporal(obj)
             .then(async documento_temporal => {
@@ -480,7 +480,7 @@ class documentosBodegasHelpers {
 
     async eliminarGetDocTemporal(obj: any) {
         let trx = await this.dsbsQry.knex.transaction();
-
+        glob.trx = trx;
         try {
 
             await this.dsbsQry.eliminarDocumentoTemporal_d(obj, trx);
@@ -501,7 +501,7 @@ class documentosBodegasHelpers {
     async agregarMovimientoConceptoEgreso(parametros, transaction = null) {
 
         let trx = (transaction ? transaction : await this.dsbsQry.knex.transaction());
-
+        glob.trx = trx;
         var movimiento_conceptos_egresos_agregado = this.dsbsQry.agregarMovimientoConceptoEgreso(parametros, trx)
             .then(movimientoConceptosEgresosAgregado => {
 
@@ -529,6 +529,7 @@ class documentosBodegasHelpers {
 
     async agregardocumento_d(paramatros, transaction = null) {
         let trx = (transaction ? transaction : await this.dsbsQry.knex.transaction());
+        glob.trx = trx;
         var documento_d_agregado = this.dsbsQry.agregardocumento_d(paramatros, trx)
             .then(documentoD => {
 
@@ -553,7 +554,7 @@ class documentosBodegasHelpers {
 
     async eliminarMovimientoConceptoEgreso(paramatros, transaction = null) {
         let trx = (transaction ? transaction : await this.dsbsQry.knex.transaction());
-
+        glob.trx = trx;
         var eliminar_movimiento_concepto_egreso = this.dsbsQry.eliminarMovimientoConceptoEgreso(paramatros, trx)
             .then(resultado => {
                 if (resultado.rowCount <= 0 || resultado.payload <= 0) {
@@ -575,7 +576,7 @@ class documentosBodegasHelpers {
 
     async eliminarDocumentoTemporal_d(paramatros, transaction = null) {
         let trx = (transaction ? transaction : await this.dsbsQry.knex.transaction());
-
+        glob.trx = trx;
         var eliminar_documento_d = this.dsbsQry.eliminarDocumentoTemporal_d(paramatros, trx)
             .then(resultado => {
                 if (resultado.rowCount <= 0 || resultado.payload <= 0) {
@@ -1074,6 +1075,7 @@ class documentosBodegasHelpers {
 
     async deleteItemProducto(obj: any) {
         let trx = await this.dsbsQry.knex.transaction();
+        glob.trx = trx;
         await this.dsbsQry.deleteProductoMovTem(obj, trx)
         await this.dsbsQry.deleteItemProductoFOC(obj, trx)
         trx.commit();
@@ -1082,6 +1084,7 @@ class documentosBodegasHelpers {
 
     async deleteGetDocTemp(obj: any) {
         let trx = await this.dsbsQry.knex.transaction();
+        glob.trx = trx;
         await this.deleteItemProducto(obj)
         await this.dsbsQry.deleteDocTemporal(obj, trx)
         trx.commit();
@@ -1090,6 +1093,7 @@ class documentosBodegasHelpers {
 
     async newDocTempI002(obj: any) {
         let trx = await this.dsbsQry.knex.transaction();
+        glob.trx = trx;
         let dias_venc;
         let response = await this.dsbsQry.obtenerDiasVencimiento(obj)
         dias_venc = response.length ? response[0].valor : 45;
@@ -1111,7 +1115,8 @@ class documentosBodegasHelpers {
     }
 
     async addItemDocTemporalI002(obj: any) {
-        let trx = await this.dsbsQry.knex.transaction();
+        // let trx = await this.dsbsQry.knex.transaction();
+        // glob.trx = trx;
         let bodega = '';
         if (obj.prefijo !== '') {
             bodega = obj.prefijo;
@@ -1131,16 +1136,16 @@ class documentosBodegasHelpers {
                 obj.bodegaDestino = resultB[0].bodega_destino;
                 // return G.Q.nfcall(__traslado,that,parametros);
             } else {
-                await this.ordenesComprasQuery.insertarBodegaMovimientoTmpProducto(obj, trx)
-                trx.commit();
+                // await this.ordenesComprasQuery.insertarBodegaMovimientoTmpProducto(obj, trx)
+                await this.ordenesComprasQuery.insertarBodegaMovimientoTmpProducto(obj)
+                // trx.commit();
                 return false
             }
         }
     }
 
     async addItemDocTemporalGlobal(obj: any, trxn = null) {
-        let trx = trxn ? trxn : await this.dsbsQry.knex.transaction();
-        glob.trx = trx;
+        
 
         let bodega = '';
         if (obj.prefijo !== '') {
@@ -1166,7 +1171,7 @@ class documentosBodegasHelpers {
         let result = await this.dsbsQry.isExistenciaBodega2(parametros)
 
         if (result.length === 0) {
-            if (!trxn) trx.rollback();
+            if (trxn) trxn.rollback();
             throw { error: true, msg: "EL producto " + parametros.codProducto + " no esta relacionado en existencias_bodega." };
         } else {
             parametros['empresa'] = (bodega !== '' && bodega !== undefined) ? '03' : result[0].empresa_id;
@@ -1174,7 +1179,8 @@ class documentosBodegasHelpers {
             parametros['bodega'] = (bodega !== '' && bodega !== undefined) ? bodega : result[0].bodega;
 
             let resultB = await this.dsbsQry.isBodegaDestino(parametros)
-
+            let trx = trxn ? trxn : await this.dsbsQry.knex.transaction();
+            glob.trx = trx;
             if (resultB.length !== 0) {
                 parametros['bodegaDestino'] = resultB[0].bodega_destino;
                 await this.__traslado(parametros, trx)
@@ -1211,6 +1217,7 @@ class documentosBodegasHelpers {
 
     async eliminarProductoMovimientoBodegaTemporal(obj: any) {
         let trx = await this.dsbsQry.knex.transaction();
+        glob.trx = trx;
         console.log("eliminarProductoMovimientoBodegaTemporal helper -------------------------- ", obj);
 
         await this.dsbsQry.deleteProductoMovTem(obj, trx)
@@ -1778,8 +1785,6 @@ class documentosBodegasHelpers {
     }
 
     async unificarDetalleOrdenCompra(obj: any, trxn = null) {
-        let trx = trxn ? trxn : await this.dsbsQry.knex.transaction();
-        glob.trx = trx;
 
         let result = await this.dsbsQry.validaCantidadTotalProductos(obj)
 
@@ -1791,6 +1796,8 @@ class documentosBodegasHelpers {
             productosUnicos: productosUnicos.productosCombinados
         }
 
+        let trx = trxn ? trxn : await this.dsbsQry.knex.transaction();
+        glob.trx = trx;
         let resultD = await this.dsbsQry.eliminarProductoDuplicado(info, trx)
 
         let info2 = {
@@ -1844,8 +1851,6 @@ class documentosBodegasHelpers {
 
 
     async newDocTemporalAlba(obj, trxn = null) {
-        let trx = trxn ? trxn : await this.dsbsQry.knex.transaction();
-        glob.trx = trx;
 
         const fechas = new Date();
         const formato = 'yyyy-MM-dd';
@@ -1870,7 +1875,8 @@ class documentosBodegasHelpers {
         }
 
         let result = await this.obtener_identificicador_movimiento_temporal()
-
+        let trx = trxn ? trxn : await this.dsbsQry.knex.transaction();
+        glob.trx = trx;
         if (result.payload.rows.length == 0) {
             if (!trxn) trx.rollback();
             throw { msg: 'Error al obtener el doc_tmp_id' }

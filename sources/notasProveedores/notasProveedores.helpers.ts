@@ -85,26 +85,23 @@ class notasProveedoresHelper {
     }
 
     async agregarDetalleTemporal(obj: any, trxn = null){
-        let trx = trxn ? trxn : await this.nProvQry.knex.transaction();
-        glob.trx = trx;
+        // let trx = trxn ? trxn : await this.nProvQry.knex.transaction();
+        // glob.trx = trx;
 
         obj.data.forEach(element => {
             element.empresaId = obj.empresaId
             element.usuarioId = obj.usuarioId
         });
 
-        let result = await this.nProvQry.guardarTemporalDetalle(obj.data, trx)
+        let result = await this.nProvQry.guardarTemporalDetalle(obj.data, trxn)
 
         // if(!trxn) trx.rollback();
-        if(!trxn) trx.commit();
+        // if(!trxn) trx.commit();
 
         return result
     }
 
     async crearNota(obj: any, trxn = null){
-        let trx = trxn ? trxn : await this.nProvQry.knex.transaction();
-        glob.trx = trx;
-
         let parametros = obj.data;
         let parametrosNota = parametros.parametrosNota;
         let temporal = parametros.temporal;
@@ -144,6 +141,8 @@ class notasProveedoresHelper {
             tiposNotas.push(credito);
         }
         
+        let trx = await this.Glb.crearTrx(trxn);
+
         await this.__recorrerNotas(tiposNotas, trx)
         
         // if(!trxn) trx.rollback();

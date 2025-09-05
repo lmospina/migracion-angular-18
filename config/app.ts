@@ -95,7 +95,7 @@ export class App {
             }
             console.log('unhandledRejection -----------------------------------------', reason);
             console.log('unhandledRejection -----------------------------------------', promise);
-            this.Global.registrarLog(reason, {},'general', 'e');
+            this.Global.registrarLog({data: reason, archivo:'general', tipo: 'e'});
         });
         process.on('uncaughtException', (reason:any, promise:any) => {
             if(glob.trx && !glob.trx.isCompleted()){
@@ -104,7 +104,7 @@ export class App {
             }
             console.log('uncaughtException -----------------------------------------', reason);
             console.log('uncaughtException -----------------------------------------', promise);
-            this.Global.registrarLog(reason, {},'general', 'e');
+            this.Global.registrarLog({data: reason, archivo:'general', tipo: 'e'});
         });
 
         //No se pudo identificar la razon por la cual no funciona el commander, ya que no obtiene los parametros

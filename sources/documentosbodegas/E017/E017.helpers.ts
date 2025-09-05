@@ -16,8 +16,7 @@ class E017Helper {
 
     async agregarItem(obj)
     {
-        let trx = await this.E017Query.knex.transaction();
-        
+        // let trx = await this.E017Query.knex.transaction();
         try {
 
             let existe_producto = await this.docBodHelpers.consultarItem({...obj, lote:{lote: obj.lote, fecha_vencimiento: obj.fecha_vencimiento}});
@@ -26,12 +25,12 @@ class E017Helper {
 
             let agregar_item = await this.E017Query.agregarItem(obj);
 
-            trx.commit();
+            // trx.commit();
 
             return true
 
         } catch (error) {
-            trx.rollback();
+            // trx.rollback();
             console.log("\n\n\n\n\n\n\n error ---- >>> ", error);
             throw error;
         }

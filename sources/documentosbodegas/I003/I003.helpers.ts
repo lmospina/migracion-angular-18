@@ -48,7 +48,7 @@ class I003Helper {
             let existenciaEnBodegaDestino = await this.docBodHelpers.dsbsQry.isExistenciaEnBodegaDestino({ ...obj, codProducto: obj.codigo_producto });
             if (existenciaEnBodegaDestino.length == 0) { throw { msg: `El producto ${obj.codigo_producto} no se encuentra en bodegas_existencias.` } };
 
-            let existeItem = await this.I003Query.consultarItem(obj, trx);
+            let existeItem = await this.I003Query.consultarItem(obj);
             console.log("existeItem >>>>>>> ", existeItem);
             if (existeItem.length > 0) { throw { msg: `El producto  ${obj.codigo_producto} ya se encuentra registrado en el documento de devolucion.` } };
 
@@ -79,9 +79,10 @@ class I003Helper {
     async verificarAutorizacion(obj) {
         console.log("OBJD DE verificarAutorizacion --->> ", obj)
 
-        let trx = await this.I003Query.knex.transaction();
+        // let trx = await this.I003Query.knex.transaction();
         try {
-            let autorizacionesDoc = await this.I003Query.verificarAutorizacion(obj, trx);
+            // let autorizacionesDoc = await this.I003Query.verificarAutorizacion(obj, trx);
+            let autorizacionesDoc = await this.I003Query.verificarAutorizacion(obj);
             console.log("autorizacionesDoc >>>>>> ", autorizacionesDoc);
             return autorizacionesDoc;
 
@@ -92,39 +93,40 @@ class I003Helper {
     }
 
     async eliminarAutorizacionCI(obj) {
-        let trx = await this.I003Query.knex.transaction();
+        // let trx = await this.I003Query.knex.transaction();
         try {
-            await this.I003Query.eliminarAutorizacionCI(obj, trx);
+            // await this.I003Query.eliminarAutorizacionCI(obj, trx);
+            await this.I003Query.eliminarAutorizacionCI(obj);
             console.log("HELPER --> ", obj)
-            trx.commit();
+            // trx.commit();
             return true;
 
         } catch (error) {
-            trx.rollback();
+            // trx.rollback();
             console.log("\n\n\n\n\n\n\n error ---- >>> ", error);
             throw error;
         }
     }
 
     async getDocumentoAjuste(parametros){
-        let trx = await this.I003Query.knex.transaction();
+        // let trx = await this.I003Query.knex.transaction();
         try {
             await this.I003Query.getDocumentoAjuste(parametros);
-            trx.commit()
+            // trx.commit()
         }catch (error) {
-            trx.rollback();
+            // trx.rollback();
             console.log("\n\n\n\n\n\n\n error ---- >>> ", error);
             throw error;
         }
     }
 
     async crearDocumentoAjuste(parametros){
-        let trx = await this.I003Query.knex.transaction();
+        // let trx = await this.I003Query.knex.transaction();
         try {
             await this.I003Query.crearDocumentoAjuste(parametros);
-            trx.commit()
+            // trx.commit()
         }catch (error) {
-            trx.rollback();
+            // trx.rollback();
             console.log("\n\n\n\n\n\n\n error ---- >>> ", error);
             throw error;
         }

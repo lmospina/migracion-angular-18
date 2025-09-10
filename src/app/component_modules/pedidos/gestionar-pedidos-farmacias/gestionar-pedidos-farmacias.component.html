@@ -80,11 +80,12 @@
                     <div *ngIf="(col.name == 'Modificar Cantidad')">
                         <input class="_input"  type="text" [(ngModel)]="row.cantidad_solic" (keypress)="texto.valNum($event, false) ? onModificarCantidad($event, row) : false" [disabled]="!(!texto.isEmpty(pedido.numeroPedido) && permisos.modificarPedido && onHabilitarCantidad(row) && modificacion)"/>
                     </div>
-                    <div class="dft_flex_nowrap dft_align_center" *ngIf="(col.name == 'Opciones')">
+                    <div class="dft_flex_nowrap datatable-cell-center" *ngIf="(col.name == 'Opciones')">
                         <button  title="Eliminar Producto" (click)="eliminarProducto(row)" mat-icon-button class="_color_black" [disabled]="!texto.isEmpty(pedido.numeroPedido) ?  validaEliminacion(row) : !permisos.eliminarTemporal">
                             <mat-icon>cancel</mat-icon>
                         </button>
                     </div>
+                    
                     <span class="{{ col.type ?  tabla.obtenerClase(col.type) : '' }}">  {{ col.type ? tabla.obtenerValor((col.val ? col.val(row) : row[col.prop]), col.type) : (col.val ? col.val(row) : row[col.prop])}}  </span>
                 </ng-template>
             </ngx-datatable-column>

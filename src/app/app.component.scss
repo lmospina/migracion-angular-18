@@ -270,3 +270,9 @@ mat-sidenav-content, .mat-drawer-container{
 }
 
 /* ******************************* FINALIZAN ESTILOS DE TEXTO ****************************** */
+
+::ng-deep .datatable-cell-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}

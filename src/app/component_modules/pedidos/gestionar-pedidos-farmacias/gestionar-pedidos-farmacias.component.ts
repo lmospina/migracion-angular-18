@@ -146,7 +146,8 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
         ];
         if(this.pedido.numeroPedido){
             columns.push({name: 'Cantidad Pendiente', width: 20});
-            columns.push({name: 'Modificar Cantidad', width: 20});
+            if(this.modificacion)
+                columns.push({name: 'Modificar Cantidad', width: 20});
         }
         columns = [
             ...columns,

@@ -153,7 +153,7 @@ export class FormulacionExternaComponent implements OnInit {
             this._snackBar.open("No tiene los permisos necesarios para realizar esta accion", "e");
             return;
         }
-        const ruta = `formulacionExterna/formula-externa-nueva`;
+        const ruta = `formulacionExterna/Formula`;
         this.router.navigate([ruta], {});
     }
 

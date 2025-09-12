@@ -217,7 +217,7 @@ const routes: Routes = [
   { path: 'formulacionExterna/formulacion-externa-pendientes', canActivate: [AuthGuard], component: FormulacionExternaPendientesComponent, pathMatch: 'full' },
 
 
-  { path: 'formulacionExterna/formula-externa-nueva', canActivate: [AuthGuard], component: NuevaFormulaExternaComponent, pathMatch: 'full' },
+  { path: 'formulacionExterna/Formula', canActivate: [AuthGuard], component: NuevaFormulaExternaComponent, pathMatch: 'full' },
   { path: 'pendientes/TrazabilidadPendientes', canActivate: [AuthGuard], component: PendientesComponent, pathMatch: 'full' },
   //Otras rutas
   { path: 'no_autorizado', component: RutaNoAutorizadaContenedor, pathMatch: 'full' },

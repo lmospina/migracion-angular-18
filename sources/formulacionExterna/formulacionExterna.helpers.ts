@@ -1047,7 +1047,7 @@ class formulacionExternaHelper {
             console.log("tmp.formula (cabecera) ------------------------ ", formula);
 
             // Obtener medicamentos pendientes dispensados
-            const pendientesDispensados = await this.FeQuery.obtenerPendientesEnt(args.formula_id, args.imprimir_actual);
+            const pendientesDispensados = await this.FeQuery.obtenerPendientesEnt(args.formula_id);
 
             // Obtener diagnósticos
             const diagnosticos = await this.FeQuery.obtenerDiagnosticosDeFormula(args.formula_id);

@@ -36,7 +36,7 @@ export class NuevaFormulaExternaComponent implements OnInit {
     ];
 
     loading: boolean = false;
-    identificacion_busqueda: string = '25471010';
+    identificacion_busqueda: string = '29104877';
     sw_domicilio: boolean = false;
     swMipress: boolean = false;
     swContingencia: boolean = true;
@@ -399,7 +399,7 @@ export class NuevaFormulaExternaComponent implements OnInit {
     async buscarDiagnostico() {
 
         let data = {
-            formula_id: this.numeroFormula,
+            formula_id: this.tmp_formula_id,
             tipo_id_paciente: this.afiliado.tipo_id_paciente,
             id_paciente: this.afiliado.paciente_id
         }

@@ -277,11 +277,7 @@ class Query {
         return this.Glb.query({ result, transaccion });
     }
 
-    async obtenerPendientesEnt(obj, transaccion = null){
-        const date = new Date();
-        const fecha_hoy = date.getFullYear() + '-' + ("0" + (date.getMonth() + 1)).slice(-2) + '-' + ("0" + date.getDate()).slice(-2);
-
-        var subQuery = `( case when (select count(numeracion) from esm_formulacion_despachos_medicamentos_pendientes where formula_id = ${formula_id})> 1 then false else true end) as mostrar_couta`
+    async obtenerPendientesEnt(formula_id, transaccion = null) {
         var columnas = [
             "ip.producto_id AS codigo_producto",
             knex.raw("round(dd.cantidad) AS numero_unidades"),
@@ -290,12 +286,42 @@ class Query {
             knex.raw("fc_descripcion_producto_alterno(dd.codigo_producto) AS descripcion_prod"),
             "dd.sw_pactado",
             "dd.total_costo",
-            "d.todo_pendiente",
-            "d.numeracion",
+            knex.raw("ip.codigo_producto as codigo_formulado"),
             "d.bodegas_doc_id",
-            knex.raw(subQuery)
-            //TERMINAR CONSULTA
+            "d.numeracion",
+            knex.raw("'Pendientes' AS entrega")
         ];
+
+        var query = knex.select(columnas)
+        .from("esm_formulacion_despachos_medicamentos_pendientes AS tmp")
+        .innerJoin("bodegas_documentos AS d", function () {
+            this.on("tmp.bodegas_doc_id", "d.bodegas_doc_id").andOn("tmp.numeracion", "d.numeracion");
+        })
+        .innerJoin("bodegas_documentos_d AS dd", function () {
+            this.on("d.bodegas_doc_id", "dd.bodegas_doc_id").andOn("d.numeracion", "dd.numeracion");
+        })
+        .innerJoin("inventarios_productos AS ip", function () {
+            this.on("ip.codigo_producto", "dd.codigo_producto");
+        })
+        .where(function () {
+            this.where(knex.raw("tmp.formula_id = " + formula_id))
+                .andWhere(
+                    knex.raw(`d.fecha_registro = (select
+                            max(bd.fecha_registro)
+                        from
+                            esm_formulacion_despachos_medicamentos_pendientes efdmp
+                            inner join bodegas_documentos bd on efdmp.bodegas_doc_id = bd.bodegas_doc_id
+                            and efdmp.numeracion = bd.numeracion
+                        where
+                            efdmp.formula_id = ${formula_id})`)
+                )
+        });
+
+        if (transaccion) query.transacting(transaccion);
+        console.log("Query de eliminarDispensacionMedicamentoTmp", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al eliminar el temporal de los medicamentos pendientes por dispensar', null, null, transaccion);
+
     }
 
     async eliminarDispensacionMedicamentoTmp(obj, transaccion = null) {

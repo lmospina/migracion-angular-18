@@ -263,7 +263,7 @@ export class DispensarFormulaDetalleComponent implements OnInit {
     dialogRef.afterClosed().subscribe(async result => {
       console.log("DispensacionRealizarEntregaComponent - result >>>> ",result );
 
-      if (result.tipo == 1) {
+      if  ('tipo' in result && result.tipo == 1) {
 
         if (result.dispensacion != null) {
           await this.generarPDfPendientes(result.dispensacion);

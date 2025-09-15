@@ -2204,3 +2204,96 @@ Unmatched or missing {{/if}}, in template:
 2025-06-05 15:37:53 [INFO]: PDF creado en memoria
 2025-06-05 15:37:53 [INFO]: PDF guardado en disco: documentoI002ICC165558.pdf
 2025-06-05 15:37:53 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-12 11:17:24 [INFO]: Iniciando el envío de SMS a 573115596056
+2025-09-12 11:17:24 [INFO]: Api utilizada: https://dashboard.360nrs.com/api/rest/sms
+2025-09-12 11:17:24 [INFO]: Credenciales codificadas correctamente.
+2025-09-12 11:17:24 [INFO]: Payload del SMS: {"from":"573160184340","to":["573115596056"],"message":"DUANA & CIA: Sr.(a) EMA ESTUPINAN. , su medicamento pendiente ha sido registrado. Le informaremos cuando este disponible para envio a su domicilio."}
+2025-09-12 11:17:26 [INFO]: Solicitud enviada a la API: https://dashboard.360nrs.com/api/rest/sms
+2025-09-12 11:17:26 [INFO]: Respuesta de la API: {"error":{"code":111,"description":"Not enough credits"}}
+2025-09-12 11:17:26 [INFO]: Ruta Assets : ./src/assets
+2025-09-12 11:17:26 [INFO]: HTML creado correctamente: 5HdYKr9XB9_09-12-2025.html
+2025-09-12 11:17:27 [INFO]: PDF creado en memoria
+2025-09-12 11:17:27 [INFO]: PDF guardado en disco: 5HdYKr9XB9_09-12-2025.pdf
+2025-09-12 11:17:27 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-12 11:17:29 [INFO]: Ruta Assets : ./src/assets
+2025-09-12 11:17:29 [INFO]: HTML creado correctamente: DYbcgoZYPx_09-12-2025.html
+2025-09-12 11:17:29 [INFO]: PDF creado en memoria
+2025-09-12 11:17:29 [INFO]: PDF guardado en disco: DYbcgoZYPx_09-12-2025.pdf
+2025-09-12 11:17:29 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-12 11:21:20 [INFO]: Iniciando el envío de SMS a 570000000000
+2025-09-12 11:21:20 [INFO]: Api utilizada: https://dashboard.360nrs.com/api/rest/sms
+2025-09-12 11:21:20 [INFO]: Credenciales codificadas correctamente.
+2025-09-12 11:21:20 [INFO]: Payload del SMS: {"from":"573160184340","to":["570000000000"],"message":"DUANA & CIA: Sr.(a) EMA ESTUPINAN. , su medicamento pendiente ha sido registrado. Le informaremos cuando este disponible para reclamar en farmacia."}
+2025-09-12 11:21:21 [INFO]: Solicitud enviada a la API: https://dashboard.360nrs.com/api/rest/sms
+2025-09-12 11:21:21 [INFO]: Respuesta de la API: {"error":{"code":111,"description":"Not enough credits"}}
+2025-09-12 11:21:21 [INFO]: Ruta Assets : ./src/assets
+2025-09-12 11:21:21 [INFO]: HTML creado correctamente: gcoaGlfULw_09-12-2025.html
+2025-09-12 11:21:21 [INFO]: PDF creado en memoria
+2025-09-12 11:21:21 [INFO]: PDF guardado en disco: gcoaGlfULw_09-12-2025.pdf
+2025-09-12 11:21:21 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-12 11:21:22 [INFO]: Ruta Assets : ./src/assets
+2025-09-12 11:21:22 [INFO]: HTML creado correctamente: qgkS0UyT3P_09-12-2025.html
+2025-09-12 11:21:22 [INFO]: PDF creado en memoria
+2025-09-12 11:21:22 [INFO]: PDF guardado en disco: qgkS0UyT3P_09-12-2025.pdf
+2025-09-12 11:21:22 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-12 11:44:31 [INFO]: Iniciando el envío de SMS a 570000000000
+2025-09-12 11:44:31 [INFO]: Api utilizada: https://dashboard.360nrs.com/api/rest/sms
+2025-09-12 11:44:31 [INFO]: Credenciales codificadas correctamente.
+2025-09-12 11:44:31 [INFO]: Payload del SMS: {"from":"573160184340","to":["570000000000"],"message":"DUANA & CIA: Sr.(a) EMA ESTUPINAN. , su medicamento pendiente ha sido registrado. Le informaremos cuando este disponible para reclamar en farmacia."}
+2025-09-12 11:44:32 [INFO]: Solicitud enviada a la API: https://dashboard.360nrs.com/api/rest/sms
+2025-09-12 11:44:32 [INFO]: Respuesta de la API: {"error":{"code":111,"description":"Not enough credits"}}
+2025-09-12 11:44:32 [INFO]: Ruta Assets : ./src/assets
+2025-09-12 11:44:33 [INFO]: HTML creado correctamente: rHMKtliCSt_09-12-2025.html
+2025-09-12 11:44:33 [INFO]: PDF creado en memoria
+2025-09-12 11:44:33 [INFO]: PDF guardado en disco: rHMKtliCSt_09-12-2025.pdf
+2025-09-12 11:44:33 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-12 11:44:34 [INFO]: Ruta Assets : ./src/assets
+2025-09-12 11:44:34 [INFO]: HTML creado correctamente: UM7JdQqWzF_09-12-2025.html
+2025-09-12 11:44:34 [INFO]: PDF creado en memoria
+2025-09-12 11:44:34 [INFO]: PDF guardado en disco: UM7JdQqWzF_09-12-2025.pdf
+2025-09-12 11:44:34 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-12 12:16:10 [INFO]: Ruta Assets : ./src/assets
+2025-09-12 12:16:10 [INFO]: HTML creado correctamente: bN9foStdQ5_09-12-2025.html
+2025-09-12 12:16:13 [INFO]: PDF creado en memoria
+2025-09-12 12:16:13 [INFO]: PDF guardado en disco: bN9foStdQ5_09-12-2025.pdf
+2025-09-12 12:16:13 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-12 12:18:51 [INFO]: Ruta Assets : ./src/assets
+2025-09-12 12:18:51 [INFO]: HTML creado correctamente: 2AqpxuYcCa_09-12-2025.html
+2025-09-12 12:18:54 [INFO]: PDF creado en memoria
+2025-09-12 12:18:54 [INFO]: PDF guardado en disco: 2AqpxuYcCa_09-12-2025.pdf
+2025-09-12 12:18:54 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-12 12:45:28 [INFO]: Ruta Assets : ./src/assets
+2025-09-12 12:45:29 [INFO]: HTML creado correctamente: kiahTkPp0a_09-12-2025.html
+2025-09-12 12:45:31 [INFO]: PDF creado en memoria
+2025-09-12 12:45:31 [INFO]: PDF guardado en disco: kiahTkPp0a_09-12-2025.pdf
+2025-09-12 12:45:31 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-12 15:13:12 [INFO]: Ruta Assets : ./src/assets
+2025-09-12 15:13:13 [INFO]: HTML creado correctamente: BXC7n4m5CG_09-12-2025.html
+2025-09-12 15:13:16 [INFO]: PDF creado en memoria
+2025-09-12 15:13:16 [INFO]: PDF guardado en disco: BXC7n4m5CG_09-12-2025.pdf
+2025-09-12 15:13:16 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-12 15:44:05 [INFO]: Ruta Assets : ./src/assets
+2025-09-12 15:44:05 [INFO]: HTML creado correctamente: 05Qi6LSh66_09-12-2025.html
+2025-09-12 15:44:08 [INFO]: PDF creado en memoria
+2025-09-12 15:44:08 [INFO]: PDF guardado en disco: 05Qi6LSh66_09-12-2025.pdf
+2025-09-12 15:44:08 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-12 15:45:22 [INFO]: Ruta Assets : ./src/assets
+2025-09-12 15:45:23 [INFO]: HTML creado correctamente: hU0JKqvgLH_09-12-2025.html
+2025-09-12 15:45:25 [INFO]: PDF creado en memoria
+2025-09-12 15:45:25 [INFO]: PDF guardado en disco: hU0JKqvgLH_09-12-2025.pdf
+2025-09-12 15:45:25 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-15 10:35:39 [INFO]: Ruta Assets : ./src/assets
+2025-09-15 10:35:39 [INFO]: HTML creado correctamente: tInkp9kPNC_09-15-2025.html
+2025-09-15 10:35:39 [INFO]: PDF creado en memoria
+2025-09-15 10:35:39 [INFO]: PDF guardado en disco: tInkp9kPNC_09-15-2025.pdf
+2025-09-15 10:35:39 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-15 10:36:09 [INFO]: Ruta Assets : ./src/assets
+2025-09-15 10:36:09 [INFO]: HTML creado correctamente: jf9PEK2s0x_09-15-2025.html
+2025-09-15 10:36:09 [INFO]: PDF creado en memoria
+2025-09-15 10:36:09 [INFO]: PDF guardado en disco: jf9PEK2s0x_09-15-2025.pdf
+2025-09-15 10:36:09 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-15 10:36:31 [INFO]: Ruta Assets : ./src/assets
+2025-09-15 10:36:31 [INFO]: HTML creado correctamente: kahROz0VOa_09-15-2025.html
+2025-09-15 10:36:31 [INFO]: PDF creado en memoria
+2025-09-15 10:36:31 [INFO]: PDF guardado en disco: kahROz0VOa_09-15-2025.pdf
+2025-09-15 10:36:31 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial

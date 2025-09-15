@@ -85,9 +85,18 @@
             <div class="container" style="width: 100%;">
                 <div class="" style="width: 20%;">
 
-                        <app-dft-select-srch-ngx [metodo]="buscarBarrios" [config]="config" [data]="listaBarrios" [value]="barrio" placeholder="Barrio"
-                                class="" _width="90%" [deshabilitar]="false" (valueChange)="asignar('barrio',$event)" [activo]="true">
-                        </app-dft-select-srch-ngx>
+                    <app-dft-select-srch-ngx 
+                    [metodo]="buscarBarrios" 
+                    [config]="config" 
+                    [data]="listaBarrios" 
+                    [value]="barrio" 
+                    placeholder="Barrio"
+                    class="" 
+                    _width="90%" 
+                    [deshabilitar]="false" 
+                    (valueChange)="asignarBarrioDomicilio('barrio',$event)"
+                    [activo]="true">
+                  </app-dft-select-srch-ngx>
                 </div>
                 <div style="width: 20%;">
                     <mat-form-field appearance="outline" class="">

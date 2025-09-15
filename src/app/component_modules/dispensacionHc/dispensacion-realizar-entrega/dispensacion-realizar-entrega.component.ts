@@ -74,8 +74,23 @@ export class DispensacionRealizarEntregaComponent implements OnInit {
     this.inicializarTabla();
   }
 
+  asignarBarrioDomicilio(model: string, event: any){
+
+    let isDomicilioBarrio = this.sw_domicilio && model === 'barrio';
+    if (isDomicilioBarrio && event.nivel_de_riesgo == 'Alto') 
+    {
+      this.listaBarrios = [];
+      this._snackBar.open('No se permite el envio de domicio a este barrio', 'w');
+      this.onChangeDomicilio();
+    }
+    else{
+      this.asignar(model, event);
+    }
+  }
+
   asignar(model: string, event: any) {
     console.log(`asignar: \n model: ${model} \n event: ${event} `);
+    console.log(" event >>>>>>>>>>>>>> ", JSON.stringify(event));
     this[model] = event;
   }
 
@@ -229,7 +244,7 @@ export class DispensacionRealizarEntregaComponent implements OnInit {
     this.dialogRef.close({tipo: tipo, dispensacion: dispensacion});
   }
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
     console.log("data ----------------->>>>> ", this.data);
     this.todoPendiente = this.data.todoPendiente;
     this.tienePedientes = this.data.tienePedientes;
@@ -241,10 +256,11 @@ export class DispensacionRealizarEntregaComponent implements OnInit {
     this.telefono= this.data.residencia_telefono ;
     this.celular= this.data.telefono_domicilio || this.data.celular_telefono;
     this.observacion_domicilio = this.data.observacion_domicilio;
+    await this.buscarBarrios(this.data.id_barrio, this.data.tienedomicilio)
+
     this.listarTipoFormula();
     this.consultarProductoTemporal();
     this.listarMedicamentosBloqueados();
-    this.buscarBarrios(this.data.id_barrio, this.data.tienedomicilio)
   }
 
    /********************** INICIA CODIGO TABLA **********************/

@@ -27,7 +27,8 @@ export class DispensarFormulaComponent implements OnInit, AfterViewInit {
   loading: boolean = false;
   config  = {ctrl: this};
   // filtroBusqueda: string = '4886397';
-  filtroBusqueda: string = '4886427';
+  // filtroBusqueda: string = '4886427';
+  filtroBusqueda: string = '6908138';
   fechaInicial: string = '';
   fechaFinal: string = '';
   estadoFormula: any = 0;

@@ -38,6 +38,7 @@ export default class documentosbodegasController {
             res.send(lista_documentos_usuario);
             return true;
         } catch (err) {
+            console.log('err :::::::::::::::::', err);
             const response = { error: true, payload: err, newToken: newToken };
             res.send(response);
             return false;

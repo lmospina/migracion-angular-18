@@ -1166,7 +1166,7 @@ class Query {
         let query = knex('solicitud_productos_a_bodega_principal_estado').
                     returning("solicitud_prod_a_bod_ppal_id").
                     where("solicitud_prod_a_bod_ppal_id", numeroPedido).
-                    update("responsable_id", subsql);
+                    update({"responsable_id":subsql, fecha: 'NOW()'});
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, false, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al actualizar el responsable del pedido final', null, null, transaccion);
@@ -1213,7 +1213,7 @@ class Query {
         * @return {response {error: bool, payload: any[]}}
     */
      async terminarEstadoPedido(numeroPedido: string, estados: any, terminado: string, transaccion = null) {
-        let sql = `update solicitud_productos_a_bodega_principal_estado set sw_terminado = :2
+        let sql = `update solicitud_productos_a_bodega_principal_estado set sw_terminado = :2, fecha = now() 
                 where solicitud_prod_a_bod_ppal_id  = :1 and estado::integer in(${estados.join(",")}) and (sw_terminado is null or sw_terminado = '0')`;
         let query = knex.raw(sql, {1: numeroPedido, 2: terminado});
         if (transaccion) query.transacting(transaccion);
@@ -2263,15 +2263,15 @@ class Query {
             andWhere("a.estado", estado_pedido).
             whereRaw("(a.sw_terminado is null or a.sw_terminado = '0')")
 
-        let responsable_estado_pedido = await this.Glb.builderSelectResponse(query, true, transaccion);
+        let responsable_estado_pedido = await this.Glb.builderSelectResponseTrx(query, transaccion);
         console.log("asignarResponsablesPedidos result --------------------- ",responsable_estado_pedido);
 
         if (responsable_estado_pedido.payload.length > 0) {
             await this.actualizar_responsables_pedidos(numero_pedido, estado_pedido, responsable, usuario, transaccion, estadoAnterior)
             await this.actualizar_estado_actual_pedido(numero_pedido, estado_pedido, transaccion)
 
-            if (transaccion)
-                query.transacting(transaccion);
+            // if (transaccion)
+            //     query.transacting(transaccion);
             return
         }else{
             console.log(`Antes de "that.insertar_responsables_pedidos" (farmacia) con: numero_pedido: ${numero_pedido}, estado_pedido: ${estado_pedido}, responsable: ${responsable}, usuario: ${usuario}`);
@@ -2279,8 +2279,8 @@ class Query {
             console.log('Sql en insertar_responsa ', estado_pedido);
             await this.actualizar_estado_actual_pedido(numero_pedido, estado_pedido, transaccion)
 
-            if (transaccion)
-                query.transacting(transaccion);
+            // if (transaccion)
+            //     query.transacting(transaccion);
             return {responsable_estado_pedido}
         }
 
@@ -2290,7 +2290,7 @@ class Query {
         let query = knex("solicitud_productos_a_bodega_principal_estado").
             where("solicitud_prod_a_bod_ppal_id", obj.numero_pedido).
             where("estado", obj.estado).
-            update({estado_anterior: obj.estado_anterior});
+            update({estado_anterior: obj.estado_anterior, fecha: 'NOW()'});
 
         if (transaccion) query.transacting(transaccion);
         console.log("actualizar_estado_actual_pedido Query ---------------------------------- ", this.Glb.sql(query))
@@ -2361,7 +2361,7 @@ class Query {
 
 
             _resultado = result
-            if(estado_pedido === '4' || estado_pedido == '5' || estado_pedido == '3' || estado_pedido == '9'){
+            if(estado_pedido === ESTADOS_PEDIDO.DESPACHADO || estado_pedido == ESTADOS_PEDIDO.DESPACHADO_CON_PENDIENTES || estado_pedido == ESTADOS_PEDIDO.ZONA_DESPACHO || estado_pedido == ESTADOS_PEDIDO.ZONA_CON_PENDIENTES || estado_pedido == ESTADOS_PEDIDO.EN_TRANSITO){
                 console.log("=============", estado_pedido, typeof estado_pedido);
                 return;
             }
@@ -2398,7 +2398,7 @@ class Query {
         var query = knex('solicitud_productos_a_bodega_principal_estado').
             returning("solicitud_prod_a_bod_ppal_id").
             where("solicitud_prod_a_bod_ppal_id", numero_pedido).
-            update("responsable_id", subsql);
+            update({"responsable_id": subsql, fecha: 'NOW()'});
 
         if (transaccion)
             query.transacting(transaccion)
@@ -2450,7 +2450,7 @@ class Query {
     async terminar_estado_pedido(numero_pedido, estados, terminado, transaccion = null){
         estados = estados.join(",");
 
-        var sql = "update solicitud_productos_a_bodega_principal_estado set sw_terminado = :2 \
+        var sql = "update solicitud_productos_a_bodega_principal_estado set sw_terminado = :2, fecha = now()  \
                    where solicitud_prod_a_bod_ppal_id  = :1 and estado::integer in(" + estados + ") and (sw_terminado is null or sw_terminado = '0')";
 
         var query = knex.raw(sql, {1: numero_pedido, 2: terminado});

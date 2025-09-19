@@ -23,6 +23,7 @@ export class TramitePendientesComponent implements OnInit {
     maxIndex = 3;
     objTramite = {};
     isSaving = false;
+    items: any[] = [];
 
     constructor(
         @Inject(MAT_DIALOG_DATA) public data: any,
@@ -32,6 +33,8 @@ export class TramitePendientesComponent implements OnInit {
     ) { }
 
     ngOnInit(): void {
+        this.items = Array.isArray(this.data) ? this.data : (this.data?.items ?? [this.data]).filter(Boolean);
+        console.log('PENDIENTES QUE LLEGAN A LA MODAL: ', this.items)
     }
 
     siguienteTab() {
@@ -53,13 +56,73 @@ export class TramitePendientesComponent implements OnInit {
     }
 
     async onClicGuardarTramites() {
-        if (this.isSaving) return; // Protección extra por si acaso
+        if (this.isSaving) return;
         this.isSaving = true;
 
         try {
-            await this.guardarTramites();
+            await this.guardarTramitesMulti();
         } finally {
-            this.isSaving = false; // Si quieres que se pueda volver a dar clic después
+            this.isSaving = false;
+        }
+    }
+
+    private buildBaseTramite() {
+        return {
+            empresa_id_traslado: this.ingresarTraslado.getEmpresaTraslado(),
+            prefijo_traslado: this.ingresarTraslado.getPrefijoTraslado(),
+            numero_traslado: this.ingresarTraslado.getNumeroTraslado(),
+            pedido_duana: this.pedidoBodega.getPedidoDuana(),
+            pedido_farmacia: this.pedidoBodega.getPedidoFarmacia(),
+            orden_compra: this.compras.getOrdenCompra(),
+            en_farmacia: this.enFarmacia.getObservacion(),
+        };
+    }
+
+    async guardarTramitesMulti() {
+        const base = this.buildBaseTramite();
+        console.log(base)
+        console.log(this.items)
+
+        const ops = this.items.map(item => {
+            console.log(item.id_tramite_pendiente)
+
+            const body: any = {
+                ...base,
+                codigo_medicamento: item.codigo_medicamento,
+                formula_id: item.formula_id,
+            };
+
+            if (item.id_tramite_pendiente) {
+                body.id = item.id_tramite_pendiente;
+                return this.TrazabilidadPendientesService
+                    .put('actualizarTramitePendiente', body, item.id_tramite_pendiente);
+            } else {
+                return this.TrazabilidadPendientesService
+                    .post('guardarTramitePendiente', body);
+            }
+        });
+
+        // Maneja parciales correctamente
+        const results = await Promise.allSettled(ops);
+
+        const ok = results.filter(r =>
+            r.status === 'fulfilled' && !this._snackBar.valError((r as any).value)
+        ).length;
+
+        const total = results.length;
+        const fail = total - ok;
+
+        // Cierra y notifica
+        this.dialogRef.close({ success: ok > 0, ok, fail, total });
+
+        if (ok > 0) {
+            this._snackBar.open(
+                `Trámite${ok > 1 ? 's' : ''} ${fail ? 'parcialmente ' : ''}guardado${ok > 1 ? 's' : ''} (${ok}/${total})`,
+                's'
+            );
+        }
+        if (fail > 0) {
+            this._snackBar.open(`No se pudieron procesar ${fail} de ${total}`, 'w');
         }
     }
 

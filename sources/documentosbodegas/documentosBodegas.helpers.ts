@@ -61,7 +61,7 @@ class documentosBodegasHelpers {
 
                     return { error: false, payload: resultado };
                 } else {
-                    throw "Error al obtener la lista de proveedores.";
+                    throw "Error al obtener la lista de documentos usuario.";
                 }
             })
             .catch(err => {

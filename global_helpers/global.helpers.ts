@@ -708,9 +708,9 @@ class Global {
     }
 
 
-    async builderSelectResponseTrx(query: any, raw = false, transaccion = null, msg = undefined) {
+    async builderSelectResponseTrx(query: any, transaccion = null, msg = undefined) {
         if (transaccion) query.transacting(transaccion);
-        return await this.builderSelectResponse(query, raw, transaccion, msg);
+        return await this.builderSelectResponse(query, true, transaccion, msg);
     }
 
 

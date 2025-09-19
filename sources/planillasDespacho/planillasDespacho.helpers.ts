@@ -406,7 +406,7 @@ class PlanillasDespachoHelper {
             // }, trx)
         }
         if(obj.tipo == this.pdQuery.CLIENTES){
-            await pdcHelpers.asignarResponsablesPedidos(obj.numero_pedido, ESTADOS_PEDIDO.EN_TRANSITO, '0', obj.usuarioId, trx, true)
+            await pdcHelpers.asignarResponsablesPedidos(obj.numero_pedido, ESTADOS_PEDIDO.EN_TRANSITO, '0', obj.usuarioId, trx, true);
         }
 
         if(!trxn) trx.commit();

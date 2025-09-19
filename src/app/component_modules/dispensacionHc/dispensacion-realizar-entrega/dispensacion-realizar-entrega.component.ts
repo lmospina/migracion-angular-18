@@ -90,7 +90,7 @@ export class DispensacionRealizarEntregaComponent implements OnInit {
 
   asignar(model: string, event: any) {
     console.log(`asignar: \n model: ${model} \n event: ${event} `);
-    console.log(" event >>>>>>>>>>>>>> ", JSON.stringify(event));
+    // console.log(" event >>>>>>>>>>>>>> ", JSON.stringify(event));
     this[model] = event;
   }
 

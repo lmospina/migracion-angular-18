@@ -591,4 +591,18 @@ export default class dispensacionHCController {
         res.send(this.Glb.r({error: false, payload:response}));
     }
 
+    async listarDispensadosSincronizar(req:Request, res:Response)
+    {
+        let data:any = req.query;
+        // let campos = [
+        //     {op: 'evolucion_id', txt: 'evolucion_id'},
+        // ];
+        // let validacion = this.Glb.validarCampos(data, campos);
+        // if(validacion) throw {msg: validacion};
+        
+        data.serverUrl = this.Glb.getReqReferer(req);
+        let response = await this.hcHelper.listarDispensadosSincronizar(data);
+        res.send(this.Glb.r({error: false, payload:response}));
+    }
+
 }

@@ -1727,17 +1727,17 @@ class dispensacionHCHelper {
         var esUsuarioFarmaciaApoyo = false;
 
 
-        var userFA = await this.hcQuery.esUsuarioFarmaciaApoyo(obj);
-        esUsuarioFarmaciaApoyo = (userFA.length>0)?true:false;
+        /** si se pide de nuevo lo de farmacia de apoyo, se debe poner de nuevo estas lineas */
+        // var userFA = await this.hcQuery.esUsuarioFarmaciaApoyo(obj);
+        // esUsuarioFarmaciaApoyo = (userFA.length>0)?true:false;
 
 
         if (obj.pendientes === 1) {
             productosDispensados = await this.hcQuery.listarMedicamentosPendientesDispensados(parametros);
 
-        }
-        else if (obj.pendientes !== 1 && esUsuarioFarmaciaApoyo) {
+        } else if (obj.pendientes !== 1 && esUsuarioFarmaciaApoyo) {
             productosDispensados = await this.hcQuery.listarUltimaDispensacionFormula_Farmacia_Apoyo(parametros);
-        }else {
+        } else {
             productosDispensados = await this.hcQuery.listarUltimaDispensacionFormula(parametros);
         }
         if (productosDispensados.length == 0) {throw{ msg: 'No hay pendientes por dispensar'};}
@@ -2006,9 +2006,6 @@ class dispensacionHCHelper {
             var documento_id = numeracion[0].documento_id;
             var prefijo_documento = numeracion[0].prefijo;
             var numeracion_documento = numeracion[0].numeracion;
-            console.log("numeracion >>> ", numeracion);
-
-
 
             var params = {
                 documento_id,
@@ -2025,8 +2022,6 @@ class dispensacionHCHelper {
 
             var productosDispensados = await this.hcQuery.listarUltimaDispensacionFormula({ evolucion_id: obj.evolucion_id, omitirAnulados: false });
 
-            console.log("productosDispensados >>>> ", productosDispensados);
-
             /**
              * valida que no por error el producto ya no exista en dispensados
              * y se vuelva a realizar un ingreso de ese mismo produto
@@ -2038,9 +2033,6 @@ class dispensacionHCHelper {
 
             if (!producto )  { throw { msg: 'No se encontro el medicamento dispensado para realizar el ingreso' } }
 
-
-            console.log("producto >>> ", producto);
-
             var paciente = await this.hcQuery.obtener_paciente(params, trx);
             params.observacion = `medicamento anulado - evolucion (formula): ${params.evolucion_id}, paciente: ${paciente[0].paciente}`;
             
@@ -2048,13 +2040,11 @@ class dispensacionHCHelper {
             params['tipo_id_tercero'] = tercero_bodega[0].tipo_id_tercero;
             params['tercero_id'] = tercero_bodega[0].tercero_id;
 
-            console.log("\n\n\n\n\nparams >>> ", params, "\n\n\n\n\n");
 
             var iva_y_costo_producto = await this.hcQuery.obtener_iva_y_costo_producto({...params, codigo_producto: obj.codigo_producto}, trx);
             producto.costo = iva_y_costo_producto[0].costo;
             producto.porc_iva = iva_y_costo_producto[0].porc_iva;
 
-            console.log("producto ", producto);
 
             await this.hcQuery.ingresar_movimiento_bodega(params, trx);
 
@@ -2075,11 +2065,9 @@ class dispensacionHCHelper {
             }
             params = params2;
 
-            console.log("\n\n\n\n params2 >>>>> ", params2, "\n\n\n\n");
             await this.hcQuery.ingresar_detalle_movimiento_bodega(params, trx);
 
             await this.hcQuery.ingresar_bodegas_movimiento_prestamos(params, trx);
-            // throw { msg: 'ALTO!!!!!!!!!!!!!!.' };
             return true
 
         } catch (error) {
@@ -2089,6 +2077,25 @@ class dispensacionHCHelper {
         }
 
     }
+
+    async listarDispensadosSincronizar(obj)
+    {
+        try {
+            
+            var formulas_dispensadas = await this.hcQuery.formulasDispensadas({...obj, moduloSincronizar:true});
+            if (formulas_dispensadas .length == 0) throw {msg: 'Error al consultar las formulas dispensadas'};
+
+            var pendientes_y_dispensados = await this.__CodificarFormulasDispensadas(formulas_dispensadas);
+            var formulas_ordenadas = await this.__generarCadaFormula(pendientes_y_dispensados, obj);
+            return formulas_ordenadas
+
+        } catch (error) {
+            console.log("error en __execCrearDocumentoAutomatico ", error);
+            // trx.rollback()
+            throw error
+        }
+    }
+
 
     async sincronizarDispensadosCosmitet(obj){
 
@@ -2145,13 +2152,47 @@ class dispensacionHCHelper {
                 "swDomicilio":String(producto.sw_domicilio),
                 "nombreFarmacia":String(producto.nombre_farmacia),
                 "descripcion_justificacion_pendiente":String(producto.descripcion_justificacion_pendiente),
+                'plan_id': String(producto.plan_id),
                 'bodegas_doc_id': String(producto.bodegas_doc_id),
                 'numeracion':  String(producto.numeracion),
                 'pdf_autorizacion':  String(producto.pdf_autorizacion),
+                'esPendiente':  (producto.espendiente),
             
         }));
         
         return formulas_codificadas;
+    }
+
+
+    async __dividirEntrega(formObject, dispensados_x_numeracion, datosAdicionales =[])
+    {
+
+        const result = [];
+        await Promise.all(dispensados_x_numeracion.map(async dispensacionesAgrupada => {
+            const numeracionActual = dispensacionesAgrupada[0].numeracion;
+            const bodegas_doc_idActual = dispensacionesAgrupada[0].bodegas_doc_id;
+            const numeroEntrega = dispensacionesAgrupada[0].numeroEntrega;
+
+            const pdfDispensacion = await this.__agregarPDF({ ...formObject.cabecera, ...datosAdicionales });
+            // console.log("sera que si pasamos por aqui? pdfDispensacion = ", pdfDispensacion);
+
+            var pdf_unidos = await this.Glb.mergeBase64PDFs(pdfDispensacion, formObject.cabecera['pdf_autorizacion'] )
+            // console.log("pdf_unidos >>>>>>>>>>>>> ", pdf_unidos);
+            
+            result.push({
+                ...formObject,
+                cabecera: {
+                    ...formObject.cabecera,
+                    bodegas_doc_id: bodegas_doc_idActual,
+                    numeracion: numeracionActual,
+                    numeroEntrega: numeroEntrega,
+                    pdf_dispensacion: pdf_unidos,
+                },
+                dispensados: dispensacionesAgrupada,
+            });
+        }));
+
+        return result;
     }
 
     async __generarCadaFormula (formulas, datosAdicionales)
@@ -2170,6 +2211,10 @@ class dispensacionHCHelper {
         var pendiente = {};
         var descartado = {};
 
+        var dispensados_x_numeracion = [];
+        var result = [];
+
+
         /**
          * se procesan cada una de los registros parar organizar la formula completa
          */
@@ -2179,9 +2224,17 @@ class dispensacionHCHelper {
              *  si cabecera esta vacia (primera interacion) o ya es otra formula (formula nueva) debe eliminar todo y crear otra cabecera la formula
              * si es una formula nueva se guarda la anetrior en formulas ordenas
              */
-            if ((Object.keys(formObject.cabecera).length === 0) || (item.evolucion_id != formObject.cabecera['evolucion_id'])) {
+            if ((Object.keys(formObject.cabecera).length == 0) || (item.evolucion_id != formObject.cabecera['evolucion_id'])) {
                 if (item.evolucion_id != formObject.cabecera['evolucion_id']) {
-                    formulas_ordenadas.push(formObject)
+
+
+                    result = await this.__dividirEntrega(formObject, dispensados_x_numeracion, {...datosAdicionales});
+                    dispensados_x_numeracion = [];
+                    
+                    if (result.length>0) {
+                        formulas_ordenadas = [...formulas_ordenadas, ...result];
+                    }
+
                 }
 
                 formObject.cabecera = {
@@ -2192,10 +2245,12 @@ class dispensacionHCHelper {
                     tipoDocumento: item.tipoDocumento,
                     numeroEntrega: item.numeroEntrega,
                     formulaFinalizada: item.formulaFinalizada,
+                    plan_id: item.plan_id,
                     bodegas_doc_id: item.bodegas_doc_id,
                     numeracion: item.numeracion,
+                    esPendiente: item.esPendiente,
                     pdf_autorizacion: item.pdf_autorizacion,
-                    pdf_dispensacion: await this.__agregarPDF({...item, ...datosAdicionales})
+                    // pdf_dispensacion: await this.__agregarPDF({...item, ...datosAdicionales})
                 }
 
                 formObject.dispensados = [];
@@ -2207,10 +2262,11 @@ class dispensacionHCHelper {
             }
 
 
-            // si asegura de obtener el pdf de autorizacion si la formula cuenta con uno
+            // se asegura de obtener el pdf de autorizacion si la formula cuenta con uno
             formObject.cabecera['pdf_autorizacion'] = (item.pdf_autorizacion!= null)? item.pdf_autorizacion : formObject.cabecera['pdf_autorizacion'];
 
 
+            //verifica que el registro sea de un dispensado y no de un descartado o un pendiente
             if (item.codigoProductoDespachado != '') {
 
                 dispensado = {
@@ -2228,10 +2284,24 @@ class dispensacionHCHelper {
                     costo: item.costo,
                     precioVenta: item.precioVenta,
                     nombreFarmacia: item.nombreFarmacia,
-                    swDomicilio: item.swDomicilio
+                    swDomicilio: item.swDomicilio,
+                    bodegas_doc_id: item.bodegas_doc_id,
+                    numeracion: item.numeracion,
+                    numeroEntrega: item.numeroEntrega,
                 }
 
-                formObject.dispensados.push(dispensado);
+                /**
+                * debido a aque se envia por entregas y no por formula, de divide 
+                */
+                if (dispensados_x_numeracion.length == 0 || dispensados_x_numeracion[item.numeracion] == null) {
+                    dispensados_x_numeracion[item.numeracion] = []
+                }
+                dispensados_x_numeracion[item.numeracion].push(dispensado);
+                // dispensados_x_numeracion.push(dispensado);
+                console.log("dispensados_x_numeracion >>>", dispensados_x_numeracion);
+                
+
+                // formObject.dispensados.push(dispensado);
 
             } else {
 
@@ -2279,6 +2349,8 @@ class dispensacionHCHelper {
 
         }
         
+        result = await this.__dividirEntrega(formObject, dispensados_x_numeracion, {...datosAdicionales});
+        if (result.length>0) formulas_ordenadas = [...formulas_ordenadas, ...result];
         return formulas_ordenadas;
     }
 
@@ -2291,7 +2363,7 @@ class dispensacionHCHelper {
                 evolucion_id: formula.evolucion_id,
                 tipoPacienteId: formula.tipoDocumento,
                 pacienteId: formula.documentoId,
-                pendientes: 0,
+                pendientes: formula.esPendiente,
                 serverUrl: formula.serverUrl,
                 usuarioId: formula.usuarioId,
                 
@@ -2299,14 +2371,12 @@ class dispensacionHCHelper {
             var pdf = await this.listarMedicamentosDispensados(obj);
 
             // console.log(" pdf - base64 >>> ", pdf.base64);
-            return pdf.base64
-            // throw {msg: 'ALTO!!!!!!!!!!!'};
 
-            
+            // throw {msg: 'ALTO!!!!!!!!!!!'};
+            return pdf.base64;
         } catch (error) {
             throw error;
         }
-
     }
 
     async __wsSincronizarFormulasDispensadas (obj)

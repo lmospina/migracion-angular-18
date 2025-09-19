@@ -3024,7 +3024,8 @@ class Query {
                     .on("b.paciente_id", "c.afiliado_id");
             })
             .leftJoin("domicilios_formula AS df", function () {
-                this.on("df.evolucion_id", obj.evolucion_id)
+                // this.on("df.evolucion_id", obj.evolucion_id)
+                this.on(knex.raw(`df.evolucion_id = ${obj.evolucion_id}`))
                 // .on(knex.raw("(df.estado = '0' or df.estado = '3')"));
             })
             .innerJoin("planes_rangos AS d", function () {
@@ -4065,25 +4066,55 @@ class Query {
 
         var sub_query = ('evolucion_id' in obj) ? `d.evolucion_id = '${obj.evolucion_id}'` :
             `cast(b.fecha_registro as date) between (current_date - interval '1 day')
-        and (current_date - interval '1 sec')`;
+            and (current_date - interval '1 sec')
+            and  he.sw_sincronizacion_dispensacion = '0'`;
 
         var sub_query_2 = ('evolucion_id' in obj) ? `a.evolucion_id = '${obj.evolucion_id}'` :
             `cast(a.fecha_registro as date) between (current_date - interval '1 day')
-        and (current_date - interval '1 sec')`;
+            and (current_date - interval '1 sec')
+            and  he.sw_sincronizacion_dispensacion = '0'`;
 
+
+            if ('moduloSincronizar' in obj ) {
+
+                sub_query = sub_query_2 = 'true '
+                if ((obj.tipoBusqueda === '0' || obj.tipoBusqueda === '1' || obj.tipoBusqueda === '2' || obj.tipoBusqueda === '3') && obj.filtroBusqueda !== "") {
+        
+                    sub_query = sub_query_2 = `dit.formula_id = '${obj.filtroBusqueda}'
+                     and dit.tipo_formula = '${obj.tipoBusqueda}' `;
+        
+                } else if (obj.tipoBusqueda === 'EV' && obj.filtroBusqueda !== "") {
+                    sub_query = sub_query_2 = `he.evolucion_id = '${obj.filtroBusqueda}'`
+                }
+                else if (!(['EV', '0', '1', '2', '3'].includes(obj.tipoBusqueda)) && obj.filtroBusqueda !== "") {
+        
+                    sub_query = sub_query_2 = `dit.paciente_id = '${obj.filtroBusqueda}'
+                        and dit.tipo_id_paciente = '${obj.tipoBusqueda}' `;
+                }
+        
+                sub_query_3 = ``;
+        
+                sub_query_2 += `and (cast(a.fecha_registro as date) between ('${obj.fechaInicial}')
+                                and ('${obj.fechaFinal}'))`;
+        
+        
+                sub_query += `and (cast(b.fecha_registro as date) between ('${obj.fechaInicial}')
+                             and ('${obj.fechaFinal}'))`;
+        
+            }
 
         var sub_query_3 = ('evolucion_id' in obj) ? `
-        where (despachados.bodegas_doc_id, despachados.numeracion) in (select bodegas_doc_id, numeracion from (
-            select a.bodegas_doc_id , a.numeracion, b.fecha_registro  
-            from hc_formulacion_despachos_medicamentos a
-            inner join bodegas_documentos b on a.bodegas_doc_id = b.bodegas_doc_id  and a.numeracion = b.numeracion 
-            where evolucion_id = '${obj.evolucion_id}'
-            union all
-            select a.bodegas_doc_id , a.numeracion , b.fecha_registro 
-            from hc_formulacion_despachos_medicamentos_pendientes a
-            inner join bodegas_documentos b on a.bodegas_doc_id = b.bodegas_doc_id  and a.numeracion = b.numeracion 
-            where evolucion_id = '${obj.evolucion_id}'
-        ) x order by fecha_registro desc limit 1)`: ``;
+            where (despachados.bodegas_doc_id, despachados.numeracion) in (select bodegas_doc_id, numeracion from (
+                select a.bodegas_doc_id , a.numeracion, b.fecha_registro  
+                from hc_formulacion_despachos_medicamentos a
+                inner join bodegas_documentos b on a.bodegas_doc_id = b.bodegas_doc_id  and a.numeracion = b.numeracion 
+                where evolucion_id = '${obj.evolucion_id}'
+                union all
+                select a.bodegas_doc_id , a.numeracion , b.fecha_registro 
+                from hc_formulacion_despachos_medicamentos_pendientes a
+                inner join bodegas_documentos b on a.bodegas_doc_id = b.bodegas_doc_id  and a.numeracion = b.numeracion 
+                where evolucion_id = '${obj.evolucion_id}'
+            ) x order by fecha_registro desc limit 1)`: `and he.sw_sincronizacion_dispensacion = '0'`;
 
         var sql = `select * from ((select * from ((select 
             distinct d.evolucion_id as formula_id,
@@ -4120,7 +4151,7 @@ class Query {
             w.porc_iva as iva,
             w.codigo_invima as codigo_invima,
             dit.tipo_formula as tipo_formula,
-            dit.numero_entrega_actual,
+            b.numero_entrega_actual as numero_entrega_actual,
             sw_finalizado,
             dit.paciente_id,
             dit.tipo_id_paciente,
@@ -4143,7 +4174,8 @@ class Query {
             c.bodegas_doc_id,
             c.numeracion,
             fp.pdf_autorizacion,
-            ea.plan_atencion as plan_id
+            ea.plan_atencion as plan_id,
+            1 as esPendiente
         from
             bodegas_doc_numeraciones a
             inner JOIN bodegas_documentos b on a.bodegas_doc_id = b.bodegas_doc_id
@@ -4161,7 +4193,7 @@ class Query {
             inner join esm_tipos_formulas i on i.tipo_formula_id = he.tipo_formula
             inner join dispensacion_estados as dit on (d.evolucion_id = dit.evolucion_id)
             and (dit.tipo_formula = b_1.transcripcion_medica)
-            inner join pacientes ea on ea.tipo_id_paciente = dit.tipo_id_paciente and ea.paciente_id = dit.paciente_id
+            inner join eps_afiliados ea on ea.afiliado_tipo_id = dit.tipo_id_paciente and ea.afiliado_id = dit.paciente_id
             left join medicamentos_entrega_anulados mea on mea.bodegas_doc_id = b.bodegas_doc_id
             and mea.numeracion = b.numeracion
             and mea.codigo_producto = w.codigo_producto
@@ -4170,13 +4202,12 @@ class Query {
             a.empresa_id = 'FD'
             and he.prefijo_empresa = 'COS'
             and c.total_costo > 0
-            and  he.sw_sincronizacion_dispensacion = '0'
-            and ${sub_query}
+            and  ${sub_query} 
             and mea.numeracion is null 
-            and ea.plan_atencion not in (575,883,879,878)
-        )
-        union
-        (
+            and ea.plan_atencion not in (883,879,878)
+    )
+    union
+    (
         select
             distinct d.evolucion_id as formula_id,
             d.sw_domicilio,
@@ -4212,7 +4243,7 @@ class Query {
             w.porc_iva as iva,
             w.codigo_invima as codigo_invima,
             dit.tipo_formula as tipo_formula,
-            dit.numero_entrega_actual,
+            b.numero_entrega_actual as numero_entrega_actual,
             sw_finalizado,
             dit.paciente_id,
             dit.tipo_id_paciente,
@@ -4235,7 +4266,8 @@ class Query {
             c.bodegas_doc_id,
             c.numeracion,
             fp.pdf_autorizacion,
-            ea.plan_atencion as plan_id
+            ea.plan_atencion as plan_id,
+            0 as esPendiente
         from
             bodegas_doc_numeraciones as a
             inner JOIN bodegas_documentos b on a.bodegas_doc_id = b.bodegas_doc_id
@@ -4253,7 +4285,7 @@ class Query {
             inner JOIN inv_grupos_inventarios e ON w.grupo_id = e.grupo_id
             inner join dispensacion_estados as dit on (d.evolucion_id = dit.evolucion_id)
             and (dit.tipo_formula = b_1.transcripcion_medica)
-            inner join pacientes ea on ea.tipo_id_paciente = dit.tipo_id_paciente and ea.paciente_id = dit.paciente_id
+            inner join eps_afiliados ea on ea.afiliado_tipo_id = dit.tipo_id_paciente and ea.afiliado_id = dit.paciente_id
             left join medicamentos_entrega_anulados mea on mea.bodegas_doc_id = b.bodegas_doc_id
             and mea.numeracion = b.numeracion
             and mea.codigo_producto = w.codigo_producto
@@ -4262,13 +4294,13 @@ class Query {
             a.empresa_id = 'FD'
             and he.prefijo_empresa = 'COS'
             and c.total_costo > 0
-            and  he.sw_sincronizacion_dispensacion = '0'
-            and ${sub_query}
+            and  ${sub_query} 
             and mea.numeracion is null 
-            and ea.plan_atencion not in (575,883,879,878)
-        )) as despachados ${sub_query_3})
-        union
-        (
+            and ea.plan_atencion not in (883,879,878)
+             ${sub_query_3} 
+    )) as despachados)
+    union
+    (
         select
             distinct a.evolucion_id as formula_id,
             a.sw_domicilio,
@@ -4326,16 +4358,17 @@ class Query {
             (case
                 a.sw_estado 
                 when '2' then 'No reclama '
-                when '4' then 'Error al formular '
-                when '3' then 'Confrontado formula '
-                when '5' then 'Reembolso '
-                when '6' then 'Revaloracion Medica '
+				when '4' then 'Error al formular '
+				when '3' then 'Confrontado formula '
+				when '5' then 'Reembolso '
+				when '6' then 'Revaloracion Medica '
                 else '' end
             )as descripcion_justificacion_pendiente,
             coalesce(abc.bodegas_doc_id, ab.bodegas_doc_id) as bodegas_doc_id,
-            coalesce(abc.numeracion, ab.numeracion) as numeracion,
+            0 as numeracion,
             fp.pdf_autorizacion,
-            ea.plan_atencion as plan_id
+            ea.plan_atencion as plan_id,
+            case when ab.evolucion_id is not null then 0 else 1 end as esPendiente
         from
             hc_pendientes_por_dispensar as a
             inner join hc_evoluciones he on a.evolucion_id = he.evolucion_id
@@ -4347,15 +4380,14 @@ class Query {
             )
             inner join dispensacion_estados as dit on (a.evolucion_id = dit.evolucion_id)
             and (dit.tipo_formula = b.transcripcion_medica)
-            inner join pacientes ea on ea.tipo_id_paciente = dit.tipo_id_paciente and ea.paciente_id = dit.paciente_id
+            inner join eps_afiliados ea on ea.afiliado_tipo_id = dit.tipo_id_paciente and ea.afiliado_id = dit.paciente_id
             inner JOIN inventarios_productos w on w.codigo_producto = a.codigo_medicamento
             left join firma_paciente fp on fp.bodegas_doc_id = a.bodegas_doc_id and fp.numeracion = a.numeracion
         where
             he.prefijo_empresa ='COS'
-            and  he.sw_sincronizacion_dispensacion = '0'
-            and ${sub_query_2}
-            and ea.plan_atencion not in (575,883,879,878)
-        )) as ttt;`
+            and  ${sub_query_2} 
+        and ea.plan_atencion not in (883,879,878)
+    )) as ttt group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30;`
 
         const query = knex.raw(sql);
         console.log("query formulasDispensadas -------------------------  ", query.toString());

@@ -23,6 +23,13 @@
         </ng-template>
         <app-dispensar-formula *ngIf="step == 2 && waitDatos == 1" [dataPrincipal]="dataPrincipal" [vistaPestana]="'Anular_dispensacion'"></app-dispensar-formula>
     </mat-tab>
+    <mat-tab *ngIf="!esUsuarioFarmaciaApoyo">
+        <ng-template mat-tab-label>
+            <mat-icon class="example-tab-icon">search</mat-icon>
+            Sincronizar Dispensados
+        </ng-template>
+        <app-dispensar-formula *ngIf="step == 3 && waitDatos == 1" [dataPrincipal]="dataPrincipal" [vistaPestana]="'sincronizar_dispensados'"></app-dispensar-formula>
+    </mat-tab>
     <!-- <mat-tab *ngIf="!esUsuarioFarmaciaApoyo">
         <ng-template mat-tab-label>
             <mat-icon class="example-tab-icon">search</mat-icon>

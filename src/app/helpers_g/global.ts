@@ -26,7 +26,37 @@ export const global = {
             documento = docuementos.find((el) => el.prefijo == documento);
             return documento;
         }
-    }
+    },
+
+    visualizarBASE64(base64String: any) {
+        
+        if (!base64String) {
+          console.error("No hay datos de PDF para mostrar.");
+          return;
+        }
+    
+        try {
+          //Se decodifica la cadena base64 en una cadena binaria
+          const binaryString = window.atob(base64String); 
+          const len = binaryString.length;
+          const bytes = new Uint8Array(len);
+          for (let i = 0; i < len; i++) {
+            bytes[i] = binaryString.charCodeAt(i);
+          }
+    
+          // Crea un Blob a partir de los datos binarios con el tipo MIME de PDF
+          const blob = new Blob([bytes], { type: 'application/pdf' });
+    
+          // Crea una URL de objeto para el Blob
+          const fileURL = URL.createObjectURL(blob);
+    
+          // Abre la URL en una nueva pestaña
+          window.open(fileURL, '_blank');
+        } catch (error) {
+          console.error("Error al decodificar o mostrar el PDF:", error);
+          alert("El formato del PDF (base64) no es válido y no se puede mostrar.");
+        }
+      }
 };
 
 

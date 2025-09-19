@@ -37,6 +37,7 @@ export class DispensarFormulaComponent implements OnInit, AfterViewInit {
   listaFormulasPendientes: any = [];
   listaFormulasDomicilios: any = [];
   listaMedicamentosAnularDispensacion: any = [];
+  listaDispensadosSincronizaron: any = [];
   listaFarmaciasDuana: any = [];
   esUsuarioFarmaciaApoyo: boolean = false;
   @ViewChild('my_table_1', { static: false, read: ElementRef }) my_table_1: ElementRef;
@@ -240,12 +241,27 @@ export class DispensarFormulaComponent implements OnInit, AfterViewInit {
     this.inicializarTabla();
   }
 
+  async listarDispensadosSincronizar(filtro) {
+    var obj = {
+      tipoBusqueda: this.tipoBusqueda.id,
+      filtroBusqueda: this.filtroBusqueda,
+      fechaInicial: this.fechaInicial,
+      fechaFinal: this.fechaFinal,
+    }
+
+    let listarDispensadosSincronizar = await this.service.get('listarDispensadosSincronizar', obj);
+    this.loading = false;
+    this.listaDispensadosSincronizaron = listarDispensadosSincronizar.payload;
+    // console.log("this.listaDispensadosSincronizaron >>>>>>>>>> ", this.listaDispensadosSincronizaron);
+    this.inicializarTabla();
+  }
+
   /**
    *
    */
   async busquedaOnclick(filtro) {
 
-    if (filtro == "" && this.vistaPestana != 'FA') {
+    if (filtro == "" && this.vistaPestana != 'FA'  && this.vistaPestana != 'sincronizar_dispensados') {
       this._snackBar.valError({ error: true, msg: "El campo buscar esta vacio." });
       return;
     }
@@ -266,6 +282,9 @@ export class DispensarFormulaComponent implements OnInit, AfterViewInit {
     }
     else if (this.vistaPestana == 'Anular_dispensacion') {
       this.listarFormulaUtimaEntrega(filtro)
+    }
+    else if (this.vistaPestana == 'sincronizar_dispensados') {
+      this.listarDispensadosSincronizar(filtro)
     }
 
   }
@@ -368,6 +387,11 @@ export class DispensarFormulaComponent implements OnInit, AfterViewInit {
 
     })
   }
+ 
+  visualizarBASE64(base64)
+  {
+    var pad = global.visualizarBASE64(base64['cabecera'].pdf_dispensacion);
+  }
 
   /**
    * metodo encargado de abrir una ventana para visualizar los movimientos de un medicamento
@@ -391,6 +415,25 @@ export class DispensarFormulaComponent implements OnInit, AfterViewInit {
     });
     dialogRef.afterClosed().subscribe(async result => {
     })
+  }
+
+  /**
+   * metodo encargado de abrir una ventana para visualizar el datalle de una dispensacion.
+   * @param row datos de la fila seleccionada
+   */
+  async verDestalleDispensacion(formula)
+  {
+
+    // const dialogRef = this._dialog.open(DispensacionMovimientoFormulasPacienteComponent, {
+    //   data: formula,
+    //   maxWidth: 'none !important',
+    //   // maxHeight: '70vh',
+    //   width: '80%',
+    //   // disableClose: true,
+    //   animation: { to: 'left' }
+    // });
+    // dialogRef.afterClosed().subscribe(async result => {
+    // })
   }
 
   /**
@@ -708,6 +751,21 @@ export class DispensarFormulaComponent implements OnInit, AfterViewInit {
         { name: 'Cantidad Dispensada', prop: 'numero_unidades', width: 140 },
         { name: 'Opiones', prop: '', width: 140 },
       ];
+    } else if (this.vistaPestana == 'sincronizar_dispensados') {
+
+
+      columns = [
+        { name: '#Evo', prop: 'evolucion_id', width: 100, shoyType: "0"},
+        { name: '#Formula', prop: 'numeroFormula', width: 100, shoyType: "0"},
+        { name: 'Identificacion', width: 150 },
+        { name: '# Entrega', prop: 'numeroEntrega', width: 100, shoyType: "0" },
+        { name: '# plan id', prop: 'plan_id', width: 100, shoyType: "0"},
+        { name: 'Fecha dispensacion', prop: 'fechaDispensacion', width: 150 , shoyType: "1"},
+        { name: 'PDF', width: 100 },
+        { name: 'Detalle', sortable: false, width: 100 },
+        { name: 'Sincronizar', sortable: false, width: 120 },
+      ];
+
     }
 
 

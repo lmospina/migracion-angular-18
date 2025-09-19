@@ -113,6 +113,9 @@ router.route('/anularEntrega')
 router.route('/sincronizarDispensadosCosmitet')
     .post((req: any, res: any) => tcWrapper(dispensacionHC.sincronizarDispensadosCosmitet, wrap, req, res)());
 
+router.route('/listarDispensadosSincronizar')
+    .get((req: any, res: any) => tcWrapper(dispensacionHC.listarDispensadosSincronizar, wrap, req, res)());
+
 // router.route('/listarTotalDispensacionesFormula')
 //     .get((req: any, res: any) => tcWrapper(dispensacionHC.listarTotalDispensacionesFormula, wrap, req, res)());
 

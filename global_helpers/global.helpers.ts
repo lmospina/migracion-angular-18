@@ -224,6 +224,17 @@ class Global {
         }
     }
 
+    async mergeBase64PDFs (cadena1, cadena2){
+        const buffer1 = Buffer.from(cadena1, 'base64');
+        const buffer2 = Buffer.from(cadena2, 'base64');
+        
+        // Combinar los buffers
+        const bufferCombinado = Buffer.concat([buffer1, buffer2]);
+        
+        // Convertir el buffer combinado de vuelta a base64
+        return bufferCombinado.toString('base64');
+    }
+    
     /**
      *
      * @param obj

@@ -363,6 +363,7 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
 
         dialogRef.afterClosed().subscribe(async result => {
             if (result.success) {
+                this.seleccionadas = []
                 this.filtrarBusqueda()
             }
         })

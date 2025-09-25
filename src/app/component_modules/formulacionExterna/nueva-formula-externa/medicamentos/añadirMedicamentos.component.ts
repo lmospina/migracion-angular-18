@@ -79,7 +79,7 @@ export class AñadirMedicamentosComponent implements OnInit {
                 tiempo_tratamiento: 25,
                 unidad_tiempo_tratamiento: 4,
                 tipo_id_paciente: this.data.tipo_id_paciente,
-                paciente_id: this.data.paciente_id,
+                paciente_id: this.data.id_paciente,
                 usuario_id: this.dataUsuario.usuario_id,
                 tratamiento: producto.tratamiento
             }
@@ -90,7 +90,7 @@ export class AñadirMedicamentosComponent implements OnInit {
                     tmp_formula_id: this.data.tmp_formula_id,
                     producto: producto,
                     tipo_id_paciente: this.data.tipo_id_paciente,
-                    paciente_id: this.data.paciente_id,
+                    paciente_id: this.data.id_paciente,
                 }
                 const dialogRef = this.dialog.open(LotesMedicamentosFormuladosExternaComponent, {
                     data: data,

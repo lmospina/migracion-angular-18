@@ -250,6 +250,7 @@ class formulacionExternaHelper {
         if (obj.cantidad_despachada + cantidadProductoTemporal > obj.cantidad_solicitada) {
             throw { msg: 'La cantidad dispensada supera la cantidada solicitada.' };
         }
+        obj.sw_entregado_off = 0
         var esm_dispen_tmp_id = await this.FeQuery.insertarDispensacionMedicamentoTmp(obj, transaccion);
         return esm_dispen_tmp_id;
     }

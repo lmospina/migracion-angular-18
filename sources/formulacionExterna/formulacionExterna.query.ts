@@ -516,10 +516,10 @@ class Query {
                 fecha_vencimiento: obj.fecha_vencimiento,
                 lote: obj.lote,
                 codigo_formulado: obj.codigo_formulado,
-                usuario_id: obj.usuario_id,
+                usuario_id: obj.usuarioId,
                 sw_entregado_off: obj.sw_entregado_off,
-                formula_id_tmp: obj.formula_id_tmp,
-                formula_id: obj.formula_id
+                formula_id_tmp: obj.formula_id_tmp === ''? null :obj.formula_id_tmp,
+                formula_id: obj.formula_id === ''? null: obj.formula_id
             }).returning('esm_dispen_tmp_id');
 
         if (transaccion) query.transacting(transaccion);

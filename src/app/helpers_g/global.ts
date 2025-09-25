@@ -4,6 +4,8 @@ export const global = {
     modulo: {},
     empId: '',
     obtenerPermiso(opciones: any, opcion: string) {
+        console.log("QUE LLEGA EN OBTENER PERMISO OPCIONES",opciones)
+        console.log("QUE LLEGA EN OBTENER PERMISO OPCION", opcion)
         let opc = opciones.find(item => item.alias == opcion && item.estado_opcion_rol === '1');
         return opc ? true : false;
     },

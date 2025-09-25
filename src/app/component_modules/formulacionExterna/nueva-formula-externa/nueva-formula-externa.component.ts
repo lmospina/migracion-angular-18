@@ -392,7 +392,10 @@ export class NuevaFormulaExternaComponent implements OnInit {
         let medicamentosTmp = await this.service.get('obtenerDispensacionMedicamentosTmp', obj)
 
         if (this._snackBar.valError(medicamentosTmp)) return;
-        else this.listaDispensacionMedicamentosTmp = medicamentosTmp.payload
+        else {
+            this.listaDispensacionMedicamentosTmp = medicamentosTmp.payload
+            this.inicializarTablaMedicamentosDespachados()
+        }
     }
 
 
@@ -435,6 +438,9 @@ export class NuevaFormulaExternaComponent implements OnInit {
             console.log()
             this.obtenerMedicamentosTmp()
             this.inicializarTabla();
+            
+            this.obtenerDispensacionMedicamentosTmp()
+            this.inicializarTablaMedicamentosDespachados()
         })
     }
 
@@ -512,7 +518,7 @@ export class NuevaFormulaExternaComponent implements OnInit {
         this.obtenerMedicamentosTmp();
     }
 
-    async realizarEntrega() {
+    async realizarEntrega() {//PENDIENTE REALIZAR LA ENTREGA
         console.log("entra en realizarEntrega")
         var data = {
             // formula: this.data,

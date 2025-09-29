@@ -20,6 +20,7 @@ import Holidays from "date-holidays";
 import fetch from 'node-fetch';
 import crypto from 'crypto';
 import dotenv from 'dotenv';
+import { PDFDocument } from 'pdf-lib';
 
 dotenv.config(); // Cargar variables de entorno
 const SECRET_KEY = process.env.SECRET_KEY || '3b6f9e8a1c2d4f5a7e9b0c1d2e3f4a5b'; // 32 caracteres
@@ -224,16 +225,53 @@ class Global {
         }
     }
 
-    async mergeBase64PDFs (cadena1, cadena2){
-        const buffer1 = Buffer.from(cadena1, 'base64');
-        const buffer2 = Buffer.from(cadena2, 'base64');
-        
-        // Combinar los buffers
-        const bufferCombinado = Buffer.concat([buffer1, buffer2]);
-        
-        // Convertir el buffer combinado de vuelta a base64
-        return bufferCombinado.toString('base64');
-    }
+    /**
+     * Función asíncrona para unir dos PDFs desde cadenas base64.
+     * @param {string} b64Pdf1 - El primer PDF en formato base64.
+     * @param {string} b64Pdf2 - El segundo PDF en formato base64.
+     * @returns Un string de los dos Base64 unidos
+     */
+    async mergeBase64PDFs (b64Pdf1, b64Pdf2) {
+        try {
+          // 1. Decodificar las cadenas base64 a buffers de bytes
+          const pdfBytes1 = Buffer.from(b64Pdf1, 'base64');
+          const pdfBytes2 = Buffer.from(b64Pdf2, 'base64');
+      
+          // 2. Cargar los documentos PDF desde los buffers
+          const pdfDoc1 = await PDFDocument.load(pdfBytes1);
+          const pdfDoc2 = await PDFDocument.load(pdfBytes2);
+      
+          // 3. Crear un nuevo documento PDF donde se unirán los otros
+          const pdfDocUnido = await PDFDocument.create();
+      
+          // 4. Copiar las páginas del primer PDF al documento unido
+          const paginas1 = await pdfDocUnido.copyPages(pdfDoc1, pdfDoc1.getPageIndices());
+          for (const pagina of paginas1) {
+            pdfDocUnido.addPage(pagina);
+          }
+      
+          // 5. Copiar las páginas del segundo PDF al documento unido
+          const paginas2 = await pdfDocUnido.copyPages(pdfDoc2, pdfDoc2.getPageIndices());
+          for (const pagina of paginas2) {
+            pdfDocUnido.addPage(pagina);
+          }
+      
+          // 6. Guardar el resultado
+          // OPCIÓN A: Guardar el PDF unido en un archivo
+          const pdfUnidoBytes = await pdfDocUnido.save();
+        //   fs.writeFileSync('pdf-unido.pdf', pdfUnidoBytes);
+        //   console.log('¡PDF unido y guardado como "pdf-unido.pdf" exitosamente!');
+      
+          // OPCIÓN B: Convertir el PDF unido de vuelta a base64 (por si necesitas enviarlo en una API)
+          const pdfUnidoBase64 = await pdfDocUnido.saveAsBase64();
+          // console.log("\nPDF unido en formato base64:\n", pdfUnidoBase64);
+
+          return pdfUnidoBase64;
+      
+        } catch (error) {
+          console.error('Error al unir los PDFs:', error);
+        }
+      }
     
     /**
      *

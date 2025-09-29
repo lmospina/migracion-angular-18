@@ -352,10 +352,10 @@ class PlanillasDespachoHelper {
             usuario_id: obj.usuarioId
         };
 
-        let trx = trxn ? trxn : await this.pdQuery.knex.transaction();
-        glob.trx = trx;
-        let result = await this.pdQuery.ingresar_planilla_despacho(parametros, trx)
-        if(!trxn) trx.commit();
+        // let trx = trxn ? trxn : await this.pdQuery.knex.transaction();
+        // glob.trx = trx;
+        let result = await this.pdQuery.ingresar_planilla_despacho(parametros, trxn)
+        // if(!trxn) trx.commit();
         return result
     }
 
@@ -406,7 +406,7 @@ class PlanillasDespachoHelper {
             // }, trx)
         }
         if(obj.tipo == this.pdQuery.CLIENTES){
-            await pdcHelpers.asignarResponsablesPedidos(obj.numero_pedido, ESTADOS_PEDIDO.EN_TRANSITO, '0', obj.usuarioId, trx, true)
+            await pdcHelpers.asignarResponsablesPedidos(obj.numero_pedido, ESTADOS_PEDIDO.EN_TRANSITO, '0', obj.usuarioId, trx, true);
         }
 
         if(!trxn) trx.commit();
@@ -414,12 +414,12 @@ class PlanillasDespachoHelper {
     }
 
     async modificarLioDocumento(obj: any, trxn = null){
-        let trx = trxn ? trxn : await this.pdQuery.knex.transaction();
-        glob.trx = trx;
+        // let trx = trxn ? trxn : await this.pdQuery.knex.transaction();
+        // glob.trx = trx;
 
-        let result = await this.pdQuery.modificarLioDocumento(obj, trx)
+        let result = await this.pdQuery.modificarLioDocumento(obj, trxn)
 
-        if(!trxn) trx.commit();
+        // if(!trxn) trx.commit();
         return result
     }
 
@@ -941,12 +941,12 @@ class PlanillasDespachoHelper {
         let tablaSeleccionada = tabla[parseInt(obj.tipo)]
         obj['tabla'] = tablaSeleccionada;
 
-        let trx = trxn ? trxn : await this.pdQuery.knex.transaction();
-        glob.trx = trx;
-        let result = await this.pdQuery.modificarDocumentoPlanilla(obj, trx)
+        // let trx = trxn ? trxn : await this.pdQuery.knex.transaction();
+        // glob.trx = trx;
+        let result = await this.pdQuery.modificarDocumentoPlanilla(obj, trxn)
 
         // if(!trxn) trx.rollback();
-        if(!trxn) trx.commit();
+        // if(!trxn) trx.commit();
 
         return result
     }
@@ -970,13 +970,13 @@ class PlanillasDespachoHelper {
      * @returns {Promise<any>} - The result of the insert operation.
      */
     async insertarRutas(obj: any, trxn = null){
-        let trx = trxn ? trxn : await this.pdQuery.knex.transaction();
-        glob.trx = trx;
+        // let trx = trxn ? trxn : await this.pdQuery.knex.transaction();
+        // glob.trx = trx;
 
-        let result = await this.pdQuery.insertarRutas(obj, trx)
+        let result = await this.pdQuery.insertarRutas(obj, trxn)
 
         // if(!trxn) trx.rollback();
-        if(!trxn) trx.commit();
+        // if(!trxn) trx.commit();
 
         return result
     }
@@ -987,15 +987,19 @@ class PlanillasDespachoHelper {
      * @param trxn {any} - Transaccion knex, si no se envia, se crea una nueva.
      * @returns {Promise<any>} - No se utiliza.
      */
+    // async desactivarEstadoRutas(obj: any, trxn = null){
+    //     let trx = trxn ? trxn : await this.pdQuery.knex.transaction();
+    //     glob.trx = trx;
+
+    //     let result = await this.pdQuery.desactivarEstadoRutas(trx)
+
+    //     // if(!trxn) trx.rollback();
+    //     if(!trxn) trx.commit();
+
+    //     return result
+    // }
     async desactivarEstadoRutas(obj: any, trxn = null){
-        let trx = trxn ? trxn : await this.pdQuery.knex.transaction();
-        glob.trx = trx;
-
-        let result = await this.pdQuery.desactivarEstadoRutas(trx)
-
-        // if(!trxn) trx.rollback();
-        if(!trxn) trx.commit();
-
+        let result = await this.pdQuery.desactivarEstadoRutas()
         return result
     }
 

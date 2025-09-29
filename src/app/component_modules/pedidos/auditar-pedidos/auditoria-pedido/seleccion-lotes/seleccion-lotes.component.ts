@@ -39,6 +39,8 @@ export class SeleccionLotesComponent implements OnInit {
 
 
     async ngOnInit(): Promise<void> {
+        this.pedido.observacionAuditor = this.pedido.producto.justificaciones?.[0]?.['observacion_justificacion_separador'];
+        
         this.subscribeOpenedMenu()
         this.inicializarTabla()
         this.tabla.resizeTable(600);

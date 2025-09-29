@@ -1635,16 +1635,61 @@ class Query {
         return this.Glb.checkQueryAll(result, 'Error al guardar tramite', null, null, transaccion);
     }
 
+    // async actualizarTramitePendiente(obj: any, transaccion = null) {
+    //     const sanitizedObj = {
+    //         empresa_id_traslado: obj.empresa_id_traslado,
+    //         prefijo_traslado: obj.prefijo_traslado,
+    //         numero_traslado: obj.numero_traslado || null,
+    //         pedido_duana: obj.pedido_duana || null,
+    //         pedido_farmacia: obj.pedido_farmacia || null,
+    //         orden_compra: obj.orden_compra || null,
+    //         en_farmacia: obj.en_farmacia
+    //     };
+
+    //     const query = knex('tramites_dispensacion_pendientes')
+    //         .where('id', obj.id)
+    //         .update(sanitizedObj);
+
+    //     if (transaccion) query.transacting(transaccion);
+
+    //     let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+    //     return this.Glb.checkQueryAll(result, 'Error al actualizar trámite pendiente', null, null, transaccion);
+    // }
+
     async actualizarTramitePendiente(obj: any, transaccion = null) {
-        const sanitizedObj = {
-            empresa_id_traslado: obj.empresa_id_traslado,
-            prefijo_traslado: obj.prefijo_traslado,
-            numero_traslado: obj.numero_traslado || null,
-            pedido_duana: obj.pedido_duana || null,
-            pedido_farmacia: obj.pedido_farmacia || null,
-            orden_compra: obj.orden_compra || null,
-            en_farmacia: obj.en_farmacia
-        };
+        // Campos permitidos a actualizar
+        const updatable = [
+            'empresa_id_traslado',
+            'prefijo_traslado',
+            'numero_traslado',
+            'pedido_duana',
+            'pedido_farmacia',
+            'orden_compra',
+            'en_farmacia',
+        ];
+
+        // Construye un "patch" SOLO con claves presentes en obj:
+        // - null => borrar (set NULL)
+        // - '' o undefined => ignorar (no actualizar)
+        // - 0/false se aceptan como valores válidos
+        const sanitizedObj: Record<string, any> = {};
+        for (const k of updatable) {
+            if (!Object.prototype.hasOwnProperty.call(obj, k)) continue;
+
+            const raw = obj[k];
+            if (raw === null) { sanitizedObj[k] = null; continue; }
+
+            let v = raw;
+            if (typeof v === 'string') v = v.trim();
+            if (v === '' || v === undefined) continue; 
+
+            sanitizedObj[k] = v;
+        }
+
+        // Si no vino nada actualizable, evita un UPDATE vacío
+        if (Object.keys(sanitizedObj).length === 0) {
+            return { updated: 0, message: 'Sin cambios' };
+        }
 
         const query = knex('tramites_dispensacion_pendientes')
             .where('id', obj.id)
@@ -1652,9 +1697,16 @@ class Query {
 
         if (transaccion) query.transacting(transaccion);
 
-        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
-        return this.Glb.checkQueryAll(result, 'Error al actualizar trámite pendiente', null, null, transaccion);
+        const result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(
+            result,
+            'Error al actualizar trámite pendiente',
+            null,
+            null,
+            transaccion
+        );
     }
+
 
     async cargarArchivoAgotado(obj: any, transaccion = null) {
         console.log("OBJ PENDIENTE AGOTADO-----------------------------------", obj)

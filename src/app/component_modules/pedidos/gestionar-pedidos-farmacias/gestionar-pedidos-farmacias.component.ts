@@ -144,11 +144,13 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
             {name: 'Bodega', prop: 'nombre_bodega',width: 20},
             {name: 'Solicitado', prop: 'cantidad_solicitada', width: 20},
         ];
-        if(!this.pedido.numeroPedido)
+        if(this.pedido.numeroPedido){
             columns.push({name: 'Cantidad Pendiente', width: 20});
+            if(this.modificacion)
+                columns.push({name: 'Modificar Cantidad', width: 20});
+        }
         columns = [
             ...columns,
-            {name: 'Modificar Cantidad', width: 20},
         ];
         if((this.pedido.numeroPedido && this.modificacion) || this.pedido.esTemporal)
             columns.push({name: 'Opciones', width: 20});

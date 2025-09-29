@@ -19,7 +19,7 @@ const tcWrapper = function(f, wrap,req:any, res:any) {
             // let status = req.status ? req.status : 500;
             let status = err.status ? err.status : 500;
             if(!err.msg)
-                global.registrarLog(err, req,wrap.file, 'e');
+                global.registrarLog({data:err?.payload || err, req , archivo: wrap.file , tipo:'e' });
             let response:any = {error: true, status, msg: err?.msg ? err.msg : (err?.mssg ? err.mssg : 'Se ha presentado un error.')};
             if(err && err?.payload) response.payload = err.payload;
             //res.status(err.status || 500).send( err.message || 'Se ha presentado un error');

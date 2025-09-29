@@ -719,9 +719,9 @@ class Global {
     }
 
 
-    async builderSelectResponseTrx(query: any, raw = false, transaccion = null, msg = undefined) {
+    async builderSelectResponseTrx(query: any, transaccion = null, msg = undefined) {
         if (transaccion) query.transacting(transaccion);
-        return await this.builderSelectResponse(query, raw, transaccion, msg);
+        return await this.builderSelectResponse(query, true, transaccion, msg);
     }
 
 
@@ -738,40 +738,52 @@ class Global {
         * Descripcion: Se encarga de registrar el log en el archivo
         * @param {any} err : el obj de error ya sea generado por el sistema o por un throw - para guardarlo
         * @param {any} req : el objeto de la request - para obtener la url y la información en ella
-        * @param {string} nombre : nombre del archivo en el cual se va a guardar
+        * @param {string} archivo : nombre del archivo en el cual se va a guardar
         * @param {string} tipo : string con el tipo de log que se va a registrar
         * @returns {void}
     */
-    registrarLog(err: any, req: any, nombre: string = 'general', tipo: string = 'i') {
+    registrarLog(obj) {
+        obj.tipo = obj.tipo || 'i';
+        obj.archivo = obj.archivo || 'general';
         try {
-            let config: object = tipo == 'e' ? { level: 'error', filename: `${Settings.logDir}${nombre}.erros.log` } : { filename: `${Settings.logDir}${nombre}.info.log` };
-            const request = {
-                url: req.originalUrl,
-                body: req.body,
-                query: req.query,
-                params: req.params
-            }
+            let config: object = obj.tipo == 'e' ? { level: 'error', filename: `${Settings.logDir}${obj.archivo}.error.log` } : { filename: `${Settings.logDir}${obj.archivo}.info.log` };
             let logConfiguration: object = {
                 format: winston.format.combine(
                     winston.format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
                     winston.format.json(),
-                    winston.format.metadata({ fillExcept: ['message', 'level', 'timestamp'] })
                 ), transports: [
                     new winston.transports.File(config)
                 ]
             };
+
             const logger = winston.createLogger(logConfiguration);
-            const message: string = `${new Date().getTime()} ${typeof err === 'object' ? JSON.stringify(err) : err}`
-            switch (tipo) {
+            // const message: string = `${new Date().getTime()} ${typeof data === 'object' ? JSON.stringify(data) : data}`
+            if (obj.data instanceof Error) {
+                obj.data = {
+                    name: obj.data?.name,
+                    message: obj.data?.message,
+                    stack: obj.data?.stack,
+                    ...obj.data
+                };
+            }
+            let logData: any = {
+                data : obj.data,
+                request: obj.req ? {
+                    url: obj.req.originalUrl,
+                    body: obj.req.body,
+                    query: obj.req.query,
+                    params: obj.req.params
+                } : {}
+            };
+            switch (obj.tipo) {
                 case 'e':
-                    logger.error(message, err);
-                    logger.error(request);
+                    logger.error(logData);
                     break;
                 case 'w':
-                    logger.warn('obj');
+                    logger.warn(logData);
                     break;
                 default:
-                    logger.info(err);
+                    logger.info(logData);
             }
         } catch (err) {
             console.log('err xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', err);

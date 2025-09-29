@@ -480,7 +480,7 @@ export default class E008Controller {
     async actualizarCajaDeTemporales(req:Request, res:Response){
         let data:any = req.body;
         let validacion = this.Glb.validarCampos(data, [
-            {op: 'temporales', txt: 'documento_temporal_id'},
+            {op: 'temporales', txt: 'documento_temporal_id', array: true},
             {op: 'numero_caja', txt: 'numero_caja'},
             {op: 'tipo', txt: 'numero_pedido'},
 

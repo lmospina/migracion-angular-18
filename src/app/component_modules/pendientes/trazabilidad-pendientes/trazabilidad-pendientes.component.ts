@@ -1,7 +1,7 @@
 import { Component, OnInit, ViewChild, ElementRef, Inject, AfterViewInit } from '@angular/core';
 import { formatDate } from '@angular/common';
 import { TrazabilidadPendientesService } from '../../../services/trazabilidadPendientes/trazabilidadPendientes.service';
-import { ColumnMode } from '@swimlane/ngx-datatable';
+import { ColumnMode, SelectionType } from '@swimlane/ngx-datatable';
 import Texto from '../../../helpers_g/texto';
 import Ramdom from '../../../helpers_g/random';
 import Tabla from '../../../helpers_g/tabla';
@@ -64,6 +64,9 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
     columnas: any = { cols: [], allColumns: [] };
     estadoFormulaSeleccionado = this.opcionEstadoFormula[0].value;
     opened_: boolean;
+    seleccionadas: any[] = [];
+    selectionType: SelectionType = SelectionType.checkbox;
+    rowIdentity = (row: any) => row;
 
     @ViewChild('my_table_1', { static: false, read: ElementRef }) my_table_1: ElementRef;
 
@@ -76,6 +79,7 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
         private ramdom: Ramdom,
         public tabla: Tabla,
         public fecha: Fecha,
+        //public SelectionType: SelectionType.checkbox,
         private comunicacionesService: ComunicacionesService
     ) { }
 
@@ -186,7 +190,7 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
             }
             var pendientes = await this.TrazabilidadPendientesService.get('listarPendientes', obj)
             this.comunicacionesService.hideLoader();
-            if(this._snackBar.valError(pendientes)) return;
+            if (this._snackBar.valError(pendientes)) return;
 
             pendientes.payload.forEach(element => {
                 element.numero_pedido = element.pedido_farmacia ? element.pedido_farmacia : element.pedido_duana
@@ -204,6 +208,11 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
 
     }
 
+    onSelect({ selected }: { selected: any[] }) {
+        this.seleccionadas = [...selected];
+        console.log('seleccionadas:', this.seleccionadas);
+    }
+
     async descargarCsv2() {
 
         //SOLUCION TEMPORAL A LOS PENDIENTES DESPACHADOS QUE APARECEN COMO ENTREGADOS
@@ -219,7 +228,7 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
 
         var pendientes = await this.TrazabilidadPendientesService.get('listarPendientes', obj)
         this.comunicacionesService.hideLoader();
-        if(this._snackBar.valError(pendientes)) return;
+        if (this._snackBar.valError(pendientes)) return;
 
         var pendientesFiltrados = pendientes.payload;
         this.listadoPendientesCSV = pendientesFiltrados
@@ -342,12 +351,30 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
 
     }
 
+    async tramiteMultiple() {
+        const dialogRef = this.dialog.open(TramitePendientesComponent, {
+            data: this.seleccionadas,
+            maxWidth: '95vw',
+            maxHeight: '95vh',
+            width: '740px',
+            height: '250px',
+            disableClose: true,
+        })
+
+        dialogRef.afterClosed().subscribe(async result => {
+            if (result.success) {
+                this.seleccionadas = []
+                this.filtrarBusqueda()
+            }
+        })
+    }
+
     async obtenerOpciones(opcion, obj) {
 
         if (opcion == 1) {
 
             const dialogRef = this.dialog.open(TramitePendientesComponent, {
-                data: obj,
+                data: [obj],
                 maxWidth: '95vw',
                 maxHeight: '95vh',
                 width: '740px',
@@ -397,13 +424,13 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
                 height: '40%',
                 disableClose: false,
             })
-        }else if (opcion == 6) {
+        } else if (opcion == 6) {
             const dialogRef = this.dialog.open(DialogConfirmarComponent, {
-                data: {title: 'Mensaje del Sistema', mensaje: 'Desea enviar SMS?'},
+                data: { title: 'Mensaje del Sistema', mensaje: 'Desea enviar SMS?' },
             });
 
             dialogRef.afterClosed().subscribe(async result => {
-                if(result === true){
+                if (result === true) {
                     await this.envioSms(obj)
                 }
             })
@@ -419,7 +446,7 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
                 tipoPacienteId: data.tipo_id_paciente,
                 pacienteId: data.afiliado_id,
                 pendientes: 0,
-                direccion: data.direccion_domicilio? data.direccion_domicilio : data.direccion_farmacia + " Farmacia"
+                direccion: data.direccion_domicilio ? data.direccion_domicilio : data.direccion_farmacia + " Farmacia"
             }
             let medicamentos_PDF = await this.DispensarHCService.get('listarMedicamentosDispensados', obj);
 
@@ -536,15 +563,15 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
         let columns: any = [
             // { name: 'EST.', prop: 'sw_estado', width: 40, index: 1 },
             { name: 'FARMACIA', prop: 'bodegas', porcent: 0.5, index: 0 },
-            { name: 'PACIENTE', prop: 'paciente', porcent: 4, index: 1 },
+            { name: 'PACIENTE', prop: 'paciente', porcent: 5, index: 1 },
             { name: 'FORMULA', prop: 'formula_papel', porcent: 1, index: 2 },
             { name: 'DIRECCION', prop: 'direccion_domicilio', porcent: 3, index: 3 },
-            { name: 'PRODUCTO', prop: 'producto', porcent: 7, index: 4 },
+            { name: 'PRODUCTO', prop: 'producto', porcent: 5, index: 4 },
             { name: 'CANT.', prop: 'cantidad', porcent: 0.1, index: 5 },
             { name: 'ENTR.', prop: 'dias_entrega', porcent: 0.1, index: 6 },
             { name: 'F. PEND.', prop: 'fecha_pendiente', porcent: 0.4, index: 7 },
             { name: 'F. ENTR.', prop: 'fecha_registro2', porcent: 0.4, index: 8 },
-            { name: 'ESTADO PDT', prop: 'estado_sms', porcent: 2, index: 9},
+            { name: 'ESTADO PDT', prop: 'estado_sms', porcent: 2, index: 9 },
             { name: 'PED. DUANA', prop: 'pedido_duana', porcent: 2, index: 10 },
             { name: 'PED. COSMITET', prop: 'pedido_farmacia', porcent: 2, index: 11 },
             { name: 'ORDEN COMPRA', prop: 'orden_compra', porcent: 2.5, index: 12 },
@@ -558,13 +585,13 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
         this.columnas.allColumns = columns;
     }
 
-    async envioSms(obj){
+    async envioSms(obj) {
         this.TrazabilidadPendientesService.comunicacionesService.showLoader()
         let arreglo = []
         arreglo.push(obj)
-        let result = await this.TrazabilidadPendientesService.post("envioSms", {arreglo})
+        let result = await this.TrazabilidadPendientesService.post("envioSms", { arreglo })
         this.TrazabilidadPendientesService.comunicacionesService.hideLoader()
-        if(this._snackBar.valError(result)) return
+        if (this._snackBar.valError(result)) return
         this._snackBar.open('Se envio el sms correctamente', 's')
     }
 

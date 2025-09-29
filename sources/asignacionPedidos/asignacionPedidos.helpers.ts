@@ -54,7 +54,7 @@ class AsignacionPedidosHelper {
         console.log('desasignarPedidoCliente ::::::::::::::::', responsables);
         if(!responsables.length || responsables.length < 2)
             throw {msg: `El pedido ${numeroPedido} no ha registrado responsables`}
-        let trx = await this.anpsQry.knex.transaction();
+        let trx = await this.Glb.crearTrx();
         await this.pscsCtl().pscsHlp.pscsQry.eliminarResponsablesPedidos(numeroPedido, '1', trx);
         await this.pscsCtl().pscsHlp.pscsQry.actualizarEstadoActualPedido(numeroPedido, '0', trx);
         trx.commit();

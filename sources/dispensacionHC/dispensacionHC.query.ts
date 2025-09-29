@@ -4074,6 +4074,19 @@ class Query {
             and (current_date - interval '1 sec')
             and  he.sw_sincronizacion_dispensacion = '0'`;
 
+            var sub_query_3 = ('evolucion_id' in obj) ? `
+            where (despachados.bodegas_doc_id, despachados.numeracion) in (select bodegas_doc_id, numeracion from (
+                select a.bodegas_doc_id , a.numeracion, b.fecha_registro  
+                from hc_formulacion_despachos_medicamentos a
+                inner join bodegas_documentos b on a.bodegas_doc_id = b.bodegas_doc_id  and a.numeracion = b.numeracion 
+                where evolucion_id = '${obj.evolucion_id}'
+                union all
+                select a.bodegas_doc_id , a.numeracion , b.fecha_registro 
+                from hc_formulacion_despachos_medicamentos_pendientes a
+                inner join bodegas_documentos b on a.bodegas_doc_id = b.bodegas_doc_id  and a.numeracion = b.numeracion 
+                where evolucion_id = '${obj.evolucion_id}'
+            ) x order by fecha_registro desc limit 1)`: `and he.sw_sincronizacion_dispensacion = '0'`;
+
 
             if ('moduloSincronizar' in obj ) {
 
@@ -4103,18 +4116,6 @@ class Query {
         
             }
 
-        var sub_query_3 = ('evolucion_id' in obj) ? `
-            where (despachados.bodegas_doc_id, despachados.numeracion) in (select bodegas_doc_id, numeracion from (
-                select a.bodegas_doc_id , a.numeracion, b.fecha_registro  
-                from hc_formulacion_despachos_medicamentos a
-                inner join bodegas_documentos b on a.bodegas_doc_id = b.bodegas_doc_id  and a.numeracion = b.numeracion 
-                where evolucion_id = '${obj.evolucion_id}'
-                union all
-                select a.bodegas_doc_id , a.numeracion , b.fecha_registro 
-                from hc_formulacion_despachos_medicamentos_pendientes a
-                inner join bodegas_documentos b on a.bodegas_doc_id = b.bodegas_doc_id  and a.numeracion = b.numeracion 
-                where evolucion_id = '${obj.evolucion_id}'
-            ) x order by fecha_registro desc limit 1)`: `and he.sw_sincronizacion_dispensacion = '0'`;
 
         var sql = `select * from ((select * from ((select 
             distinct d.evolucion_id as formula_id,
@@ -4400,22 +4401,49 @@ class Query {
     async actualizar_logs_sincronizacion_dispensacion (obj, transaccion = null)
     {
         var query = knex('logs_sincronizacion_formula_hc')
-        .insert({
-            fecha_registro: 'now()',
-            json_envio: obj.json_envio,
-            json_respuesta: obj.json_respuesta
-        });
-        
+            .insert({
+                fecha_registro: 'now()',
+                json_envio: obj.json_envio,
+                json_respuesta: obj.json_respuesta
+            });
+
         console.log("query formulasDispensadas -------------------------  ", query.toString());
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true);
         return this.Glb.checkQueryAll(result, 'No hay formulas para sincronizar'); 
 
     }
-    // async actualizar_sw_sincronizacion_dispensacion()
-    // {
+    async actualizar_sw_sincronizacion_dispensacion2(formulas, sw_sincronizacion_dispensacion, transaccion = null)
+    {
 
-    // }
+        var query = knex("hc_evoluciones")
+            .where(knex.raw(`(evolucion_id) in (${formulas.map(formula => `('${formula.cabecera.evolucion_id}')`).join(',')})`))
+            .update({
+                sw_sincronizacion_dispensacion: sw_sincronizacion_dispensacion,
+            });
+
+        if (transaccion) query.transacting(transaccion);
+        console.log("\n\nQuery de actualizar_sw_sincronizacion_dispensacion2 ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al insertar el evento del despacho del medicamento', null, null, transaccion);
+
+    }
+    
+    async actualizar_sw_sincronizacion_dispensacion3(formulas, sw_sincronizacion_dispensacion, transaccion = null)
+    {
+        // console.log("formulas >>>>>>>>>>>> ", formulas);
+        var query = knex("bodegas_documentos")
+            .where(knex.raw(`(bodegas_doc_id, numeracion) in (${formulas.map(formula => `('${formula.cabecera.bodegas_doc_id}','${formula.cabecera.numeracion}')`).join(',')})`))
+            .update({
+                sw_sincronizacion_dispensacion: sw_sincronizacion_dispensacion,
+            });
+
+        if (transaccion) query.transacting(transaccion);
+        // console.log("\n\nQuery de actualizar_sw_sincronizacion_dispensacion3 ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al insertar el evento del despacho del medicamento', null, null, transaccion);
+
+    }
 }
 
 export default Query;

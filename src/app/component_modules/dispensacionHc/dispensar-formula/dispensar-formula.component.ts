@@ -11,7 +11,7 @@ import { global } from '../../../helpers_g/global';
 import { ColumnMode } from '@swimlane/ngx-datatable/bundles/swimlane-ngx-datatable.umd';
 import { MatDialogRef, MAT_DIALOG_DATA, MatDialog } from '@angular/material/dialog';
 import { FormsModule } from '@angular/forms';
-
+import { VentanaDispensacionComponent } from '../ventana-dispensacion/ventana-dispensacion.component';
 
 
 @Component({
@@ -186,7 +186,6 @@ export class DispensarFormulaComponent implements OnInit, AfterViewInit {
     let listadoFormulaspendientes = await this.service.get('listarFormulasPendientes', obj);
     this.loading = false
     if (this._snackBar.valError(listadoFormulaspendientes)) return;
-    console.log("enserio > listadoFormulas %%%%%%%%%%%%%% ", listadoFormulaspendientes);
 
     this.listaFormulasPendientes = listadoFormulaspendientes.payload;
     console.log("listaFormulasPendientes>>>> ", this.listaFormulasPendientes);
@@ -197,7 +196,7 @@ export class DispensarFormulaComponent implements OnInit, AfterViewInit {
   async listarFormulasDomicilios(filtro) {
 
     var obj = {
-      tipoBusqueda: this.tipoBusqueda.id, /* >>>>>>>>>>>>>>>>>>>>>>>>>>>>> es el oficial ERICK!!!!!!!!!!!*/
+      tipoBusqueda: this.tipoBusqueda.id, 
       filtroBusqueda: filtro,
       fechaInicial: this.fechaInicial,
       fechaFinal: this.fechaFinal,
@@ -423,17 +422,36 @@ export class DispensarFormulaComponent implements OnInit, AfterViewInit {
    */
   async verDestalleDispensacion(formula)
   {
+    var data = {
+      main: "detalle-dispensacion", 
+      titulo: "Detalle Dispensacion",
+      data: formula
+    }
+    const dialogRef = this._dialog.open(VentanaDispensacionComponent, {
+      data: data,
+      maxWidth: 'none !important',
+      width: '80%',
+      animation: { to: 'left' }
+    });
+    dialogRef.afterClosed().subscribe(async result => {
+    })
+  }
+  
+  /**
+   * metodo encargado de enviar una dispensacion a comsitet.
+   * @param row datos de la fila seleccionada
+   */
+  async SincronizarFormulaDispensada(formula)
+  {
+    var obj = {
+      formula
+    }
 
-    // const dialogRef = this._dialog.open(DispensacionMovimientoFormulasPacienteComponent, {
-    //   data: formula,
-    //   maxWidth: 'none !important',
-    //   // maxHeight: '70vh',
-    //   width: '80%',
-    //   // disableClose: true,
-    //   animation: { to: 'left' }
-    // });
-    // dialogRef.afterClosed().subscribe(async result => {
-    // })
+    let formulaSincronizada = await this.service.post('SincronizarFormulaDispensada', obj);
+    // console.log("SincronizarFormulaDispensada>>>> ", formulaSincronizada);
+    if (this._snackBar.valError(formulaSincronizada)) return;
+    this._snackBar.open(formulaSincronizada.payload, 's');
+    
   }
 
   /**

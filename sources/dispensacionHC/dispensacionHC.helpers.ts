@@ -2174,10 +2174,12 @@ class dispensacionHCHelper {
             const numeroEntrega = dispensacionesAgrupada[0].numeroEntrega;
 
             const pdfDispensacion = await this.__agregarPDF({ ...formObject.cabecera, ...datosAdicionales });
-            // console.log("sera que si pasamos por aqui? pdfDispensacion = ", pdfDispensacion);
+            
+            var existe_pdf_autorizacion =(formObject.cabecera['pdf_autorizacion'] != undefined && formObject.cabecera['pdf_autorizacion'] != null);
+            var pdf_unidos = (existe_pdf_autorizacion) ? await this.Glb.mergeBase64PDFs(pdfDispensacion, formObject.cabecera['pdf_autorizacion'] ) :pdfDispensacion;
 
-            var pdf_unidos = await this.Glb.mergeBase64PDFs(pdfDispensacion, formObject.cabecera['pdf_autorizacion'] )
-            // console.log("pdf_unidos >>>>>>>>>>>>> ", pdf_unidos);
+            delete formObject['cabecera'].esPendiente;
+            delete formObject['cabecera'].pdf_autorizacion;
             
             result.push({
                 ...formObject,
@@ -2379,6 +2381,16 @@ class dispensacionHCHelper {
         }
     }
 
+    async SincronizarFormulaDispensada(obj)
+    {
+
+        var formula = obj.formula;
+        // console.log("\n\n\n\n\n\n\n datos >>>>>>>>>>>>>>>>>>> ", JSON.stringify(formula));
+        var sincronizacion =await this.__wsSincronizarFormulasDispensadas([formula]);
+        return sincronizacion
+
+    }
+
     async __wsSincronizarFormulasDispensadas (obj)
     {
         try {
@@ -2388,9 +2400,7 @@ class dispensacionHCHelper {
             var datos = {
                 param: JSON.stringify(obj)
             };
-
-
-            console.log("\n\n\n\n\n\n\n datos >>>>>>>>>>>>>>>>>>> ", datos);
+            // console.log("\n\n\n\n\n\n\n datos >>>>>>>>>>>>>>>>>>> ", JSON.stringify(datos));
 
             var ws_dispensation = {
                 login: 'duana_dispensacion',
@@ -2408,10 +2418,12 @@ class dispensacionHCHelper {
                 json_respuesta:  JSON.stringify(respuestaWS)
             };
 
-            var formulas_dispensadas = await this.hcQuery.actualizar_logs_sincronizacion_dispensacion(result_log);
-            
-           
+            await this.hcQuery.actualizar_logs_sincronizacion_dispensacion(result_log);
+            await this.hcQuery.actualizar_sw_sincronizacion_dispensacion2(obj, '1');
+            await this.hcQuery.actualizar_sw_sincronizacion_dispensacion3(obj, '1');
+
             return respuestaWS;
+
         } catch (error) {
             throw error;
         }

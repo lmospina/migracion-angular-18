@@ -2895,3 +2895,423 @@ Unmatched or missing {{/if}}, in template:
 2025-09-19 14:31:33 [INFO]: PDF creado en memoria
 2025-09-19 14:31:33 [INFO]: PDF guardado en disco: HbkfpWH3KS_09-19-2025.pdf
 2025-09-19 14:31:33 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-23 10:32:56 [INFO]: Ruta Assets : ./src/assets
+2025-09-23 10:32:57 [INFO]: Ruta Assets : ./src/assets
+2025-09-23 10:32:57 [INFO]: HTML creado correctamente: uh6GgdW8JE_09-23-2025.html
+2025-09-23 10:32:57 [INFO]: HTML creado correctamente: cHsoFmT1DM_09-23-2025.html
+2025-09-23 10:32:57 [INFO]: PDF creado en memoria
+2025-09-23 10:32:57 [INFO]: PDF creado en memoria
+2025-09-23 10:32:57 [INFO]: PDF guardado en disco: cHsoFmT1DM_09-23-2025.pdf
+2025-09-23 10:32:57 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-23 10:32:57 [INFO]: PDF guardado en disco: uh6GgdW8JE_09-23-2025.pdf
+2025-09-23 10:32:57 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-23 10:33:18 [INFO]: Ruta Assets : ./src/assets
+2025-09-23 10:33:19 [INFO]: Ruta Assets : ./src/assets
+2025-09-23 10:33:19 [INFO]: HTML creado correctamente: YPlHlnOmL7_09-23-2025.html
+2025-09-23 10:33:19 [INFO]: HTML creado correctamente: nC93ViqdZR_09-23-2025.html
+2025-09-23 10:33:19 [INFO]: PDF creado en memoria
+2025-09-23 10:33:19 [INFO]: PDF guardado en disco: YPlHlnOmL7_09-23-2025.pdf
+2025-09-23 10:33:19 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-23 10:33:19 [INFO]: PDF creado en memoria
+2025-09-23 10:33:19 [INFO]: PDF guardado en disco: nC93ViqdZR_09-23-2025.pdf
+2025-09-23 10:33:19 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-23 10:53:04 [INFO]: Ruta Assets : ./src/assets
+2025-09-23 10:53:04 [INFO]: HTML creado correctamente: MpoqijvxhT_09-23-2025.html
+2025-09-23 10:53:04 [INFO]: Ruta Assets : ./src/assets
+2025-09-23 10:53:04 [INFO]: HTML creado correctamente: y5AERR17QF_09-23-2025.html
+2025-09-23 10:53:04 [INFO]: PDF creado en memoria
+2025-09-23 10:53:04 [INFO]: PDF guardado en disco: MpoqijvxhT_09-23-2025.pdf
+2025-09-23 10:53:04 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-23 10:53:04 [INFO]: PDF creado en memoria
+2025-09-23 10:53:04 [INFO]: PDF guardado en disco: y5AERR17QF_09-23-2025.pdf
+2025-09-23 10:53:04 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-23 11:13:27 [INFO]: Ruta Assets : ./src/assets
+2025-09-23 11:13:28 [INFO]: Ruta Assets : ./src/assets
+2025-09-23 11:13:28 [INFO]: HTML creado correctamente: UbD4IxtrJZ_09-23-2025.html
+2025-09-23 11:13:28 [INFO]: HTML creado correctamente: BGxWYVg1wi_09-23-2025.html
+2025-09-23 11:13:28 [INFO]: PDF creado en memoria
+2025-09-23 11:13:28 [INFO]: PDF creado en memoria
+2025-09-23 11:13:28 [INFO]: PDF guardado en disco: UbD4IxtrJZ_09-23-2025.pdf
+2025-09-23 11:13:28 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-23 11:13:28 [INFO]: PDF guardado en disco: BGxWYVg1wi_09-23-2025.pdf
+2025-09-23 11:13:28 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-23 11:18:05 [INFO]: Ruta Assets : ./src/assets
+2025-09-23 11:18:05 [INFO]: Ruta Assets : ./src/assets
+2025-09-23 11:18:06 [INFO]: HTML creado correctamente: IAyiZs3EzU_09-23-2025.html
+2025-09-23 11:18:06 [INFO]: HTML creado correctamente: YCRn2enM6U_09-23-2025.html
+2025-09-23 11:18:06 [INFO]: PDF creado en memoria
+2025-09-23 11:18:06 [INFO]: PDF guardado en disco: IAyiZs3EzU_09-23-2025.pdf
+2025-09-23 11:18:06 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-23 11:18:06 [INFO]: PDF creado en memoria
+2025-09-23 11:18:06 [INFO]: PDF guardado en disco: YCRn2enM6U_09-23-2025.pdf
+2025-09-23 11:18:06 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-23 11:20:28 [INFO]: Ruta Assets : ./src/assets
+2025-09-23 11:20:28 [INFO]: Ruta Assets : ./src/assets
+2025-09-23 11:20:28 [INFO]: HTML creado correctamente: l8QmBTbE7G_09-23-2025.html
+2025-09-23 11:20:28 [INFO]: HTML creado correctamente: ohUZO8BYqE_09-23-2025.html
+2025-09-23 11:20:28 [INFO]: PDF creado en memoria
+2025-09-23 11:20:28 [INFO]: PDF guardado en disco: l8QmBTbE7G_09-23-2025.pdf
+2025-09-23 11:20:28 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-23 11:20:28 [INFO]: PDF creado en memoria
+2025-09-23 11:20:28 [INFO]: PDF guardado en disco: ohUZO8BYqE_09-23-2025.pdf
+2025-09-23 11:20:28 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-23 11:22:23 [INFO]: Ruta Assets : ./src/assets
+2025-09-23 11:22:23 [INFO]: Ruta Assets : ./src/assets
+2025-09-23 11:22:23 [INFO]: HTML creado correctamente: mwe50qp98K_09-23-2025.html
+2025-09-23 11:22:23 [INFO]: HTML creado correctamente: tUDZGgIt6r_09-23-2025.html
+2025-09-23 11:22:23 [INFO]: PDF creado en memoria
+2025-09-23 11:22:23 [INFO]: PDF guardado en disco: mwe50qp98K_09-23-2025.pdf
+2025-09-23 11:22:23 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-23 11:22:23 [INFO]: PDF creado en memoria
+2025-09-23 11:22:23 [INFO]: PDF guardado en disco: tUDZGgIt6r_09-23-2025.pdf
+2025-09-23 11:22:23 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-23 11:40:11 [INFO]: Ruta Assets : ./src/assets
+2025-09-23 11:40:11 [INFO]: Ruta Assets : ./src/assets
+2025-09-23 11:40:11 [INFO]: HTML creado correctamente: duWT3LywHq_09-23-2025.html
+2025-09-23 11:40:11 [INFO]: HTML creado correctamente: HYrRc7fL56_09-23-2025.html
+2025-09-23 11:40:11 [INFO]: PDF creado en memoria
+2025-09-23 11:40:11 [INFO]: PDF guardado en disco: HYrRc7fL56_09-23-2025.pdf
+2025-09-23 11:40:11 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-23 11:40:12 [INFO]: PDF creado en memoria
+2025-09-23 11:40:12 [INFO]: PDF guardado en disco: duWT3LywHq_09-23-2025.pdf
+2025-09-23 11:40:12 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-23 11:43:56 [INFO]: Ruta Assets : ./src/assets
+2025-09-23 11:43:56 [INFO]: HTML creado correctamente: f4S6h6nmUO_09-23-2025.html
+2025-09-23 11:43:56 [INFO]: Ruta Assets : ./src/assets
+2025-09-23 11:43:56 [INFO]: HTML creado correctamente: GIpQO5fGEY_09-23-2025.html
+2025-09-23 11:43:56 [INFO]: PDF creado en memoria
+2025-09-23 11:43:56 [INFO]: PDF guardado en disco: f4S6h6nmUO_09-23-2025.pdf
+2025-09-23 11:43:56 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-23 11:43:56 [INFO]: PDF creado en memoria
+2025-09-23 11:43:56 [INFO]: PDF guardado en disco: GIpQO5fGEY_09-23-2025.pdf
+2025-09-23 11:43:56 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-23 11:45:34 [INFO]: Ruta Assets : ./src/assets
+2025-09-23 11:45:35 [INFO]: Ruta Assets : ./src/assets
+2025-09-23 11:45:35 [INFO]: HTML creado correctamente: gFuDYhAj0g_09-23-2025.html
+2025-09-23 11:45:35 [INFO]: HTML creado correctamente: ftGVwC3lYb_09-23-2025.html
+2025-09-23 11:45:35 [INFO]: PDF creado en memoria
+2025-09-23 11:45:35 [INFO]: PDF guardado en disco: gFuDYhAj0g_09-23-2025.pdf
+2025-09-23 11:45:35 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-23 11:45:35 [INFO]: PDF creado en memoria
+2025-09-23 11:45:35 [INFO]: PDF guardado en disco: ftGVwC3lYb_09-23-2025.pdf
+2025-09-23 11:45:35 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-23 11:47:57 [INFO]: Ruta Assets : ./src/assets
+2025-09-23 11:47:57 [INFO]: Ruta Assets : ./src/assets
+2025-09-23 11:47:57 [INFO]: HTML creado correctamente: DKhx9syt0o_09-23-2025.html
+2025-09-23 11:47:57 [INFO]: HTML creado correctamente: EvxupcJRPA_09-23-2025.html
+2025-09-23 11:47:57 [INFO]: PDF creado en memoria
+2025-09-23 11:47:57 [INFO]: PDF guardado en disco: DKhx9syt0o_09-23-2025.pdf
+2025-09-23 11:47:57 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-23 11:47:57 [INFO]: PDF creado en memoria
+2025-09-23 11:47:57 [INFO]: PDF guardado en disco: EvxupcJRPA_09-23-2025.pdf
+2025-09-23 11:47:57 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-23 12:06:29 [INFO]: Ruta Assets : ./src/assets
+2025-09-23 12:06:29 [INFO]: HTML creado correctamente: JPoI0JByRw_09-23-2025.html
+2025-09-23 12:06:29 [INFO]: Ruta Assets : ./src/assets
+2025-09-23 12:06:30 [INFO]: HTML creado correctamente: 7HRDyPJoKB_09-23-2025.html
+2025-09-23 12:06:30 [INFO]: PDF creado en memoria
+2025-09-23 12:06:30 [INFO]: PDF guardado en disco: JPoI0JByRw_09-23-2025.pdf
+2025-09-23 12:06:30 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-23 12:06:30 [INFO]: PDF creado en memoria
+2025-09-23 12:06:30 [INFO]: PDF guardado en disco: 7HRDyPJoKB_09-23-2025.pdf
+2025-09-23 12:06:30 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-23 12:06:51 [INFO]: Ruta Assets : ./src/assets
+2025-09-23 12:06:51 [INFO]: Ruta Assets : ./src/assets
+2025-09-23 12:06:52 [INFO]: HTML creado correctamente: W2fVR3DBDV_09-23-2025.html
+2025-09-23 12:06:52 [INFO]: HTML creado correctamente: saMX4FgUZn_09-23-2025.html
+2025-09-23 12:06:52 [INFO]: PDF creado en memoria
+2025-09-23 12:06:52 [INFO]: PDF guardado en disco: W2fVR3DBDV_09-23-2025.pdf
+2025-09-23 12:06:52 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-23 12:06:52 [INFO]: PDF creado en memoria
+2025-09-23 12:06:52 [INFO]: PDF guardado en disco: saMX4FgUZn_09-23-2025.pdf
+2025-09-23 12:06:52 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-23 13:39:55 [INFO]: Ruta Assets : ./src/assets
+2025-09-23 13:39:55 [INFO]: Ruta Assets : ./src/assets
+2025-09-23 13:39:55 [INFO]: HTML creado correctamente: gAM69BYhnz_09-23-2025.html
+2025-09-23 13:39:55 [INFO]: HTML creado correctamente: gQl7xWsGwx_09-23-2025.html
+2025-09-23 13:39:56 [INFO]: PDF creado en memoria
+2025-09-23 13:39:56 [INFO]: PDF guardado en disco: gAM69BYhnz_09-23-2025.pdf
+2025-09-23 13:39:56 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-23 13:39:56 [INFO]: PDF creado en memoria
+2025-09-23 13:39:56 [INFO]: PDF guardado en disco: gQl7xWsGwx_09-23-2025.pdf
+2025-09-23 13:39:56 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-23 14:14:05 [INFO]: Ruta Assets : ./src/assets
+2025-09-23 14:14:05 [INFO]: Ruta Assets : ./src/assets
+2025-09-23 14:14:05 [INFO]: HTML creado correctamente: I6PVY8VhQb_09-23-2025.html
+2025-09-23 14:14:05 [INFO]: HTML creado correctamente: os5MtglMM9_09-23-2025.html
+2025-09-23 14:14:06 [INFO]: PDF creado en memoria
+2025-09-23 14:14:06 [INFO]: PDF creado en memoria
+2025-09-23 14:14:06 [INFO]: PDF guardado en disco: os5MtglMM9_09-23-2025.pdf
+2025-09-23 14:14:06 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-23 14:14:06 [INFO]: PDF guardado en disco: I6PVY8VhQb_09-23-2025.pdf
+2025-09-23 14:14:06 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-23 14:17:14 [INFO]: Ruta Assets : ./src/assets
+2025-09-23 14:17:15 [INFO]: HTML creado correctamente: R2CFN145RV_09-23-2025.html
+2025-09-23 14:17:15 [INFO]: Ruta Assets : ./src/assets
+2025-09-23 14:17:15 [INFO]: HTML creado correctamente: pvagJEFahR_09-23-2025.html
+2025-09-23 14:17:15 [INFO]: PDF creado en memoria
+2025-09-23 14:17:15 [INFO]: PDF guardado en disco: R2CFN145RV_09-23-2025.pdf
+2025-09-23 14:17:15 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-23 14:17:15 [INFO]: PDF creado en memoria
+2025-09-23 14:17:15 [INFO]: PDF guardado en disco: pvagJEFahR_09-23-2025.pdf
+2025-09-23 14:17:15 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-23 14:19:01 [INFO]: Ruta Assets : ./src/assets
+2025-09-23 14:19:02 [INFO]: Ruta Assets : ./src/assets
+2025-09-23 14:19:02 [INFO]: HTML creado correctamente: fhbSNGwD6m_09-23-2025.html
+2025-09-23 14:19:02 [INFO]: HTML creado correctamente: uEVOWJwwo2_09-23-2025.html
+2025-09-23 14:19:02 [INFO]: PDF creado en memoria
+2025-09-23 14:19:02 [INFO]: PDF guardado en disco: fhbSNGwD6m_09-23-2025.pdf
+2025-09-23 14:19:02 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-23 14:19:02 [INFO]: PDF creado en memoria
+2025-09-23 14:19:02 [INFO]: PDF guardado en disco: uEVOWJwwo2_09-23-2025.pdf
+2025-09-23 14:19:02 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-23 14:19:22 [INFO]: Ruta Assets : ./src/assets
+2025-09-23 14:19:22 [INFO]: Ruta Assets : ./src/assets
+2025-09-23 14:19:23 [INFO]: HTML creado correctamente: 6CdhqJT40C_09-23-2025.html
+2025-09-23 14:19:23 [INFO]: HTML creado correctamente: ImCvdSw0rJ_09-23-2025.html
+2025-09-23 14:19:23 [INFO]: PDF creado en memoria
+2025-09-23 14:19:23 [INFO]: PDF guardado en disco: 6CdhqJT40C_09-23-2025.pdf
+2025-09-23 14:19:23 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-23 14:19:23 [INFO]: PDF creado en memoria
+2025-09-23 14:19:23 [INFO]: PDF guardado en disco: ImCvdSw0rJ_09-23-2025.pdf
+2025-09-23 14:19:23 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-23 14:19:53 [INFO]: Ruta Assets : ./src/assets
+2025-09-23 14:19:53 [INFO]: Ruta Assets : ./src/assets
+2025-09-23 14:19:53 [INFO]: HTML creado correctamente: R2XGwTjM5J_09-23-2025.html
+2025-09-23 14:19:53 [INFO]: HTML creado correctamente: 4yTT2OSLT5_09-23-2025.html
+2025-09-23 14:19:53 [INFO]: PDF creado en memoria
+2025-09-23 14:19:53 [INFO]: PDF guardado en disco: R2XGwTjM5J_09-23-2025.pdf
+2025-09-23 14:19:53 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-23 14:19:53 [INFO]: PDF creado en memoria
+2025-09-23 14:19:53 [INFO]: PDF guardado en disco: 4yTT2OSLT5_09-23-2025.pdf
+2025-09-23 14:19:53 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-23 14:23:45 [INFO]: Ruta Assets : ./src/assets
+2025-09-23 14:23:45 [INFO]: Ruta Assets : ./src/assets
+2025-09-23 14:23:45 [INFO]: HTML creado correctamente: HAVyXy3nIz_09-23-2025.html
+2025-09-23 14:23:45 [INFO]: HTML creado correctamente: 7br4vjdw7P_09-23-2025.html
+2025-09-23 14:23:45 [INFO]: PDF creado en memoria
+2025-09-23 14:23:45 [INFO]: PDF guardado en disco: HAVyXy3nIz_09-23-2025.pdf
+2025-09-23 14:23:45 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-23 14:23:45 [INFO]: PDF creado en memoria
+2025-09-23 14:23:45 [INFO]: PDF guardado en disco: 7br4vjdw7P_09-23-2025.pdf
+2025-09-23 14:23:45 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-23 14:24:24 [INFO]: Ruta Assets : ./src/assets
+2025-09-23 14:24:25 [INFO]: Ruta Assets : ./src/assets
+2025-09-23 14:24:25 [INFO]: HTML creado correctamente: PrFWsjowVm_09-23-2025.html
+2025-09-23 14:24:25 [INFO]: HTML creado correctamente: OE8y3omNGC_09-23-2025.html
+2025-09-23 14:24:25 [INFO]: PDF creado en memoria
+2025-09-23 14:24:25 [INFO]: PDF guardado en disco: PrFWsjowVm_09-23-2025.pdf
+2025-09-23 14:24:25 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-23 14:24:25 [INFO]: PDF creado en memoria
+2025-09-23 14:24:25 [INFO]: PDF guardado en disco: OE8y3omNGC_09-23-2025.pdf
+2025-09-23 14:24:25 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-23 14:50:31 [INFO]: Ruta Assets : ./src/assets
+2025-09-23 14:50:32 [INFO]: Ruta Assets : ./src/assets
+2025-09-23 14:50:32 [INFO]: HTML creado correctamente: sLez3Q8CMb_09-23-2025.html
+2025-09-23 14:50:32 [INFO]: HTML creado correctamente: dcpXVbk7Gl_09-23-2025.html
+2025-09-23 14:50:32 [INFO]: PDF creado en memoria
+2025-09-23 14:50:32 [INFO]: PDF guardado en disco: sLez3Q8CMb_09-23-2025.pdf
+2025-09-23 14:50:32 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-23 14:50:32 [INFO]: PDF creado en memoria
+2025-09-23 14:50:32 [INFO]: PDF guardado en disco: dcpXVbk7Gl_09-23-2025.pdf
+2025-09-23 14:50:32 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-24 09:49:02 [INFO]: Ruta Assets : ./src/assets
+2025-09-24 09:49:03 [INFO]: Ruta Assets : ./src/assets
+2025-09-24 09:49:03 [INFO]: HTML creado correctamente: 7PqdcbbdBC_09-24-2025.html
+2025-09-24 09:49:03 [INFO]: HTML creado correctamente: krUD4SwdG4_09-24-2025.html
+2025-09-24 09:49:03 [INFO]: PDF creado en memoria
+2025-09-24 09:49:03 [INFO]: PDF guardado en disco: krUD4SwdG4_09-24-2025.pdf
+2025-09-24 09:49:03 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-24 09:49:03 [INFO]: PDF creado en memoria
+2025-09-24 09:49:03 [INFO]: PDF guardado en disco: 7PqdcbbdBC_09-24-2025.pdf
+2025-09-24 09:49:03 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-24 10:08:28 [INFO]: Ruta Assets : ./src/assets
+2025-09-24 10:08:28 [INFO]: Ruta Assets : ./src/assets
+2025-09-24 10:08:29 [INFO]: HTML creado correctamente: R5JNdGVuGE_09-24-2025.html
+2025-09-24 10:08:29 [INFO]: HTML creado correctamente: dQLRGQl1Dm_09-24-2025.html
+2025-09-24 10:08:29 [INFO]: PDF creado en memoria
+2025-09-24 10:08:29 [INFO]: PDF guardado en disco: R5JNdGVuGE_09-24-2025.pdf
+2025-09-24 10:08:29 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-24 10:08:29 [INFO]: PDF creado en memoria
+2025-09-24 10:08:29 [INFO]: PDF guardado en disco: dQLRGQl1Dm_09-24-2025.pdf
+2025-09-24 10:08:29 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-24 11:01:15 [INFO]: Ruta Assets : ./src/assets
+2025-09-24 11:01:16 [INFO]: HTML creado correctamente: g47FTyeJeo_09-24-2025.html
+2025-09-24 11:01:16 [INFO]: PDF creado en memoria
+2025-09-24 11:01:16 [INFO]: PDF guardado en disco: g47FTyeJeo_09-24-2025.pdf
+2025-09-24 11:01:16 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-24 11:02:33 [INFO]: Ruta Assets : ./src/assets
+2025-09-24 11:02:33 [INFO]: HTML creado correctamente: bZOboJ1oha_09-24-2025.html
+2025-09-24 11:02:33 [INFO]: PDF creado en memoria
+2025-09-24 11:02:33 [INFO]: PDF guardado en disco: bZOboJ1oha_09-24-2025.pdf
+2025-09-24 11:02:33 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-24 11:55:49 [INFO]: Ruta Assets : ./src/assets
+2025-09-24 11:55:49 [INFO]: HTML creado correctamente: gSUj5hdH9E_09-24-2025.html
+2025-09-24 11:55:50 [INFO]: PDF creado en memoria
+2025-09-24 11:55:50 [INFO]: PDF guardado en disco: gSUj5hdH9E_09-24-2025.pdf
+2025-09-24 11:55:50 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-24 11:58:02 [INFO]: Ruta Assets : ./src/assets
+2025-09-24 11:58:02 [INFO]: HTML creado correctamente: 42HZmAVGzk_09-24-2025.html
+2025-09-24 11:58:02 [INFO]: PDF creado en memoria
+2025-09-24 11:58:02 [INFO]: PDF guardado en disco: 42HZmAVGzk_09-24-2025.pdf
+2025-09-24 11:58:02 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-24 12:00:20 [INFO]: Ruta Assets : ./src/assets
+2025-09-24 12:00:20 [INFO]: HTML creado correctamente: Ar6y9z6NUZ_09-24-2025.html
+2025-09-24 12:00:21 [INFO]: PDF creado en memoria
+2025-09-24 12:00:21 [INFO]: PDF guardado en disco: Ar6y9z6NUZ_09-24-2025.pdf
+2025-09-24 12:00:21 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-24 12:34:23 [INFO]: Ruta Assets : ./src/assets
+2025-09-24 12:34:23 [INFO]: HTML creado correctamente: S7h6i3Qxy1_09-24-2025.html
+2025-09-24 12:34:24 [INFO]: PDF creado en memoria
+2025-09-24 12:34:24 [INFO]: PDF guardado en disco: S7h6i3Qxy1_09-24-2025.pdf
+2025-09-24 12:34:24 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-24 12:42:12 [INFO]: Ruta Assets : ./src/assets
+2025-09-24 12:42:12 [INFO]: HTML creado correctamente: 5sJhQgh2hJ_09-24-2025.html
+2025-09-24 12:42:12 [INFO]: Ruta Assets : ./src/assets
+2025-09-24 12:42:13 [INFO]: HTML creado correctamente: SMMQ58TWkF_09-24-2025.html
+2025-09-24 12:42:13 [INFO]: PDF creado en memoria
+2025-09-24 12:42:13 [INFO]: PDF guardado en disco: 5sJhQgh2hJ_09-24-2025.pdf
+2025-09-24 12:42:13 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-24 12:42:13 [INFO]: PDF creado en memoria
+2025-09-24 12:42:13 [INFO]: PDF guardado en disco: SMMQ58TWkF_09-24-2025.pdf
+2025-09-24 12:42:13 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-24 14:16:19 [INFO]: Ruta Assets : ./src/assets
+2025-09-24 14:16:19 [INFO]: HTML creado correctamente: Mso79jzE98_09-24-2025.html
+2025-09-24 14:16:19 [INFO]: Ruta Assets : ./src/assets
+2025-09-24 14:16:19 [INFO]: HTML creado correctamente: fTM0uKW72V_09-24-2025.html
+2025-09-24 14:16:20 [INFO]: PDF creado en memoria
+2025-09-24 14:16:20 [INFO]: PDF creado en memoria
+2025-09-24 14:16:20 [INFO]: PDF guardado en disco: fTM0uKW72V_09-24-2025.pdf
+2025-09-24 14:16:20 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-24 14:16:20 [INFO]: PDF guardado en disco: Mso79jzE98_09-24-2025.pdf
+2025-09-24 14:16:20 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-24 14:16:47 [INFO]: Ruta Assets : ./src/assets
+2025-09-24 14:16:47 [INFO]: Ruta Assets : ./src/assets
+2025-09-24 14:16:47 [INFO]: HTML creado correctamente: t6RAFoXkWp_09-24-2025.html
+2025-09-24 14:16:47 [INFO]: HTML creado correctamente: tZOeTCkIts_09-24-2025.html
+2025-09-24 14:16:47 [INFO]: PDF creado en memoria
+2025-09-24 14:16:47 [INFO]: PDF guardado en disco: t6RAFoXkWp_09-24-2025.pdf
+2025-09-24 14:16:47 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-24 14:16:48 [INFO]: PDF creado en memoria
+2025-09-24 14:16:48 [INFO]: PDF guardado en disco: tZOeTCkIts_09-24-2025.pdf
+2025-09-24 14:16:48 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-24 14:28:40 [INFO]: Ruta Assets : ./src/assets
+2025-09-24 14:28:40 [INFO]: HTML creado correctamente: QbjxWd51mS_09-24-2025.html
+2025-09-24 14:28:40 [INFO]: Ruta Assets : ./src/assets
+2025-09-24 14:28:40 [INFO]: HTML creado correctamente: psbX3fS5FK_09-24-2025.html
+2025-09-24 14:28:40 [INFO]: PDF creado en memoria
+2025-09-24 14:28:40 [INFO]: PDF guardado en disco: QbjxWd51mS_09-24-2025.pdf
+2025-09-24 14:28:40 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-24 14:28:40 [INFO]: PDF creado en memoria
+2025-09-24 14:28:40 [INFO]: PDF guardado en disco: psbX3fS5FK_09-24-2025.pdf
+2025-09-24 14:28:40 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-24 14:46:10 [INFO]: Ruta Assets : ./src/assets
+2025-09-24 14:46:10 [INFO]: HTML creado correctamente: f1225Imj8f_09-24-2025.html
+2025-09-24 14:46:10 [INFO]: Ruta Assets : ./src/assets
+2025-09-24 14:46:10 [INFO]: HTML creado correctamente: ZE3CLnNosl_09-24-2025.html
+2025-09-24 14:46:10 [INFO]: PDF creado en memoria
+2025-09-24 14:46:10 [INFO]: PDF guardado en disco: f1225Imj8f_09-24-2025.pdf
+2025-09-24 14:46:10 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-24 14:46:10 [INFO]: PDF creado en memoria
+2025-09-24 14:46:10 [INFO]: PDF guardado en disco: ZE3CLnNosl_09-24-2025.pdf
+2025-09-24 14:46:10 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-24 14:46:39 [INFO]: Ruta Assets : ./src/assets
+2025-09-24 14:46:39 [INFO]: HTML creado correctamente: zQdG9c4Sy6_09-24-2025.html
+2025-09-24 14:46:39 [INFO]: Ruta Assets : ./src/assets
+2025-09-24 14:46:39 [INFO]: HTML creado correctamente: S1R7RbHETl_09-24-2025.html
+2025-09-24 14:46:39 [INFO]: PDF creado en memoria
+2025-09-24 14:46:39 [INFO]: PDF guardado en disco: zQdG9c4Sy6_09-24-2025.pdf
+2025-09-24 14:46:39 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-24 14:46:39 [INFO]: PDF creado en memoria
+2025-09-24 14:46:39 [INFO]: PDF guardado en disco: S1R7RbHETl_09-24-2025.pdf
+2025-09-24 14:46:39 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-24 14:47:57 [INFO]: Ruta Assets : ./src/assets
+2025-09-24 14:47:57 [INFO]: HTML creado correctamente: swn8wvhsUF_09-24-2025.html
+2025-09-24 14:47:57 [INFO]: Ruta Assets : ./src/assets
+2025-09-24 14:47:57 [INFO]: HTML creado correctamente: ArWmQWTB56_09-24-2025.html
+2025-09-24 14:47:57 [INFO]: PDF creado en memoria
+2025-09-24 14:47:57 [INFO]: PDF guardado en disco: swn8wvhsUF_09-24-2025.pdf
+2025-09-24 14:47:57 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-24 14:47:57 [INFO]: PDF creado en memoria
+2025-09-24 14:47:57 [INFO]: PDF guardado en disco: ArWmQWTB56_09-24-2025.pdf
+2025-09-24 14:47:57 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-24 14:50:18 [INFO]: Ruta Assets : ./src/assets
+2025-09-24 14:50:18 [INFO]: HTML creado correctamente: JhZqdoWtee_09-24-2025.html
+2025-09-24 14:50:18 [INFO]: Ruta Assets : ./src/assets
+2025-09-24 14:50:19 [INFO]: HTML creado correctamente: cjNVSTlt84_09-24-2025.html
+2025-09-24 14:50:19 [INFO]: PDF creado en memoria
+2025-09-24 14:50:19 [INFO]: PDF guardado en disco: JhZqdoWtee_09-24-2025.pdf
+2025-09-24 14:50:19 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-24 14:50:19 [INFO]: PDF creado en memoria
+2025-09-24 14:50:19 [INFO]: PDF guardado en disco: cjNVSTlt84_09-24-2025.pdf
+2025-09-24 14:50:19 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-24 15:45:55 [INFO]: Ruta Assets : ./src/assets
+2025-09-24 15:45:55 [INFO]: HTML creado correctamente: BFWkGICvad_09-24-2025.html
+2025-09-24 15:45:55 [INFO]: Ruta Assets : ./src/assets
+2025-09-24 15:45:55 [INFO]: HTML creado correctamente: zaXC3dKtEF_09-24-2025.html
+2025-09-24 15:45:55 [INFO]: PDF creado en memoria
+2025-09-24 15:45:55 [INFO]: PDF guardado en disco: BFWkGICvad_09-24-2025.pdf
+2025-09-24 15:45:55 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-24 15:45:56 [INFO]: PDF creado en memoria
+2025-09-24 15:45:56 [INFO]: PDF guardado en disco: zaXC3dKtEF_09-24-2025.pdf
+2025-09-24 15:45:56 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-24 15:47:35 [INFO]: Ruta Assets : ./src/assets
+2025-09-24 15:47:36 [INFO]: HTML creado correctamente: ohk6Mq8zbM_09-24-2025.html
+2025-09-24 15:47:36 [INFO]: Ruta Assets : ./src/assets
+2025-09-24 15:47:36 [INFO]: HTML creado correctamente: 3hULZS3FH4_09-24-2025.html
+2025-09-24 15:47:36 [INFO]: PDF creado en memoria
+2025-09-24 15:47:36 [INFO]: PDF guardado en disco: ohk6Mq8zbM_09-24-2025.pdf
+2025-09-24 15:47:36 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-24 15:47:36 [INFO]: PDF creado en memoria
+2025-09-24 15:47:36 [INFO]: PDF guardado en disco: 3hULZS3FH4_09-24-2025.pdf
+2025-09-24 15:47:36 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-24 16:02:32 [INFO]: Ruta Assets : ./src/assets
+2025-09-24 16:02:32 [INFO]: HTML creado correctamente: HHx1U2RJ1R_09-24-2025.html
+2025-09-24 16:02:32 [INFO]: Ruta Assets : ./src/assets
+2025-09-24 16:02:33 [INFO]: HTML creado correctamente: UmVJEaojXY_09-24-2025.html
+2025-09-24 16:02:33 [INFO]: PDF creado en memoria
+2025-09-24 16:02:33 [INFO]: PDF guardado en disco: HHx1U2RJ1R_09-24-2025.pdf
+2025-09-24 16:02:33 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-24 16:02:33 [INFO]: PDF creado en memoria
+2025-09-24 16:02:33 [INFO]: PDF guardado en disco: UmVJEaojXY_09-24-2025.pdf
+2025-09-24 16:02:33 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-24 16:02:42 [INFO]: Ruta Assets : ./src/assets
+2025-09-24 16:02:42 [INFO]: Ruta Assets : ./src/assets
+2025-09-24 16:02:42 [INFO]: HTML creado correctamente: 0j67cAOn6Y_09-24-2025.html
+2025-09-24 16:02:42 [INFO]: HTML creado correctamente: vjKejTiZPW_09-24-2025.html
+2025-09-24 16:02:42 [INFO]: PDF creado en memoria
+2025-09-24 16:02:42 [INFO]: PDF guardado en disco: 0j67cAOn6Y_09-24-2025.pdf
+2025-09-24 16:02:42 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-24 16:02:43 [INFO]: PDF creado en memoria
+2025-09-24 16:02:43 [INFO]: PDF guardado en disco: vjKejTiZPW_09-24-2025.pdf
+2025-09-24 16:02:43 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-26 11:31:54 [INFO]: Ruta Assets : ./src/assets
+2025-09-26 11:31:54 [INFO]: HTML creado correctamente: clFOnWsId2_09-26-2025.html
+2025-09-26 11:31:55 [INFO]: Ruta Assets : ./src/assets
+2025-09-26 11:31:55 [INFO]: HTML creado correctamente: SHGp3ZAH8R_09-26-2025.html
+2025-09-26 11:31:55 [INFO]: PDF creado en memoria
+2025-09-26 11:31:55 [INFO]: PDF creado en memoria
+2025-09-26 11:31:55 [INFO]: PDF guardado en disco: clFOnWsId2_09-26-2025.pdf
+2025-09-26 11:31:55 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-26 11:31:55 [INFO]: PDF guardado en disco: SHGp3ZAH8R_09-26-2025.pdf
+2025-09-26 11:31:55 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-26 14:27:28 [INFO]: Ruta Assets : ./src/assets
+2025-09-26 14:27:28 [INFO]: Ruta Assets : ./src/assets
+2025-09-26 14:27:29 [INFO]: HTML creado correctamente: Pgq2DsJu8G_09-26-2025.html
+2025-09-26 14:27:29 [INFO]: HTML creado correctamente: o4f7CM7PbP_09-26-2025.html
+2025-09-26 14:27:29 [INFO]: PDF creado en memoria
+2025-09-26 14:27:29 [INFO]: PDF guardado en disco: o4f7CM7PbP_09-26-2025.pdf
+2025-09-26 14:27:29 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-26 14:27:29 [INFO]: PDF creado en memoria
+2025-09-26 14:27:29 [INFO]: PDF guardado en disco: Pgq2DsJu8G_09-26-2025.pdf
+2025-09-26 14:27:29 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-26 14:28:19 [INFO]: Ruta Assets : ./src/assets
+2025-09-26 14:28:19 [INFO]: Ruta Assets : ./src/assets
+2025-09-26 14:28:19 [INFO]: HTML creado correctamente: b5IJ5hhLTx_09-26-2025.html
+2025-09-26 14:28:19 [INFO]: HTML creado correctamente: Icyzb1bSWp_09-26-2025.html
+2025-09-26 14:28:19 [INFO]: PDF creado en memoria
+2025-09-26 14:28:19 [INFO]: PDF guardado en disco: b5IJ5hhLTx_09-26-2025.pdf
+2025-09-26 14:28:19 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial
+2025-09-26 14:28:20 [INFO]: PDF creado en memoria
+2025-09-26 14:28:20 [INFO]: PDF guardado en disco: Icyzb1bSWp_09-26-2025.pdf
+2025-09-26 14:28:20 [INFO]: Proceso de generación de PDF/HTML completado con éxito parcial

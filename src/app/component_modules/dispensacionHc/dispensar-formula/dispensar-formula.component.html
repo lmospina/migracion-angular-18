@@ -276,13 +276,26 @@
                     <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] == 'Identificacion')" style="padding:0px; text-align: center;">
                         {{row['cabecera']['tipoDocumento']}} - {{row['cabecera']['documentoId']}}
                     </span>
+                    <!-- <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] === 'PDF')" style="padding:0px; text-align: center;">
+                        <button mat-menu-item  (click)="visualizarBASE64(row)" >
+                            <i class="bi-filetype-pdf"></i>
+                        </button>
+                    </span> -->
                     <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] === 'PDF')" style="padding:0px; text-align: center;">
-                        <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="visualizarBASE64(row)">PDF</button>
+                        <button mat-icon-button  (click)="visualizarBASE64(row)"  *ngIf="(col['name'] == 'PDF')" style="color: #2a4fc6; text-align: center;" >
+                            <i class="bi bi-filetype-pdf"></i>
+                        </button>
                     </span>
 
                     <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] === 'Detalle')" style="padding:0px; text-align: center;">
-                        <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="verDestalleDispensacion(row)">PDF</button>
+                        <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="verDestalleDispensacion(row)">Detalle</button>
                     </span>
+                    
+                    <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] === 'Sincronizar')" style="padding:0px; text-align: center;">
+                        <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="SincronizarFormulaDispensada(row)">Sincronizar</button>
+                    </span>
+
+                    
 
                 </ng-template>
             </ngx-datatable-column>

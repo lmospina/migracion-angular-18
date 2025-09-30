@@ -20,12 +20,11 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
     observacion_domicilio: string = "";
     observacion: string = "";
     barrioSeleccionado: any;
-    direccion: string = "";
     telefono: string = "";
-    telefono2: string = "";
     formula_id: any = {};
 
     formula: any = [];
+    paciente: any = [];
     medicamentosTemporales: any = [];
     listaTipoFormula: any = [];
     listaBarrios: any = [];
@@ -63,7 +62,7 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
             return;
         }
 
-        if (this.data.tmp_formula_id) { //Entrega
+        if (this.formula.tmp_formula_id) { //Entrega
             this.generarEntrega()
         } else { // Entrega pendientes
             this.generarEntregaPendientes()
@@ -127,9 +126,9 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
             valor_cuota_moderadora: valor_cuota_moderadora,
             numero_recetario: this.data.numero_recetario,
             domicilio: {
-                direccion: this.direccion,
+                direccion: this.direccion_domicilio,
                 telefono: this.telefono,
-                telefono2: this.telefono2,
+                telefono2: this.numero_domicilio,
                 observacionDomicilio: this.observacionDomicilio,
                 tipoIdPaciente: paciente.tipoId,
                 pacienteId: paciente.id,
@@ -164,16 +163,15 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
     async generarEntregaPendientes() {
 
         this.service.comunicacionesService.showLoader();
-        const formula = this.data.formula;
-        let observacion = this.observacion + " No. Formula: " + formula.formula_papel + " Paciente " + formula.tipo_id_paciente + formula.paciente_id + " " + formula.nombre_paciente;
+        let observacion = this.observacion + " No. Formula: " + this.formula.formula_papel + " Paciente " + this.formula.tipo_id_paciente + this.formula.paciente_id + " " + this.formula.nombre_paciente;
         let valor_cuota_moderadora = 0;
 
         // Obtener productos pendientes y determinar si son todos pendientes
-        const pendientes = await this.service.get('validaTodoPendiente', formula.formula_id);
+        const pendientes = await this.service.get('validaTodoPendiente', this.formula.formula_id);
         const esTodoPendiente = pendientes.every(item => item.todo_pendiente === "1");
 
         if (esTodoPendiente) {
-            valor_cuota_moderadora = formula.valor_cuota_moderadora;
+            valor_cuota_moderadora = this.formula.valor_cuota_moderadora;
             console.log("Es todo pendiente");
         } else {
             console.log("No es todo pendiente");
@@ -187,27 +185,27 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
         const todo_pendiente = (this.medicamentosTemporales.length === 0) ? 1 : 0;
 
         const obj = {
-            formula_id: formula.formula_id,
+            formula_id: this.formula.formula_id,
             observacion: observacion,
             todo_pendiente: todo_pendiente,
-            empresa_id: formula.empresa_id,
-            centro_utilidad: formula.centro_utilidad,
-            bodega: formula.bodega,
-            plan: formula.plan_id,
-            sw_domicilio: formula.sw_domicilio,
-            mipres: formula.mipres,
-            rango: formula.rango,
+            empresa_id: this.formula.empresa_id,
+            centro_utilidad: this.formula.centro_utilidad,
+            bodega: this.formula.bodega,
+            plan: this.formula.plan_id,
+            sw_domicilio: this.formula.sw_domicilio,
+            mipres: this.formula.mipres,
+            rango: this.formula.rango,
             valor_cuota_moderadora: valor_cuota_moderadora,
             domicilio: {
                 direccion: this.direccion_domicilio,
-                telefono: this.numero_domicilio,
-                telefono2: this.telefono2,
+                telefono: this.telefono,
+                telefono2: this.numero_domicilio,
                 observacionDomicilio: this.observacion_domicilio,
-                pacienteId: formula.paciente_id,
-                tipoIdPaciente: formula.tipo_id_paciente,
-                tipoDptoId: formula.tipoDptoId,
-                tipoMpioId: formula.tipoMpioId,
-                domicilio: formula.domicilio,
+                pacienteId: this.formula.paciente_id,
+                tipoIdPaciente: this.formula.tipo_id_paciente,
+                tipoDptoId: this.formula.tipoDptoId,
+                tipoMpioId: this.formula.tipoMpioId,
+                domicilio: this.formula.domicilio,
                 barrio: this.barrioSeleccionado
             }
         };
@@ -220,12 +218,12 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
         this._snackBar.open("Se realizó la dispensación.", 's');
 
         // Imprimir medicamentos dispensados - pendiente por terminar
-        this.imprimirMedicamentosPendientesDispensados(formula.formula_id, true);
+        this.imprimirMedicamentosPendientesDispensados(this.formula.formula_id, true);
 
         // Si aún hay pendientes, imprimir reporte
         if (response.data?.generoPendientes) {
             const resultado = await this.service.post('imprimirMedicamentosPendientesPorDispensar', {
-                formula_id: formula.formula_id,
+                formula_id: this.formula.formula_id,
                 telefono: this.numero_domicilio,
                 sw_domicilio: this.formula.sw_domicilio
             });
@@ -311,6 +309,7 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
 
     ngOnInit(): void {
         this.formula = this.data.formula;
+        this.paciente = this.data.paciente;
         this.medicamentosTemporales = this.data.medicamentosTemporales;
         console.log("this.medicamentosTemporales >>> ", this.medicamentosTemporales);
 

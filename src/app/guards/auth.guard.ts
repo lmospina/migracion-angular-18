@@ -62,8 +62,7 @@ export class AuthGuard implements CanActivate {
                 //console.log("digitaste ruta: ",rutaActual);
                 //console.log("la ruta de la que esperas match es: ",rutasPermitidas[0])
 
-                // return this.router.navigate(['no_autorizado']);;
-                return true;
+                return this.router.navigate(['no_autorizado']);;
             }
         } else
             return false;

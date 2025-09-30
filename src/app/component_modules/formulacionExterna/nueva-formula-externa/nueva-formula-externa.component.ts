@@ -381,7 +381,10 @@ export class NuevaFormulaExternaComponent implements OnInit {
         let medicamentosTmp = await this.service.get('obtenerMedicamentosTmp', obj)
 
         if (this._snackBar.valError(medicamentosTmp)) return;
-        else this.listaMedicamentosTmp = medicamentosTmp.payload
+        else {
+            this.listaMedicamentosTmp = medicamentosTmp.payload
+            this.inicializarTabla();
+        }
     }
 
     async obtenerDispensacionMedicamentosTmp() {
@@ -394,6 +397,7 @@ export class NuevaFormulaExternaComponent implements OnInit {
         if (this._snackBar.valError(medicamentosTmp)) return;
         else {
             this.listaDispensacionMedicamentosTmp = medicamentosTmp.payload
+            this.mostrarBotonEntrega = this.listaDispensacionMedicamentosTmp? true : false;
             this.inicializarTablaMedicamentosDespachados()
         }
     }
@@ -437,10 +441,8 @@ export class NuevaFormulaExternaComponent implements OnInit {
         dialogRef.afterClosed().subscribe(async result => {
             console.log()
             this.obtenerMedicamentosTmp()
-            this.inicializarTabla();
-            
+
             this.obtenerDispensacionMedicamentosTmp()
-            this.inicializarTablaMedicamentosDespachados()
         })
     }
 
@@ -520,9 +522,42 @@ export class NuevaFormulaExternaComponent implements OnInit {
 
     async realizarEntrega() {//PENDIENTE REALIZAR LA ENTREGA
         console.log("entra en realizarEntrega")
+
+        // formula_id: this.formula.formula_id,
+        //     observacion: observacion,
+        //     todo_pendiente: todo_pendiente,
+        //     empresa_id: this.formula.empresa_id,
+        //     centro_utilidad: this.formula.centro_utilidad,
+        //     bodega: this.formula.bodega,
+        //     plan: this.formula.plan_id,
+        //     sw_domicilio: this.formula.sw_domicilio,
+        //     mipres: this.formula.mipres,
+        //     rango: this.formula.rango,
+        //     valor_cuota_moderadora: valor_cuota_moderadora,
+        //     domicilio: {
+        //         direccion: this.direccion_domicilio,
+        //         telefono: this.telefono,
+        //         telefono2: this.numero_domicilio,
+        //         observacionDomicilio: this.observacion_domicilio,
+        //         pacienteId: this.formula.paciente_id,
+        //         tipoIdPaciente: this.formula.tipo_id_paciente,
+        //         tipoDptoId: this.formula.tipoDptoId,
+        //         tipoMpioId: this.formula.tipoMpioId,
+        //         domicilio: this.formula.domicilio,
+        //         barrio: this.barrioSeleccionado
+        //     }
+
+        let formula = {
+            //datos de la formula
+        }
+
+        let paciente = {
+            //datos del paciente
+        }
         var data = {
-            // formula: this.data,
-            // medicamentosTemporales: this.medicamentosTemporales,
+            formula: formula,
+            paciente: paciente,
+            medicamentosTemporales: this.listaDispensacionMedicamentosTmp,
         }
 
         const dialogRef = this.dialog.open(DispensacionRealizarEntregaExternaComponent, {

@@ -177,7 +177,7 @@ class Query {
         // const query = knex.raw(sql, {});
         console.log("Query de buscarFormulas", query.toString());
         let result = await this.Glb.builderSelectResponse(query);
-        return this.Glb.checkQueryAll(result, 'Error al listar los tipos de documentos', null, null);
+        return this.Glb.checkQueryAll(result, 'Error al listar las formulas.', null, null);
 
     }
 

@@ -24,6 +24,8 @@ export class TramitePendientesComponent implements OnInit {
     objTramite = {};
     isSaving = false;
     items: any[] = [];
+    editable: boolean = false;
+    dataInicial: {} = {}
 
     constructor(
         @Inject(MAT_DIALOG_DATA) public data: any,
@@ -33,7 +35,9 @@ export class TramitePendientesComponent implements OnInit {
     ) { }
 
     ngOnInit(): void {
-        this.items = Array.isArray(this.data) ? this.data : (this.data?.items ?? [this.data]).filter(Boolean);
+        this.editable = this.data.editable;
+        this.dataInicial = this.editable? this.data.items[0] : {};
+        this.items = Array.isArray(this.data.items) ? this.data.items : (this.data.items?.items ?? [this.data.items]).filter(Boolean);
         console.log('PENDIENTES QUE LLEGAN A LA MODAL: ', this.items)
     }
 
@@ -90,6 +94,7 @@ export class TramitePendientesComponent implements OnInit {
                 ...base,
                 codigo_medicamento: item.codigo_medicamento,
                 formula_id: item.formula_id,
+                editable: this.editable
             };
 
             if (item.id_tramite_pendiente) {
@@ -126,50 +131,50 @@ export class TramitePendientesComponent implements OnInit {
         }
     }
 
-    async guardarTramites() {
+    // async guardarTramites() {
 
-        this.objTramite = {
-            codigo_medicamento: this.data.codigo_medicamento,
-            formula_id: this.data.formula_id,
-            empresa_id_traslado: this.ingresarTraslado.getEmpresaTraslado(),
-            prefijo_traslado: this.ingresarTraslado.getPrefijoTraslado(),
-            numero_traslado: this.ingresarTraslado.getNumeroTraslado(),
-            pedido_duana: this.pedidoBodega.getPedidoDuana(),
-            pedido_farmacia: this.pedidoBodega.getPedidoFarmacia(),
-            orden_compra: this.compras.getOrdenCompra(),
-            en_farmacia: this.enFarmacia.getObservacion()
-        }
+    //     this.objTramite = {
+    //         codigo_medicamento: this.data.codigo_medicamento,
+    //         formula_id: this.data.formula_id,
+    //         empresa_id_traslado: this.ingresarTraslado.getEmpresaTraslado(),
+    //         prefijo_traslado: this.ingresarTraslado.getPrefijoTraslado(),
+    //         numero_traslado: this.ingresarTraslado.getNumeroTraslado(),
+    //         pedido_duana: this.pedidoBodega.getPedidoDuana(),
+    //         pedido_farmacia: this.pedidoBodega.getPedidoFarmacia(),
+    //         orden_compra: this.compras.getOrdenCompra(),
+    //         en_farmacia: this.enFarmacia.getObservacion()
+    //     }
 
-        let result = await this.TrazabilidadPendientesService.post('guardarTramitePendiente', this.objTramite)
+    //     let result = await this.TrazabilidadPendientesService.post('guardarTramitePendiente', this.objTramite)
 
-        this.dialogRef.close({ success: true });
-        if (this._snackBar.valError(result)) return;
-        this._snackBar.open('Trámite guardado correctamente', 's')
+    //     this.dialogRef.close({ success: true });
+    //     if (this._snackBar.valError(result)) return;
+    //     this._snackBar.open('Trámite guardado correctamente', 's')
 
 
-    }
+    // }
 
-    async guardarCambiosTramites() {
+    // async guardarCambiosTramites() {
 
-        this.objTramite = {
-            id: this.data.id_tramite_pendiente,
-            codigo_medicamento: this.data.codigo_medicamento,
-            formula_id: this.data.formula_id,
-            empresa_id_traslado: this.ingresarTraslado.getEmpresaTraslado(),
-            prefijo_traslado: this.ingresarTraslado.getPrefijoTraslado(),
-            numero_traslado: this.ingresarTraslado.getNumeroTraslado(),
-            pedido_duana: this.pedidoBodega.getPedidoDuana(),
-            pedido_farmacia: this.pedidoBodega.getPedidoFarmacia(),
-            orden_compra: this.compras.getOrdenCompra(),
-            en_farmacia: this.enFarmacia.getObservacion()
-        }
+    //     this.objTramite = {
+    //         id: this.data.id_tramite_pendiente,
+    //         codigo_medicamento: this.data.codigo_medicamento,
+    //         formula_id: this.data.formula_id,
+    //         empresa_id_traslado: this.ingresarTraslado.getEmpresaTraslado(),
+    //         prefijo_traslado: this.ingresarTraslado.getPrefijoTraslado(),
+    //         numero_traslado: this.ingresarTraslado.getNumeroTraslado(),
+    //         pedido_duana: this.pedidoBodega.getPedidoDuana(),
+    //         pedido_farmacia: this.pedidoBodega.getPedidoFarmacia(),
+    //         orden_compra: this.compras.getOrdenCompra(),
+    //         en_farmacia: this.enFarmacia.getObservacion()
+    //     }
 
-        let result = await this.TrazabilidadPendientesService.put('actualizarTramitePendiente', this.objTramite, this.data.id_tramite_pendiente)
+    //     let result = await this.TrazabilidadPendientesService.put('actualizarTramitePendiente', this.objTramite, this.data.items.id_tramite_pendiente)
 
-        this.dialogRef.close({ success: true });
-        if (this._snackBar.valError(result)) return;
-        this._snackBar.open('Trámite actualizado correctamente', 's')
+    //     this.dialogRef.close({ success: true });
+    //     if (this._snackBar.valError(result)) return;
+    //     this._snackBar.open('Trámite actualizado correctamente', 's')
 
-    }
+    // }
 
 }

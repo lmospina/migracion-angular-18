@@ -1668,25 +1668,31 @@ class Query {
             'en_farmacia',
         ];
 
-        // Construye un "patch" SOLO con claves presentes en obj:
-        // - null => borrar (set NULL)
-        // - '' o undefined => ignorar (no actualizar)
-        // - 0/false se aceptan como valores válidos
         const sanitizedObj: Record<string, any> = {};
+
         for (const k of updatable) {
             if (!Object.prototype.hasOwnProperty.call(obj, k)) continue;
 
             const raw = obj[k];
-            if (raw === null) { sanitizedObj[k] = null; continue; }
+
+            if (obj.editable) {
+                sanitizedObj[k] = (raw === '' ? null : raw);
+                continue;
+            }
+
+            if (raw === null) {
+                sanitizedObj[k] = null;
+                continue;
+            }
 
             let v = raw;
             if (typeof v === 'string') v = v.trim();
-            if (v === '' || v === undefined) continue; 
+            if (v === '' || v === undefined) continue;
 
             sanitizedObj[k] = v;
         }
 
-        // Si no vino nada actualizable, evita un UPDATE vacío
+        // Evitar UPDATE vacío
         if (Object.keys(sanitizedObj).length === 0) {
             return { updated: 0, message: 'Sin cambios' };
         }
@@ -1706,6 +1712,7 @@ class Query {
             transaccion
         );
     }
+
 
 
     async cargarArchivoAgotado(obj: any, transaccion = null) {

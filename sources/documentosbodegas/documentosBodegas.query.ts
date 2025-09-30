@@ -1746,7 +1746,7 @@ class DocumentosBodegasQuery {
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         // console.log("updateMovimientoBodegaTemp Query ---------------------------------- ", query.toString());
-        return this.Glb.query({ result, transaccion });
+        return this.Glb.query({ result, transaccion, cero: 'Error al actualizar movimiento bodega temporal' });
         // return this.Glb.checkQueryAll(result, 'Error al actualizar movimiento bodega temporal', null, null, transaccion);
     }
 

@@ -543,6 +543,13 @@ export default class formulacionExternaController {
         res.send(this.Glb.r({error: false, payload:response}));
     }
 
+    async listarMedicamentosBloqueados(req:Request, res:Response){
+        let data:any = req.query;
+
+        let response = await this.FeHelper.FeQuery.listarMedicamentosBloqueados(data);
+        res.send(this.Glb.r({error: false, payload:response}));
+    }
+
     async validaTodoPendiente(req:Request, res:Response)
     {
         let data:any = req.query;

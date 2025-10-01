@@ -18,11 +18,11 @@
 
             <!-- <div style="align-items: center; width: 20%;">
                 <div class="toggle-container domicilio">
-                    <input type="checkbox" id="checkDomicilio" [(ngModel)]="sw_domicilio_entrega" class="toggle-checkbox"
+                    <input type="checkbox" id="checkDomicilioEntrega" [(ngModel)]="sw_domicilio_entrega" class="toggle-checkbox"
                         (click)="onChangeDomicilio()">
                     <span class="toggle-switch" [class.domicilio]="sw_domicilio_entrega">
-                        <label for="checkDomicilio" class="toggle-slider"></label>
-                        <label for="checkDomicilio" class="toggle-label" [class.true]="sw_domicilio_entrega"
+                        <label for="checkDomicilioEntrega" class="toggle-slider"></label>
+                        <label for="checkDomicilioEntrega" class="toggle-label" [class.true]="sw_domicilio_entrega"
                             [class.false]="!sw_domicilio_entrega">
                             {{ sw_domicilio_entrega ? 'Domicilio' : 'Farmacia' }}
                         </label>
@@ -56,11 +56,11 @@
             <!-- Toggle centrado -->
             <div style="display: flex; justify-content: center; margin-bottom: 10px;">
                 <div class="toggle-container domicilio">
-                    <input type="checkbox" id="checkDomicilio" [(ngModel)]="sw_domicilio_entrega" class="toggle-checkbox"
-                        (click)="onChangeDomicilio()">
+                    <input type="checkbox" id="checkDomicilioEntrega" [(ngModel)]="sw_domicilio_entrega"
+                        class="toggle-checkbox" (click)="onChangeDomicilio()">
                     <span class="toggle-switch" [class.domicilio]="sw_domicilio_entrega">
-                        <label for="checkDomicilio" class="toggle-slider"></label>
-                        <label for="checkDomicilio" class="toggle-label" [class.true]="sw_domicilio_entrega"
+                        <label for="checkDomicilioEntrega" class="toggle-slider"></label>
+                        <label for="checkDomicilioEntrega" class="toggle-label" [class.true]="sw_domicilio_entrega"
                             [class.false]="!sw_domicilio_entrega">
                             {{ sw_domicilio_entrega ? 'Domicilio' : 'Farmacia' }}
                         </label>
@@ -71,13 +71,15 @@
             <!-- Inputs de dirección y número -->
             <div [hidden]="!sw_domicilio_entrega">
                 <div style="width: 100%; display: flex; justify-content: center;">
-                    <app-dft-select-srch-ngx  style="width: 90%" [data]="listaBarrios" [metodo]="consultarBarrios" [config]="config"
-                        [value]="barrioSeleccionado" placeholder="Buscar Barrio" (valueChange)="asignar('barrioSeleccionado',$event)">
+                    <app-dft-select-srch-ngx style="width: 90%" [data]="listaBarrios" [metodo]="consultarBarrios"
+                        [config]="config" [value]="barrioSeleccionado" placeholder="Buscar Barrio"
+                        (valueChange)="asignar('barrioSeleccionado',$event)">
                     </app-dft-select-srch-ngx>
                 </div>
 
                 <div style="width: 100%; display: flex; justify-content: center;">
-                    <div style="width: 90%; display: flex; justify-content: space-between; gap: 25px;" class="solo-inputs">
+                    <div style="width: 90%; display: flex; justify-content: space-between; gap: 25px;"
+                        class="solo-inputs">
                         <mat-form-field appearance="outline" style="flex: 1;">
                             <mat-label>Celular</mat-label>
                             <input matInput placeholder="# Celular" [(ngModel)]="telefono">
@@ -98,14 +100,16 @@
                 <div style="width: 100%; display: flex; justify-content: center;" class="solo-inputs">
                     <mat-form-field appearance="outline" style="width: 90%;">
                         <mat-label>Complemento Dirección</mat-label>
-                        <textarea matInput placeholder="Complemento Dirección" [(ngModel)]="observacionDomicilio"></textarea>
+                        <textarea matInput placeholder="Complemento Dirección"
+                            [(ngModel)]="observacionDomicilio"></textarea>
                     </mat-form-field>
                 </div>
             </div>
 
             <div [hidden]="sw_domicilio_entrega">
                 <div style="width: 100%; display: flex; justify-content: center;">
-                    <div style="width: 90%; display: flex; justify-content: space-between; gap: 25px;" class="solo-inputs">
+                    <div style="width: 90%; display: flex; justify-content: space-between; gap: 25px;"
+                        class="solo-inputs">
                         <mat-form-field appearance="outline" style="flex: 1;">
                             <mat-label>Celular</mat-label>
                             <input matInput placeholder="# Celular" [(ngModel)]="telefono">
@@ -133,16 +137,16 @@
             </div>
 
             <div style="height:100% ; display: flex; justify-content: center;" class="solo-inputs">
-                          <!-- <br>
+                <!-- <br>
                     <input matInput [(ngModel)]='numeroRecetario' type="number" placeholder="numero recetario"
                         [disabled]="!(tipoFormula.id == 11)" [required]="(tipoFormula.id == 11)">
                     <mat-divider></mat-divider>
                     <br> -->
 
-                    <mat-form-field appearance="outline" style="width: 90%;">
-                        <mat-label>Observación</mat-label>
-                        <textarea matInput placeholder="Observación" [(ngModel)]="observacion"></textarea>
-                    </mat-form-field>
+                <mat-form-field appearance="outline" style="width: 90%;">
+                    <mat-label>Observación</mat-label>
+                    <textarea matInput placeholder="Observación" [(ngModel)]="observacion"></textarea>
+                </mat-form-field>
 
             </div>
         </div>
@@ -155,10 +159,10 @@
             <div>
                 <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_
                     class="material striped" [rows]="medicamentosTemporales" [headerHeight]="50"
-                    [columnMode]="tabla.ColumnMode.force" [rowHeight]="32" [limit]="tabla.limit" [footerHeight]="50"
+                    [columnMode]="tabla.ColumnMode.force" [rowHeight]="32" [limit]="5" [footerHeight]="50"
                     [scrollbarH]="tabla.scrollH">
                     <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.colsTempo"
-                        class="dft_row_width" [name]="col['name']" [width]="col['width']">
+                        class="dft_row_width" [name]="col.name" [prop]="col.prop" [width]="col.width">
                         <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value"
                             ngx-datatable-cell-template>
                             <span title="row[col.prop]" class="ng-star-inserted" style="padding:0px;"

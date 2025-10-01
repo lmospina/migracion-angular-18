@@ -718,6 +718,7 @@ const ApiRoutes = {
         consultaExisteFormula: ruta('consultaExisteFormula', formulacionExterna),
         consultaExisteFormulaTmp: ruta('consultaExisteFormulaTmp', formulacionExterna),
         consultarBarrios: ruta('consultarBarrios', formulacionExterna),
+        listarMedicamentosBloqueados: ruta('listarMedicamentosBloqueados', formulacionExterna),
         eliminarDiagnosticoTmp: ruta('eliminarDiagnosticoTmp', formulacionExterna),
         eliminarDispensacionMedicamentoTmp: ruta('eliminarDispensacionMedicamentoTmp', formulacionExterna),
         eliminarMedicamentoTmp: ruta('eliminarMedicamentoTmp', formulacionExterna),

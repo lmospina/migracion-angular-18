@@ -287,7 +287,6 @@ export class NuevaFormulaExternaComponent implements OnInit {
                     return
                 }
 
-                let moderadora = this.swMipress ? this.nuevaCuotaModeradora : null
 
                 let response = await this.service.post('insertarFormulaTmp', objCabecera)
                 console.log(response)
@@ -397,7 +396,7 @@ export class NuevaFormulaExternaComponent implements OnInit {
         if (this._snackBar.valError(medicamentosTmp)) return;
         else {
             this.listaDispensacionMedicamentosTmp = medicamentosTmp.payload
-            this.mostrarBotonEntrega = this.listaDispensacionMedicamentosTmp? true : false;
+            this.mostrarBotonEntrega = this.listaDispensacionMedicamentosTmp ? true : false;
             this.inicializarTablaMedicamentosDespachados()
         }
     }
@@ -523,36 +522,49 @@ export class NuevaFormulaExternaComponent implements OnInit {
     async realizarEntrega() {//PENDIENTE REALIZAR LA ENTREGA
         console.log("entra en realizarEntrega")
 
-        // formula_id: this.formula.formula_id,
+        // let obj = {
+        //     usuario_id: "",
+        //     tmp_formula_id: this.data.tmp_formula_id,
         //     observacion: observacion,
         //     todo_pendiente: todo_pendiente,
-        //     empresa_id: this.formula.empresa_id,
-        //     centro_utilidad: this.formula.centro_utilidad,
-        //     bodega: this.formula.bodega,
-        //     plan: this.formula.plan_id,
-        //     sw_domicilio: this.formula.sw_domicilio,
-        //     mipres: this.formula.mipres,
-        //     rango: this.formula.rango,
+        //     empresa_id: this.data.empresa_id,
+        //     centro_utilidad: this.data.centro_utilidad,
+        //     bodega: this.data.bodega,
+        //     plan: this.data.plan_id,
+        //     sw_domicilio: this.data.sw_domicilio,
+        //     mipres: this.data.mipres,
         //     valor_cuota_moderadora: valor_cuota_moderadora,
+        //     numero_recetario: this.data.numero_recetario,
         //     domicilio: {
         //         direccion: this.direccion_domicilio,
         //         telefono: this.telefono,
         //         telefono2: this.numero_domicilio,
-        //         observacionDomicilio: this.observacion_domicilio,
-        //         pacienteId: this.formula.paciente_id,
-        //         tipoIdPaciente: this.formula.tipo_id_paciente,
-        //         tipoDptoId: this.formula.tipoDptoId,
-        //         tipoMpioId: this.formula.tipoMpioId,
-        //         domicilio: this.formula.domicilio,
+        //         observacionDomicilio: this.observacionDomicilio,
+        //         tipoIdPaciente: paciente.tipoId,
+        //         pacienteId: paciente.id,
+        //         tipoDptoId: paciente.tipoDptoId,
+        //         tipoMpioId: paciente.tipoMpioId,
         //         barrio: this.barrioSeleccionado
         //     }
+        // };
 
         let formula = {
-            //datos de la formula
+            plan_cosmitet: this.planSeleccionado.plan_id == 0 ? true : false,
+            usuario_id: this.dataUsuario.usuario_id,
+            tmp_formula_id: this.tmp_formula_id,
+            empresa_id: this.dataUsuario.empresa_id,
+            centro_utilidad: this.dataUsuario.centro_utilidad_id,
+            bodega: this.dataUsuario.bodega_id,
+            plan: this.planSeleccionado.plan_id,
+            sw_domicilio: this.sw_domicilio,
+            mipres: this.swMipress,
+            valor_cuota_moderadora: this.swMipress ? this.nuevaCuotaModeradora : this.cuotaModeradora,
+            numero_recetario: this.numeroRecetario ? this.numeroRecetario : null,
         }
 
         let paciente = {
-            //datos del paciente
+            tipoId: this.afiliado.tipo_id_paciente,
+            id: this.afiliado.paciente_id,
         }
         var data = {
             formula: formula,

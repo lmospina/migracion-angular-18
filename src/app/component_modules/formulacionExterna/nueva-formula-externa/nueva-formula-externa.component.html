@@ -168,7 +168,7 @@
 
     </div>
     <div class="button-container">
-        <button type="button" class="button" (click)="guardarFormulaExternaTmp()" *ngIf="habilitarBotonActualizar && tmp_formula_id">
+        <button type="button" class="button" (click)="guardarFormulaExternaTmp()" *ngIf="habilitarBotonActualizar && tmp_formula_id" [disabled]="mostrarBotonMedicamentos">
             <i class="bi bi-save"></i> Actualizar
         </button>
         <button type="button" class="button" (click)="guardarFormulaExternaTmp()" *ngIf="!habilitarBotonActualizar && !tmp_formula_id">

@@ -2468,6 +2468,39 @@ class Query {
 
     }
 
+    async listarMedicamentosBloqueados(obj, transaccion = null){
+        console.log("---------->", obj)
+        var query = knex.select("pbd.*")
+        .from('esm_dispensacion_medicamentos_tmp as edmt')
+        .innerJoin("productos_bloqueados_domicilios AS pbd",
+            function () {
+                this.on("edmt.codigo_producto", "pbd.codigo_producto");
+            })
+        .where(function () {
+            if (obj.tmp_formula_id) {
+                this.where('edmt.formula_id_tmp', obj.tmp_formula_id);
+            } else {
+                this.where('edmt.formula_id', obj.formula_id);
+            }
+        })
+        .union(function () {
+            this.select("pbd.*")
+                .from('esm_formula_externa_medicamentos_tmp as efemt')
+                .innerJoin("productos_bloqueados_domicilios AS pbd",
+                    function () {
+                        this.on("efemt.codigo_producto", "pbd.codigo_producto");
+                    }).where('efemt.tmp_formula_id', obj.tmp_formula_id);
+
+        })
+
+        if (transaccion) query.transacting(transaccion);
+
+        console.log("Query de consultaBarrios ->", query.toString());
+
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({ result, transaccion });
+    }
+
 
 }
 export default Query;

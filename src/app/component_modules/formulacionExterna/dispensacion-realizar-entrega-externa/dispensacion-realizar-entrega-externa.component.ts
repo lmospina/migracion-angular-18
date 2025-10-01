@@ -14,6 +14,7 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
 
 
     sw_domicilio_entrega: boolean = false;
+    productosBloqueados: boolean = false;
     direccion_domicilio: string = "";
     observacionDomicilio: string = "";
     numero_domicilio: string = "";
@@ -28,6 +29,7 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
     medicamentosTemporales: any = [];
     listaTipoFormula: any = [];
     listaBarrios: any = [];
+    medicamentosBloqueados: any = [];
 
     config = { ctrl: this };
 
@@ -70,7 +72,7 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
 
     }
 
-    async imprimirMedicamentosPendientesDispensados( formula_id, imprimir_actual){
+    async imprimirMedicamentosPendientesDispensados(formula_id, imprimir_actual) {
         let obj = {
             formula_id: formula_id,
             imprimir_actual: imprimir_actual
@@ -78,7 +80,7 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
         let pdf = await this.service.post('imprimirMedicamentosPendientesDispensados', obj)
     }
 
-    async imprimirMedicamentosPendientesPorDispensar(formula_id, telefono,  sw_domicilio){
+    async imprimirMedicamentosPendientesPorDispensar(formula_id, telefono, sw_domicilio) {
         let obj = {
             formula_id: formula_id,
             telefono: telefono,
@@ -87,7 +89,7 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
         let pdf = await this.service.post('imprimirMedicamentosPendientesPorDispensar', obj)
     }
 
-    async imprimirMedicamentosDispensados(formula_id, imprimir_actual_o_todo){
+    async imprimirMedicamentosDispensados(formula_id, imprimir_actual_o_todo) {
         let obj = {
             formula_id: formula_id,
             imprimir_actual: imprimir_actual_o_todo
@@ -97,34 +99,28 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
 
     async generarEntrega() {
 
-        var todo_pendiente = (this.medicamentosTemporales.length == 0) ? false : true;
+        const { formula, paciente, medicamentosTemporales } = this.data || { formula: {}, paciente: {}, medicamentosTemporales: [] };
+        var todo_pendiente = (medicamentosTemporales.length == 0) ? false : true;
 
-        let paciente = this.data.paciente;
-        var observacion = observacion + " No. Formula: " + this.data.formula_papel + " Paciente " + paciente.tipoId + paciente.id + " " + paciente.nombre + " " + paciente.apellido;
-        let valor_cuota_moderadora = 0
+        var observacion = observacion + " No. Formula: " + formula.formula_papel + " Paciente " + paciente.tipoId + paciente.id + " " + paciente.nombre + " " + paciente.apellido;
 
-        if (this.data.mipres) {
-            valor_cuota_moderadora = this.data.valor_cuota_mipres //cuota que ingresa el usuario
-        } else if (this.data.plan_cosmitet == false) {
-            valor_cuota_moderadora = this.data.rangoSeleccionado.valor_cuota_moderadora
-        }
-        if (this.data.todo_pendiente == 1 || this.data.plan_cosmitet) {
-            valor_cuota_moderadora = 0
+        if (formula.todo_pendiente == 1 || formula.plan_cosmitet) {
+            formula.valor_cuota_moderadora = 0
         }
 
         let obj = {
             usuario_id: "",
-            tmp_formula_id: this.data.tmp_formula_id,
+            tmp_formula_id: formula.tmp_formula_id,
             observacion: observacion,
             todo_pendiente: todo_pendiente,
-            empresa_id: this.data.empresa_id,
-            centro_utilidad: this.data.centro_utilidad,
-            bodega: this.data.bodega,
-            plan: this.data.plan_id,
-            sw_domicilio: this.data.sw_domicilio,
-            mipres: this.data.mipres,
-            valor_cuota_moderadora: valor_cuota_moderadora,
-            numero_recetario: this.data.numero_recetario,
+            empresa_id: formula.empresa_id,
+            centro_utilidad: formula.centro_utilidad,
+            bodega: formula.bodega,
+            plan: formula.plan,
+            sw_domicilio: formula.sw_domicilio,
+            mipres: formula.mipres,
+            valor_cuota_moderadora: formula.valor_cuota_moderadora,
+            numero_recetario: formula.numero_recetario,
             domicilio: {
                 direccion: this.direccion_domicilio,
                 telefono: this.telefono,
@@ -132,14 +128,14 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
                 observacionDomicilio: this.observacionDomicilio,
                 tipoIdPaciente: paciente.tipoId,
                 pacienteId: paciente.id,
-                tipoDptoId: paciente.tipoDptoId,
-                tipoMpioId: paciente.tipoMpioId,
+                tipoDptoId: paciente.tipoDptoId || null,
+                tipoMpioId: paciente.tipoMpioId || null,
                 barrio: this.barrioSeleccionado
             }
         };
 
         let respuesta = await this.service.post('generarEntrega', obj)
-
+        console.log(respuesta)
         if (respuesta && !respuesta.error) {
             if (!this.data.todo_pendiente) {
                 this.imprimirMedicamentosDispensados(respuesta.data.formula_id, true);
@@ -288,6 +284,7 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
 
     onChangeDomicilio() {
         this.sw_domicilio_entrega = !this.sw_domicilio_entrega;
+        console.log(this.sw_domicilio_entrega)
     }
 
     async consultarBarrios(terminoBusqueda) {
@@ -302,6 +299,22 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
         return this.listaBarrios
     }
 
+    async listarMedicamentosBloqueados() {
+
+        let obj = {
+            formula_id: this.formula.formula_id || null,
+            tmp_formula_id: this.formula.tmp_formula_id || null
+        }
+
+        let medicamentosBloqueados = await this.service.get('listarMedicamentosBloqueados', obj);
+        this.medicamentosBloqueados = medicamentosBloqueados.payload
+        console.log(this.medicamentosBloqueados)
+        if(this.medicamentosBloqueados.length > 0) {
+            this.sw_domicilio_entrega = false
+            this.productosBloqueados = true
+        }
+    }
+
     onClose(tipo = 0, dispensacion = null) {
 
         this.dialogRef.close({ tipo });
@@ -311,9 +324,11 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
         this.formula = this.data.formula;
         this.paciente = this.data.paciente;
         this.medicamentosTemporales = this.data.medicamentosTemporales;
-        console.log("this.medicamentosTemporales >>> ", this.medicamentosTemporales);
+        console.log("this.medicamentosTemporales >>> ", this.data);
 
+        this.listarMedicamentosBloqueados()
         this.inicializarTabla()
+        console.log("estado del boton de domicilio", this.productosBloqueados)
     }
 
     /********************** INICIA CODIGO TABLA **********************/
@@ -326,7 +341,7 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
     */
     inicializarTabla() {
         let columns: any = [
-            { name: 'Medicamento', prop: 'molecula', width: 500 },
+            { name: 'Medicamento', prop: 'descripcion_prod', width: 500 },
             { name: 'Cantidad', prop: 'cantidad_despachada', width: 100 },
         ];
         this.columnas.cols = columns;

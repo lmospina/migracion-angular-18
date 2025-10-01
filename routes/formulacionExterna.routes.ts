@@ -137,6 +137,9 @@ router.route('/obtenerMedicamentosTmp')
 router.route('/consultarBarrios')
     .get((req: any, res: any) => tcWrapper(formulacionExterna.consultarBarrios, wrap, req, res)());
 
+router.route('/listarMedicamentosBloqueados')
+    .get((req: any, res: any) => tcWrapper(formulacionExterna.listarMedicamentosBloqueados, wrap, req, res)())
+
 router.route('/validaTodoPendiente')
     .get((req: any, res: any) => tcWrapper(formulacionExterna.validaTodoPendiente, wrap, req, res)())
 

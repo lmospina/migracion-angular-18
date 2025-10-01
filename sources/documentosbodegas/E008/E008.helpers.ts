@@ -3,7 +3,7 @@ import pedidosFarmaciasController from './../../pedidosFarmacias/pedidosFarmacia
 import DocumentosBodegasController from './../documentosbodegas.controller';
 import SOAP from '../../../global_helpers/soap.helpers';
 import { glob } from '../../../global_helpers/glob';
-import { A } from '@angular/cdk/keycodes';
+import logger from '../../../global_helpers/logger';
 
 
 class E008Helper {
@@ -704,12 +704,17 @@ class E008Helper {
         console.log('Antes del E008', operario);
         let trx =  await this.e008Qry.knex.transaction();
         glob.trx = trx;
+        logger.info(`[generarDocumentoDespachoFarmacias] ${numeroPedido} - PASO 1 ${trx.isCompleted()}`);
         let doc = await this._generarDocumentoDespachoFarmacias(docTmpId, usuarioSeparador, usuarioId, numeroPedido, operario.operario_id, trx);
+        logger.info(`[generarDocumentoDespachoFarmacias] ${numeroPedido} - PASO 2 ${trx.isCompleted()}`);
         let detalle:any = await psfsHlp.psfsQry.consultarDetallePedidoFarmacia(numeroPedido, {empresaId}, trx);
+        logger.info(`[generarDocumentoDespachoFarmacias] ${numeroPedido} - PASO 3 ${trx.isCompleted()}`);
         let cantidadPediente = detalle.reduce((acc, currentObj) => acc + currentObj.cantidad_pendiente_real, 0)
         if(cantidadPediente > 0) estado =  '8';
         await psfsHlp.asignarResponsablesPedidos(numeroPedido, estado, operario.operario_id, usuarioId, trx);
+        logger.info(`[generarDocumentoDespachoFarmacias] ${numeroPedido} - PASO 4 ${trx.isCompleted()}`);
         await psfsHlp.psfsQry.terminarEstadoPedido(numeroPedido, [estado, '7'], '1', trx);
+        logger.info(`[generarDocumentoDespachoFarmacias] ${numeroPedido} - PASO 5 ${trx.isCompleted()}`);
         //PENDIENTEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE -> no se toma en cuenta por ahora
         //marcar_cajas_como_despachadas
 
@@ -721,12 +726,14 @@ class E008Helper {
         response.numero = doc.numeracionDocumento;
         console.log('doc ::::::::::::', doc);
         console.log('obj.pedidoMultiple ::::::::::::', cantidadPediente);
+        logger.info(`[generarDocumentoDespachoFarmacias] ${numeroPedido} - PASO 6 ${trx.isCompleted()}`);
         trx.commit();
+        logger.info(`[generarDocumentoDespachoFarmacias] ${numeroPedido} - PASO 7 ${trx.isCompleted()}`);
 
         var pdf = await this.imprimirDocumentoDespacho(empresaId, doc.prefijoDocumento, doc.numeracionDocumento, usuarioId, serverUrl);
         response = {...pdf, ...response}
         console.log("response final", response);
-        
+        logger.info(`[generarDocumentoDespachoFarmacias] ${numeroPedido} - PASO TERMINO ${trx.isCompleted()}`);
         return response;
 
     }
@@ -775,17 +782,21 @@ class E008Helper {
         console.log('Antes del E008', operario);
         let trx =  await this.e008Qry.knex.transaction();
         glob.trx = trx;
-
+        logger.info(`[generarDocumentoDespachoClientes] ${numeroPedido} - PASO 1 ${trx.isCompleted()}`);
         let doc = await this._generarDocumentoDespachoClientes(docTmpId, usuarioSeparador, usuarioId, numeroPedido, operario.operario_id, trx);
+        logger.info(`[generarDocumentoDespachoClientes] ${numeroPedido} - PASO 2 ${trx.isCompleted()}`);
         console.log('doc ::::::::::::::::::::::::::::::', doc);
 
         let detalle:any = await pscsHlp.pscsQry.consultarDetallePedidoClientes(numeroPedido, empresaId, null,trx);
+        logger.info(`[generarDocumentoDespachoClientes] ${numeroPedido} - PASO 3 ${trx.isCompleted()}`);
         let cantidadPediente = detalle.reduce((acc, currentObj) => acc + currentObj.cantidad_pendiente_real, 0);
         console.log('obj.pedidoMultiple ::::::::::::', cantidadPediente);
 
         if(cantidadPediente > 0) estado =  '8';
         await pscsHlp.asignarResponsablesPedidos(numeroPedido, estado, operario.operario_id, usuarioId, trx);
+        logger.info(`[generarDocumentoDespachoClientes] ${numeroPedido} - PASO 4 ${trx.isCompleted()}`);
         await pscsHlp.pscsQry.terminarEstadoPedido(numeroPedido, [estado, '7'], '1', trx);
+        logger.info(`[generarDocumentoDespachoClientes] ${numeroPedido} - PASO 5 ${trx.isCompleted()}`);
         //PENDIENTEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE -> no se toma en cuenta por ahora
         //marcar_cajas_como_despachadas
 
@@ -822,12 +833,15 @@ class E008Helper {
                 noValidarOC: true,
                 pedido
             });
+            logger.info(`[generarDocumentoDespachoClientes] ${numeroPedido} - PASO MULTIPLE ${trx.isCompleted()}`);
         }
+        logger.info(`[generarDocumentoDespachoClientes] ${numeroPedido} - PASO 6 ${trx.isCompleted()}`);
         await trx.commit();
+        logger.info(`[generarDocumentoDespachoClientes] ${numeroPedido} - PASO 7 ${trx.isCompleted()}`);
         var pdf = await this.imprimirDocumentoDespacho(empresaId, doc.prefijoDocumento, doc.numeracionDocumento, usuarioId, serverUrl);
         response = {...pdf, ...response}
         console.log("response final", response);
-        
+        logger.info(`[generarDocumentoDespachoClientes] ${numeroPedido} - TERMINO ${trx.isCompleted()}`);
         return response;
 
     }

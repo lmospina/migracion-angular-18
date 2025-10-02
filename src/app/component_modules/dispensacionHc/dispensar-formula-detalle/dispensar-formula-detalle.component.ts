@@ -119,8 +119,9 @@ export class DispensarFormulaDetalleComponent implements OnInit {
       codigo_producto: row.codigo_medicamento,
       principioActivo: row.cod_principio_activo,
     }
-
+    this.service.comunicacionesService.showLoader();    
     let cantidadProductoTemporal = await this.service.get('cantidadProductoTemporal', obj);
+    this.service.comunicacionesService.hideLoader();      
 
 
     this.cantidadPendiente = (cantidadProductoTemporal.payload.length > 0 && 'total' in cantidadProductoTemporal.payload[0] ? cantidadProductoTemporal.payload[0].total: 0);
@@ -145,10 +146,13 @@ export class DispensarFormulaDetalleComponent implements OnInit {
       pacienteId: row.paciente_id,
       tipoPacienteId: row.tipo_id_paciente,
     }
+    this.service.comunicacionesService.showLoader();
 
-
+    
     let validarTiempoDispensacion = await this.service.get('validarTiempoDispensacion', obj);
-    if (this._snackBar.valError(validarTiempoDispensacion)) return;
+    this.service.comunicacionesService.hideLoader();
+    if (this._snackBar.valError(validarTiempoDispensacion)) {
+      return;}
 
     /**
      * si el resultado de validarTiempoDispensacion quiere decir que se dispenso hace menos de 23 dias
@@ -159,8 +163,11 @@ export class DispensarFormulaDetalleComponent implements OnInit {
      */
     if (!(validarTiempoDispensacion.payload.habilitado)) {
 
+      this.service.comunicacionesService.showLoader();
       let obtenerParametrizacionUsuario = await this.service.getAUTH('obtenerParametrizacionUsuario', {});
-      if (this._snackBar.valError(obtenerParametrizacionUsuario)) return;
+      this.service.comunicacionesService.hideLoader();
+      if (this._snackBar.valError(obtenerParametrizacionUsuario)) {
+        return;}
 
       var opciones = (obtenerParametrizacionUsuario.payload.modulosJson && obtenerParametrizacionUsuario.payload.modulosJson.dispensar_formulas) ? obtenerParametrizacionUsuario.payload.modulosJson.dispensar_formulas.opciones : undefined;
 

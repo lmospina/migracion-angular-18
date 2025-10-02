@@ -3157,8 +3157,13 @@ class Query {
                 }).innerJoin('bodegas_documentos_d AS dd', function () {
                     this.on("d.bodegas_doc_id", "dd.bodegas_doc_id")
                         .on("d.numeracion", "dd.numeracion");
+                }).leftJoin("medicamentos_entrega_anulados AS mea", function () {
+                    this.on("d.bodegas_doc_id", "mea.bodegas_doc_id")
+                        .on("d.numeracion", "mea.numeracion")
+                        .on("mea.codigo_producto", "dd.codigo_producto")
                 })
-            .where('evolucion_id', obj.evolucion_id).andWhere("d.todo_pendiente", "!=", 1);
+            .where('tmp.evolucion_id', obj.evolucion_id).andWhere("d.todo_pendiente", "!=", 1)
+            .andWhere(knex.raw("mea.numeracion is null"));
 
         console.log("Query de listarMedicamentosPendientesDispensados >>> ", query.toString());
         let result = await this.Glb.builderSelectResponse(query);
@@ -3645,8 +3650,13 @@ class Query {
             }).innerJoin("bodegas_documentos_d AS dd", function () {
                 this.on("dd.bodegas_doc_id", "d.bodegas_doc_id");
                 this.on("dd.numeracion", "d.numeracion");
+            }).leftJoin("medicamentos_entrega_anulados AS mea", function () {
+                this.on("d.bodegas_doc_id", "mea.bodegas_doc_id")
+                    .on("d.numeracion", "mea.numeracion")
+                    .on("mea.codigo_producto", "dd.codigo_producto")
             }).where("hc.evolucion_id", obj.evolucion_id)
             .andWhere("d.todo_pendiente", '1')
+            .andWhere(knex.raw("mea.numeracion is null"))
             .union(function () {
                 this.select(colSubQueryB).from("hc_formulacion_despachos_medicamentos AS hc")
                     .innerJoin("bodegas_documentos AS d", function () {
@@ -3655,13 +3665,18 @@ class Query {
                     }).innerJoin("bodegas_documentos_d AS dd", function () {
                         this.on("dd.bodegas_doc_id", "d.bodegas_doc_id");
                         this.on("dd.numeracion", "d.numeracion");
-                    }).where("hc.evolucion_id", obj.evolucion_id);
+                    }).leftJoin("medicamentos_entrega_anulados AS mea", function () {
+                            this.on("d.bodegas_doc_id", "mea.bodegas_doc_id")
+                                .on("d.numeracion", "mea.numeracion")
+                                .on("mea.codigo_producto", "dd.codigo_producto")                        
+                    }).where("hc.evolucion_id", obj.evolucion_id)
+                    .andWhere(knex.raw("mea.numeracion is null"));
 
             }).as("k").orderBy("fecha_entrega", "asc");
 
         var query = knex.select(colQuery).from(subQueryB);
 
-        console.log("Query de firmaPaciente >>> ", query.toString());
+        console.log("Query de listarTotalDispensacionesFormula >>> ", query.toString());
         let result = await this.Glb.builderSelectResponse(query);
         return this.Glb.checkQueryAll(result);
     }

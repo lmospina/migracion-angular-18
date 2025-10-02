@@ -1963,7 +1963,7 @@ class dispensacionHCHelper {
                 cantidad: obj.numero_unidades,
             }
 
-            var fecha_dispensacion = await this.hcQuery.obtener_fecha_dispensacion(parametros, trx);
+            var fecha_dispensacion = await this.hcQuery.obtener_fecha_dispensacion(parametros);
             console.log("fecha_dispensacion >>>> ", fecha_dispensacion);
             
 
@@ -1971,7 +1971,7 @@ class dispensacionHCHelper {
                 throw { msg: 'La formula ya tiene mas de 30 dias, por lo tanto no se puede anular' };
             }
 
-            var permiso_anular_dispensacion = await this.hcQuery.obtener_permiso_anular_dispensacion(parametros, trx);
+            var permiso_anular_dispensacion = await this.hcQuery.obtener_permiso_anular_dispensacion(parametros);
             console.log("permiso_anular_dispensacion >>> ", permiso_anular_dispensacion);
             
             if (permiso_anular_dispensacion[0].sw_anular_dispensacio != '1' ) {
@@ -1984,7 +1984,7 @@ class dispensacionHCHelper {
 
             // throw { msg: 'ALV!!!!!!!!!!!!!!.' };
             trx.commit();
-            return true;
+            return "se anulo la entrega con exito";
 
 
         } catch (error) {

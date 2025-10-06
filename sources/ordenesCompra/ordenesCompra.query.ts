@@ -2299,9 +2299,7 @@ class Query {
                 '${datos.lote}', ${datos.totalCostoPed}, ${datos.valorUnitario}, ${datos.itemIdCompras})`
 
         let query = knex.raw(sql)
-        if (transaccion)
-            query.transacting(transaccion)
-        let result = await this.Global.builderSelectResponse(query, true, transaccion);
+        let result = await this.Global.builderSelectResponseTrx(query, transaccion);
         // console.log("ingresarBodegaMovimientoTmpOrden Query ---------------------------------- ",result/*, query.toString()*/);
         return this.Global.checkQueryAll(result, 'Error al insertar el movimiento temporal', null, null, transaccion);
     }
@@ -2320,12 +2318,11 @@ class Query {
                 and bodega = '${datos.bodegaId}'
                 and orden_pedido_id = ${datos.orden}
                 and codigo_producto = '${datos.codProducto}'
-                and lote = '${datos.lote}' `
+                and lote = '${datos.lote}' 
+                and sw_autorizado = '0' `
 
         let query = knex.raw(sql)
-        if (transaccion)
-            query.transacting(transaccion)
-        let result = await this.Global.builderSelectResponse(query, true, transaccion);
+        let result = await this.Global.builderSelectResponseTrx(query, transaccion);
         // console.log("modificarAutorizacionOrdenCompras Query ---------------------------------- ", query.toString());
         return this.Global.checkQueryAll(result, 'Error al actualizar la autorizacion de la orden de compra', null, null, transaccion);
     }

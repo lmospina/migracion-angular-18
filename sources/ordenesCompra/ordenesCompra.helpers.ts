@@ -295,8 +295,8 @@ class OrdenesComprasHelper {
     
     let trx = await this.Glb.crearTrx();
     const __gestionarOrdenesAgrupadas = await this.OrdenesComprasQuery.__gestionarOrdenesAgrupadas(parametros, trx)
-    .then(resultado =>{
-      trx.commit();
+    .then(async resultado =>{
+      await trx.commit();
       return {error:false, payload:resultado}
     })
     .catch(err =>{
@@ -499,11 +499,11 @@ class OrdenesComprasHelper {
           await this.OrdenesComprasQuery.updateItemDetalleOrdenCompra(datos, trx)
           if (!datos.logs){
             await this.OrdenesComprasQuery.insertarOrdenCompraLogs(parametro)
-            trx.commit();
+            await trx.commit();
             return false
 
           }else{
-              trx.commit();
+              await trx.commit();
               return false
           }
         }else{
@@ -513,7 +513,7 @@ class OrdenesComprasHelper {
             return false
 
           }else{
-              trx.commit();
+              await trx.commit();
               return false
           }
         }
@@ -579,31 +579,32 @@ class OrdenesComprasHelper {
       parametro2.anterior = devolverCantidadValorAnterior;
 
       await this.OrdenesComprasQuery.insertarOrdenCompraLogs(parametro2)
-      trx.commit();
+      await trx.commit();
       return false
 
     }
   }
 
   async insertarBodegaMovimientoTmpProducto(obj:any){
-    let trx = await this.Glb.crearTrx();
-    await this.OrdenesComprasQuery.insertarBodegaMovimientoTmpProducto(obj, trx)
-
-    trx.commit();
+    // let trx = await this.Glb.crearTrx();
+    // await this.OrdenesComprasQuery.insertarBodegaMovimientoTmpProducto(obj, trx)
+    await this.OrdenesComprasQuery.insertarBodegaMovimientoTmpProducto(obj)
+    // trx.commit();
     return false
   }
 
   async ingresarBodegaMovimientoTmpOrden(obj:any){
-    let trx = await this.Glb.crearTrx();
-    await this.OrdenesComprasQuery.ingresarBodegaMovimientoTmpOrden(obj, trx)
-    trx.commit()
+    // let trx = await this.Glb.crearTrx();
+    await this.OrdenesComprasQuery.ingresarBodegaMovimientoTmpOrden(obj)
+    // trx.commit()
     return false
   }
 
   async modificarAutorizacionOrdenCompras(obj:any){
-    // let trx = await this.OrdenesComprasQuery.knex.transaction();
-    await this.OrdenesComprasQuery.modificarAutorizacionOrdenCompras(obj)
-    // trx.commit()
+    let trx = await this.Glb.crearTrx();
+    await this.OrdenesComprasQuery.modificarAutorizacionOrdenCompras(obj, trx);
+    await this.OrdenesComprasQuery.ingresarBodegaMovimientoTmpOrden(obj, trx)
+    await trx.commit()
     return false
   }
 
@@ -690,11 +691,11 @@ class OrdenesComprasHelper {
       await this.OrdenesComprasQuery.actualizarEstadoOrdenCompra(paramsEstadoN, trx)
 
       // if(!trxn) trx.rollback();
-      if(!trxn) trx.commit();
+      if(!trxn) await trx.commit();
       return insertarC
     }else{
       // if(!trxn) trx.rollback();
-      if(!trxn) trx.commit();
+      if(!trxn) await trx.commit();
       return insertarC
     }
   }
@@ -733,7 +734,7 @@ class OrdenesComprasHelper {
       await this.OrdenesComprasQuery.actualizarEstadoOrdenCompra(paramsEstadoN, trx)
 
       // if(!trxn) trx.rollback();
-      if(!trxn) trx.commit();
+      if(!trxn) await trx.commit();
 
       return {}
     }
@@ -757,7 +758,7 @@ class OrdenesComprasHelper {
     await this.OrdenesComprasQuery.actualizarEstadoOrdenCompra(paramsEstadoN, trx)
 
     // if(!trxn) trx.rollback();
-    if(!trxn) trx.commit();
+    if(!trxn) await trx.commit();
   }
 
   async modificarObservacion(obj:any,  trxn = null){
@@ -794,7 +795,7 @@ class OrdenesComprasHelper {
 
         await this.OrdenesComprasQuery.insertarOrdenCompraLogs(parametro)
 
-        if(!trxn) trx.commit();
+        if(!trxn) await trx.commit();
 
         return
       }else{
@@ -853,7 +854,7 @@ class OrdenesComprasHelper {
       await this.OrdenesComprasQuery.insertarOrdenCompraLogs(parametro)
 
       // if(!trxn) trx.rollback();
-      if(!trxn) trx.commit();
+      if(!trxn) await trx.commit();
     } else if (borrarBodega){
 
       let resultado = await this.OrdenesComprasQuery.listOrdenCompraDestino_1(parametro)
@@ -872,7 +873,7 @@ class OrdenesComprasHelper {
       await this.OrdenesComprasQuery.insertarOrdenCompraLogs(parametro)
 
       // if(!trxn) trx.rollback();
-      if(!trxn) trx.commit();
+      if(!trxn) await trx.commit();
     }
   }
 

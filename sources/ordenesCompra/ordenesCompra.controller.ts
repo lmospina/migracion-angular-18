@@ -505,13 +505,16 @@ export default class OrdenesComprasController {
 
     async modificarAutorizacionCompras(req:Request, res:Response){
         let data: any = req.body
-        let campos = [
+        this.Global.validacionCampos(data, [
             {op: 'orden', txt: 'Numero orden pedido Id'},
             {op: 'codProducto', txt: 'Codigo producto'},
             {op: 'lote', txt: 'Lote'},
-        ]
-        let validacion = this.Global.validarCampos(data, campos)
-        if(validacion) throw {msg: validacion}
+
+            {op: 'cantidad', txt: 'Canitdad'},
+            {op: 'porcentajeGravamen', txt: 'Porcentaje Gravamen'},
+            {op: 'totalCosto', txt: 'Total costo'},
+            {op: 'fechaVencimiento', txt: 'Fecha de vencimiento'},
+        ])
         let error = await this.OrdenesComprasHelper.modificarAutorizacionOrdenCompras(data)
         res.send(this.Global.r({error}))
     }

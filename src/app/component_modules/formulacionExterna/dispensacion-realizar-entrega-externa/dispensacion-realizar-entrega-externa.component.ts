@@ -1,4 +1,4 @@
-import { Component, Inject, OnInit } from '@angular/core';
+import { Component, Inject, OnInit, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import Tabla from 'src/app/helpers_g/tabla';
 import { FormulacionExternaService } from 'src/app/services/formulacionExterna/formulacion-externa.service';
@@ -33,6 +33,7 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
 
     config = { ctrl: this };
 
+    @ViewChild('my_table_1', { static: false, read: ElementRef }) my_table_1: ElementRef;
     constructor(
         public tabla: Tabla,
         @Inject(MAT_DIALOG_DATA) public data: any,
@@ -47,14 +48,6 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
     asignar(model: string, event: any) {
         console.log(`asignar: \n model: ${model} \n event: ${event} `);
         this[model] = event;
-    }
-
-    async realizarentrega(pendiente) {
-        if (pendiente) {
-            this.generarEntregaPendientes();
-        } else {
-            this.generarEntrega();
-        }
     }
 
     async entregaMedicamentos() {
@@ -100,7 +93,7 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
     async generarEntrega() {
 
         const { formula, paciente, medicamentosTemporales } = this.data || { formula: {}, paciente: {}, medicamentosTemporales: [] };
-        var todo_pendiente = (medicamentosTemporales.length == 0) ? false : true;
+        var todo_pendiente = (medicamentosTemporales.length == 0) ? '0' : '1';
 
         var observacion = observacion + " No. Formula: " + formula.formula_papel + " Paciente " + paciente.tipoId + paciente.id + " " + paciente.nombre + " " + paciente.apellido;
 
@@ -121,19 +114,18 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
             mipres: formula.mipres,
             valor_cuota_moderadora: formula.valor_cuota_moderadora,
             numero_recetario: formula.numero_recetario,
-            domicilio: {
-                direccion: this.direccion_domicilio,
-                telefono: this.telefono,
-                telefono2: this.numero_domicilio,
-                observacionDomicilio: this.observacionDomicilio,
-                tipoIdPaciente: paciente.tipoId,
-                pacienteId: paciente.id,
-                tipoDptoId: paciente.tipoDptoId || null,
-                tipoMpioId: paciente.tipoMpioId || null,
-                barrio: this.barrioSeleccionado
-            }
+            direccion: this.direccion_domicilio,
+            telefono: this.telefono,
+            telefono2: this.numero_domicilio,
+            observacionDomicilio: this.observacionDomicilio,
+            tipoIdPaciente: paciente.tipoId,
+            pacienteId: paciente.id,
+            tipoDptoId: paciente.tipoDptoId || null,
+            tipoMpioId: paciente.tipoMpioId || null,
+            barrio: this.barrioSeleccionado
         };
 
+        console.log("OBJ ANTES DE ENVIAR", obj)
         let respuesta = await this.service.post('generarEntrega', obj)
         console.log(respuesta)
         if (respuesta && !respuesta.error) {
@@ -159,7 +151,7 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
     async generarEntregaPendientes() {
 
         this.service.comunicacionesService.showLoader();
-        let observacion = this.observacion + " No. Formula: " + this.formula.formula_papel + " Paciente " + this.formula.tipo_id_paciente + this.formula.paciente_id + " " + this.formula.nombre_paciente;
+        let observacion = this.observacion + " No. Formula: " + this.formula.formula_papel + " Paciente " + this.paciente.tipoId + this.paciente.id + " " + this.paciente.nombre_paciente;
         let valor_cuota_moderadora = 0;
 
         // Obtener productos pendientes y determinar si son todos pendientes
@@ -178,7 +170,7 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
             valor_cuota_moderadora = 0;
         }
 
-        const todo_pendiente = (this.medicamentosTemporales.length === 0) ? 1 : 0;
+        const todo_pendiente = (this.medicamentosTemporales.length === 0) ? '1' : '0';
 
         const obj = {
             formula_id: this.formula.formula_id,
@@ -192,18 +184,16 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
             mipres: this.formula.mipres,
             rango: this.formula.rango,
             valor_cuota_moderadora: valor_cuota_moderadora,
-            domicilio: {
-                direccion: this.direccion_domicilio,
-                telefono: this.telefono,
-                telefono2: this.numero_domicilio,
-                observacionDomicilio: this.observacion_domicilio,
-                pacienteId: this.formula.paciente_id,
-                tipoIdPaciente: this.formula.tipo_id_paciente,
-                tipoDptoId: this.formula.tipoDptoId,
-                tipoMpioId: this.formula.tipoMpioId,
-                domicilio: this.formula.domicilio,
-                barrio: this.barrioSeleccionado
-            }
+            direccion: this.direccion_domicilio,
+            telefono: this.telefono,
+            telefono2: this.numero_domicilio,
+            observacionDomicilio: this.observacion_domicilio,
+            pacienteId: this.formula.paciente_id,
+            tipoIdPaciente: this.formula.tipo_id_paciente,
+            tipoDptoId: this.formula.tipoDptoId,
+            tipoMpioId: this.formula.tipoMpioId,
+            domicilio: this.formula.domicilio,
+            barrio: this.barrioSeleccionado
         };
 
         const response = await this.service.post('generarEntregaPendientes', obj);
@@ -274,9 +264,12 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
 
     // }
 
-    validarDomicilio() {
+    validarCampos() {
         if (this.sw_domicilio_entrega == true) {
             if (!this.direccion_domicilio || !this.numero_domicilio || this.direccion_domicilio == '' || this.numero_domicilio == '')
+                return true;
+        } else {
+            if (!this.telefono || !this.numero_domicilio || String(this.telefono).trim().length !== 10)
                 return true;
         }
         return false;
@@ -300,7 +293,6 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
     }
 
     async listarMedicamentosBloqueados() {
-
         let obj = {
             formula_id: this.formula.formula_id || null,
             tmp_formula_id: this.formula.tmp_formula_id || null
@@ -309,10 +301,13 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
         let medicamentosBloqueados = await this.service.get('listarMedicamentosBloqueados', obj);
         this.medicamentosBloqueados = medicamentosBloqueados.payload
         console.log(this.medicamentosBloqueados)
-        if(this.medicamentosBloqueados.length > 0) {
+        if (this.medicamentosBloqueados.length > 0) {
             this.sw_domicilio_entrega = false
             this.productosBloqueados = true
         }
+        this.inicializarTabla()
+        this.ngAfterViewInit()
+        this.tabla.resizeTable(200);
     }
 
     onClose(tipo = 0, dispensacion = null) {
@@ -324,11 +319,17 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
         this.formula = this.data.formula;
         this.paciente = this.data.paciente;
         this.medicamentosTemporales = this.data.medicamentosTemporales;
+        this.sw_domicilio_entrega = this.formula.sw_domicilio;
         console.log("this.medicamentosTemporales >>> ", this.data);
 
         this.listarMedicamentosBloqueados()
-        this.inicializarTabla()
-        console.log("estado del boton de domicilio", this.productosBloqueados)
+    }
+
+    ngAfterViewInit(): void {
+        const item = this.my_table_1.nativeElement;
+        new ResizeObserver((entries) => {
+            this.columnas.cols = this.tabla.responseTabla(this.columnas.cols, entries);
+        }).observe(item);
     }
 
     /********************** INICIA CODIGO TABLA **********************/
@@ -341,8 +342,8 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
     */
     inicializarTabla() {
         let columns: any = [
-            { name: 'Medicamento', prop: 'descripcion_prod', width: 500 },
-            { name: 'Cantidad', prop: 'cantidad_despachada', width: 100 },
+            { name: 'Medicamento', prop: 'descripcion_prod', porcent: 80 },
+            { name: 'Cantidad', prop: 'cantidad_despachada', porcent: 20 },
         ];
         this.columnas.cols = columns;
     }

@@ -725,6 +725,7 @@ const ApiRoutes = {
         esFormulaFarmaciaApoyo: ruta('esFormulaFarmaciaApoyo', formulacionExterna),
         esUsuarioFarmaciaApoyo: ruta('esUsuarioFarmaciaApoyo', formulacionExterna),
         generarEntregaPendientes: ruta('generarEntregaPendientes', formulacionExterna),
+        generarEntrega: ruta('generarEntrega', formulacionExterna),
         guardarNuevaCantidadPendiente: ruta('guardarNuevaCantidadPendiente', formulacionExterna),
         imprimirMedicamentosDispensados: ruta('imprimirMedicamentosDispensados', formulacionExterna),
         imprimirMedicamentosPendientesPorDispensar: ruta('imprimirMedicamentosPendientesPorDispensar', formulacionExterna),

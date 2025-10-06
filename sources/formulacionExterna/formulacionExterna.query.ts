@@ -293,20 +293,20 @@ class Query {
         ];
 
         var query = knex.select(columnas)
-        .from("esm_formulacion_despachos_medicamentos_pendientes AS tmp")
-        .innerJoin("bodegas_documentos AS d", function () {
-            this.on("tmp.bodegas_doc_id", "d.bodegas_doc_id").andOn("tmp.numeracion", "d.numeracion");
-        })
-        .innerJoin("bodegas_documentos_d AS dd", function () {
-            this.on("d.bodegas_doc_id", "dd.bodegas_doc_id").andOn("d.numeracion", "dd.numeracion");
-        })
-        .innerJoin("inventarios_productos AS ip", function () {
-            this.on("ip.codigo_producto", "dd.codigo_producto");
-        })
-        .where(function () {
-            this.where(knex.raw("tmp.formula_id = " + formula_id))
-                .andWhere(
-                    knex.raw(`d.fecha_registro = (select
+            .from("esm_formulacion_despachos_medicamentos_pendientes AS tmp")
+            .innerJoin("bodegas_documentos AS d", function () {
+                this.on("tmp.bodegas_doc_id", "d.bodegas_doc_id").andOn("tmp.numeracion", "d.numeracion");
+            })
+            .innerJoin("bodegas_documentos_d AS dd", function () {
+                this.on("d.bodegas_doc_id", "dd.bodegas_doc_id").andOn("d.numeracion", "dd.numeracion");
+            })
+            .innerJoin("inventarios_productos AS ip", function () {
+                this.on("ip.codigo_producto", "dd.codigo_producto");
+            })
+            .where(function () {
+                this.where(knex.raw("tmp.formula_id = " + formula_id))
+                    .andWhere(
+                        knex.raw(`d.fecha_registro = (select
                             max(bd.fecha_registro)
                         from
                             esm_formulacion_despachos_medicamentos_pendientes efdmp
@@ -314,8 +314,8 @@ class Query {
                             and efdmp.numeracion = bd.numeracion
                         where
                             efdmp.formula_id = ${formula_id})`)
-                )
-        });
+                    )
+            });
 
         if (transaccion) query.transacting(transaccion);
         console.log("Query de eliminarDispensacionMedicamentoTmp", query.toString());
@@ -518,8 +518,8 @@ class Query {
                 codigo_formulado: obj.codigo_formulado,
                 usuario_id: obj.usuarioId,
                 sw_entregado_off: obj.sw_entregado_off,
-                formula_id_tmp: obj.formula_id_tmp === ''? null :obj.formula_id_tmp,
-                formula_id: obj.formula_id === ''? null: obj.formula_id
+                formula_id_tmp: obj.formula_id_tmp === '' ? null : obj.formula_id_tmp,
+                formula_id: obj.formula_id === '' ? null : obj.formula_id
             }).returning('esm_dispen_tmp_id');
 
         if (transaccion) query.transacting(transaccion);
@@ -680,7 +680,7 @@ class Query {
             "a.plan_id",
             "a.rango",
             "a.tipo_afiliado_id",
-            knex.raw("'" + obj.usuario_id + "' AS usuario_id"),
+            knex.raw("'" + obj.usuarioId + "' AS usuario_id"),
             knex.raw("0 AS sw_estado"),
             "a.sw_autorizado",
             "a.usuario_autoriza_id",
@@ -761,6 +761,7 @@ class Query {
 
     }
 
+
     async insertaFormulaExternaMedicamentos(obj, transaccion = null) {
         var columnasConsulta = [
             knex.raw("'" + obj.formula_id + "' AS formula_id"),
@@ -807,12 +808,13 @@ class Query {
     }
 
     async insertarFormulacionDespachosMedicamentos(obj, transaccion = null) {
+        console.log("obj que llega", obj)
         var query = knex('esm_formulacion_despachos_medicamentos')
             .insert({
                 formula_id: obj.formula_id,
-                bodegas_doc_id: obj.bodegas_doc_id,
+                bodegas_doc_id: obj.bodegasDocId,
                 numeracion: obj.numeracion,
-                persona_reclama: obj.persona_reclama, //POR QUE PERSONA RECLAMA ES VACÍO
+                persona_reclama: obj.persona_reclama,
                 persona_reclama_tipo_id: obj.persona_reclama_tipo_id,
                 persona_reclama_id: obj.persona_reclama_id,
             }).returning('esm_formulacion_despacho_id');
@@ -866,7 +868,7 @@ class Query {
         }
 
         if (transaccion) query.transacting(transaccion);
-        // console.log("\n\nQuery de estadoParametrizacionReformular ->   ", query.toString());
+        console.log("\n\nQuery de estadoParametrizacionReformular ->   ", query.toString());
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.query({ result, transaccion });
 
@@ -1283,7 +1285,7 @@ class Query {
     async eliminarDispensacionMedicamentosTmp(obj, transaccion = null) {
         var query = knex('esm_dispensacion_medicamentos_tmp')
             .where(function () {
-                if (obj.formula_id_tmp) {
+                if (obj.tmp_formula_id) {
                     this.where('formula_id_tmp', obj.tmp_formula_id);
                 } else {
                     this.where('formula_id', obj.formula_id);
@@ -1336,19 +1338,29 @@ class Query {
 
     async insertarDatosResidenciaDispensacionFarmacia(obj, transaccion = null) {
         var subQuery = `(select
-            ubicacion
-        from
-            bodegas b
-        where
-            empresa_id = '${obj.empresa_id}'
-            and centro_utilidad = '${obj.centro_utilidad}'
-            and bodega = '${obj.bodega}')`
+                        ubicacion
+                    from
+                        bodegas b
+                    where
+                        empresa_id = '${obj.empresa_id}'
+                        and centro_utilidad = '${obj.centro_utilidad}'
+                        and bodega = '${obj.bodega}')`
+
+        var latlongSubQuery = `(select
+                        lat_long
+                    from
+                        bodegas b
+                    where
+                        empresa_id = '${obj.empresa_id}'
+                        and centro_utilidad = '${obj.centro_utilidad}'
+                        and bodega = '${obj.bodega}')`
 
         var query = knex('esm_formula_externa')
             .where({ formula_id: obj.formula_id })
             .update({
                 telefono: obj.telefono,
                 direccion: knex.raw(subQuery),
+                lat_long: knex.raw(latlongSubQuery)
                 // dias_entrega: obj.dia_entrega,
                 // franja_horaria_entrega: obj.franjaHoraria,
             });
@@ -1374,12 +1386,8 @@ class Query {
     }
 
     async handleDomicilios(obj, transaccion = null) {
-
         console.log(
-            "\nobj.tieneDomicilios >>> ", obj.tieneDomicilios,
-            "\nobj.sw_domicilio >>> ", obj.sw_domicilio,
-            "\nobj.generoPendientes >>>", obj.generoPendientes,
-            "\nobj.domicilio >>>", obj.domicilio);
+            "\nobj.tieneDomicilios >>> ", obj);
 
 
         let query;
@@ -2468,30 +2476,30 @@ class Query {
 
     }
 
-    async listarMedicamentosBloqueados(obj, transaccion = null){
+    async listarMedicamentosBloqueados(obj, transaccion = null) {
         console.log("---------->", obj)
         var query = knex.select("pbd.*")
-        .from('esm_dispensacion_medicamentos_tmp as edmt')
-        .innerJoin("productos_bloqueados_domicilios AS pbd",
-            function () {
-                this.on("edmt.codigo_producto", "pbd.codigo_producto");
+            .from('esm_dispensacion_medicamentos_tmp as edmt')
+            .innerJoin("productos_bloqueados_domicilios AS pbd",
+                function () {
+                    this.on("edmt.codigo_producto", "pbd.codigo_producto");
+                })
+            .where(function () {
+                if (obj.tmp_formula_id) {
+                    this.where('edmt.formula_id_tmp', obj.tmp_formula_id);
+                } else {
+                    this.where('edmt.formula_id', obj.formula_id);
+                }
             })
-        .where(function () {
-            if (obj.tmp_formula_id) {
-                this.where('edmt.formula_id_tmp', obj.tmp_formula_id);
-            } else {
-                this.where('edmt.formula_id', obj.formula_id);
-            }
-        })
-        .union(function () {
-            this.select("pbd.*")
-                .from('esm_formula_externa_medicamentos_tmp as efemt')
-                .innerJoin("productos_bloqueados_domicilios AS pbd",
-                    function () {
-                        this.on("efemt.codigo_producto", "pbd.codigo_producto");
-                    }).where('efemt.tmp_formula_id', obj.tmp_formula_id);
+            .union(function () {
+                this.select("pbd.*")
+                    .from('esm_formula_externa_medicamentos_tmp as efemt')
+                    .innerJoin("productos_bloqueados_domicilios AS pbd",
+                        function () {
+                            this.on("efemt.codigo_producto", "pbd.codigo_producto");
+                        }).where('efemt.tmp_formula_id', obj.tmp_formula_id);
 
-        })
+            })
 
         if (transaccion) query.transacting(transaccion);
 
@@ -2500,6 +2508,286 @@ class Query {
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.query({ result, transaccion });
     }
+
+    async formulaExternaDispensado( formula_id,obj, transaccion = null) {
+        var sub_query = (formula_id != null) ? `efe.formula_id = '${formula_id}'
+                                                and d.fecha_registro = (select
+                                                    MAX(subQ.fecha_registro)
+                                                from
+                                                    (
+                                                        select
+                                                            (d.fecha_registro)
+                                                        from
+                                                            esm_formula_externa efe
+                                                            inner join esm_formulacion_despachos_medicamentos_pendientes as tmp on tmp.formula_id = efe.formula_id
+                                                            inner join bodegas_documentos as d on tmp.bodegas_doc_id = d.bodegas_doc_id
+                                                            and tmp.numeracion = d.numeracion
+                                                        where
+                                                            efe.formula_id = '${formula_id}'
+                                                        union
+                                                        select
+                                                            (d.fecha_registro)
+                                                        from
+                                                            esm_formula_externa efe
+                                                            inner join esm_formulacion_despachos_medicamentos as tmp on tmp.formula_id = efe.formula_id
+                                                            inner join bodegas_documentos as d on tmp.bodegas_doc_id = d.bodegas_doc_id
+                                                            and tmp.numeracion = d.numeracion
+                                                        where
+                                                            efe.formula_id = '${formula_id}'
+                                                    ) as subQ)`
+        : `cast(d.fecha_registro as date) between (current_date - interval '1 day')
+                                                and (current_date - interval '1 sec')
+                                                and efe.sw_sincronizacion_dispensacion = '0'`;
+
+    if ('moduloSincronizar' in obj && obj.moduloSincronizar == true) {
+
+        sub_query = `cast(d.fecha_registro as date) between ('${obj.fecha_inicial}')
+        and ('${obj.fecha_final}')`;
+
+        sub_query += (obj.formula_papel != '') ? ` and efe.formula_papel = '${obj.formula_papel}'` : ``;
+        sub_query += (obj.paciente_id != '') ? ` and efe.tipo_id_paciente = '${obj.tipo_id_paciente}' and efe.paciente_id = '${obj.paciente_id}'` : ``;
+    }
+
+    var sql = `select * from (
+    select
+        (case when efe.numero_formula_hc is not null then efe.numero_formula_hc else efe.formula_papel end ) as formula_id,
+        efe.tipo_id_paciente,
+        efe.paciente_id AS cedula,
+        PAC.primer_nombre || ' ' || PAC.segundo_nombre || ' ' || PAC.primer_apellido || ' ' || PAC.segundo_apellido AS nombre_paciente,
+        (SELECT
+            COUNT(*) AS total_entregas
+        FROM (
+            SELECT formula_id FROM esm_formulacion_despachos_medicamentos where formula_id = efe.formula_id
+            UNION ALL
+            SELECT formula_id FROM esm_formulacion_despachos_medicamentos_pendientes where formula_id = efe.formula_id
+        )as entregas) AS num_entrega,
+        efe.bodega,
+        BD.descripcion as nombre_farmancia,
+        ip.producto_id AS id_producto,
+        efem.codigo_producto as cod_producto_despachado,
+        d.fecha_registro as fecha_Dispensado,
+        efem.cantidad as cantidad_total,
+        dd.cantidad as cantidad_despachada,
+        sum(eppd.cantidad) as cantidad_pendiente,
+        (efem.cantidad - sum(eppd.cantidad)) as cantidad_total_despachada,
+        INV.costo as valor_unitario,
+        (INV.costo * efem.cantidad) as costo,
+        ip.codigo_cum,
+        efe.sw_domicilio,
+        efe.ct_sincronizado,
+        IP.codigo_invima,
+        IP.porc_iva,
+        case when eppd.cantidad > 0 then true else false end as PENDIENTE,
+        dd.lote,
+        TO_CHAR(dd.fecha_vencimiento,
+            'YYYY-MM-DD') AS fecha_vencimiento,
+        case when (select count(*) from esm_pendientes_por_dispensar where formula_id = efe.formula_id and sw_estado ='0' limit 1) > 0 then false else true end as finalizada,
+        cmr.valor_cuota_moderadora,
+        efe.numero_autorizacion || null as mipres,
+        d.bodegas_doc_id,
+        d.numeracion,
+        efe.formula_id as formula_id_duana,
+        efp.pdf_autorizacion,
+        efe.plan_id
+    from
+        esm_formula_externa efe
+        inner join bodegas AS BD on BD.bodega = efe.bodega
+        and BD.empresa_id = efe.empresa_id
+        inner join esm_formulacion_despachos_medicamentos as tmp on tmp.formula_id = efe.formula_id
+        inner join bodegas_documentos as d on tmp.bodegas_doc_id = d.bodegas_doc_id
+        and tmp.numeracion = d.numeracion
+        inner join bodegas_documentos_d as dd on d.bodegas_doc_id = dd.bodegas_doc_id
+        and d.numeracion = dd.numeracion
+        inner join inventarios_productos as ip on ip.codigo_producto = dd.codigo_producto
+        inner join esm_formula_externa_medicamentos efem on efem.formula_id = efe.formula_id
+        and efem.codigo_producto = dd.codigo_producto
+        left join esm_pendientes_por_dispensar eppd  on eppd.formula_id = efe.formula_id
+            and eppd.sw_estado ='0'
+            and eppd.codigo_medicamento = dd.codigo_producto
+        left join inventarios AS INV on efem.codigo_producto = INV.codigo_producto
+        and efe.empresa_id = INV.empresa_id
+        left join pacientes as PAC on efe.tipo_id_paciente = PAC.tipo_id_paciente
+        and efe.paciente_id = PAC.paciente_id
+        left join esm_firma_paciente efp on efp.bodegas_doc_id = d.bodegas_doc_id
+        and efp.numeracion = d.numeracion
+        left join cuota_moderadora_rango as cmr on efe.rango = cmr.rango_id
+    where
+        (${sub_query})
+        and efe.plan_id not in (883,879,878,32)
+        group by 1,2,3,4,5,6,7,8,9,10,11,12,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+    union all
+        select
+        (case when efe.numero_formula_hc is not null then efe.numero_formula_hc else efe.formula_papel end ) as formula_id,
+        efe.tipo_id_paciente,
+        efe.paciente_id AS cedula,
+        PAC.primer_nombre || ' ' || PAC.segundo_nombre || ' ' || PAC.primer_apellido || ' ' || PAC.segundo_apellido AS nombre_paciente,
+        (SELECT
+            COUNT(*) AS total_entregas
+        FROM (
+            SELECT formula_id FROM esm_formulacion_despachos_medicamentos where formula_id = efe.formula_id
+            UNION ALL
+            SELECT formula_id FROM esm_formulacion_despachos_medicamentos_pendientes where formula_id = efe.formula_id
+        )as entregas) AS num_entrega,
+        efe.bodega,
+        BD.descripcion as nombre_farmancia,
+        ip.producto_id AS id_producto,
+        efem.codigo_producto as cod_producto_despachado,
+        d.fecha_registro as fecha_Dispensado,
+        efem.cantidad as cantidad_total,
+        dd.cantidad as cantidad_despachada,
+        sum(eppd.cantidad) as cantidad_pendiente,
+        (efem.cantidad - sum(eppd.cantidad)) as cantidad_total_despachada,
+        INV.costo as valor_unitario,
+        (INV.costo * efem.cantidad) as costo,
+        ip.codigo_cum,
+        efe.sw_domicilio,
+        efe.ct_sincronizado,
+        IP.codigo_invima,
+        IP.porc_iva,
+        case when eppd.cantidad > 0 then true else false end as PENDIENTE,
+        dd.lote,
+        TO_CHAR(dd.fecha_vencimiento,
+            'YYYY-MM-DD') AS fecha_vencimiento,
+        case when (select count(*) from esm_pendientes_por_dispensar where formula_id = efe.formula_id and sw_estado ='0' limit 1) > 0 then false else true end as finalizada,
+        cmr.valor_cuota_moderadora,
+        efe.numero_autorizacion || null as mipres,
+        d.bodegas_doc_id,
+        d.numeracion,
+        efe.formula_id as formula_id_duana,
+        efp.pdf_autorizacion,
+        efe.plan_id
+    from
+        esm_formula_externa efe
+        inner join bodegas AS BD on BD.bodega = efe.bodega
+        and BD.empresa_id = efe.empresa_id
+        inner join esm_formulacion_despachos_medicamentos_pendientes as tmp on tmp.formula_id = efe.formula_id
+        inner join bodegas_documentos as d on tmp.bodegas_doc_id = d.bodegas_doc_id
+        and tmp.numeracion = d.numeracion
+        inner join bodegas_documentos_d as dd on d.bodegas_doc_id = dd.bodegas_doc_id
+        and d.numeracion = dd.numeracion
+        inner join inventarios_productos as ip on ip.codigo_producto = dd.codigo_producto
+        inner join esm_formula_externa_medicamentos efem on efem.formula_id = efe.formula_id
+        and efem.codigo_producto = dd.codigo_producto
+        left join esm_pendientes_por_dispensar eppd  on eppd.formula_id = efe.formula_id
+            and eppd.sw_estado ='0'
+            and eppd.codigo_medicamento = dd.codigo_producto
+        left join inventarios AS INV on efem.codigo_producto = INV.codigo_producto
+        and efe.empresa_id = INV.empresa_id
+        left join pacientes as PAC on efe.tipo_id_paciente = PAC.tipo_id_paciente
+        and efe.paciente_id = PAC.paciente_id
+        left join cuota_moderadora_rango as cmr on efe.rango = cmr.rango_id
+        left join esm_firma_paciente efp on efp.bodegas_doc_id = d.bodegas_doc_id
+        and efp.numeracion = d.numeracion
+    where
+         (${sub_query})
+        and efe.plan_id not in (883,879,878)
+        group by 1,2,3,4,5,6,7,8,9,10,11,12,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32
+        union all
+        select
+                (case when efe.numero_formula_hc is not null then efe.numero_formula_hc else efe.formula_papel end ) as formula_id,
+                efe.tipo_id_paciente,
+                efe.paciente_id AS cedula,
+                PAC.primer_nombre || ' ' || PAC.segundo_nombre || ' ' || PAC.primer_apellido || ' ' || PAC.segundo_apellido AS nombre_paciente,
+                (
+                    SELECT
+                        COUNT(*) AS total_entregas
+                    FROM
+                        (
+                            SELECT
+                                formula_id
+                            FROM
+                                esm_formulacion_despachos_medicamentos
+                            where
+                                formula_id = efe.formula_id
+                            UNION
+                            ALL
+                            SELECT
+                                formula_id
+                            FROM
+                                esm_formulacion_despachos_medicamentos_pendientes
+                            where
+                                formula_id = efe.formula_id
+                        ) as entregas
+                ) AS num_entrega,
+                efe.bodega,
+                BD.descripcion as nombre_farmancia,
+                ip.producto_id AS id_producto,
+                efem.codigo_producto as cod_producto_despachado,
+                d.fecha_registro as fecha_Dispensado,
+                efem.cantidad as cantidad_total,
+                0 as cantidad_despachada,
+                sum(eppd.cantidad) as cantidad_pendiente,
+                (efem.cantidad - sum(eppd.cantidad)) as cantidad_total_despachada,
+                INV.costo as valor_unitario,
+                (INV.costo * efem.cantidad) as costo,
+                ip.codigo_cum,
+                efe.sw_domicilio,
+                efe.ct_sincronizado,
+                IP.codigo_invima,
+                IP.porc_iva,
+                case
+                    when eppd.cantidad > 0 then true
+                    else false
+                end as PENDIENTE,
+                dd.lote,
+                TO_CHAR(dd.fecha_vencimiento, 'YYYY-MM-DD') AS fecha_vencimiento,
+                case
+                    when (
+                        select
+                            count(*)
+                        from
+                            esm_pendientes_por_dispensar
+                        where
+                            formula_id = efe.formula_id
+                            and sw_estado = '0'
+                        limit
+                            1
+                    ) > 0 then false
+                    else true
+                end as finalizada,
+                cmr.valor_cuota_moderadora,
+                efe.numero_autorizacion || null as mipres,
+                d.bodegas_doc_id,
+                d.numeracion,
+                efe.formula_id as formula_id_duana,
+                efp.pdf_autorizacion,
+                efe.plan_id
+        from
+                esm_formula_externa efe
+                inner join bodegas AS BD on BD.bodega = efe.bodega
+                and BD.empresa_id = efe.empresa_id
+                inner join esm_formulacion_despachos_medicamentos as tmp on tmp.formula_id = efe.formula_id
+                inner join esm_formulacion_despachos_medicamentos_pendientes as tmp2 on tmp2.formula_id = efe.formula_id
+                inner join bodegas_documentos as d on (tmp.bodegas_doc_id = d.bodegas_doc_id and tmp.numeracion = d.numeracion)
+                or (tmp2.bodegas_doc_id = d.bodegas_doc_id and tmp2.numeracion = d.numeracion)
+                inner join esm_pendientes_por_dispensar eppd on eppd.formula_id = efe.formula_id
+                and eppd.sw_estado = '0'
+                inner join inventarios_productos as ip on ip.codigo_producto = eppd.codigo_medicamento
+                inner join esm_formula_externa_medicamentos efem on efem.formula_id = efe.formula_id
+                and efem.codigo_producto = eppd.codigo_medicamento
+                left join bodegas_documentos_d as dd on
+                d.bodegas_doc_id = dd.bodegas_doc_id
+                and d.numeracion = dd.numeracion
+                and eppd.codigo_medicamento = dd.codigo_producto
+                left join inventarios AS INV on efem.codigo_producto = INV.codigo_producto
+                and efe.empresa_id = INV.empresa_id
+                left join pacientes as PAC on efe.tipo_id_paciente = PAC.tipo_id_paciente
+                and efe.paciente_id = PAC.paciente_id
+                left join cuota_moderadora_rango as cmr on efe.rango = cmr.rango_id
+                left join esm_firma_paciente efp on efp.bodegas_doc_id = d.bodegas_doc_id
+                and efp.numeracion = d.numeracion
+            where
+            (${sub_query})
+            and efe.plan_id not in (883,879,878)
+         group by 1,2,3,4,5,6,7,8,9,10,11,12,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32) as query order by query.formula_id DESC;`;
+
+         const query = knex.raw(sql);
+        if (transaccion) query.transacting(transaccion);
+        // console.log("\n\nQuery de FormulaExternaDispensado ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({ result, transaccion });
+    }
+
 
 
 }

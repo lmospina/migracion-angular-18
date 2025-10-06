@@ -1,0 +1,9 @@
+<app-dft-titulo-modulo [titulo]="titulos[index]"></app-dft-titulo-modulo>
+<mat-tab-group mat-align-tabs="start" (selectedTabChange)="tabChange($event)">
+    <mat-tab *ngFor="let info of tabs" [label]="info.title">
+        <ng-template matTabContent>
+            <app-formulacion-externa *ngIf="info.tabKey == 'step1'"></app-formulacion-externa>
+            <app-sincronizar-dispensacion *ngIf="info.tabKey == 'step2'"></app-sincronizar-dispensacion>
+        </ng-template>
+    </mat-tab>
+</mat-tab-group>

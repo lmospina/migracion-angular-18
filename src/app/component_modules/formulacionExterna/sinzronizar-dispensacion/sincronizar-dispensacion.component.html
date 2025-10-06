@@ -1,0 +1,112 @@
+<!-- <p>formulacion-externa works!</p> -->
+<app-dft-titulo-modulo titulo="Sincronizar Dispensacion"></app-dft-titulo-modulo>
+
+<div style="width:100%;">
+
+    <div class="search-container">
+        <div class="input-group">
+            <app-dft-date-picker _typeFecha="3M" (valueChange)="asignar('fecha_inicial', $event)"></app-dft-date-picker>
+            <app-dft-date-picker _typeFecha="A" (valueChange)="asignar('fecha_final', $event)"></app-dft-date-picker>
+        </div>
+
+        <div class="input-group">
+            <app-dft-select-srch-ngx [data]="tiposBusqueda" [value]="tipoBusqueda"
+                (valueChange)="asignar('tipoBusqueda', $event)">
+            </app-dft-select-srch-ngx>
+
+            <mat-form-field appearance="outline">
+                <mat-label>#Identificación</mat-label>
+                <input matInput placeholder="Buscar" [(ngModel)]="identificacion">
+            </mat-form-field>
+        </div>
+
+        <div class="input-group">
+            <mat-form-field appearance="outline">
+                <mat-label>Número Fórmula</mat-label>
+                <input matInput placeholder="Buscar" [(ngModel)]="numero_formula">
+            </mat-form-field>
+        </div>
+
+        <div class="input-group">
+            <button type="button" class="search-button" (click)="buscarFormulas()">
+                <i class="bi bi-search"></i> Buscar
+            </button>
+        </div>
+    </div>
+
+    <div>
+        <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_ class="material striped tabla-formulas"
+            [rows]="listaFormulas" [headerHeight]="50" [columnMode]="tabla.ColumnMode.force" [rowHeight]="32"
+            [limit]="tabla.limit" [footerHeight]="50" [scrollbarH]="tabla.scrollH" [loadingIndicator]="loading">
+
+            <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of colums.cols" class="dft_row_width"
+                [name]="col['name']" [width]="col['width']">
+                <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+                    <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] !== 'OPC')"
+                        style="padding:0px; text-align: center; padding: 2% 0;">
+                        {{row[col['prop']]}}
+                    </span>
+                    <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] == 'IDENTIFICACION')"
+                        style="padding:0px; text-align: center;">
+                        {{ row.tipo_id_paciente }} {{ row.paciente_id }}
+                    </span>
+
+                    <span title="row[col.prop]" class="ng-star-inserted" [class]="clase_by_time(row['fecha_pendiente'])"
+                        *ngIf="(col['name'] === 'TIEMPO TRANSCURRIDO')" style="padding:0px; text-align: center;">
+                        {{calcularhoras(row['fecha_pendiente'])}} dias
+                    </span>
+
+                    <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] == 'FARMACIA ORIGEN')"
+                        style="padding:0px; text-align: center;">
+                        {{mostrarFarmaicaApoyoSeleccionada(row.farmacia_apoyo).descripcion }}
+                    </span>
+
+                    <app-dft-select-srch-ngx [metodo]="listarFarmaciasApoyo" *ngIf="(col['name'] === 'FARMACIA APOYO') "
+                        [data]="listaFarmaciasApoyo" [value]="mostrarFarmaicaApoyoSeleccionada(row['farmacia_apoyo'])"
+                        _width="calc(100% - 5px)" style="height: 30%;" [config]="config"
+                        (valueChange)="seleccionarFarmaciaApoyo(rowIndex, $event)" placeholder="">
+                    </app-dft-select-srch-ngx>
+
+                    <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] === 'OPC')"
+                        style="padding:0px; text-align: center;">
+                        <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu"
+                            title="Opciones">
+                            <mat-icon>more_vert</mat-icon>
+                        </button>
+
+                        <mat-menu #menu="matMenu">
+                            <button mat-menu-item *ngIf="((row['tiene_pendientes']==true))"
+                                (click)="dispensacionPendientes(row)">
+                                <i class="bi bi-menu-button-wide-fill"></i> <span> &nbsp;Pendientes</span>
+                            </button>
+                            <button mat-menu-item *ngIf="((row['tiene_pendientes']==true))"
+                                (click)="resitroLlamadas(row)">
+                                <i class="bi bi-telephone-forward-fill"></i> <span> &nbsp;Registro llamadas</span>
+                            </button>
+                            <button mat-menu-item (click)="prueba(row)">
+                                <i class="bi bi-file-earmark-pdf-fill"></i> <span> &nbsp;Dispensados</span>
+                            </button>
+                            <button mat-menu-item (click)="prueba(row)">
+                                <i class="bi bi-file-earmark-pdf-fill"></i> <span> &nbsp;Ult. Pend. Dispensado</span>
+                            </button>
+                            <button mat-menu-item *ngIf="((row['tiene_pendientes']==true))" (click)="prueba(row)">
+                                <i class="bi bi-file-earmark-pdf-fill"></i> <span> &nbsp;Pendientes</span>
+                            </button>
+
+                        </mat-menu>
+                    </span>
+                    <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] === 'ENVIAR')"
+                        style="padding:0px; text-align: center;">
+                        <button mat-icon-button style="color: #2a4fc6; text-align: center;"
+                            (click)="asignarPendientesFarmaciaApoyo(row)">
+                            <i class="bi bi-send-plus-fill"></i>
+                        </button>
+                    </span>
+                </ng-template>
+            </ngx-datatable-column>
+
+        </ngx-datatable>
+
+    </div>
+
+</div>

@@ -97,6 +97,7 @@ import { LogsComponent } from './component_modules/sistema/logs/logs.component';
 import { SistemaComponent } from './component_modules/sistema/sistema/sistema.component';
 import { MovilComponent } from './component_modules/sistema/movil/movil.component';
 import { FormulacionExternaComponent } from './component_modules/formulacionExterna/formulacion-externa/formulacion-externa.component';
+import { SincronizarDispensacionExternaComponent } from './component_modules/formulacionExterna/sinzronizar-dispensacion/sincronizar-dispensacion.component';
 import { NotasProveedoresComponent } from './component_modules/NotasProveedores/notas-proveedores/notas-proveedores.component';
 import { CrearNotasProveedoresComponent } from './component_modules/NotasProveedores/notas-proveedores/crear-notas-proveedores/crear-notas-proveedores.component';
 import { VerNotasProveedoresComponent } from './component_modules/NotasProveedores/notas-proveedores/ver-notas-proveedores/ver-notas-proveedores.component';
@@ -207,6 +208,7 @@ import { FacturarDespachosComponent } from './component_modules/FacturacionDespa
 import { FacturasGeneradasComponent } from './component_modules/FacturacionDespachos/despacho/facturas-generadas/facturas-generadas.component';
 import { FacturacionCosmitetComponent } from './component_modules/FacturacionDespachos/despacho/facturacion-cosmitet/facturacion-cosmitet.component';
 import { FormulacionExternaPendientesComponent } from './component_modules/formulacionExterna/formulacion-externa-pendientes/formulacion-externa-pendientes.component';
+import { FormulaExternaComponent } from './component_modules/formulacionExterna/formulaExterna.component';
 import { LotesMedicamentosFormuladosExternaComponent } from './component_modules/formulacionExterna/lotes-medicamentos-formulados-externa/lotes-medicamentos-formulados-externa.component';
 import { DispensarAutorizaDispensacionExternaComponent } from './component_modules/formulacionExterna/dispensar-autoriza-dispensacion-externa/dispensar-autoriza-dispensacion-externa.component';
 import { CambiarMedicamentoComponent } from './component_modules/formulacionExterna/cambiar-medicamento/cambiar-medicamento.component';
@@ -328,12 +330,14 @@ import { CronogramaDespachoComponent } from './component_modules/planillasdespac
     SistemaComponent,
     MovilComponent,
     FormulacionExternaComponent,
+    SincronizarDispensacionExternaComponent,
+    FormulaExternaComponent,
+    SincronizacionDocumentosComponent,
     NotasProveedoresComponent,
     CrearNotasProveedoresComponent,
     VerNotasProveedoresComponent,
     NotasComponent,
     GestionRotacionesComponent,
-    SincronizacionDocumentosComponent,
     AsignacionCuentasComponent,
     ValidacionEgresosComponent, AprobacionDespachoComponent, galleryImageComponent,
     EntradaComponent,

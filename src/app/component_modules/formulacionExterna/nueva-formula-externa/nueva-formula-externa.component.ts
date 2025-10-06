@@ -552,6 +552,7 @@ export class NuevaFormulaExternaComponent implements OnInit {
             plan_cosmitet: this.planSeleccionado.plan_id == 0 ? true : false,
             usuario_id: this.dataUsuario.usuario_id,
             tmp_formula_id: this.tmp_formula_id,
+            formula_papel: this.numeroFormula,
             empresa_id: this.dataUsuario.empresa_id,
             centro_utilidad: this.dataUsuario.centro_utilidad_id,
             bodega: this.dataUsuario.bodega_id,
@@ -565,6 +566,7 @@ export class NuevaFormulaExternaComponent implements OnInit {
         let paciente = {
             tipoId: this.afiliado.tipo_id_paciente,
             id: this.afiliado.paciente_id,
+            nombre_paciente: this.nombrePaciente
         }
         var data = {
             formula: formula,
@@ -572,12 +574,50 @@ export class NuevaFormulaExternaComponent implements OnInit {
             medicamentosTemporales: this.listaDispensacionMedicamentosTmp,
         }
 
+        var dataPrueba = {
+            "formula": {
+                "plan_cosmitet": false,
+                "usuario_id": 1350,
+                "tmp_formula_id": 6330702,
+                "empresa_id": "FD",
+                "centro_utilidad": "06",
+                "bodega": "06",
+                "plan": 881,
+                "sw_domicilio": false,
+                "mipres": false,
+                "valor_cuota_moderadora": 0,
+                "numero_recetario": null,
+                "formula_papel": '',
+            },
+            "paciente": {
+                "tipoId": "CC",
+                "id": "29104877",
+                "nombre_paciente": ""
+            },
+            "medicamentosTemporales": [
+                {
+                    "formula_id": null,
+                    "esm_dispen_tmp_id": 17001768,
+                    "formula_id_tmp": 6330702,
+                    "empresa_id": "FD",
+                    "centro_utilidad": "06",
+                    "bodega": "06",
+                    "codigo_producto": "1168A0030067",
+                    "cantidad_despachada": 1,
+                    "codigo_formulado": "1168A0030067",
+                    "fecha_vencimiento": "2027-01-30",
+                    "lote": "960577",
+                    "descripcion_prod": "ACIDO ACETILSALICILICO -  (ACIDO ACETIL SALICILICO) - 100mg- TABLETA- GEN-FAR S.A",
+                    "sw_entregado_off": "0",
+                    "tratamiento": "1"
+                }
+            ]
+        }
+
         const dialogRef = this.dialog.open(DispensacionRealizarEntregaExternaComponent, {
             data: data,
             maxWidth: 'none !important',
-            // maxHeight: '70vh',
-            // height: '80%',
-            width: '30%',
+            width: '35%',
             disableClose: true,
         });
 

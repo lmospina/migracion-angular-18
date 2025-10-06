@@ -110,3 +110,13 @@ app-dft-select-srch-ngx ::ng-deep .mat-form-field {
 ::ng-deep .solo-inputs .mat-form-field-wrapper {
     padding-bottom: 5px !important;
 }
+
+:host ::ng-deep .tabla-medicamentos .datatable-header .datatable-header-cell {
+    display: block !important;
+    font-size: 13px !important;
+    padding: 0.5rem 0.2rem !important;
+    display: flex !important;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}

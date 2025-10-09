@@ -294,7 +294,7 @@ class dispensacionHCHelper {
 
             var existencia =  await this.hcQuery.existenciasBodegas(obj);
 
-            return {status:204, habilitado, resultado: existencia}; 
+            return {status:204, habilitado, resultado: existencia, ultimoRegistro}; 
 
             
         } catch (error) {
@@ -1578,7 +1578,7 @@ class dispensacionHCHelper {
 
     async ajustarNumeroEntregaFormula(obj)
     {
-        let trx = await this.hcQuery.knex.transaction();
+        // let trx = await this.hcQuery.knex.transaction();
 
         const formato = 'yyyy-MM-dd';
         var now = new Date();
@@ -1613,9 +1613,10 @@ class dispensacionHCHelper {
         };
 
 
-        var ultimnaEntrega =  await this.hcQuery.actualizarFechaMinimaMaxima(parametros, trx);
+        var ultimnaEntrega =  await this.hcQuery.actualizarFechaMinimaMaxima(parametros);
 
-        trx.rollback();
+        // trx.commit();
+        // trx.rollback();
         return 'Se realiza el ajuste satisfactoriamente';
 
     }
@@ -1759,8 +1760,8 @@ class dispensacionHCHelper {
 
 
 
-        parametros['bodegasDocId'] = productosDispensados[0].bodegas_doc_id ? productosDispensados[0].bodegas_doc_id : '';
-        parametros['numeracion'] = productosDispensados[0].numeracion ? productosDispensados[0].numeracion : '';
+        parametros['bodegasDocId'] = productosDispensados[0].bodegas_doc_id ? productosDispensados[0].bodegas_doc_id : 0;
+        parametros['numeracion'] = productosDispensados[0].numeracion ? productosDispensados[0].numeracion : 0;
 
         var firmaPaciente = await this.hcQuery.firmaPaciente(parametros);
         console.log("firmaPaciente >>>>>>> ", firmaPaciente);
@@ -1951,6 +1952,7 @@ class dispensacionHCHelper {
 
         try {
             console.log("obj >>>> ", obj);
+            // throw { msg: 'ALV!!!!!!!!!!!!!!.' };
             
 
             var parametros = {
@@ -1961,6 +1963,7 @@ class dispensacionHCHelper {
                 observacion: obj.observacion,
                 usuario_id: obj.usuarioId,
                 cantidad: obj.numero_unidades,
+                lote: obj.lote,
             }
 
             var fecha_dispensacion = await this.hcQuery.obtener_fecha_dispensacion(parametros);
@@ -2175,7 +2178,7 @@ class dispensacionHCHelper {
 
             const pdfDispensacion = await this.__agregarPDF({ ...formObject.cabecera, ...datosAdicionales });
             
-            var existe_pdf_autorizacion =(formObject.cabecera['pdf_autorizacion'] != undefined && formObject.cabecera['pdf_autorizacion'] != null);
+            var existe_pdf_autorizacion =(formObject.cabecera['pdf_autorizacion'] != undefined && formObject.cabecera['pdf_autorizacion'] != null && formObject.cabecera['pdf_autorizacion'] != 'null')?true:false;
             var pdf_unidos = (existe_pdf_autorizacion) ? await this.Glb.mergeBase64PDFs(pdfDispensacion, formObject.cabecera['pdf_autorizacion'] ) :pdfDispensacion;
 
             delete formObject['cabecera'].esPendiente;
@@ -2401,6 +2404,7 @@ class dispensacionHCHelper {
                 param: JSON.stringify(obj)
             };
             // console.log("\n\n\n\n\n\n\n datos >>>>>>>>>>>>>>>>>>> ", JSON.stringify(datos));
+            console.log("url de cosmitet >>>>>", url);
 
             var ws_dispensation = {
                 login: 'duana_dispensacion',

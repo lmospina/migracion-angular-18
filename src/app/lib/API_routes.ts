@@ -677,6 +677,7 @@ const ApiRoutes = {
         sincronizarDispensadosCosmitet: ruta('sincronizarDispensadosCosmitet', dispensacionHc),
         listarDispensadosSincronizar: ruta('listarDispensadosSincronizar', dispensacionHc),
         SincronizarFormulaDispensada: ruta('SincronizarFormulaDispensada', dispensacionHc),
+        eliminarTmpFormula: ruta('eliminarTmpFormula', dispensacionHc),
         // listarTotalDispensacionesFormula: ruta('listarTotalDispensacionesFormula', dispensacionHc),
 
     },

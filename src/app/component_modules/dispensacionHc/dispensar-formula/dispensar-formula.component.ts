@@ -8,7 +8,7 @@ import { JustificacionDispensacionComponent } from '../justificacion-dispensacio
 import { DispensacionMovimientoFormulasPacienteComponent } from '../dispensacion-movimiento-formulas-paciente/dispensacion-movimiento-formulas-paciente.component';
 import { ObservacioncancelDomicilioComponent } from '../observacioncancel-domicilio/observacioncancel-domicilio.component';
 import { global } from '../../../helpers_g/global';
-import { ColumnMode } from '@swimlane/ngx-datatable/bundles/swimlane-ngx-datatable.umd';
+import { ColumnMode } from '@swimlane/ngx-datatable';
 import { MatDialogRef, MAT_DIALOG_DATA, MatDialog } from '@angular/material/dialog';
 import { FormsModule } from '@angular/forms';
 import { VentanaDispensacionComponent } from '../ventana-dispensacion/ventana-dispensacion.component';
@@ -534,6 +534,18 @@ export class DispensarFormulaComponent implements OnInit, AfterViewInit {
     console.log("ajustarNumeroEntregaFormula>>>> ", ajusteFormula);
     if (this._snackBar.valError(ajusteFormula)) return;
     this._snackBar.open(ajusteFormula.payload, 's');
+    await this.listarFormulas(this.filtroBusqueda);
+  }
+
+  async eliminarTmpFormula(formula)
+  {
+    var obj = {
+      evolucion_id: formula.evolucion_id,
+    }
+    let eliminarTmp = await this.service.post('eliminarTmpFormula', obj);
+    if (this._snackBar.valError(eliminarTmp)) return;
+    this._snackBar.open('Temporal eliminado.', 's');
+    await this.listarFormulas(this.filtroBusqueda);
 
   }
 
@@ -699,7 +711,7 @@ export class DispensarFormulaComponent implements OnInit, AfterViewInit {
         { name: 'Prefijo Empresa', prop: 'prefijo_empresa', width: 9 },
         { name: 'Opc', prop: 'tipo_movimiento', width: 9 },
         { name: 'Estado', prop: '', width: 9 },
-        { name: 'Sincronizar', prop: '', width: 9 },
+        // { name: 'Sincronizar', prop: '', width: 9 },
       ];
     } else if (this.vistaPestana == 'pendientes') {
       columns = [

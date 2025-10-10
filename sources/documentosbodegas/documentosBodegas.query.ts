@@ -1245,7 +1245,8 @@ class DocumentosBodegasQuery {
             "ip"."descripcion",
             "clas"."descripcion" as laboratorio,
             (coalesce(ip.contenido_unidad_venta, '') || ' ' || coalesce(uni.descripcion, '') || ' | ' || coalesce(ipre.descripcion, '') || ' X ' || coalesce(ip.cantidad, '')) as presentacion,
-            STRING_AGG(param.torre, ', ') as torre
+            STRING_AGG(param.torre, ', ') as torre,
+            STRING_AGG(param.picking, ', ') as picking
         from
             "inv_bodegas_movimiento_d" as "a"
         inner join

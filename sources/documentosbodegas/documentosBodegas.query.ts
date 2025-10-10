@@ -1245,7 +1245,8 @@ class DocumentosBodegasQuery {
             "ip"."descripcion",
             "clas"."descripcion" as laboratorio,
             (coalesce(ip.contenido_unidad_venta, '') || ' ' || coalesce(uni.descripcion, '') || ' | ' || coalesce(ipre.descripcion, '') || ' X ' || coalesce(ip.cantidad, '')) as presentacion,
-            STRING_AGG(param.torre, ', ') as torre
+            STRING_AGG(param.torre, ', ') as torre,
+            STRING_AGG(param.picking, ', ') as picking
         from
             "inv_bodegas_movimiento_d" as "a"
         inner join
@@ -1746,7 +1747,7 @@ class DocumentosBodegasQuery {
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         // console.log("updateMovimientoBodegaTemp Query ---------------------------------- ", query.toString());
-        return this.Glb.query({ result, transaccion });
+        return this.Glb.query({ result, transaccion, cero: 'Error al actualizar movimiento bodega temporal' });
         // return this.Glb.checkQueryAll(result, 'Error al actualizar movimiento bodega temporal', null, null, transaccion);
     }
 

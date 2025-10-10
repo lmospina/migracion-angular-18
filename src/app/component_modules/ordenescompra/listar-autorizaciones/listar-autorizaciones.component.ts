@@ -207,41 +207,31 @@ export class autorizaciones implements OnInit {
     let autorizador2 = "";
     let swAutorizado = "";
     let swNoAutoriza = null;
-    let modificar=false;
+    // let modificar=false;
 
     if (this.observacion.trim().length < 7) {
       this._snackBar.open("Debe Digitar una Observación con Minimo 7 Caracteres" , "e")
       return
     }
 
-    if (this.data.row.usuario_id_autorizador === null) {
-      autorizador1 = this.local.usuario_id
-      autorizador2 = null
-      if (this.data.tipo === 0){                       
-        swNoAutoriza = '0'
-        observacion = "EL Autorizador 1 NO Aprueba: " + this.observacion
-      } else {
-        swAutorizado = '0'
-        observacion = "EL Autorizador 1 Aprueba: " + this.observacion
-      }
-    } else{
-      autorizador1 = this.data.row.usuario_id_autorizador
-      autorizador2 = this.local.usuario_id
+    
+    autorizador1 = this.local.usuario_id;
+    autorizador2 = this.local.usuario_id;
 
-      if (this.data.tipo === 0) {
-        swNoAutoriza = '1';
-        swAutorizado = '2';
-        if (this.data.row.sw_no_autoriza == '0') {
-          swNoAutoriza = '2';                           
-        }
-        observacion = this.data.row.justificacion_ingreso + "\n EL Autorizador 2 NO Aprueba: " + this.observacion;
-      }else {
-        this.buttonDisabledAutorizar = true
-        swAutorizado = '1';
-        observacion = this.data.row.justificacion_ingreso + "\n EL Autorizador 2 Aprueba: " + this.observacion;
-        let result = await this.ingresarBodegaMovimientoTmpOrden(this.data.row)                      
+    if (this.data.tipo === 0) {
+      swNoAutoriza = '1';
+      swAutorizado = '2';
+      if (this.data.row.sw_no_autoriza == '0') {
+        swNoAutoriza = '2';                           
       }
+      observacion = "EL Autorizador NO Aprueba: " + this.observacion;
+    }else {
+      this.buttonDisabledAutorizar = true
+      swAutorizado = '1';
+      observacion = "EL Autorizador Aprueba: " + this.observacion;
+      // let result = await this.ingresarBodegaMovimientoTmpOrden(this.data.row);
     }
+    
     let result = await this.modificarAutorizacionCompras(this.data.row, autorizador1, swAutorizado, observacion, autorizador2, swNoAutoriza)
     if(this._snackBar.valError(result)) return [];
     if (!result.error) {
@@ -253,15 +243,15 @@ export class autorizaciones implements OnInit {
 
   async ingresarBodegaMovimientoTmpOrden(modeloAutorizacionOrdenCompra){
     this.AutorizacionesComprasService.comunicacionesService.showLoader()
-    var docTmpId = modeloAutorizacionOrdenCompra.doc_tmp_id;
-    var codigoProducto = modeloAutorizacionOrdenCompra.codigo_producto;
-    var cantidad = modeloAutorizacionOrdenCompra.cantidad;
-    var porcentajeGravamen = modeloAutorizacionOrdenCompra.porcentaje_gravamen;
-    var totalCosto = modeloAutorizacionOrdenCompra.total_costo;
-    var fechaVencimiento = modeloAutorizacionOrdenCompra.fecha_vencimiento;
-    var codigoLote = modeloAutorizacionOrdenCompra.lote;
-    var numeroOrdenCompra = modeloAutorizacionOrdenCompra.orden_pedido_id;
-    var itemIdCompras = modeloAutorizacionOrdenCompra.item_id;
+    let docTmpId = modeloAutorizacionOrdenCompra.doc_tmp_id;
+    let codigoProducto = modeloAutorizacionOrdenCompra.codigo_producto;
+    let cantidad = modeloAutorizacionOrdenCompra.cantidad;
+    let porcentajeGravamen = modeloAutorizacionOrdenCompra.porcentaje_gravamen;
+    let totalCosto = modeloAutorizacionOrdenCompra.total_costo;
+    let fechaVencimiento = modeloAutorizacionOrdenCompra.fecha_vencimiento;
+    let codigoLote = modeloAutorizacionOrdenCompra.lote;
+    let numeroOrdenCompra = modeloAutorizacionOrdenCompra.orden_pedido_id;
+    let itemIdCompras = modeloAutorizacionOrdenCompra.item_id;
 
     let obj = {
       usuarioIngreso : modeloAutorizacionOrdenCompra.usuario_ingreso,     
@@ -285,20 +275,38 @@ export class autorizaciones implements OnInit {
 
   async modificarAutorizacionCompras(modeloAutorizacionOrdenCompra, autorizador1, swAutorizado, observacion, autorizador2, swNoAutoriza){
     this.AutorizacionesComprasService.comunicacionesService.showLoader()
-    var codigoProducto = modeloAutorizacionOrdenCompra.codigo_producto;
-    var codigoLote = modeloAutorizacionOrdenCompra.lote;
-    var numeroOrdenCompra = modeloAutorizacionOrdenCompra.orden_pedido_id;
+    let docTmpId = modeloAutorizacionOrdenCompra.doc_tmp_id;
+    let codigoProducto = modeloAutorizacionOrdenCompra.codigo_producto;
+    let cantidad = modeloAutorizacionOrdenCompra.cantidad;
+    let porcentajeGravamen = modeloAutorizacionOrdenCompra.porcentaje_gravamen;
+    let totalCosto = modeloAutorizacionOrdenCompra.total_costo;
+    let fechaVencimiento = modeloAutorizacionOrdenCompra.fecha_vencimiento;
+    let codigoLote = modeloAutorizacionOrdenCompra.lote;
+    let numeroOrdenCompra = modeloAutorizacionOrdenCompra.orden_pedido_id;
+    let itemIdCompras = modeloAutorizacionOrdenCompra.item_id;
 
     let obj = {
-      codProducto: codigoProducto,
-      orden: numeroOrdenCompra,
-      lote: codigoLote,
-      usuarioAutorizador: autorizador1,
-      usuarioAutorizador2: autorizador2,
-      swAutorizado: swAutorizado,
-      swNoAutoriza: swNoAutoriza,
-      observacion: observacion
+        codProducto: codigoProducto,
+        orden: numeroOrdenCompra,
+        lote: codigoLote,
+        usuarioAutorizador: autorizador1,
+        usuarioAutorizador2: autorizador2,
+        swAutorizado: swAutorizado,
+        swNoAutoriza: swNoAutoriza,
+        observacion: observacion,
+
+        usuarioIngreso : modeloAutorizacionOrdenCompra.usuario_ingreso,     
+        usuario_id : modeloAutorizacionOrdenCompra.usuario_id,
+        docTmpId: docTmpId,
+        cantidad: cantidad,
+        porcentajeGravamen: porcentajeGravamen,
+        totalCosto: totalCosto,
+        fechaVencimiento: fechaVencimiento,
+        itemIdCompras:itemIdCompras,
+        valorUnitario:0,
+        totalCostoPed:0
     }
+    
     let response = await this.AutorizacionesComprasService.post('modificarAutorizacionCompras', obj)
     this.AutorizacionesComprasService.comunicacionesService.hideLoader()
     return response

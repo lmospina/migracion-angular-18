@@ -353,7 +353,10 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
 
     async tramiteMultiple() {
         const dialogRef = this.dialog.open(TramitePendientesComponent, {
-            data: this.seleccionadas,
+            data: {
+                items: this.seleccionadas,
+                editable: false
+            },
             maxWidth: '95vw',
             maxHeight: '95vh',
             width: '740px',
@@ -374,7 +377,10 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
         if (opcion == 1) {
 
             const dialogRef = this.dialog.open(TramitePendientesComponent, {
-                data: [obj],
+                data: {
+                    items: [obj],
+                    editable: true
+                },
                 maxWidth: '95vw',
                 maxHeight: '95vh',
                 width: '740px',

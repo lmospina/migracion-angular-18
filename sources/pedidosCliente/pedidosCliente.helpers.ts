@@ -1667,12 +1667,12 @@ class PedidosClienteHelper {
 
 
     async generarPdfPedido(data: any){
-        logger.info(`Inicio del método generarPdfPedido con datos: ${JSON.stringify(data)}`);
+        // logger.info(`Inicio del método generarPdfPedido con datos: ${JSON.stringify(data)}`);
         let totalSinIva = 0;
         let totalConIva = 0;
         let pedido:any = await this.consultarPedido(data.numeroPedido, data.empresaId);
-        logger.info('Consulta del pedido realizada con éxito');
-        console.log('pedido ******************', pedido);
+        // logger.info('Consulta del pedido realizada con éxito');
+        // console.log('pedido ******************', pedido);
         if(!pedido.detalle.length) throw {msg: 'El detalle esta vacio'};
         pedido.detalle.forEach(item => {
             totalSinIva += parseFloat(item.subtotal);

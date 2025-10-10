@@ -390,17 +390,18 @@ class Global {
             const helpers = obj.helpers;
     
             const html = this.jsrender.templates(htmlUrl).render(data, helpers);
-            logger.info(`Ruta Assets : ${Settings.rutaAssets}`);
+            
     
             // Guardar HTML solo si obj.makeHtml es true
             const promesa_1 = obj.makeHtml
                 ? new Promise((resolve, reject) => {
                     fs.writeFile(`${Settings.rutaAssets}/documents_generated/generals/${namePdf}.html`, html, (err) => {
                         if (err) {
+                            logger.error(`Ruta Assets : ${Settings.rutaAssets}`);
                             logger.error(`Error creando HTML: ${err}`);
                             reject(err);
                         } else {
-                            logger.info(`HTML creado correctamente: ${namePdf}.html`);
+                            // logger.info(`HTML creado correctamente: ${namePdf}.html`);
                             htmlSuccess = true;
                             resolve(namePdf);
                         }
@@ -415,7 +416,7 @@ class Global {
                         logger.error(`Error creando PDF en buffer: ${err}`);
                         reject(err);
                     } else {
-                        logger.info('PDF creado en memoria');
+                        // logger.info('PDF creado en memoria');
                         pdfSuccess = true;
                         pdfBuffer = buffer;
     
@@ -425,7 +426,7 @@ class Global {
                                 logger.error(`Error guardando PDF en disco: ${err}`);
                                 reject(err);
                             } else {
-                                logger.info(`PDF guardado en disco: ${namePdf}.pdf`);
+                                // logger.info(`PDF guardado en disco: ${namePdf}.pdf`);
                                 resolve(buffer);
                             }
                         });
@@ -440,7 +441,7 @@ class Global {
             if (htmlSuccess || pdfSuccess) {
                 const pdfBase64 = pdfBuffer ? pdfBuffer.toString('base64') : null;
     
-                logger.info('Proceso de generación de PDF/HTML completado con éxito parcial');
+                // logger.info('Proceso de generación de PDF/HTML completado con éxito parcial');
     
                 return {
                     error: false,

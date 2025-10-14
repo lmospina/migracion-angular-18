@@ -3217,19 +3217,22 @@ class Query {
         return this.Glb.checkQueryAll(result, 'La lista de productos de la validacion del valor U esta vacia ');
     }
 
-    async validacionCostoOrigenDestinoDespacho(docTmpId, usuarioId){
+    async validacionCostoOrigenDestinoDespacho(obj){
+        let enBodegasPedidos = obj.bodegasPedidos.map((item) => item.empresa_id).includes(obj.empresaId);
+        console.log('enBodegasPedidos :::::::::::::::::::::::::', enBodegasPedidos, obj);
+        
         var sql = ` select mtd.codigo_producto,
                     sum(case when mtd.empresa_id = bp.empresa_id then i.costo else 0 end) as costo_origen,
-                    sum(case when mtd.empresa_id <> bp.empresa_id then i.costo else 0 end) as costo_destino,
-                    sum(case when mtd.empresa_id = bp.empresa_id then i.costo_ultima_compra else 0 end) as costo_ultima_origen,
-                    sum(case when mtd.empresa_id <> bp.empresa_id then i.costo_ultima_compra else 0 end) as costo_ultima_destino
+                    sum(case when mtd.empresa_id = bp.empresa_id then i.costo_ultima_compra else 0 end) as costo_ultima_origen
+                    ${enBodegasPedidos ? `,sum(case when mtd.empresa_id <> bp.empresa_id then i.costo else 0 end) as costo_destino,
+                    sum(case when mtd.empresa_id <> bp.empresa_id then i.costo_ultima_compra else 0 end) as costo_ultima_destino` : ``}
                     from inv_bodegas_movimiento_tmp_d mtd
-                    inner join bodegas_pedidos bp on sw_modulo = '0'
+                    ${enBodegasPedidos ? `inner join bodegas_pedidos bp on sw_modulo = '0'` : `CROSS JOIN (select '` + obj.empresaId + `' as empresa_id) as bp`}
                     inner join inventarios i on i.codigo_producto = mtd.codigo_producto and bp.empresa_id = i.empresa_id
                     where mtd.usuario_id = :1 and mtd.doc_tmp_id = :2
                     group by 1; `;
-        var query = knex.raw(sql,{1: usuarioId, 2: docTmpId})
-        // console.log('validacionCostoOrigenDestinoDespacho :::::::::::::::::::::: ', this.Glb.sql(query));
+        var query = knex.raw(sql,{1: obj.usuarioId, 2: obj.docTmpId})
+        console.log('validacionCostoOrigenDestinoDespacho :::::::::::::::::::::: ', this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query);
         return this.Glb.checkQueryAll(result, 'Se presento un error al validar el costo origen destino');
     }

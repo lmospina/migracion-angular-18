@@ -760,8 +760,7 @@ class E008Helper {
         if(!(['03', 'BQ', 'HC', 'CH', 'CV'].includes(bodegaId)) && !(bodegasPedidos.map(item => item.bodega_id).includes(bodegaId)))
             throw {error :true, msg: "No llega la bodega de sssion (Comunicarse con Sistemas)", status: 404};
         let tipoPedido:any = await pscsHlp.pscsQry.tipoPedido({numeroPedido, camposAdicionales: true});
-        await pscsHlp.validacionCostoOrigenDestinoDespacho(docTmpId, usuarioSeparador, tipoPedido[0]?.id_orden_pedido_destino == numeroPedido)
-
+        await pscsHlp.validacionCostoOrigenDestinoDespacho({docTmpId, usuarioId: usuarioSeparador, multiple: tipoPedido[0]?.id_orden_pedido_destino == numeroPedido, bodegasPedidos, empresaId});
         let pedido:any = await pscsHlp.pscsQry.consultarCabeceraPedido(numeroPedido, empresaId);
         let responsables = await pscsHlp.pscsQry.obtenerResponsablesDelPedido(numeroPedido);
         let _responsables = responsables.filter(responsable => {

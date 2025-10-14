@@ -2205,16 +2205,16 @@ class PedidosClienteHelper {
         if(resp.length) throw { msg: `Los siguientes productos tiene el valor unitario en 0: ${resp.join(', ')}` };
     }
 
-    async validacionCostoOrigenDestinoDespacho(docTmpId, usuarioId, multiple){
+    async validacionCostoOrigenDestinoDespacho(obj){
         let malos = [];
-        let productos = await this.pscsQry.validacionCostoOrigenDestinoDespacho(docTmpId, usuarioId);
-        console.log('multiple :::::::::::::::::::', multiple);
+        let productos = await this.pscsQry.validacionCostoOrigenDestinoDespacho(obj);
+        console.log('multiple :::::::::::::::::::', obj.multiple);
         console.log('productos :::::::::::::::::::', productos);
 
         productos.forEach((item) => {
             if(item.costo_origen <= 0 || item.costo_ultima_origen <= 0)
                 malos.push(`${item.codigo_producto} (origen)`);
-            if((item.costo_destino <= 0 || item.costo_ultima_destino <= 0) && multiple)
+            if((item.costo_destino <= 0 || item.costo_ultima_destino <= 0) && obj.multiple)
                 malos.push(`${item.codigo_producto} (destino)`);
         })
         if(malos.length) throw {msg: `Los siguientes productos tiene costo en 0: ${malos.join(', ')}`};

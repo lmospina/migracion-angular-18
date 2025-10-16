@@ -59,8 +59,9 @@ export default  class FacturacionDespachosHlp {
     }
 
     async inahilitarDespachoFactura(obj: any){
-        let trx = await this.fndsQry.knex.transaction();
-        glob.trx = trx;
+        // let trx = await this.fndsQry.knex.transaction();
+        // glob.trx = trx;
+        let trx = await this.fndsQry.Glb.crearTrx();
         let updates = await this.fndsQry.inahilitarDespachoFactura(obj.empresaId, obj.prefijo, obj.facturaFiscal, obj.opcion, false, false, trx);
         if(updates == 0)
             await this.fndsQry.inahilitarDespachoFactura(obj.empresaId, obj.prefijo, obj.facturaFiscal, obj.opcion, true, true, trx);
@@ -113,19 +114,21 @@ export default  class FacturacionDespachosHlp {
         let pedidos = await this.listarPedidosClientes(obj);
         console.log('pedidos :::::::::::::::::::::::::', pedidos);
         if(!pedidos.length) throw {msg: 'No hay pedidos disponibles para facturar'}
-        let trx = await this.fndsQry.knex.transaction();
-        glob.trx = trx;
+        // let trx = await this.fndsQry.knex.transaction();
+        // glob.trx = trx;
+        let trx = await this.fndsQry.Glb.crearTrx();
         let idProceso = await this.fndsQry.insertarFacturaEnProceso(obj, trx);
         await this.fndsQry.insertarFacturaEnProcesoDetalle(idProceso, pedidos, trx);
         await this.fndsQry.actualizarEstadoProcesoPedido(pedidos.map(el => el.pedido_cliente_id), trx)
         trx.commit();
-        glob.trx = null;
+        // glob.trx = null;
         return idProceso;
     }
 
     async generarFacturasAgrupadasEnProceso(obj, trxn = null){
-        let trx = trxn ? trxn : await this.fndsQry.knex.transaction();
-        glob.trx = trx;
+        // let trx = trxn ? trxn : await this.fndsQry.knex.transaction();
+        // glob.trx = trx;
+        let trx = await this.fndsQry.Glb.crearTrx(trxn);
         let proceso = await this.fndsQry.procesosFacturacion({filtro: '0', idProceso: obj.idProceso}, trx);
         if(proceso.empresa_id != obj.empresaId) throw {msg: 'Error empresa factura proceso'}
         if(proceso.factura_fiscal || proceso.prefijo) throw {msg: 'Ya tiene una factura'};
@@ -195,8 +198,9 @@ export default  class FacturacionDespachosHlp {
     }
 
     async transaccionGenerarFacturaAgrupada(obj:any, trxn = null){
-        let trx = trxn ? trxn : await this.fndsQry.knex.transaction();
-        glob.trx = trx;
+        // let trx = trxn ? trxn : await this.fndsQry.knex.transaction();
+        // glob.trx = trx;
+        let trx = await this.fndsQry.Glb.crearTrx(trxn);
         if(obj.empresa != obj.empresaId) throw {msg: 'Error empresa'}
         if(obj.documentos.length == 1 && obj.facturacionCosmitet !== 1 && obj.esFacturaConsumo !== true) throw {msg: 'El pedido es multiple debe tener mas de un documento'}
         let porcentajeRtf = '0';
@@ -227,8 +231,9 @@ export default  class FacturacionDespachosHlp {
     }
 
     async transaccionGenerarFacturaIndividual(obj:any, trxn = null){
-        let trx = trxn ? trxn : await this.fndsQry.knex.transaction();
-        glob.trx = trx;
+        // let trx = trxn ? trxn : await this.fndsQry.knex.transaction();
+        // glob.trx = trx;
+        let trx = await this.fndsQry.Glb.crearTrx(trxn);
         if(obj.empresa != obj.empresaId) throw {msg: 'Error empresa'}
         if(obj.documentos.length > 1) throw {msg: 'El pedido es individual solo debe tener un documento'}
         let porcentajeRtf = '0';
@@ -516,8 +521,9 @@ export default  class FacturacionDespachosHlp {
     }
 
     async eliminarProductoTemporalFacturaConsumo(obj: any){
-        let trx = await this.fndsQry.knex.transaction();
-        glob.trx = trx;
+        // let trx = await this.fndsQry.knex.transaction();
+        // glob.trx = trx;
+        let trx = await this.fndsQry.Glb.crearTrx();
         obj.pedidoClienteId = await this.fndsQry.eliminarProductoTemporalFacturaConsumo(obj, trx);
         console.log('obj.numeroPedido', obj.pedidoClienteId);
         await this.__consultarTemporaldetalleFactura(obj, trx);
@@ -528,8 +534,9 @@ export default  class FacturacionDespachosHlp {
     }
 
     async eliminarTotalTemporalFacturaConsumo(obj: any){
-        let trx = await this.fndsQry.knex.transaction();
-        glob.trx = trx;
+        // let trx = await this.fndsQry.knex.transaction();
+        // glob.trx = trx;
+        let trx = await this.fndsQry.Glb.crearTrx();
         await this.fndsQry.eliminarDetalleTemporalFacturaConsumo(obj, trx);
         await this.fndsQry.eliminarTemporalFacturaConsumo(obj, trx);
         trx.commit();
@@ -568,8 +575,9 @@ export default  class FacturacionDespachosHlp {
             sinFacturar: true
         });
         // console.log('temporales :::::::::::::::::::::::::::::::::', temporales);
-        let trx = await this.fndsQry.knex.transaction();
-        glob.trx = trx;
+        // let trx = await this.fndsQry.knex.transaction();
+        // glob.trx = trx;
+        let trx = await this.fndsQry.Glb.crearTrx();
         //ASi estaba antes por lo tanto si tenia idFacturaXConsumo creaba un nuevo temporal
         // if(!(temporales.length && obj.idFacturaXConsumo)){
         //     obj.idFacturaXConsumo = await this._generarTemporalFacturaConsumo(obj, trx);
@@ -631,8 +639,9 @@ export default  class FacturacionDespachosHlp {
             return fact;
         });
         if(invalidos.length) throw {msg: `las sgts facturas no estan disponibles para despachar: ${invalidos.map(el => `${el.prefijo}-${el.facturaFiscal}`).join(',')}`}
-        let trx = await this.fndsQry.knex.transaction();
-        glob.trx = trx;
+        // let trx = await this.fndsQry.knex.transaction();
+        // glob.trx = trx;
+        let trx = await this.fndsQry.Glb.crearTrx();
         await this.fndsQry.guardarLogEstadoFirmaFactura(facturas, trx);
         let indviduales =  await this.fndsQry.guardarFirma({...obj, facturas}, false, trx);
         let agrupados =  await this.fndsQry.guardarFirma({...obj, facturas}, true, trx);
@@ -671,8 +680,9 @@ export default  class FacturacionDespachosHlp {
         obj.terceroContrato = await this.fndsQry.consultarTerceroContrato(obj);
         let documentosFacturar = await this.fndsQry.obtenerDetallePorFacturar({estado: 0, documentos});
         console.log('documentosFacturar ::::::::::::::::::::::::::::::',  documentosFacturar);
-        let trx = await this.fndsQry.knex.transaction();
-        glob.trx = trx;
+        // let trx = await this.fndsQry.knex.transaction();
+        // glob.trx = trx;
+        let trx = await this.fndsQry.Glb.crearTrx();
         await this.fndsQry.actualizarValorTotalTemporalFacturaConsumo({idFacturaXConsumo: obj.idFacturaXConsumo, estado: 1, swFacturacion: 2}, trx);
         //-------------------------------------------FALTA----------------------------------------------------------
         //-------------------------------------------FALTA----------------------------------------------------------
@@ -1092,8 +1102,9 @@ export default  class FacturacionDespachosHlp {
     async actualizarResponsabilidadesAdquiriente(data) {
         let operacionesEnTransaccion = false;
         let respuestaWS:any = await this.SOAPObternerTercero(data);
-        let trx = await this.fndsQry.knex.transaction();
-        glob.trx = trx;
+        // let trx = await this.fndsQry.knex.transaction();
+        // glob.trx = trx;
+        let trx = await this.fndsQry.Glb.crearTrx();
         let terceroFi:any = {};
         if (respuestaWS.codigoImpuesto)
             terceroFi.codigoImpuesto = respuestaWS.codigoImpuesto;

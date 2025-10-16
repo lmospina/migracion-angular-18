@@ -15,6 +15,16 @@ const tcWrapper = function(f, wrap,req:any, res:any) {
                 console.log('Tiene transacción ----------------------------------------------');
                 glob.trx.rollback();
             }
+            let trx = global.getSValue('trx');
+            console.log('trx ::::::::::::::...', trx);
+            if(trx){
+                console.log('vamos biennnnnnnn ----------------------------------------------', trx.isCompleted());
+                console.log('vamos biennnnnnnn ----------------------------------------------', trx.isCompleted());
+                console.log('vamos biennnnnnnn ----------------------------------------------', trx.isCompleted());
+                console.log('vamos biennnnnnnn ----------------------------------------------', trx.isCompleted());
+                if(!trx.isCompleted())
+                    trx.rollback();
+            }
             console.log('err ----------------------------------------------', err.msg);
             console.log(err);
             console.log('err ----------------------------------------------', !err.msg);

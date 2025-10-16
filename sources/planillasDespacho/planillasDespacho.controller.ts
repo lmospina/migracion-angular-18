@@ -361,8 +361,9 @@ export default class PlanillasDespachoController {
      * @returns {response {error: bool, payload: any[]}}
      */
     async modificarPlanilla(req:any, res:any){
-        let trx = await this.pdQuery.knex.transaction();
-        glob.trx = trx;
+        // let trx = await this.pdQuery.knex.transaction();
+        // glob.trx = trx;
+
         var data: any = req.body
         let campos = [
             {op: 'transportador_id', txt: 'Tranportador'},
@@ -374,9 +375,9 @@ export default class PlanillasDespachoController {
         ]
         let validacion = this.Glb.validarCampos(data, campos)
         if(validacion) throw {msg: validacion}
-        let response = await this.pdQuery.modificarPlanilla(data, trx);
+        let response = await this.pdQuery.modificarPlanilla(data);
         // trx.rollback();
-        trx.commit();
+        // trx.commit();
         res.send(this.Glb.r({ error: false, payload: response }));
     }
 

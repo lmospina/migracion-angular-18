@@ -52,8 +52,9 @@ class I011Helper {
     }
 
     async newDocTemporal(obj, trxn = null){
-        let trx = trxn ? trxn : await this.T001Query.knex.transaction()
-        glob.trx = trx
+        // let trx = trxn ? trxn : await this.T001Query.knex.transaction()
+        // glob.trx = trx
+        let trx = await this.Glb.crearTrx(trxn);
         let dcbQry:documentosBodegasQuery = this.dcbQry()
         
         let resultDocTmp = await dcbQry.newDocTemp(obj, trx)
@@ -156,8 +157,9 @@ class I011Helper {
     }
 
     async eliminarDocumentoTemporal(obj, trxn = null){
-        let trx = trxn ? trxn : await this.T001Query.knex.transaction()
-        glob.trx = trx
+        // let trx = trxn ? trxn : await this.T001Query.knex.transaction()
+        // glob.trx = trx
+        let trx = await this.Glb.crearTrx(trxn);
 
         await this.T001Query.eliminarProductosDocTemporal(obj, trx)
 
@@ -182,8 +184,9 @@ class I011Helper {
         let detalle = await this.T001Query.GetItemsDocTemporal(obj.docTempId, obj.usuarioId)
         
         await dcbQry.__obtenerNumeracionDocumento(obj.empresaId, cabecera[0].documento_id)
-        let trx = trxn ? trxn : await this.T001Query.knex.transaction()
-        glob.trx = trx
+        // let trx = trxn ? trxn : await this.T001Query.knex.transaction()
+        // glob.trx = trx
+        let trx = await this.Glb.crearTrx(trxn);
         let numeracion = await dcbQry.__actualizarNumeracion(obj.empresaId, cabecera[0].documento_id, trx)
 
         await this.T001Query.crearDocumentoCabecera(cabecera[0], obj.prefijoDoc, numeracion.numeracion, obj.usuarioId, trx) 

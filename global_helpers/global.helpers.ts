@@ -1,5 +1,6 @@
 import { Request } from 'express';
 import Settings from '../lib/Settings';
+import { requestContext } from '../lib/context';
 import knex from '../config/db_connection';
 import { format as fnsFormat, parseISO } from 'date-fns'
 import Libs from '../lib/Libs';
@@ -24,6 +25,11 @@ import dotenv from 'dotenv';
 dotenv.config(); // Cargar variables de entorno
 const SECRET_KEY = process.env.SECRET_KEY || '3b6f9e8a1c2d4f5a7e9b0c1d2e3f4a5b'; // 32 caracteres
 const IV_KEY = process.env.IV_KEY || '8f4e2d1c9b6a7f3e';
+
+interface IRequestContext {
+    trx: any;
+}
+
 
 class Global {
 
@@ -708,6 +714,42 @@ class Global {
         })
     }
 
+    /**
+        * Obtiene el store de la petición actual de forma segura.
+    */
+    getStore(): Map<string, any> | undefined {
+        return requestContext.getStore();
+    }
+
+    setSValue<T extends keyof IRequestContext>(key: T, value: IRequestContext[T]): void {
+        const store = this.getStore();
+        if (store) 
+            store.set(key, value);
+    }
+
+    /**
+     * Obtiene un valor del contexto.
+     */
+    getSValue<T extends keyof IRequestContext>(key: T): IRequestContext[T] | undefined {
+        const store = this.getStore();
+        if (store) 
+            return store.get(key);
+        return undefined;
+    }
+
+
+    setTrx(trx: any){
+        this.setSValue('trx', trx);
+    }
+
+
+
+
+
+    
+
+    
+
 
     async builderSelectResponseTrx(query: any, transaccion = null, msg = undefined) {
         if (transaccion) query.transacting(transaccion);
@@ -1146,11 +1188,19 @@ class Global {
 
 
 
+    // async crearTrx(trxn = null){
+    //     let trx = trxn ? trxn : await knex.transaction();
+    //     glob.trx = trx;
+    //     return trx;
+    // }
+
+
     async crearTrx(trxn = null){
         let trx = trxn ? trxn : await knex.transaction();
-        glob.trx = trx;
+        this.setTrx(trx);
         return trx;
     }
+    
 
     // obtenerEstadoAnteriorValido(estadosPedidos, ){
     //     const ESTADOS_VALIDOS = [ESTADOS_PEDIDO.EN_TRANSITO];

@@ -112,8 +112,9 @@ class KardexHelper {
             bodegaId: isCosmitet(obj.empresaId) ? idsDuana.BODEGA : idsCosmitet.BODEGA,
         });
 
-        let trx = trxn ? trxn : await this.KardexQuery.knex.transaction();
-        glob.trx = trx;
+        // let trx = trxn ? trxn : await this.KardexQuery.knex.transaction();
+        // glob.trx = trx;
+        let trx = await this.Global.crearTrx(trxn);
         try {
             let result = await this.KardexQuery.validarProducto(obj);
             console.log("validarProducto helpers ---------------- ", result);
@@ -159,8 +160,9 @@ class KardexHelper {
     async insertarProductoUbicacion(obj: any, trxn = null) {
         const idsCosmitet = cnst.IDENTIFICADORES_EMPRESA.COSMITET
         const idsDuana = cnst.IDENTIFICADORES_EMPRESA.DUANA
-        let trx = trxn ? trxn : await this.KardexQuery.knex.transaction();
-        glob.trx = trx;
+        // let trx = trxn ? trxn : await this.KardexQuery.knex.transaction();
+        // glob.trx = trx;
+        let trx = await this.Global.crearTrx(trxn);
 
         try {
             let result = await this.KardexQuery.validaProductos(obj);

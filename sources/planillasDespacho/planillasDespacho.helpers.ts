@@ -353,7 +353,7 @@ class PlanillasDespachoHelper {
         };
 
         // let trx = trxn ? trxn : await this.pdQuery.knex.transaction();
-        // glob.trx = trx;
+        // sw = trx;
         let result = await this.pdQuery.ingresar_planilla_despacho(parametros, trxn)
         // if(!trxn) trx.commit();
         return result
@@ -684,8 +684,9 @@ class PlanillasDespachoHelper {
             let resultado = await this.__trazabilidadPacientes(documentos_planilla, obj.transportador_id, obj.planilla_id, false)
         }
 
-        let trx = trxn ? trxn : await this.pdQuery.knex.transaction();
-        glob.trx = trx;
+        // let trx = trxn ? trxn : await this.pdQuery.knex.transaction();
+        // glob.trx = trx;
+        const trx = await this.Glb.crearTrx(trxn);
         let result = await this.__despachar_documentos_planilla(documentos_planilla, trx)
 
         await this.pdQuery.modificar_estado_planilla_despacho(obj.planilla_id, estado, trx)

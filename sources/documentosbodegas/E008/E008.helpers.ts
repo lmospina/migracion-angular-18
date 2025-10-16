@@ -824,7 +824,7 @@ class E008Helper {
                 noValidarOC: true,
                 pedido
             });
-            logger.info(`[generarDocumentoDespachoClientes] ${numeroPedido} - PASO MULTIPLE ${trx.isCompleted()}`);
+            // logger.info(`[generarDocumentoDespachoClientes] ${numeroPedido} - PASO MULTIPLE ${trx.isCompleted()}`);
         }
         // logger.info(`[generarDocumentoDespachoClientes] ${numeroPedido} - PASO 6 ${trx.isCompleted()}`);
         await trx.commit();

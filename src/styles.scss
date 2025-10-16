@@ -750,6 +750,14 @@ hr.style-gradient-blue {
     background-color: yellowgreen; /* Color de la barra cuando está inactivo */
 }
 
+.si-no-toggle .mat-slide-toggle-thumb {
+    background-color: #ee0000; /* Color del pulgar cuando está activo */
+}
+
+.si-no-toggle .mat-slide-toggle-bar {
+    background-color: rgb(255, 88, 88); /* Color de la barra cuando está inactivo */
+}
+
 .modificar-parametrizacion-producto .mat-slide-toggle-thumb {
     background-color: #3f51b5; /* Color del pulgar cuando está activo */
 }

@@ -94,13 +94,13 @@
         <ngx-datatable-column *ngFor="let col of colums.columnsDetll" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
           <ng-template let-row="row" let-value="value" ngx-datatable-cell-template style="padding:0px; align-items: center;">
             <span title="row[col.prop]" class="ng-star-inserted" 
-              *ngIf="(col['name'] !== 'generar_acta_tecnica' && col['name'] !== 'Generar_PDF')"
+              *ngIf="(col['name'] !== 'generar acta tecnica' && col['name'] !== 'Generar_PDF')"
               >{{row[col.prop]}}</span>
-              <button style="width: 80%; line-height: 27px;" mat-flat-button *ngIf="(col['name'] === 'generar_acta_tecnica' )" class=" _color_white" [ngClass]="{'_bg_primary' : habilitar_botton_producto_Acta(row), '_bg_primary2' :  !habilitar_botton_producto_Acta(row) }" (click)="verFormularioActaTecnica(row.codigo_producto)" [disabled]=" !habilitar_botton_producto_Acta(row)">
+              <button style="width: 80%; line-height: 27px;" mat-flat-button *ngIf="(col['name'] === 'generar acta tecnica' )" class=" _color_white" [ngClass]="{'_bg_primary' : habilitar_botton_producto_Acta(row), '_bg_primary2' :  !habilitar_botton_producto_Acta(row) }" (click)="verFormularioActaTecnica(row.codigo_producto)" [disabled]="row.unidades_restantes <= 0">
                 <mat-icon *ngIf="habilitar_botton_producto_Acta(row)" >add_circle</mat-icon>
                 <mat-icon *ngIf="!habilitar_botton_producto_Acta(row)" style="color:white;">check_circle</mat-icon>
               </button>
-              <button mat-icon-button *ngIf="(col['name'] === 'Generar_PDF' )" class=" _color_white"  (click)="generarPdf(row.codigo_producto)" [disabled]=" !habilitar_botton_PDF_producto_Acta(row)">
+              <button mat-icon-button *ngIf="(col['name'] === 'Generar_PDF' )" class=" _color_white"  (click)="generarPdf(row.codigo_producto, row.acta_tecnica_id)" [disabled]=" !habilitar_botton_PDF_producto_Acta(row)">
                 <mat-icon *ngIf="habilitar_botton_PDF_producto_Acta(row)"  [ngClass]="{'eye_PDF' : habilitar_botton_PDF_producto_Acta(row), 'eye_PDF_disabled' :  !habilitar_botton_PDF_producto_Acta(row) }">picture_as_pdf</mat-icon>
                 <mat-icon *ngIf="!habilitar_botton_PDF_producto_Acta(row)" [ngClass]="{'eye_PDF' : habilitar_botton_PDF_producto_Acta(row), 'eye_PDF_disabled' :  !habilitar_botton_PDF_producto_Acta(row) }">picture_as_pdf</mat-icon>
               </button>

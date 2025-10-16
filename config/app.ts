@@ -5,6 +5,7 @@ import Redis from './redis';
 import {networkInterfaces} from 'os';
 import fs from 'fs';
 import Hosts from '../lib/Hosts';
+import { requestContext } from '../lib/context';
 import Settings from '../lib/Settings';
 import Global from '../global_helpers/global.helpers';
 import { glob } from '../global_helpers/glob';
@@ -71,6 +72,9 @@ export class App {
         this.Global = new Global();
         //this.program = new Command();
         this.app = express();
+        this.app.use((req, res, next) => {
+            requestContext.run(new Map(), () => next());
+        });
         this.settings();
         this.middlewares();
         this.setAuthentication();
@@ -95,6 +99,16 @@ export class App {
             }
             console.log('unhandledRejection -----------------------------------------', reason);
             console.log('unhandledRejection -----------------------------------------', promise);
+            let trx = this.Global.getSValue('trx');
+            console.log('trx ::::::::::::::...', trx);
+            if(trx){
+                console.log('vamos biennnnnnnn ----------------------------------------------', trx.isCompleted());
+                console.log('vamos biennnnnnnn ----------------------------------------------', trx.isCompleted());
+                console.log('vamos biennnnnnnn ----------------------------------------------', trx.isCompleted());
+                console.log('vamos biennnnnnnn ----------------------------------------------', trx.isCompleted());
+                if(!trx.isCompleted())
+                    trx.rollback();
+            }
             this.Global.registrarLog({data: reason, archivo:'general', tipo: 'e'});
         });
         process.on('uncaughtException', (reason:any, promise:any) => {
@@ -104,6 +118,16 @@ export class App {
             }
             console.log('uncaughtException -----------------------------------------', reason);
             console.log('uncaughtException -----------------------------------------', promise);
+            let trx = this.Global.getSValue('trx');
+            console.log('trx ::::::::::::::...', trx);
+            if(trx){
+                console.log('vamos biennnnnnnn ----------------------------------------------', trx.isCompleted());
+                console.log('vamos biennnnnnnn ----------------------------------------------', trx.isCompleted());
+                console.log('vamos biennnnnnnn ----------------------------------------------', trx.isCompleted());
+                console.log('vamos biennnnnnnn ----------------------------------------------', trx.isCompleted());
+                if(!trx.isCompleted())
+                    trx.rollback();
+            }
             this.Global.registrarLog({data: reason, archivo:'general', tipo: 'e'});
         });
 

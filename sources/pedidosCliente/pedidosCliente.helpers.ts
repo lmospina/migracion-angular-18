@@ -12,7 +12,7 @@ import logger from '../../global_helpers/logger';
 class PedidosClienteHelper {
     pscsQry: PedidosClienteQuery;
     Error: Error;
-    Global: any;
+    Global: Global;
 
     constructor() {
         this.pscsQry = new PedidosClienteQuery();
@@ -557,7 +557,7 @@ class PedidosClienteHelper {
         console.log('validarCosto', validarCosto);
         console.log("swRegulado === '1'", swRegulado === '1');
         console.log("precioVenta < costoCompra && validarCosto", precioVenta < costoCompra && validarCosto);
-        console.log("costoCompra <= 0", costoCompra <= 0);
+        // console.log("costoCompra <= 0", costoCompra <= 0);
         console.log("precioVenta === 0", precioVenta === 0);
 
         //precioVentaIva precio_producto sw_regulado  precioRegulado precioPactado costoCompra1
@@ -1160,8 +1160,7 @@ class PedidosClienteHelper {
         * @returns {response {error: bool, payload: any[]}}
     */
      async generarPedido(data:any, transaccion = null){
-        let trx = transaccion ? transaccion : await this.pscsQry.knex.transaction();
-        glob.trx = trx;
+        let trx = await this.Global.crearTrx(transaccion);
         await this.validacionReguladoProductoCotizacion(data, trx);
         await this.ValidacionValorUnitarioProductoCotizacion(data.numeroCotizacion, trx);
         await this.consultarExistenciaPedidoCotizacion(data.numeroCotizacion,true, trx);
@@ -1223,8 +1222,7 @@ class PedidosClienteHelper {
     */
     async __generarPedidoCliente(data:any, trxn = null){
         console.log('__generarPedidoCliente *********************', data);
-        let trx = trxn ? trxn : await this.pscsQry.knex.transaction();
-        glob.trx = trx;
+        let trx = await this.Global.crearTrx(trxn);
         let pedido:any = await this.generarPedidoCliente(data, trx)
         await this.pscsQry.__CambioEstadoCotizacionCreacionProducto(data, trx);
         await this.asignarResponsablesPedidos(pedido.numeroPedido, pedido.estado, null, data.usuarioId, trx);
@@ -1247,8 +1245,7 @@ class PedidosClienteHelper {
         * @returns any{}
     */
      async generarPedidoCliente(data:any, trxn = null){
-        let trx = trxn ? trxn : await this.pscsQry.knex.transaction();
-        glob.trx = trx;
+        let trx = await this.Global.crearTrx(trxn);
         data.numeroPedido = await this.pscsQry.__insertarEncabezadoPedidoCliente(data, trx);
         console.log('cabecera *****************', data.numeroPedido);
         await this.pscsQry.__generarDetallePedidoCliente(data, trx);
@@ -1422,8 +1419,7 @@ class PedidosClienteHelper {
                 estadoPedido = 1;
         }
 
-        const trx = await this.pscsQry.knex.transaction();
-        glob.trx = trx;
+        let trx = await this.Global.crearTrx();
         await this.updateDetallePedido(pedido, trx);
         pedido.aprobadoCartera = '0';
         pedido.observacionCartera = '';
@@ -1490,8 +1486,7 @@ class PedidosClienteHelper {
             || estadoPedido.estado === '4' && pedido.cantidad_disponible === 0
             || estadoPedido.estado === '4' && pedido.cantidad_disponible < producto.cantidadSolicitada
             )) throw {msg: 'El pedido debe: ' + '1. estar activo ,' + ' 2. para autorizar nuevamente por cartera, ' + ' 3. contener pendientes'}
-        const trx = await this.pscsQry.knex.transaction();
-        glob.trx = trx;
+        let trx = await this.Global.crearTrx();
         await this.eliminacionProductoPedido(pedido.numeroPedido, pedido.codigoProducto, trx);
         pedido.aprobadoCartera = '0';
         pedido.observacionCartera = '';
@@ -1515,8 +1510,7 @@ class PedidosClienteHelper {
         //console.log('cotizacion *****************', cotizacion);
         let agrupado = await this.__agruparProductosPorBodega(cotizacion.detalle);
         console.log('agrupado *****************', agrupado);
-        const trx = await this.pscsQry.knex.transaction();
-        glob.trx = trx;
+        let trx = await this.Global.crearTrx();
         let insertarCabecera = await this.__insertarCabecerasClientesCotizacion(agrupado, data, trx);
         console.log('insertarCabecera ::::::::::::', insertarCabecera);
         if(!insertarCabecera.payload.numeroPedidoOrigen && !insertarCabecera.payload.numeroPedidoDestino) throw {msg: 'Se ha presentado un error, ya que no se genero pedido origen ni destino'}
@@ -1565,8 +1559,7 @@ class PedidosClienteHelper {
         //     let necesitaInsertarse = await this.verificarExistenciaCotAutomatica(obj);
         //     if(necesitaInsertarse.payload == false) throw {msg: 'Por favor verifique que la cotización ya no tenga pedidos registrados'}
         // }
-        const trx = trxn ? trxn : await this.pscsQry.knex.transaction();
-        glob.trx = trx;
+        let trx = await this.Global.crearTrx(trxn);
         for (let i = 0; i < Object.keys(grupos).length; i++) {
             console.log('Entrooooooooooooooooooooooooooooooooooooooooooooo')
             let key:string = Object.keys(grupos)[i];
@@ -1720,11 +1713,10 @@ class PedidosClienteHelper {
             let tieneDespachos = await this.consultarDespachosPedido(data.numeroPedido);
             if(tieneDespachos)
                 throw {msg: 'No se puede anular debido a que tiene despachos'};
-            const trx = await this.pscsQry.knex.transaction();
-                glob.trx = trx;
-                await this.actualizarNumeroUnidades(data.numeroPedido , 0 , trx);
-                await this.actualizarEstado(data.numeroPedido , data.estado , trx);
-                await this.guardarLog({ usuarioId: data.usuarioId, accion: '2', tipoPedido: '0', numeroPedido: data.numeroPedido, empresaId: data.empresaId, codigoProducto: 0, cantidadSolicitada: 0, cantidadActual: 0 } , trx);
+            let trx = await this.Global.crearTrx();
+            await this.actualizarNumeroUnidades(data.numeroPedido , 0 , trx);
+            await this.actualizarEstado(data.numeroPedido , data.estado , trx);
+            await this.guardarLog({ usuarioId: data.usuarioId, accion: '2', tipoPedido: '0', numeroPedido: data.numeroPedido, empresaId: data.empresaId, codigoProducto: 0, cantidadSolicitada: 0, cantidadActual: 0 } , trx);
             await trx.commit();
             return {error: false, payload: true};
 

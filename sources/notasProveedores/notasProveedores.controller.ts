@@ -45,12 +45,12 @@ export default class notasProveedoresController {
     }
     
     async eliminarProductoTemporal(req: Request, res: Response){
-        let trx = await this.nProvQry.knex.transaction();
-        glob.trx = trx;
+        // let trx = await this.nProvQry.knex.transaction();
+        // glob.trx = trx;
         let data: any = req.body;
         let response = await this.nProvQry.eliminarProductoTemporal(data);
         // trx.rollback();
-        trx.commit();
+        // trx.commit();
         res.send(this.Glb.r({error: false, payload:response}));
     }
 

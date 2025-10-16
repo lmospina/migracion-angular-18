@@ -38,8 +38,9 @@ export default  class AutorizacionesProductosHlp {
         console.log('pedido ::::::::', pedido);
         if(!(((pedido.estado_actual_pedido === '8' || pedido.estado_actual_pedido === '0' || pedido.estado_actual_pedido === '10')
             && estado === 2) || estado === 1)) throw {msg: 'El estado actual del pedido no puede ser modificado'};
-        let trx = await this.apQry.knex.transaction();
-        glob.trx = trx;
+        // let trx = await this.apQry.knex.transaction();
+        // glob.trx = trx;
+        let trx = await this.Glb.crearTrx();
         await this.apQry.modificarAutorizacionProductos(autorizacionId,estado, usuarioId, trx);
         pedido = null;
         let estadoPedido = '0';

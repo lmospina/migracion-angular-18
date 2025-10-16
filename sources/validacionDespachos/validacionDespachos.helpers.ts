@@ -232,8 +232,9 @@ class RotulosHelper {
     }
 
     async transaccionRegistrarAprobacion(obj:any, trxn = null){
-        let trx = trxn ? trxn : await this.vdQry.knex.transaction();
-        glob.trx = trx;
+        // let trx = trxn ? trxn : await this.vdQry.knex.transaction();
+        // glob.trx = trx;
+        let trx = await this.Glb.crearTrx(trxn);
         let idPlanilla: any;
 
         let result = await this.vdQry.registrarAprobacion(obj, trx);
@@ -272,8 +273,9 @@ class RotulosHelper {
     }
 
     async uploadFile(obj:any){
-        let trx = await this.vdQry.knex.transaction();
-        glob.trx = trx;
+        // let trx = await this.vdQry.knex.transaction();
+        // glob.trx = trx;
+        // let trx = await this.Glb.crearTrx();
 
         let array = []
 
@@ -286,12 +288,12 @@ class RotulosHelper {
                 });
             });
 
-            let result = await this.vdQry.uploadFile(array, trx);
+            let result = await this.vdQry.uploadFile(array);
             if (result.length > 0) {
-                trx.commit();
+                // trx.commit();
                 return result
             }else{
-                trx.rollback()
+                // trx.rollback()
                 throw {msg: 'Fallo al insertar el archivo cargado'}
             }
         }else{
@@ -300,12 +302,12 @@ class RotulosHelper {
                 path: obj.nameFile,
                 img_base64: obj.archivoBase64File
             })
-            let result = await this.vdQry.uploadFile(array, trx);
+            let result = await this.vdQry.uploadFile(array);
             if (result.length > 0) {
-                trx.commit();
+                // trx.commit();
                 return result
             }else{
-                trx.rollback()
+                // trx.rollback()
                 throw {msg: 'Fallo al insertar el archivo cargado'}
             }
         }
@@ -371,10 +373,10 @@ class RotulosHelper {
     }
 
     async eliminarImagen(obj:any, trxn = null){
-        let trx = trxn ? trxn : await this.vdQry.knex.transaction();
-        glob.trx = trx;
+        // let trx = trxn ? trxn : await this.vdQry.knex.transaction();
+        // glob.trx = trx;
 
-        let result = await this.vdQry.eliminarImagen(obj, trx)
+        let result = await this.vdQry.eliminarImagen(obj, trxn)
         if (result > 0) {
             // const basePath = path.join(cnst.rutaUploadFiles);
             // const filePath = path.join(basePath, obj.imagen);
@@ -382,9 +384,9 @@ class RotulosHelper {
             // Elimina el archivo del sistema de archivos
             // await fs.unlink(filePath);
 
-            if(!trxn) trx.commit();
+            trxn.commit();
         }else{
-            if(!trxn) trx.rollback();
+            trxn.rollback();
             throw {msg: 'Ocurrio un error al eliminar imagen'}
         }
 

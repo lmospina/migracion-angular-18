@@ -188,8 +188,8 @@ export default class KardexController {
         * @returns {response {error: bool, payload: any[]}}
     */
     async actualizarValidarCantidadProducto(req: Request, res: Response){
-        let trx = await this.KardexQuery.knex.transaction();
-        glob.trx = trx;
+        // let trx = await this.KardexQuery.knex.transaction();
+        // glob.trx = trx;
         let data: any = req.body;
         let campos = [
             {op: 'codigoProducto', txt: 'Codigo producto'},
@@ -199,7 +199,7 @@ export default class KardexController {
         if(validacion) throw {msg: validacion};
         let response = await this.KardexQuery.actualizarValidarCantidadProducto(data);
         // trx.rollback();
-        trx.commit();
+        // trx.commit();
         res.send(this.Global.r({error: false, payload:response}));
     }
 

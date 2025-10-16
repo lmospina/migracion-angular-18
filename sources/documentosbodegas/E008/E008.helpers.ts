@@ -149,8 +149,7 @@ class E008Helper {
             return null;
     }
     async eliminarProductoDocumentoTemporal(documentoTemporalId, itemId, codigoProducto, usuarioId, trxn = null){
-        let trx = trxn ? trxn : await this.e008Qry.knex.transaction();
-        glob.trx = trx;
+        let trx = await this.e008Qry.Glb.crearTrx(trxn);
         await this.dsbsCtl().dsbsHlp.dsbsQry.eliminarProductoMovimientoBodegaTemporal(itemId, trx);
         await this.e008Qry.eliminarJustificacionesTemporalesProducto(documentoTemporalId, codigoProducto, usuarioId, trx)
         if(!trxn) await trx.commit();
@@ -235,8 +234,7 @@ class E008Helper {
     async ingresarDespachoClientesTemporal(bodegasDocId, empresaId, numeroPedido, tipoTerceroId, terceroId, observacion, usuarioId, trxn = null){
         let dsbsHlp = this.dsbsCtl().dsbsHlp;
         const movimientoTemporalId = await dsbsHlp.dsbsQry.obtenerIdentificadorMovimientoTemporal();
-        let trx = trxn ? trxn : await this.e008Qry.knex.transaction();
-        glob.trx = trx;
+        let trx = await this.e008Qry.Glb.crearTrx(trxn);
         await dsbsHlp.dsbsQry.ingresarMovimientoBodegaTemporal(movimientoTemporalId, usuarioId, bodegasDocId, observacion, trx);
         await this.e008Qry.ingresarMovimientoTmpClientes(movimientoTemporalId, numeroPedido, tipoTerceroId, terceroId, usuarioId, trx);
         if(!trxn) await trx.commit();
@@ -247,8 +245,7 @@ class E008Helper {
     async ingresarDespachoFarmaciasTemporal(bodegasDocId, empresaId, numeroPedido, farmaciaId, observacion, usuarioId, trxn = null){
         let dsbsHlp = this.dsbsCtl().dsbsHlp;
         const movimientoTemporalId = await dsbsHlp.dsbsQry.obtenerIdentificadorMovimientoTemporal();
-        let trx = trxn ? trxn : await this.e008Qry.knex.transaction();
-        glob.trx = trx;
+        let trx = await this.e008Qry.Glb.crearTrx(trxn);
         await dsbsHlp.dsbsQry.ingresarMovimientoBodegaTemporal(movimientoTemporalId, usuarioId, bodegasDocId, observacion, trx);
         await this.e008Qry.ingresarMovimientoTmpFarmacias(movimientoTemporalId, numeroPedido, farmaciaId, usuarioId, trx);
         if(!trxn) await trx.commit();
@@ -311,8 +308,7 @@ class E008Helper {
     // Eliminar un definitivamente un documento temporal de CLIENTES
     async _eliminarDocumentoTemporalClientes(docTmpId, usuarioId, trxn = null){
         let dsbsCtl = this.dsbsCtl();
-        let trx = trxn ? trxn : await this.e008Qry.knex.transaction();
-        glob.trx = trx;
+        let trx = await this.e008Qry.Glb.crearTrx(trxn);
         await dsbsCtl.dsbsHlp.dsbsQry.eliminarDetalleMovimientoBodegaTemporal(docTmpId, usuarioId, trx);
         await this.e008Qry.eliminarJustificacionesTemporalesPendientes(docTmpId, usuarioId, trx);
         await this.e008Qry.eliminarDespachoTemporalClientes(docTmpId, usuarioId, trx);
@@ -324,8 +320,7 @@ class E008Helper {
     // Eliminar un definitivamente un documento temporal de CLIENTES
     async _eliminarDocumentoTemporalFarmacias(docTmpId, usuarioId, trxn = null){
         let dsbsCtl = this.dsbsCtl();
-        let trx = trxn ? trxn : await this.e008Qry.knex.transaction();
-        glob.trx = trx;
+        let trx = await this.e008Qry.Glb.crearTrx(trxn);
         await dsbsCtl.dsbsHlp.dsbsQry.eliminarDetalleMovimientoBodegaTemporal(docTmpId, usuarioId, trx);
         await this.e008Qry.eliminarJustificacionesTemporalesPendientes(docTmpId, usuarioId, trx);
         await this.e008Qry.eliminarDespachoTemporalFarmacias(docTmpId, usuarioId, trx);
@@ -341,8 +336,7 @@ class E008Helper {
         if(noValidos.length) throw {msg: `Prductos no Validos: ${noValidos.join(',')}`};
         let operario = await pscsHlp.tcrsCtl().tsHlp.tsQry.seleccionarOperarioPorUsuarioId(data.usuarioId);
         let pedidoFinal = await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.pscsQry.verificarPedidoMultiple({pedidoFinal: data.numeroPedido, swTipoPedido: '1'})
-        let trx = trxn ? trxn : await this.e008Qry.knex.transaction();
-        glob.trx = trx;
+        let trx = await this.e008Qry.Glb.crearTrx(trxn);
         if(pedidoFinal){
             let responsablesPedidoDestino = await pscsHlp.pscsQry.obtenerResponsablesDelPedido(pedidoFinal.id_orden_pedido_destino);
             console.log('0', responsablesPedidoDestino);
@@ -371,8 +365,7 @@ class E008Helper {
         if(noValidos.length) throw {msg: `Prductos no validos : ${noValidos.join(',')}`};
         let operario = await psfsCtl.psfsHlp.pscsCtl().pscsHlp.tcrsCtl().tsHlp.tsQry.seleccionarOperarioPorUsuarioId(data.usuarioId);
         let pedidoFinal = await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.pscsQry.verificarPedidoMultiple({pedidoFinal: data.numeroPedido, swTipoPedido: '0'})
-        let trx = trxn ? trxn : await this.e008Qry.knex.transaction();
-        glob.trx = trx;
+        let trx = await this.e008Qry.Glb.crearTrx(trxn);
         if(pedidoFinal){
             let responsablesPedidoDestino = await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.pscsQry.obtenerResponsablesDelPedido(pedidoFinal.id_orden_pedido_destino);
             console.log('responsablesPedidoDestino ::::::::::::::::::::::::', responsablesPedidoDestino);
@@ -420,8 +413,7 @@ class E008Helper {
         // console.log('docTmpId:' + docTmpId, 'usuarioId:' + usuarioId, 'codigoProducto:' + codigoProducto, 'justificacionSeparador:' + justificacionSeparador, 'observacionSeparador:' + observacionSeparador, 'justificacionAuditor:' + justificacionAuditor, 'observacionAuditor:' + observacionAuditor, 'cantidadPendiente:' + cantidadPendiente, 'existencia:' + existencia);
 
         let justificaciones = docTmpId ?  await this.e008Qry.consultarJustificacionesTemporalesPendientes(docTmpId, usuarioId, codigoProducto) : [];
-        let trx = trxn ? trxn : await this.e008Qry.knex.transaction();
-        glob.trx = trx;
+        let trx = await this.e008Qry.Glb.crearTrx(trxn);
         if(justificaciones.length) await this.e008Qry.actualizarJustificacionesTemporalesPendientes(docTmpId, usuarioId, codigoProducto, justificacionSeparador, justificacionAuditor, cantidadPendiente, existencia, observacionSeparador, observacionAuditor, trxn);
         else await this.e008Qry.ingresarJustificacionesTemporalesPendientes(docTmpId, usuarioId, codigoProducto, justificacionSeparador, justificacionAuditor, cantidadPendiente, existencia, observacionSeparador, observacionAuditor, trxn)
         if(!trxn) await trx.commit();
@@ -508,8 +500,7 @@ class E008Helper {
             let operario = await pscsHlp.tcrsCtl().tsHlp.tsQry.seleccionarOperarioPorUsuarioId(usuarioId);
             let pedidoFinal = await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.pscsQry.verificarPedidoMultiple({pedidoFinal: numeroPedido, swTipoPedido: '1'})
             console.log('pedidoFinal ::::::::::::::::::::::::::::::::::::', pedidoFinal);
-            let trx = trxn ? trxn : await this.e008Qry.knex.transaction();
-            glob.trx = trx;
+            let trx = await this.e008Qry.Glb.crearTrx(trxn);
             if(pedidoFinal) await this.dsbsCtl().dsbsHlp.dsbsQry.auditarMovimientoBodegaTemporal(documentoTemporalId, usuarioSeparador, true, trx)
             await this.dsbsCtl().dsbsHlp.dsbsQry.actualizarTipoDocumentoTemporal(documentoTemporalId, usuarioSeparador, bodegasDocId, trx);
             // Actualizar estado documento a "En Auditoria"
@@ -539,8 +530,7 @@ class E008Helper {
             let operario = await psfsHlp.pscsCtl().pscsHlp.tcrsCtl().tsHlp.tsQry.seleccionarOperarioPorUsuarioId(usuarioId);
             let pedidoFinal = await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.pscsQry.verificarPedidoMultiple({pedidoFinal: numeroPedido, swTipoPedido: '0'})
             console.log('pedidoFinal ::::::::::::::::::::::::::::::::::::', pedidoFinal);
-            let trx = trxn ? trxn : await this.e008Qry.knex.transaction();
-            glob.trx = trx;
+            let trx = await this.e008Qry.Glb.crearTrx(trxn);
             if(pedidoFinal) await this.dsbsCtl().dsbsHlp.dsbsQry.auditarMovimientoBodegaTemporal(documentoTemporalId, usuarioSeparador, true, trx)
             await this.dsbsCtl().dsbsHlp.dsbsQry.actualizarTipoDocumentoTemporal(documentoTemporalId, usuarioSeparador, bodegasDocId, trx);
             // Actualizar estado documento a "En Auditoria"
@@ -652,8 +642,7 @@ class E008Helper {
         * @returns {response {error: bool, payload: any[]}}
     */
      async auditarProductoDocumentoTemporal(docTmpId, usuarioSeparador, codigoProducto, itemId, numeroPedido, auditado, justificacion, producto){
-            let trx =  await this.e008Qry.knex.transaction();
-            glob.trx = trx;
+            let trx = await this.e008Qry.Glb.crearTrx();
             let deletes = 0;
             console.log('auditado && codigoProducto && !itemId', auditado && codigoProducto && !itemId);
             console.log('!auditado', !auditado);
@@ -703,8 +692,9 @@ class E008Helper {
             throw {error :true, msg: `Hay ${validacion.productosSinExistencias.length} ${validacion.productosSinExistencias.length > 1 ? 'productos' : 'producto'} con existencias menores a las cantidades ingresadas en la auditoria.`, payload: validacion};
         //Sigue _validar_rotulos_cajas pero no se esta usando
         console.log('Antes del E008', operario);
-        let trx =  await this.e008Qry.knex.transaction();
-        glob.trx = trx;
+        // let trx =  await this.e008Qry.knex.transaction();
+        // glob.trx = trx;
+        let trx = await this.e008Qry.Glb.crearTrx();
         // logger.info(`[generarDocumentoDespachoFarmacias] ${numeroPedido} - PASO 1 ${trx.isCompleted()}`);
         let doc = await this._generarDocumentoDespachoFarmacias(docTmpId, usuarioSeparador, usuarioId, numeroPedido, operario.operario_id, trx);
         // logger.info(`[generarDocumentoDespachoFarmacias] ${numeroPedido} - PASO 2 ${trx.isCompleted()}`);
@@ -781,8 +771,9 @@ class E008Helper {
         //Sigue _validar_rotulos_cajas pero no se esta usando
 
         console.log('Antes del E008', operario);
-        let trx =  await this.e008Qry.knex.transaction();
-        glob.trx = trx;
+        // let trx =  await this.e008Qry.knex.transaction();
+        // glob.trx = trx;
+        let trx =  await this.e008Qry.Glb.crearTrx();
         // logger.info(`[generarDocumentoDespachoClientes] ${numeroPedido} - PASO 1 ${trx.isCompleted()}`);
         let doc = await this._generarDocumentoDespachoClientes(docTmpId, usuarioSeparador, usuarioId, numeroPedido, operario.operario_id, trx);
         // logger.info(`[generarDocumentoDespachoClientes] ${numeroPedido} - PASO 2 ${trx.isCompleted()}`);

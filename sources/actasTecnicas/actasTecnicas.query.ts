@@ -77,7 +77,7 @@ class Query {
             b.codigo_proveedor_id,
             a.observacion as observaciones,
             TO_CHAR(a.fecha_registro,
-            'DD-MM-YYYY hh:mm:ss pm') as fecha_registro
+            'DD-MM-YYYY hh:mm') as fecha_registro
         from
             compras_ordenes_pedidos as a
         inner join

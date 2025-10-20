@@ -59,7 +59,7 @@ export class ListarActasComponent implements OnInit {
         this.subscribeOpenedMenu();
         this.inicializarTabla();
         this.inicializarTablaDetalle();
-        this.resizeTable(600);
+        this.resizeTable(400);
     }
 
     subscribeOpenedMenu(){
@@ -95,9 +95,8 @@ export class ListarActasComponent implements OnInit {
         var campoFiltro = (campos != null) ? ((campos.which === 13) ? campos.target.value:null) :null;
         var campoFiltro = (campos != null) ? ((campos.which === 0) ? campos.value : campoFiltro) :campoFiltro;
         campoFiltro = (campoFiltro == '' || campoFiltro == null)? null : campoFiltro;
-        //YEI CAMBIAR
         var obj ={
-            codigoProveedor: '544',
+            codigoProveedor: '',
             termino: null
         };
         if (campoFiltro != null) {
@@ -276,12 +275,12 @@ export class ListarActasComponent implements OnInit {
         // objColumns.allColumns = this.obtenercolumns(data);
 
         let columns: any = [
-        { name: 'orden', prop: 'numero_orden', with: 150 },
-        { name: 'f. ingreso', prop: 'fecha_registro', with: 150 },
-        { name: 'proveedor', prop: 'nombre_tercero', with: 150 },
-        { name: 'nit', prop: 'tercero_id', with: 150 },
-        { name: 'observacion', prop: 'observaciones', with: 150 },
-        { name: 'detalle', prop: 'dft_action', with: 150 },
+        { name: 'orden', prop: 'numero_orden', width: 5 },
+        { name: 'f. ingreso', prop: 'fecha_registro', width: 100 },
+        { name: 'proveedor', prop: 'nombre_tercero', width: 150 },
+        { name: 'nit', prop: 'tercero_id', width: 20 },
+        { name: 'observacion', prop: 'observaciones', width: 200 },
+        { name: 'detalle', prop: 'dft_action', width: 10 },
         ];
         this.colums.columns = columns;
 
@@ -291,11 +290,11 @@ export class ListarActasComponent implements OnInit {
     inicializarTablaDetalle(){
 
         let columnsMedicamentosTemporales: any = [
-        { name: 'codigo', prop: 'codigo_producto', with: 150 },
-        { name: 'descripcion', prop: 'descripcion', with: 150 },
-        { name: 'cantidad', prop: 'numero_unidades', with: 150 },
-        { name: 'generar acta tecnica', prop: 'estado_acta', with: 150 },
-        { name: 'Generar_PDF', prop: 'estado_acta', with: 150 },
+        { name: 'codigo', prop: 'codigo_producto', width: 70 },
+        { name: 'descripcion', prop: 'descripcion', width: 800 },
+        { name: 'cantidad', prop: 'numero_unidades', width: 5 },
+        { name: 'acta T', prop: 'estado_acta', width: 5 },
+        { name: 'PDF', prop: 'estado_acta', width: 5 },
         ];
 
         this.colums.columnsDetll = columnsMedicamentosTemporales;

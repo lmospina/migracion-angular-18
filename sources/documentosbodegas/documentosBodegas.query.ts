@@ -1855,6 +1855,10 @@ class DocumentosBodegasQuery {
                 filtro = `and c.empresa_id = 'FC'
                     and c.centro_utilidad = '04'
                     and c.bodega= '04'`
+            } else if (obj.validaTipoDocTmp == '7') {
+                filtro = `and c.empresa_id = 'FC'
+                    and c.centro_utilidad = '05'
+                    and c.bodega= '05'`
             }
 
             sql = `select

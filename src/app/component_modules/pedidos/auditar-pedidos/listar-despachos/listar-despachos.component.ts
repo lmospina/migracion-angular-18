@@ -136,7 +136,7 @@ export class ListarDespachosComponent implements OnInit {
         console.log('log :::::::::', row);
         let sinc;
         this.srvc.comunicacionesService.showLoader()
-        if(row.tipo_id_tercero == 'CC' && row.tercero_id == '5515511' || row.tipo_id_tercero == 'NIT' && row.tercero_id == '153' || row.tipo_id_tercero == 'NIT' && row.tercero_id == '0000155' || row.tipo_id_tercero == 'CC' && row.tercero_id == '84' || row.tipo_id_tercero == 'NIT' && row.tercero_id == '151' || row.tipo_id_tercero == 'NIT' && row.tercero_id == '0000973'){
+        if((row.tipo_id_tercero == 'CC' && row.tercero_id == '5515511') || (row.tipo_id_tercero == 'NIT' && row.tercero_id == '153') || (row.tipo_id_tercero == 'NIT' && row.tercero_id == '0000155') || (row.tipo_id_tercero == 'CC' && row.tercero_id == '84') || (row.tipo_id_tercero == 'NIT' && row.tercero_id == '151') || (row.tipo_id_tercero == 'NIT' && row.tercero_id == '0000973') || (row.tipo_id_tercero == 'NIT' && row.tercero_id == '0000974')){
 
             let validaTipoDocTmp = ''
             let bodega_documento_id: any
@@ -160,9 +160,12 @@ export class ListarDespachosComponent implements OnInit {
                 validaTipoDocTmp = '5'
                 bodega_documento_id = 11688 //prod
                 // bodega_documento_id = 1624 //Pruebas
-            }else if (row.tercero_id == '0000973'){
+            } else if (row.tercero_id == '0000973'){
                 validaTipoDocTmp = '6'
                 bodega_documento_id = 11725 //prod
+            } else if (row.tercero_id == '0000974'){
+                validaTipoDocTmp = '7'
+                bodega_documento_id = 11750 //prod
             }
             
             let obj2 = {
@@ -231,7 +234,7 @@ export class ListarDespachosComponent implements OnInit {
                 if(this._snackBar.valError(result)) return []
             });
             
-        }else{
+        } else {
             sinc = await this.srvc.post('sincronizarDocumentoDespacho', {numero: row.numero, prefijo: row.prefijo, numeroPedido: row.pedido, tipoPedido: row.tipo_pedido});
         }
         this.srvc.comunicacionesService.hideLoader();

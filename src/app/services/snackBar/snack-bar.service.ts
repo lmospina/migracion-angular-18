@@ -39,7 +39,7 @@ export class SnackBarService {
         * @param {string} obj: objeto de error
         * @returns {bool}
     */
-    valError(obj : any, duration=5000){
+    valError(obj : any, duration=7000){
         if(!obj?.error)
             return false;
         else {

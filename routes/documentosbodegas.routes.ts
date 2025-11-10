@@ -113,6 +113,9 @@ router.route('/consultarDetallePedidoClientes')
 
 router.route('/unificarDetalleOrdenCompra')
     .post((req: any, res: any) => tcWrapper(documentosbodegas.unificarDetalleOrdenCompra, wrap, req, res)());
+
+router.route('/integracionDocumentoDespachoAlba')
+    .post((req: any, res: any) => tcWrapper(documentosbodegas.integracionDocumentoDespachoAlba, wrap, req, res)());
     
 
 export default router;

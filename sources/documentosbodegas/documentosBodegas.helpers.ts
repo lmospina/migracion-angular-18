@@ -6,13 +6,13 @@ import { glob } from '../../global_helpers/glob'
 import ordenesComprasQuery from '../ordenesCompra/ordenesCompra.query';
 import pedidosFarmaciasQuery from '../pedidosFarmacias/pedidosFarmacias.query';
 import pedidosClientesQuery from '../pedidosCliente/pedidosCliente.query';
+import E008Helper from '../documentosbodegas/E008/E008.helpers';
 import I012Query from '../documentosbodegas/I012/I012.query';
 import E017Query from '../documentosbodegas/E017/E017.query';
 import E003Query from '../documentosbodegas/E003/E003.query';
 import I003Query from '../documentosbodegas/I003/I003.query';
 import { format } from 'date-fns';
-import { isNullOrUndefined } from '@swimlane/ngx-datatable';
-import { parameter } from 'sql-formatter/lib/src/lexer/regexFactory';
+import { CLIENTES_ESPECIALES_SINCRONIZACION } from '../../shared/Constants';
 
 
 class documentosBodegasHelpers {
@@ -20,12 +20,15 @@ class documentosBodegasHelpers {
     ordenesComprasQuery: any;
     pedidosFarmaciasQuery: any;
     pedidosClientesQuery: any;
-    I012Query: any;
-    E017Query: any;
-    E003Query: any;
-    I003Query: any;
+    // I012Query: any;
+    // E017Query: any;
+    // E003Query: any;
+    // I003Query: any;
     Error: Error;
     Global: Global;
+
+
+    
 
 
     constructor() {
@@ -33,14 +36,23 @@ class documentosBodegasHelpers {
         this.ordenesComprasQuery = new ordenesComprasQuery();
         this.pedidosFarmaciasQuery = new pedidosFarmaciasQuery();
         this.pedidosClientesQuery = new pedidosClientesQuery();
-        this.I012Query = new I012Query();
-        this.E017Query = new E017Query();
-        this.E003Query = new E003Query();
-        this.I003Query = new I003Query();
+        // this.I012Query = new I012Query();
+        // this.E017Query = new E017Query();
+        // this.E003Query = new E003Query();
+        // this.I003Query = new I003Query();
         this.Error = new Error();
         this.Global = new Global();
 
     }
+
+
+    i012Query(): I012Query { return new I012Query(); }
+    e017Query(): E017Query { return new E017Query(); }
+    e003Query(): E003Query { return new E003Query(); }
+    i003Query(): I003Query { return new I003Query(); }
+    e008Hlp(): E008Helper { return new E008Helper(); }
+    
+    
 
     async prueba() {
         console.log("funciono!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
@@ -778,7 +790,7 @@ class documentosBodegasHelpers {
         let lengthDatos = detalle.length
         let producto
         let count = 0
-        let detalles = await this.E003Query.getDocumentoAjuste(parametros)
+        let detalles = await this.e003Query().getDocumentoAjuste(parametros)
         var tipoLogo = parametros.tipo_pdf == 'GCF_FT_57_V1'
             ? (detalles[0].empresa_id == 'EC' || detalles[0].empresa_id == 'FD'
                 ? "logoCosmitetInformes"
@@ -836,7 +848,7 @@ class documentosBodegasHelpers {
         let lengthDatos = detalle.length
         let producto
         let count = 0
-        let detalles = await this.I003Query.getDocumentoAjuste(parametros)
+        let detalles = await this.i003Query().getDocumentoAjuste(parametros)
         var tipoLogo = parametros.tipo_pdf == 'GCF_FT_57_V1'
             ? (detalles[0].empresa_id == 'EC' || detalles[0].empresa_id == 'FD'
                 ? "logoCosmitetInformes"
@@ -934,7 +946,7 @@ class documentosBodegasHelpers {
 
         var resultado = {};
         let listarClienteId: any = await this.listarClienteId(parametros);
-        let factura: any = await this.I012Query.listarFacturas(obj);
+        let factura: any = await this.i012Query().listarFacturas(obj);
 
         resultado['valorTotal'] = parseFloat(parametros.total_costo).toFixed(2);
         resultado['cliente'] = listarClienteId[0].tipo_id_tercero + " " + listarClienteId[0].tercero_id + ": " + listarClienteId[0].nombre_tercero;
@@ -944,7 +956,7 @@ class documentosBodegasHelpers {
 
     async complementosPdfE017(parametros) {
         var resultado = {};
-        let movimientoTraslado: any = await this.E017Query.consultarCabeceraMovimientoTraslado({ prefijo: parametros.prefijo, numero: parametros.numero });
+        let movimientoTraslado: any = await this.e017Query().consultarCabeceraMovimientoTraslado({ prefijo: parametros.prefijo, numero: parametros.numero });
         console.log("movimientoTraslado >>>>>>>>>>>>>>> ", movimientoTraslado);
         resultado['farmaciaD'] = movimientoTraslado[0].descripcion;
         return resultado;
@@ -1125,35 +1137,77 @@ class documentosBodegasHelpers {
         return false
     }
 
-    async addItemDocTemporalI002(obj: any) {
-        // let trx = await this.dsbsQry.knex.transaction();
-        // glob.trx = trx;
-        let bodega = '';
-        if (obj.prefijo !== '') {
-            bodega = obj.prefijo;
+    // async addItemDocTemporalI002(obj: any) {
+    //     // let trx = await this.dsbsQry.knex.transaction();
+    //     // glob.trx = trx;
+    //     let bodega = '';
+    //     if (obj.prefijo !== '') {
+    //         bodega = obj.prefijo;
+    //     }
+
+    //     let result = await this.dsbsQry.isExistenciaBodega(obj)
+
+    //     if (result.length === 0) {
+    //         throw { error: true, msg: "EL producto " + obj.codProucto + " no esta relacionado en existencias_bodega." };
+    //     } else {
+    //         obj.empresaId = (bodega !== '' && bodega !== undefined) ? '03' : result[0].empresa_id;
+    //         obj.centroUtilidad = (bodega !== '' && bodega !== undefined) ? '1 ' : result[0].centro_utilidad;
+    //         obj.bodega = (bodega !== '' && bodega !== undefined) ? bodega : result[0].bodega;
+
+    //         let resultB = await this.dsbsQry.isBodegaDestino(obj)
+    //         if (resultB.length !== 0) {
+    //             obj.bodegaDestino = resultB[0].bodega_destino;
+    //             // return G.Q.nfcall(__traslado,that,parametros);
+    //         } else {
+    //             // await this.ordenesComprasQuery.insertarBodegaMovimientoTmpProducto(obj, trx)
+    //             await this.ordenesComprasQuery.insertarBodegaMovimientoTmpProducto(obj)
+    //             // trx.commit();
+    //             return false
+    //         }
+    //     }
+    // }
+
+    async integracionDocumentoDespachoAlba(obj: any, trxn = null){
+        let config = CLIENTES_ESPECIALES_SINCRONIZACION[`${obj.tipo_id_tercero}-${obj.tercero_id}`];
+        if(!config) throw {msg: `El tercero ${obj.tipo_id_tercero}-${obj.tercero_id} no ha sido identificado`}
+        let productos = await this.e008Hlp().e008Qry.detalleDocumentoAuditado(obj);
+        await this.isExistenciaBodega({...obj, productos});
+        let trx = await this.Global.crearTrx(trxn);
+        let data = {
+            tipo_id_tercero: obj.tipo_id_tercero,
+            tercero_id: obj.tercero_id,
+            documento_compra: obj.documento_compra,
+            observacion: `Pedido #${obj.documento_compra}`,
+            fecha_doc_compra: '',
+            usuario_id: 0,
+            bodega_documento_id: config.bodegaDocumentoId
+        };
+        let newDoc = await this.newDocTemporalAlba(data, trx);
+        console.log('productos :::::::::::::::::', productos);
+        console.log('newDoc :::::::::::::::::', newDoc);
+        for (const producto of productos) {
+            let totalIva = ((producto.total_costo)*parseFloat(producto.porcentaje_gravamen)/100);
+            await this.addItemDocTemporalGlobal({
+                ...data,
+                doc_tmp_id: newDoc.doc_tmp_id,
+                codigo_producto: producto.codigo_producto,
+                porcentaje_gravamen: producto.porcentaje_gravamen,
+                total_costo: producto.total_costo + totalIva,
+                fecha_vencimiento: producto.fecha_vencimiento,
+                lote: producto.lote,
+                localizacion: 1,
+                cantidad: parseInt(producto.cantidad_recibida),
+                total_costo_ped: producto.valor_unitario,
+                valor_unitario: producto.valor_unitario,
+                item_id_compras: null
+                
+            }, trx);
         }
-
-        let result = await this.dsbsQry.isExistenciaBodega(obj)
-
-        if (result.length === 0) {
-            throw { error: true, msg: "EL producto " + obj.codProucto + " no esta relacionado en existencias_bodega." };
-        } else {
-            obj.empresaId = (bodega !== '' && bodega !== undefined) ? '03' : result[0].empresa_id;
-            obj.centroUtilidad = (bodega !== '' && bodega !== undefined) ? '1 ' : result[0].centro_utilidad;
-            obj.bodega = (bodega !== '' && bodega !== undefined) ? bodega : result[0].bodega;
-
-            let resultB = await this.dsbsQry.isBodegaDestino(obj)
-            if (resultB.length !== 0) {
-                obj.bodegaDestino = resultB[0].bodega_destino;
-                // return G.Q.nfcall(__traslado,that,parametros);
-            } else {
-                // await this.ordenesComprasQuery.insertarBodegaMovimientoTmpProducto(obj, trx)
-                await this.ordenesComprasQuery.insertarBodegaMovimientoTmpProducto(obj)
-                // trx.commit();
-                return false
-            }
-        }
+        await trx.commit()
+        return {docTmpId: newDoc.doc_tmp_id};
     }
+
+    
 
     async addItemDocTemporalGlobal(obj: any, trxn = null) {
         
@@ -1179,7 +1233,7 @@ class documentosBodegasHelpers {
             validaTipoDocTmp: obj.validaTipoDocTmp
         };
 
-        let result = await this.dsbsQry.isExistenciaBodega2(parametros)
+        let result = await this.dsbsQry.isExistenciaBodega2(parametros, trxn)
 
         if (result.length === 0) {
             if (trxn) trxn.rollback();
@@ -1189,7 +1243,7 @@ class documentosBodegasHelpers {
             parametros['centroUtilidad'] = (bodega !== '' && bodega !== undefined) ? '1 ' : result[0].centro_utilidad;
             parametros['bodega'] = (bodega !== '' && bodega !== undefined) ? bodega : result[0].bodega;
 
-            let resultB = await this.dsbsQry.isBodegaDestino(parametros)
+            let resultB = await this.dsbsQry.isBodegaDestino(parametros, trxn)
             // let trx = trxn ? trxn : await this.dsbsQry.knex.transaction();
             // glob.trx = trx;
             let trx = await this.Global.crearTrx(trxn);
@@ -1889,31 +1943,15 @@ class documentosBodegasHelpers {
             parametros.usuario_id = obj.usuario_id
         }
 
-        let result = await this.obtener_identificicador_movimiento_temporal()
-        // let trx = trxn ? trxn : await this.dsbsQry.knex.transaction();
-        // glob.trx = trx;
+        parametros.doc_tmp_id  = await this.dsbsQry.obtenerIdentificadorMovimientoTemporal()
+        let resultValida = await this.dsbsQry.validaExistenciaTmp(parametros)
+        if (resultValida.length > 0) throw { msg: "Ya se encuentra creado el temporal", status: 403 };
+
         let trx = await this.Global.crearTrx(trxn);
-        
-        if (result.payload.rows.length == 0) {
-            if (!trxn) trx.rollback();
-            throw { msg: 'Error al obtener el doc_tmp_id' }
-        } else {
-            parametros.doc_tmp_id = result.payload.rows[0].doc_tmp_id
-            let resultValida = await this.dsbsQry.validaExistenciaTmp(parametros)
-            if (resultValida.length > 0) {
-                if (!trxn) trx.rollback();
-                throw { msg: "Ya se encuentra creado el temporal", status: 403 };
-            }
-
-            await this.dsbsQry.newDocTemp(parametros, trx)
-
-            await this.dsbsQry.newDocTemporalCompDirec(parametros, trx)
-
-            // if(!trxn) trx.rollback();
-            if (!trxn) trx.commit();
-
-        }
-
+        await this.dsbsQry.newDocTemp(parametros, trx)
+        await this.dsbsQry.newDocTemporalCompDirec(parametros, trx)
+        // if(!trxn) trx.rollback();
+        if (!trxn) trx.commit();
         return { doc_tmp_id: parametros?.doc_tmp_id }
     }
 

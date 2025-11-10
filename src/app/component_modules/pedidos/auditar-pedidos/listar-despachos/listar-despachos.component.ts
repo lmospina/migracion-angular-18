@@ -5,6 +5,7 @@ import Form from '../../../../helpers_g/form';
 import { AuditarPedidosService } from '../../../../services/pedidos/auditar-pedidos/auditar-pedidos.service';
 import { SnackBarService } from '../../../../services/snackBar/snack-bar.service';
 import  { NgDialogAnimationService }  from '../../../../services/dialog.service';
+import { CLIENTES_ESPECIALES_SINCRONIZACION } from '@shared/Constants';
 
 @Component({
   selector: 'app-listar-despachos',
@@ -101,7 +102,7 @@ export class ListarDespachosComponent implements OnInit {
 
     async imprimirDespacho(row){
         let reporte = await this.srvc.get('imprimirDocumentoDespacho', {numero: row.numero, prefijo: row.prefijo});
-        console.log('reporte.payload', reporte.payload);
+        // console.log('reporte.payload', reporte.payload);
         if(this._snackBar.valError(reporte)) return;
         var response_html = reporte.payload.namePdf.replace('.pdf', '.html')
         let namePdf = '../../../../assets/documents_generated/generals/'+response_html
@@ -114,7 +115,7 @@ export class ListarDespachosComponent implements OnInit {
 
     async imprimirPlanilla(row){
         let reporte = await this.srvc.get('reportePlanillaDespachoPedido', {numero: row.numero, prefijo: row.prefijo});
-        console.log('reporte.payload', reporte.payload);
+        // console.log('reporte.payload', reporte.payload);
         if(this._snackBar.valError(reporte)) return;
         let namePdf = '../../../../assets/documents_generated/generals/'+reporte.payload.namePdf
         window.open(namePdf, '_blank')
@@ -133,112 +134,123 @@ export class ListarDespachosComponent implements OnInit {
 
     async sincronizarDespacho(row){
 
-        console.log('log :::::::::', row);
+        // console.log('log :::::::::', row);
         let sinc;
-        this.srvc.comunicacionesService.showLoader()
-        if((row.tipo_id_tercero == 'CC' && row.tercero_id == '5515511') || (row.tipo_id_tercero == 'NIT' && row.tercero_id == '153') || (row.tipo_id_tercero == 'NIT' && row.tercero_id == '0000155') || (row.tipo_id_tercero == 'CC' && row.tercero_id == '84') || (row.tipo_id_tercero == 'NIT' && row.tercero_id == '151') || (row.tipo_id_tercero == 'NIT' && row.tercero_id == '0000973') || (row.tipo_id_tercero == 'NIT' && row.tercero_id == '0000974')){
+        this.srvc.comunicacionesService.showLoader();
+        let config = CLIENTES_ESPECIALES_SINCRONIZACION[`${row.tipo_id_tercero}-${row.tercero_id}`];
+        // if((row.tipo_id_tercero == 'CC' && row.tercero_id == '5515511') || (row.tipo_id_tercero == 'NIT' && row.tercero_id == '153') || (row.tipo_id_tercero == 'NIT' && row.tercero_id == '0000155') || (row.tipo_id_tercero == 'CC' && row.tercero_id == '84') || (row.tipo_id_tercero == 'NIT' && row.tercero_id == '151') || (row.tipo_id_tercero == 'NIT' && row.tercero_id == '0000973') || (row.tipo_id_tercero == 'NIT' && row.tercero_id == '0000974')){
+        if(config){
 
-            let validaTipoDocTmp = ''
-            let bodega_documento_id: any
 
-            if (row.tercero_id == '5515511') {
-                validaTipoDocTmp = '1'
-                bodega_documento_id = 11513
-            }else if (row.tercero_id == '153'){
-                validaTipoDocTmp = '2'
-                bodega_documento_id = 11674
-                // bodega_documento_id = 1434
-            }else if (row.tercero_id == '0000155'){
-                validaTipoDocTmp = '3'
-                bodega_documento_id = 11684 //prod
-                // bodega_documento_id = 1434
-            }else if (row.tercero_id == '84'){
-                validaTipoDocTmp = '4'
-                bodega_documento_id = 1618 //prod
-                // bodega_documento_id = 1624 //Pruebas
-            }else if (row.tercero_id == '151'){
-                validaTipoDocTmp = '5'
-                bodega_documento_id = 11688 //prod
-                // bodega_documento_id = 1624 //Pruebas
-            } else if (row.tercero_id == '0000973'){
-                validaTipoDocTmp = '6'
-                bodega_documento_id = 11725 //prod
-            } else if (row.tercero_id == '0000974'){
-                validaTipoDocTmp = '7'
-                bodega_documento_id = 11750 //prod
-            }
-            
             let obj2 = {
                 numero: row.numero, 
-                prefijo: row.prefijo
-            }
-            let resultDetalleAuditado = await this.detalleDocumentoAuditado(obj2)
-            let parametros = {
-                productosLength: resultDetalleAuditado.length,
-                productos: resultDetalleAuditado,
-                validaTipoDocTmp: validaTipoDocTmp
-            }
-            let existeBodega = await this.srvc.post('isExistenciaBodega', parametros, 'bodegas')
-            this.srvc.comunicacionesService.hideLoader()
-            if(this._snackBar.valError(existeBodega)) return []
-
-            this.srvc.comunicacionesService.showLoader()
-            let obj = {
-                observacion: 'Pedido #'+row.pedido,
+                prefijo: row.prefijo,
                 tipo_id_tercero: row?.tipo_id_tercero,
                 tercero_id: row?.tercero_id,
-                documento_compra: row.pedido,
-                fecha_doc_compra: '',
-                usuario_id: 0,
-                validaTipoDocTmp: validaTipoDocTmp,
-                // bodega_documento_id: 2399 // Pruebas
-                // bodega_documento_id: 11513 // -- 11674
-                bodega_documento_id: bodega_documento_id
+                documento_compra: row.pedido,  
             }
-            this.docTemporalId = await this.srvc.post('newDocTemporalAlba', obj, 'bodegas')
+            
+            let sincronizacion = await this.srvc.post('integracionDocumentoDespachoAlba', obj2, 'bodegas')
             this.srvc.comunicacionesService.hideLoader()
-            if(this._snackBar.valError(this.docTemporalId)) return []
+            if(this._snackBar.valError(sincronizacion, 9000)) return []
+            this._snackBar.open('Despacho Integrado Correctamente')
+            return false;
+
+            // let bodega_documento_id = config.bodegaDocumentoId;
+            // let validaTipoDocTmp = config.valida;
+            // if (row.tercero_id == '5515511') {
+            //     validaTipoDocTmp = '1'
+            //     bodega_documento_id = 11513
+            // }else if (row.tercero_id == '153'){
+            //     validaTipoDocTmp = '2'
+            //     bodega_documento_id = 11674
+            //     // bodega_documento_id = 1434
+            // }else if (row.tercero_id == '0000155'){
+            //     validaTipoDocTmp = '3'
+            //     bodega_documento_id = 11684 //prod
+            //     // bodega_documento_id = 1434
+            // }else if (row.tercero_id == '84'){
+            //     validaTipoDocTmp = '4'
+            //     bodega_documento_id = 1618 //prod
+            //     // bodega_documento_id = 1624 //Pruebas
+            // }else if (row.tercero_id == '151'){
+            //     validaTipoDocTmp = '5'
+            //     bodega_documento_id = 11688 //prod
+            //     // bodega_documento_id = 1624 //Pruebas
+            // } else if (row.tercero_id == '0000973'){
+            //     validaTipoDocTmp = '6'
+            //     bodega_documento_id = 11725 //prod
+            // } else if (row.tercero_id == '0000974'){
+            //     validaTipoDocTmp = '7'
+            //     bodega_documento_id = 11750 //prod
+            // }
+            
+            
+            // let resultDetalleAuditado = await this.detalleDocumentoAuditado(obj2)
+            // let parametros = {
+            //     productosLength: resultDetalleAuditado.length,
+            //     productos: resultDetalleAuditado,
+            //     tipo_id_tercero: row?.tipo_id_tercero,
+            //     tercero_id: row?.tercero_id,
+            //     // validaTipoDocTmp: validaTipoDocTmp
+            // }
+            // let existeBodega = await this.srvc.post('isExistenciaBodega', parametros, 'bodegas')
+            // this.srvc.comunicacionesService.hideLoader()
+            // if(this._snackBar.valError(existeBodega)) return []
+            
+            // this.srvc.comunicacionesService.showLoader()
+            // let obj = {
+            //     observacion: 'Pedido #'+row.pedido,
+            //     tipo_id_tercero: row?.tipo_id_tercero,
+            //     tercero_id: row?.tercero_id,
+            //     documento_compra: row.pedido,
+            //     fecha_doc_compra: '',
+            //     usuario_id: 0,
+            //     // validaTipoDocTmp: validaTipoDocTmp,
+            //     bodega_documento_id: bodega_documento_id
+            // }
+            // this.docTemporalId = await this.srvc.post('newDocTemporalAlba', obj, 'bodegas')
+            // this.srvc.comunicacionesService.hideLoader()
+            // if(this._snackBar.valError(this.docTemporalId)) return []
 
 
-            resultDetalleAuditado.forEach(async element => {
-                this.srvc.comunicacionesService.showLoader()
-                let totalIva = ((element.total_costo)*parseFloat(element.porcentaje_gravamen)/100)
+            // resultDetalleAuditado.forEach(async element => {
+            //     this.srvc.comunicacionesService.showLoader()
+            //     let totalIva = ((element.total_costo)*parseFloat(element.porcentaje_gravamen)/100)
 
-                let obj = {
-                    doc_tmp_id: this.docTemporalId.payload.doc_tmp_id,
-                    // doc_tmp_id: '135131',
-                    observacion: 'Pedido #'+row.pedido,
-                    tipo_id_tercero: row?.tipo_id_tercero,
-                    tercero_id: row?.tercero_id,
-                    documento_compra: row.pedido,
-                    fecha_doc_compra: '',
-                    validaTipoDocTmp: validaTipoDocTmp,
-                    // bodega_documento_id: 2399, // pruebas
-                    // bodega_documento_id: 11513,
-                    bodega_documento_id: bodega_documento_id,
-                    codigo_producto: element.codigo_producto,
-                    porcentaje_gravamen: element.porcentaje_gravamen,
-                    total_costo: element.total_costo + totalIva,
-                    fecha_vencimiento: element.fecha_vencimiento,
-                    lote: element.lote,
-                    localizacion: 1,
-                    total_costo_ped: element.valor_unitario,
-                    valor_unitario: element.valor_unitario,
-                    cantidad: parseInt(element.cantidad_recibida),
-                    usuario_id: 0,
-                    item_id_compras: null
-                }
+            //     let obj = {
+            //         doc_tmp_id: this.docTemporalId.payload.doc_tmp_id,
+            //         // doc_tmp_id: '135131',
+            //         observacion: 'Pedido #'+row.pedido,
+            //         tipo_id_tercero: row?.tipo_id_tercero,
+            //         tercero_id: row?.tercero_id,
+            //         documento_compra: row.pedido,
+            //         fecha_doc_compra: '',
+            //         // validaTipoDocTmp: validaTipoDocTmp,
+            //         bodega_documento_id: bodega_documento_id,
+            //         codigo_producto: element.codigo_producto,
+            //         porcentaje_gravamen: element.porcentaje_gravamen,
+            //         total_costo: element.total_costo + totalIva,
+            //         fecha_vencimiento: element.fecha_vencimiento,
+            //         lote: element.lote,
+            //         localizacion: 1,
+            //         total_costo_ped: element.valor_unitario,
+            //         valor_unitario: element.valor_unitario,
+            //         cantidad: parseInt(element.cantidad_recibida),
+            //         usuario_id: 0,
+            //         item_id_compras: null
+            //     }
 
-                let result = await this.srvc.post('addItemDocTemporalGlobal', obj, 'bodegas');
-                this.srvc.comunicacionesService.hideLoader()
-                if(this._snackBar.valError(result)) return []
-            });
+            //     let result = await this.srvc.post('addItemDocTemporalGlobal', obj, 'bodegas');
+            //     this.srvc.comunicacionesService.hideLoader()
+            //     if(this._snackBar.valError(result)) return []
+            // });
             
         } else {
             sinc = await this.srvc.post('sincronizarDocumentoDespacho', {numero: row.numero, prefijo: row.prefijo, numeroPedido: row.pedido, tipoPedido: row.tipo_pedido});
         }
         this.srvc.comunicacionesService.hideLoader();
-        console.log('reporte.payload', sinc);
+        // console.log('reporte.payload', sinc);
         if(this._snackBar.valError(sinc)) return;
         this._snackBar.open(sinc.payload)
     }

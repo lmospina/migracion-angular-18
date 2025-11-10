@@ -656,6 +656,23 @@ export default class documentosbodegasController {
         res.send(this.Glb.r({error: false, payload: response}));
     }
 
+
+    async integracionDocumentoDespachoAlba(req:Request, res:Response){
+        let data: any = req.body;
+        this.Glb.validacionCampos(data, [
+            {op: 'prefijo', txt: 'prefijo'},
+            {op: 'numero', txt: 'numero de documento'},
+            {op: 'tipo_id_tercero', txt: 'tipo tercero'},
+            {op: 'tercero_id', txt: 'tercero'},
+            {op: 'documento_compra', txt: 'Documento compra'},
+        ]);
+        // let funcion = 'addItemDocTemporalGlobal'+data.helpers
+        let response = await this.dsbsHlp.integracionDocumentoDespachoAlba(data);
+        res.send(this.Glb.r({error: false, payload: response}));
+    }
+
+    
+
     /**
      * +Descripcion: Lista los item temporales
      * @returns {response {error: bool, payload: any[]}}
@@ -840,6 +857,10 @@ export default class documentosbodegasController {
     */
      async isExistenciaBodega(req:Request, res:Response){
         let data:any = req.body;
+        this.Glb.validacionCampos(data, [
+            {op: 'tipo_id_tercero', txt: 'tipo tercero'},
+            {op: 'tercero_id', txt: 'tercero'},
+        ])
         let payload = await this.dsbsHlp.isExistenciaBodega(data);
         res.send(this.Glb.r({payload}));
     }

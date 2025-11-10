@@ -399,6 +399,8 @@ const ApiRoutes = {
         addItemDocTemporalGlobal: ruta('addItemDocTemporalGlobal', bodegas),
         newDocTemporalAlba: ruta('newDocTemporalAlba', bodegas),
         isExistenciaBodega: ruta('isExistenciaBodega', bodegas),
+        integracionDocumentoDespachoAlba: ruta('integracionDocumentoDespachoAlba', bodegas),
+        
         //E008
         detalleDocumentoAuditado: ruta('E008/detalleDocumentoAuditado', bodegas),
         imprimirDocumentoDespacho: ruta('E008/imprimirDocumentoDespacho', bodegas),

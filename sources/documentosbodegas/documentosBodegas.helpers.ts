@@ -1137,35 +1137,35 @@ class documentosBodegasHelpers {
         return false
     }
 
-    // async addItemDocTemporalI002(obj: any) {
-    //     // let trx = await this.dsbsQry.knex.transaction();
-    //     // glob.trx = trx;
-    //     let bodega = '';
-    //     if (obj.prefijo !== '') {
-    //         bodega = obj.prefijo;
-    //     }
+    async addItemDocTemporalI002(obj: any) {
+        // let trx = await this.dsbsQry.knex.transaction();
+        // glob.trx = trx;
+        let bodega = '';
+        if (obj.prefijo !== '') {
+            bodega = obj.prefijo;
+        }
 
-    //     let result = await this.dsbsQry.isExistenciaBodega(obj)
+        let result = await this.dsbsQry.isExistenciaBodega(obj)
 
-    //     if (result.length === 0) {
-    //         throw { error: true, msg: "EL producto " + obj.codProucto + " no esta relacionado en existencias_bodega." };
-    //     } else {
-    //         obj.empresaId = (bodega !== '' && bodega !== undefined) ? '03' : result[0].empresa_id;
-    //         obj.centroUtilidad = (bodega !== '' && bodega !== undefined) ? '1 ' : result[0].centro_utilidad;
-    //         obj.bodega = (bodega !== '' && bodega !== undefined) ? bodega : result[0].bodega;
+        if (result.length === 0) {
+            throw { error: true, msg: "EL producto " + obj.codProucto + " no esta relacionado en existencias_bodega." };
+        } else {
+            obj.empresaId = (bodega !== '' && bodega !== undefined) ? '03' : result[0].empresa_id;
+            obj.centroUtilidad = (bodega !== '' && bodega !== undefined) ? '1 ' : result[0].centro_utilidad;
+            obj.bodega = (bodega !== '' && bodega !== undefined) ? bodega : result[0].bodega;
 
-    //         let resultB = await this.dsbsQry.isBodegaDestino(obj)
-    //         if (resultB.length !== 0) {
-    //             obj.bodegaDestino = resultB[0].bodega_destino;
-    //             // return G.Q.nfcall(__traslado,that,parametros);
-    //         } else {
-    //             // await this.ordenesComprasQuery.insertarBodegaMovimientoTmpProducto(obj, trx)
-    //             await this.ordenesComprasQuery.insertarBodegaMovimientoTmpProducto(obj)
-    //             // trx.commit();
-    //             return false
-    //         }
-    //     }
-    // }
+            let resultB = await this.dsbsQry.isBodegaDestino(obj)
+            if (resultB.length !== 0) {
+                obj.bodegaDestino = resultB[0].bodega_destino;
+                // return G.Q.nfcall(__traslado,that,parametros);
+            } else {
+                // await this.ordenesComprasQuery.insertarBodegaMovimientoTmpProducto(obj, trx)
+                await this.ordenesComprasQuery.insertarBodegaMovimientoTmpProducto(obj)
+                // trx.commit();
+                return false
+            }
+        }
+    }
 
     async integracionDocumentoDespachoAlba(obj: any, trxn = null){
         let config = CLIENTES_ESPECIALES_SINCRONIZACION[`${obj.tipo_id_tercero}-${obj.tercero_id}`];

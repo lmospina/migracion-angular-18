@@ -259,7 +259,7 @@ class E008Helper {
         if ((parseInt(cantidadTotal) + parseInt(cantidadIngresada) > parseInt(cantidadSolicitada)) && validar) throw {msg: 'Error la cantidad ingresada no puede ser mayor a la pendiente'};
         let existencia = await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.psCtl().psHlp.psQry.consultarExistenciasProducto(empresaId, centroUtilidadId, bodegaId, codigoProducto, {codigoLote: lote, fechaVencimiento});
         if (existencia.length != 1) throw {msg: 'Error al constultar la dispobibilidad del lote selecionado.'};
-        if (cantidadIngresada > existencia[0].disponible) throw {msg: 'La cantidad solicitada supera la disponibilidad del lote'};
+        if (cantidadIngresada > existencia[0].disponible) throw {msg: `La cantidad solicitada supera la disponibilidad del lote. (${lote}-${fechaVencimiento})`};
         let itemId =  await dsbsHlp.dsbsQry.ingresarDetalleMovimientoBodegaTemporal(empresaId ,centroUtilidadId ,bodegaId, docTmpId, codigoProducto, cantidadIngresada, lote, fechaVencimiento, iva, valorUnitario, totalCosto, totalCostoPedido, usuarioSeparador);
         return itemId;
     }
@@ -279,7 +279,7 @@ class E008Helper {
             if ((parseInt(cantidadTotal || 0) + parseInt(_prod.cantidad) > parseInt(_prod.cantidad)) && validar) errores.push(`En el producto ${_prod.codigo_producto} la cantidad ingresada no puede ser mayor a la pendiente`);
             if(!existencia) errores.push(`En el producto ${_prod.codigo_producto} (${_prod.fecha_vencimiento} - ${_prod.lote}) no fue idenditicado al consultar existencias`)
             else{
-                if (_prod.cantidad > existencia.disponible)  errores.push(`En el producto ${_prod.codigo_producto} la cantidad solicitada supera la disponibilidad del lote`);
+                if (_prod.cantidad > existencia.disponible)  errores.push(`En el producto ${_prod.codigo_producto} la cantidad solicitada supera la disponibilidad del lote (${_prod.lote}-${_prod.fecha_vencimiento})`);
             }
         })
         if(errores.length) {

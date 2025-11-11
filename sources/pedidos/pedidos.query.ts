@@ -454,11 +454,11 @@ class PedidosQuery {
                                 and(
                                     (
                                         aa.empresa_id = '03'
-                                        and le.rol_id in ('9', '6', '11', '8')
+                                        and le.rol_id in ('9', '6', '8')
                                     )
                                     or (
                                         aa.empresa_id = 'EC'
-                                        and le.rol_id in ('44', '43', '55')
+                                        and le.rol_id in ('44', '55')
                                     )
                                 ) ${excluirTempotal})::integer, 0)
                         ) as disponible,

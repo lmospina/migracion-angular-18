@@ -23,6 +23,7 @@ export const global = {
                 documento = 'EFC';
             else if (tipo == 1 && emp?.empresa_id == 'EC')
                 documento = 'DCC';
+            console.log('El documento solicitado este :::::::::..', documento)
             documento = docuementos.find((el) => el.prefijo == documento);
             return documento;
         }

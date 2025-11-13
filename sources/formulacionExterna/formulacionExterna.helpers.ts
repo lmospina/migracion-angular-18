@@ -397,16 +397,21 @@ class formulacionExternaHelper {
 
             // 4) Diagnósticos (se guardan en tmp como en la otra función)
             tmp.diagnosticos = await this.FeQuery.obtenerDiagnosticosDeFormula(args.formula_id);
+            console.log("AQUI SE IMPRIME EL TMP", tmp)
 
-            // 5) Firma: solo si NO hay pendientes
-            if (tmp.tieneMedicamentosPendientesDispensados == false) {
-                // no se consulta firma (igual que legacy)
-            } else {
-
+            if (tmp.tieneMedicamentosDispensados == true) {
                 const firma = await this.FeQuery.firmaPaciente({
                     formula_id: args.formula_id,
                     bodegasDocId: tmp.dispensados[0].bodegas_doc_id,
                     numeracion: tmp.dispensados[0].numeracion,
+                });
+                tmp.firma.documentoFirmado = (firma.length > 0) ? true : tmp.firma.documentoFirmado;
+                tmp.firma.dataurl = (firma.length > 0) ? firma[0].dataurl : tmp.firma.dataurl;
+            }else if(tmp.tieneMedicamentosPendientesDispensados == true) {
+                const firma = await this.FeQuery.firmaPaciente({
+                    formula_id: args.formula_id,
+                    bodegasDocId: tmp.pendientesDispensados[0].bodegas_doc_id,
+                    numeracion: tmp.pendientesDispensados[0].numeracion,
                 });
                 tmp.firma.documentoFirmado = (firma.length > 0) ? true : tmp.firma.documentoFirmado;
                 tmp.firma.dataurl = (firma.length > 0) ? firma[0].dataurl : tmp.firma.dataurl;

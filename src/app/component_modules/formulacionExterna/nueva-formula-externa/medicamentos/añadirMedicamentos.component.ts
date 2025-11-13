@@ -6,6 +6,7 @@ import Tabla from 'src/app/helpers_g/tabla';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 import { NgDialogAnimationService } from 'src/app/services/dialog.service';
 import { LotesMedicamentosFormuladosExternaComponent } from '../../lotes-medicamentos-formulados-externa/lotes-medicamentos-formulados-externa.component';
+import { global } from '../../../../helpers_g/global';
 // import Texto from 'src/app/helpers_g/texto';
 // import { ListarClientesDocumentosService } from 'src/app/services/bodegas/ListarClientesDocumentos/listar-clientes-documentos.service';
 // import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
@@ -37,6 +38,7 @@ export class AñadirMedicamentosComponent implements OnInit {
 
     lotesDeProductos: any = [];
     esUsuarioFarmaciaApoyo: boolean = false;
+    _global: any = global
 
     constructor(
         private service: FormulacionExternaService,
@@ -97,10 +99,10 @@ export class AñadirMedicamentosComponent implements OnInit {
                     maxWidth: '95vw',
                     maxHeight: '95vh',
                     width: '90%',
-                    disableClose: true,
+                    disableClose: false,
                     hasBackdrop: false,
                     panelClass: 'child-modal'
-                  });
+                });
 
             }
         }
@@ -131,6 +133,7 @@ export class AñadirMedicamentosComponent implements OnInit {
      * @param filtroBusqueda: string - valor a ser buscado
      */
     async buscarMedicamentos(event) {
+        this.loading = true
         var obj = {
             empresa_id: this.dataUsuario.empresa_id,
             centro_utilidad: this.dataUsuario.centro_utilidad_id,
@@ -141,6 +144,7 @@ export class AñadirMedicamentosComponent implements OnInit {
 
         let buscarProductos = await this.service.get('buscarProductos', obj)
         this.listaMedicamentos = buscarProductos.payload
+        this.loading = false
         this.inicializarTabla();
 
         console.log(this.listaMedicamentos)

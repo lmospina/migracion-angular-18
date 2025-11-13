@@ -43,22 +43,24 @@ class E009Helper {
 
     async agregarItem(obj)
     {
-        let trx = await this.E009Query.knex.transaction();
+        // let trx = await this.E009Query.knex.transaction();
         try {
 
             let existenciaEnBodegaDestino = await this.docBodHelpers.dsbsQry.isExistenciaEnBodegaDestino({...obj, codProducto:obj.codigo_producto});
             if (existenciaEnBodegaDestino.length == 0) { throw { msg: `El producto ${obj.codigo_producto} no se encuentra en bodegas_existencias.`}};
 
-            let existeItem = await this.E009Query.consultarItem(obj,trx);
+            // let existeItem = await this.E009Query.consultarItem(obj,trx);
+            let existeItem = await this.E009Query.consultarItem(obj);
             console.log("existeItem >>>>>>> ", existeItem);
             if (existeItem.length > 0) { throw { msg: `El producto  ${obj.codigo_producto} ya se encuentra registrado en el documento de devolucion.`}};
 
-            let agregarItem = await this.E009Query.agregarItem(obj,trx);
+            // let agregarItem = await this.E009Query.agregarItem(obj,trx);
+            let agregarItem = await this.E009Query.agregarItem(obj);
             
-            trx.commit();
+            // trx.commit();
             return true;
         } catch (error) {
-            trx.rollback();
+            // trx.rollback();
             console.log("\n\n\n\n\n\n\n error ---- >>> ", error);
             throw error;
         }

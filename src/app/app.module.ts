@@ -98,6 +98,7 @@ import { SistemaComponent } from './component_modules/sistema/sistema/sistema.co
 import { MovilComponent } from './component_modules/sistema/movil/movil.component';
 import { FormulacionExternaComponent } from './component_modules/formulacionExterna/formulacion-externa/formulacion-externa.component';
 import { SincronizarDispensacionExternaComponent } from './component_modules/formulacionExterna/sinzronizar-dispensacion/sincronizar-dispensacion.component';
+import { FormulasTemporalesExternaComponent } from './component_modules/formulacionExterna/formulas-temporales/formulas-temporales.component';
 import { NotasProveedoresComponent } from './component_modules/NotasProveedores/notas-proveedores/notas-proveedores.component';
 import { CrearNotasProveedoresComponent } from './component_modules/NotasProveedores/notas-proveedores/crear-notas-proveedores/crear-notas-proveedores.component';
 import { VerNotasProveedoresComponent } from './component_modules/NotasProveedores/notas-proveedores/ver-notas-proveedores/ver-notas-proveedores.component';
@@ -133,6 +134,7 @@ import { FormCargaOrdenCompra } from './component_modules/ordenescompra/listar-o
 import { FormCorreoEnvio } from './component_modules/ordenescompra/listar-ordenes/form-correo-envio/form-correo-envio.component';
 import { FormDetalleProducto } from './component_modules/ordenescompra/listar-ordenes/form-crear-orden-compra/form-detalle-producto/form-detalle-producto.component';
 import { DialogConfirmComponent } from './component_modules/ordenescompra/listar-ordenes/form-cargar-orden-compra/dialog-confirm/dialog-confirm.component';
+import { DialogConfirmaCuotaComponent } from './component_modules/formulacionExterna/formulacion-externa-pendientes/dialog-confirm/dialog-confirm.component';
 import { FileDragNDropDirective } from './component_modules/ordenescompra/listar-ordenes/form-cargar-orden-compra/file-drag-n-drop.directive';
 import { AdministracionPedidosComponent } from './component_modules/pedidos/administracion-pedidos/administracion-pedidos.component';
 import { DftSelectDataComponent } from './component_utilities/dft-select-data/dft-select-data.component';
@@ -210,6 +212,7 @@ import { FacturacionCosmitetComponent } from './component_modules/FacturacionDes
 import { FormulacionExternaPendientesComponent } from './component_modules/formulacionExterna/formulacion-externa-pendientes/formulacion-externa-pendientes.component';
 import { FormulaExternaComponent } from './component_modules/formulacionExterna/formulaExterna.component';
 import { LotesMedicamentosFormuladosExternaComponent } from './component_modules/formulacionExterna/lotes-medicamentos-formulados-externa/lotes-medicamentos-formulados-externa.component';
+import { DetalleDispensacionComponent } from './component_modules/formulacionExterna/detalle-dispensacion/detalle-dispensacion.component'
 import { DispensarAutorizaDispensacionExternaComponent } from './component_modules/formulacionExterna/dispensar-autoriza-dispensacion-externa/dispensar-autoriza-dispensacion-externa.component';
 import { CambiarMedicamentoComponent } from './component_modules/formulacionExterna/cambiar-medicamento/cambiar-medicamento.component';
 import { DispensacionRealizarEntregaExternaComponent } from './component_modules/formulacionExterna/dispensacion-realizar-entrega-externa/dispensacion-realizar-entrega-externa.component';
@@ -262,6 +265,7 @@ import { ConvertirJsonComponent } from './component_modules/reportes/convertir-j
 import { ListarDiagnosticosComponent } from './component_modules/formulacionExterna/nueva-formula-externa/diagnostico/listarDiagnosticos.component';
 import { AñadirMedicamentosComponent } from './component_modules/formulacionExterna/nueva-formula-externa/medicamentos/añadirMedicamentos.component';
 import { CronogramaDespachoComponent } from './component_modules/planillasdespacho/gestionar-planillas/cronograma-despacho/cronograma-despacho.component';
+import { VentanaDispensacionComponent } from './component_modules/dispensacionHc/ventana-dispensacion/ventana-dispensacion.component';
 
 @NgModule({
   declarations: [
@@ -331,6 +335,7 @@ import { CronogramaDespachoComponent } from './component_modules/planillasdespac
     MovilComponent,
     FormulacionExternaComponent,
     SincronizarDispensacionExternaComponent,
+    FormulasTemporalesExternaComponent,
     FormulaExternaComponent,
     SincronizacionDocumentosComponent,
     NotasProveedoresComponent,
@@ -368,6 +373,7 @@ import { CronogramaDespachoComponent } from './component_modules/planillasdespac
     FormCorreoEnvio,
     FormDetalleProducto,
     DialogConfirmComponent,
+    DialogConfirmaCuotaComponent,
     FileDragNDropDirective,
     AdministracionPedidosComponent,
     DftSelectDataComponent,
@@ -449,12 +455,11 @@ import { CronogramaDespachoComponent } from './component_modules/planillasdespac
     FacturacionCosmitetComponent,
     LotesMedicamentosFormuladosExternaComponent,
     CambiarMedicamentoComponent,
+    DetalleDispensacionComponent,
     DispensacionRealizarEntregaExternaComponent,
     FormulacionExternaPendientesComponent,
-    LotesMedicamentosFormuladosExternaComponent,
     DispensarAutorizaDispensacionExternaComponent,
     CambiarMedicamentoComponent,
-    DispensacionRealizarEntregaExternaComponent,
     CambioCantidadPendienteComponent,
     RegistroLlamadasComponent,
     NuevaFormulaExternaComponent,
@@ -502,7 +507,8 @@ import { CronogramaDespachoComponent } from './component_modules/planillasdespac
     ConvertirJsonComponent,
     ListarDiagnosticosComponent,
     AñadirMedicamentosComponent,
-    CronogramaDespachoComponent
+    CronogramaDespachoComponent,
+    VentanaDispensacionComponent
   ],
   imports: [
     HttpClientModule,

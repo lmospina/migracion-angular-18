@@ -4,6 +4,7 @@ import { Router } from "@angular/router";
 import { FormulacionExternaService } from 'src/app/services/formulacionExterna/formulacion-externa.service';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 import Tabla from '../../../helpers_g/tabla';
+import { global } from '../../../helpers_g/global';
 import { RegistroLlamadasComponent } from '../registro-llamadas/registro-llamadas.component';
 import { NgDialogAnimationService } from 'src/app/services/dialog.service';
 
@@ -29,7 +30,7 @@ export class FormulacionExternaComponent implements OnInit {
 
 
     // identificacion: string = '';
-    identificacion: string = '29221444';
+    identificacion: string = '';
     numero_formula: string = '';
     nombre_paciente: string = '';
     filtroBusqueda: string = '';
@@ -91,7 +92,7 @@ export class FormulacionExternaComponent implements OnInit {
        */
     clase_by_time(fecha) {
         var horas = this.calcularhoras(fecha)
-        var index = (horas > 2) ? 0 : 5;
+        var index = (horas >= 2) ? 0 : 5;
         return this.tabla.getDescripcionEstadoFormulas(index);
     };
 
@@ -174,11 +175,13 @@ export class FormulacionExternaComponent implements OnInit {
             fecha_formula: row.fecha_formula,
             direccion: row['direccion'],
             telefono: row['telefono'],
+            telefono2: row['telefono2'],
             observacion_domicilio: row['observacion_domicilio'],
             tipoDptoId: row['tipo_dpto_id'],
             tipoMpioId: row['tipo_mpio_id'],
             sw_domicilio: row['sw_domicilio'],
-            domicilio: this.sw_domicilio
+            domicilio: this.sw_domicilio,
+            valor_cuota_moderadora: row['valor_cuota_moderadora']
         }
         console.log("OBJ en dispensacionPendientes >>>>>>> ", obj);
 
@@ -242,9 +245,11 @@ export class FormulacionExternaComponent implements OnInit {
 
     };
 
-    prueba(row = null) {
-        console.log("row >> ", row);
 
+    async imprimirPdf(row = null, tipoPdf) {
+        let respuestaPdf = (await this.service.post(tipoPdf, {...row, valida_sms: false})).payload
+        if (this._snackBar.valError(respuestaPdf)) return;
+        respuestaPdf.pdf? global.visualizarBASE64(respuestaPdf.pdf) : global.visualizarBASE64(respuestaPdf)
     }
 
     async ngOnInit(): Promise<void> {
@@ -274,10 +279,9 @@ export class FormulacionExternaComponent implements OnInit {
                 { name: 'FECHA FORM', prop: 'fecha_formula', width: 110 },
                 { name: 'PLAN', prop: 'plan_descripcion', width: 250 },
                 { name: 'TIEMPO TRANSCURRIDO', prop: '', width: 110 },
-                { name: 'FARMACIA APOYO', prop: '', width: 140 },
+                { name: 'FARMACIA APOYO', prop: '', width: 200 },
                 { name: 'OPC', prop: '', width: 30 },
                 { name: 'ENVIAR', prop: '', width: 30 },
-                { name: 'SINCRONIZAR', prop: '', width: 100 },
             ];
         }
 

@@ -59,6 +59,7 @@
     "ngx-mat-timepicker": "^14.0.8",
     "node-fetch": "^3.3.2",
     "nodemailer": "^6.7.7",
+    "pdf-lib": "^1.17.1",
     "pdfmake": "^0.2.5",
     "pg": "^8.7.3",
     "qrcode": "^1.5.3",

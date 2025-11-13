@@ -3,19 +3,27 @@ import Global from '../../global_helpers/global.helpers';
 import FeQuery from './formulacionExterna.query';
 import dispensacionHCQuery from '../dispensacionHC/dispensacionHC.query';
 import { subDays, format, isWeekend, differenceInDays } from 'date-fns';
+import planillasDespachoQuery from '../planillasDespacho/planillasDespacho.query'
 import { th } from 'date-fns/locale';
+import UrlsExternas from '../../lib/UrlsExternas';
+import Soap from '../../global_helpers/soap.helpers';
 
 class formulacionExternaHelper {
 
     FeQuery: FeQuery
     Glb: Global;
     hcQuery: dispensacionHCQuery;
+    pdQry: planillasDespachoQuery;
+    soap: Soap;
 
 
     constructor() {
         this.FeQuery = new FeQuery();
         this.Glb = new Global();
         this.hcQuery = new dispensacionHCQuery();
+        this.soap = new Soap();
+        this.pdQry = new planillasDespachoQuery();
+
 
     }
 
@@ -40,8 +48,6 @@ class formulacionExternaHelper {
             datos: datos
         };
 
-        console.log(datos.formula.formula_papel)
-
         const obj = {
             name: info.name,
             html: info.htmlUrl,
@@ -54,7 +60,8 @@ class formulacionExternaHelper {
         return response;
     }
 
-    async __agregarPdf(formulas) {
+    async __agregarPdf(formulas, serverUrl) {
+
         for (let index = 0; index < formulas.length; index++) {
             const formula = formulas[index];
 
@@ -66,41 +73,51 @@ class formulacionExternaHelper {
                 numeracion: formula.numeracion,
             };
 
-            const parametros = {
-                args,
-                url:
-                    Number(formula.num_entrega) > 1
-                        ? "/api/FormulacionExterna/imprimirPendientesDispensados"
-                        : "/api/FormulacionExterna/imprimirTodoDispensado",
-                usuario_id: 1350, // conserva el hardcode del legacy
-                protocol: G.settings.server_type,
-                host: `${G.ip.address()}:${G.settings.server_port}`,
-            };
-
             // Llamada al método correspondiente (asumiendo que ya devuelve Promise)
             const pdf =
                 Number(formula.num_entrega) > 1
-                    ? await this.__imprimirPendientesDispensados(parametros)
-                    : await this.__imprimirTodoDispensado(parametros);
+                    ? await this.__imprimirPendientesDispensados(args, serverUrl)
+                    : await this.__imprimirTodoDispensado(args, serverUrl);
 
-            const nombre_pdf = String(pdf.nombre_pdf).replace(/\.[^/.]+$/, ".pdf");
-
-            const pdf_dispensacion = G.base64.base64Encode(
-                `${G.dirname}/public/reports/${nombre_pdf}`
-            );
+            const pdf_dispensacion = pdf
 
             const pdf_autorizacion = formulas[index].pdf_autorizacion;
 
             const unionBase64 =
                 pdf_autorizacion != null && String(pdf_autorizacion) !== "null"
-                    ? await G.mergeBase64PDFs(pdf_dispensacion, pdf_autorizacion)
-                    : { result: pdf_dispensacion };
+                    ? await await this.Glb.mergeBase64PDFs(pdf_dispensacion, pdf_autorizacion)
+                    : pdf_dispensacion;
 
-            formulas[index].pdf_dispensacion = unionBase64.result;
+            formulas[index].pdf_dispensacion = unionBase64;
         }
 
         return formulas;
 
+    }
+
+    async __enviarNotificacionSms(parametrosSms) {
+        let estado = parametrosSms.valida_domicilio ? 5 : 2
+        let mensaje;
+        parametrosSms.telefono = [`57${parametrosSms.telefono}`];
+
+        let resultado = await this.pdQry.obtenerParametrosSms()
+        let parametros = resultado[0];
+
+        await this.FeQuery.actualizarEstadoPendienteSms(parametrosSms.formula_id, estado)
+
+        let password = await this.Glb.decryptPassword(parametros.contrasena)
+
+        if (parametrosSms.valida_domicilio) {
+            mensaje = `DUANA & CIA: Sr.(a) ${parametrosSms.cabecera.nombre_paciente}. ` + parametros.mensaje_pendiente_dom;
+        } else {
+            mensaje = `DUANA & CIA: Sr.(a) ${parametrosSms.cabecera.nombre_paciente}. ` + parametros.mensaje_pendiente;
+        }
+
+        let responseSms = await this.Glb.envioSMS(parametros.url_api, parametros.usuario, password, parametros.remitente, parametrosSms.telefono, mensaje);
+
+        await this.pdQry.insertarLogSMS({ formula_id: parametrosSms.formula_id, celular: parametrosSms.telefono, respuesta_servicio: responseSms, mensaje: mensaje })
+
+        return responseSms
     }
 
     ordernarFormulasExternas2(registros) {
@@ -236,16 +253,189 @@ class formulacionExternaHelper {
         });
 
         // json_final.push(cabecera);
-
-        console.log("json_final >>> ", json_final[0]);
         return json_final;
     }
 
-    async __imprimirPendientesDispensados(obj){
+    async __imprimirPendientesDispensados(obj, serverUrl) {
+        const that = this;
+        const args = obj;
 
+        const tmp: any = {};
+        const date = new Date();
+        tmp.fecha_impresion = date.getFullYear() + '-' +
+            ("0" + (date.getMonth() + 1)).slice(-2) + '-' +
+            ("0" + date.getDate()).slice(-2) + '  (' +
+            ("0" + date.getHours()).slice(-2) + ':' +
+            ("0" + date.getMinutes()).slice(-2) + ':' +
+            ("0" + date.getSeconds()).slice(-2) + ')';
+        tmp.tieneMedicamentosDispensados = false;
+        tmp.dispensados = [];
+        tmp.firma = {
+            documentoFirmado: false,
+            dataurl: null,
+        };
+
+        try {
+            const cabecera = await that.FeQuery.obtenerCabeceraFormula(args.formula_id);
+            tmp.formula = cabecera[0];
+
+            if (tmp.formula?.valor_cuota_moderadora != null) {
+
+                const letras = this.FeQuery.Glb.numeroLetra(tmp.formula.valor_cuota_moderadora.toString());
+
+                tmp.formula.valor_cuota_moderadora_letras =
+                    (letras.charAt(0).toUpperCase() + letras.slice(1)).toUpperCase();
+                tmp.formula.valor_cuota_m = this.FeQuery.Glb.money(tmp.formula.valor_cuota_moderadora);
+                tmp.formula.tiene_Copago = parseInt(tmp.formula.valor_cuota_m) > 0;
+            }
+
+            const ultimos = await that.FeQuery.obtenerUltimosPendientesEnt(
+                args.formula_id,
+                args.imprimir_actual,
+                args
+            );
+
+            tmp.tieneMedicamentosPendientesDispensados = ultimos.length > 0;
+            tmp.pendientesDispensados = ultimos;
+
+            if (tmp.tieneMedicamentosPendientesDispensados) {
+                tmp.fecha = true;
+                tmp.fecha_disp = ultimos[0].fecha_registro;
+            }
+
+            tmp.diagnosticos = await that.FeQuery.obtenerDiagnosticosDeFormula(args.formula_id);
+
+            if (tmp.tieneMedicamentosPendientesDispensados) {
+                const firma = await that.FeQuery.firmaPaciente({
+                    formula_id: args.formula_id,
+                    bodegasDocId: tmp.pendientesDispensados[0].bodegas_doc_id,
+                    numeracion: tmp.pendientesDispensados[0].numeracion,
+                });
+
+                if (firma?.length > 0) {
+                    tmp.firma.documentoFirmado = true;
+                    tmp.firma.dataurl = firma[0].dataurl;
+                }
+            }
+
+            const parametrosPDF = {
+                serverUrl: serverUrl,
+                formula: tmp.formula,
+                tieneMedicamentosDispensados: tmp.tieneMedicamentosDispensados,
+                tieneMedicamentosPendientesDispensados: tmp.tieneMedicamentosPendientesDispensados,
+                dispensados: tmp.dispensados,
+                pendientesDispensados: tmp.pendientesDispensados,
+                diagnosticos: tmp.diagnosticos,
+                firma: tmp.firma,
+                fecha: tmp.fecha,
+                fecha_disp: tmp.fecha_disp,
+                fecha_impresion: tmp.fecha_impresion,
+                archivoHtml: "medicamentosDispensadosTodo.html",
+                reporte: "Medicamentos_dispensados_todo_",
+            };
+
+            const resultadoPdf = await this.__generarPdf(parametrosPDF);
+
+            return resultadoPdf.payload.base64;
+        } catch (err) {
+            console.error("__imprimirPendientesDispensados", err);
+            throw { state: 403, msj: "Error al imprimir el vaucher" };
+        }
     }
 
-    async __imprimirTodoDispensado(obj){
+
+    async __imprimirTodoDispensado(obj, serverUrl) {
+        const args = obj;
+
+        const tmp: any = {};
+        const date = new Date();
+        tmp.fecha_impresion = date.getFullYear() + '-' +
+            ("0" + (date.getMonth() + 1)).slice(-2) + '-' +
+            ("0" + date.getDate()).slice(-2) + '  (' +
+            ("0" + date.getHours()).slice(-2) + ':' +
+            ("0" + date.getMinutes()).slice(-2) + ':' +
+            ("0" + date.getSeconds()).slice(-2) + ')';
+        tmp.firma = { documentoFirmado: false, dataurl: null };
+        try {
+            const cab = await this.FeQuery.obtenerCabeceraFormula(args.formula_id);
+            tmp.formula = cab[0];
+
+            const letras = this.FeQuery.Glb.numeroLetra(tmp.formula.valor_cuota_moderadora.toString());
+
+            tmp.formula.valor_cuota_moderadora_letras =
+                (letras.charAt(0).toUpperCase() + letras.slice(1)).toUpperCase();
+            tmp.formula.valor_cuota_m = this.FeQuery.Glb.money(tmp.formula.valor_cuota_moderadora);
+            tmp.formula.tiene_Copago = parseInt(tmp.formula.valor_cuota_m) > 0;
+
+            const pend = await this.FeQuery.obtenerPendientesEnt(
+                args.formula_id,
+                args.imprimir_actual
+            );
+            tmp.tieneMedicamentosPendientesDispensados = pend.length > 0 ? true : false;
+            tmp.pendientesDispensados = pend;
+
+            const disp = await this.FeQuery.listarMedicamentosEsmXLote(
+                args.formula_id,
+                args.imprimir_actual
+            );
+            tmp.tieneMedicamentosDispensados = disp.length > 0 ? true : false;
+            tmp.dispensados = disp;
+
+            // misma regla del legacy para mostrar_couta
+            tmp.formula.mostrar_couta =
+                (tmp.tieneMedicamentosPendientesDispensados && tmp.tieneMedicamentosDispensados)
+                    ? false
+                    : (
+                        (!tmp.tieneMedicamentosPendientesDispensados && tmp.tieneMedicamentosDispensados)
+                            ? true
+                            : (
+                                (tmp.tieneMedicamentosPendientesDispensados && !tmp.tieneMedicamentosDispensados)
+                                    ? tmp.pendientesDispensados[0].mostrar_couta
+                                    : false
+                            )
+                    );
+
+            // 4) Diagnósticos (se guardan en tmp como en la otra función)
+            tmp.diagnosticos = await this.FeQuery.obtenerDiagnosticosDeFormula(args.formula_id);
+
+            // 5) Firma: solo si NO hay pendientes
+            if (tmp.tieneMedicamentosPendientesDispensados == false) {
+                // no se consulta firma (igual que legacy)
+            } else {
+
+                const firma = await this.FeQuery.firmaPaciente({
+                    formula_id: args.formula_id,
+                    bodegasDocId: tmp.dispensados[0].bodegas_doc_id,
+                    numeracion: tmp.dispensados[0].numeracion,
+                });
+                tmp.firma.documentoFirmado = (firma.length > 0) ? true : tmp.firma.documentoFirmado;
+                tmp.firma.dataurl = (firma.length > 0) ? firma[0].dataurl : tmp.firma.dataurl;
+            }
+
+            // 6) PDF (tu implementarás __generarPdf)
+            const parametrosPDF = {
+                serverUrl: serverUrl,
+                formula: tmp.formula,
+                tieneMedicamentosDispensados: tmp.tieneMedicamentosDispensados,
+                tieneMedicamentosPendientesDispensados: tmp.tieneMedicamentosPendientesDispensados,
+                dispensados: tmp.dispensados,
+                pendientesDispensados: tmp.pendientesDispensados,
+                firma: tmp.firma,
+                firmaDispensados: tmp.firma.dataurl,
+                diagnosticos: tmp.diagnosticos,
+                fecha_impresion: tmp.fecha_impresion,
+                archivoHtml: 'medicamentosDispensadosTodo.html',
+                reporte: 'Medicamentos_dispensados_todo_',
+            };
+
+            // console.log("parametros para medicamentosDispensadosTodo.html ", parametrosPDF);
+            const resultadoPdf = await this.__generarPdf(parametrosPDF);
+
+            return resultadoPdf.payload.base64;
+        } catch (err) {
+            console.error("__imprimirPendientesDispensados", err);
+            throw { state: 403, msj: "Error al imprimir el vaucher" };
+        }
 
     }
 
@@ -263,8 +453,6 @@ class formulacionExternaHelper {
     async esFormulaFarmaciaApoyo(obj) {
 
         var esFormulaFarmaciaApoyo = await this.FeQuery.esFormulaFarmaciaApoyo(obj);
-        console.log("esFormulaFarmaciaApoyo >> ", esFormulaFarmaciaApoyo);
-        console.log("esFormulaFarmaciaApoyo.length >>>>> ", esFormulaFarmaciaApoyo.length);
 
         if (esFormulaFarmaciaApoyo.length == 0) {
             return false;
@@ -278,35 +466,24 @@ class formulacionExternaHelper {
     }
 
     async buscarFormulas(obj) {
-
-
         var usuarioFarmaciaApoyo = await this.FeQuery.esUsuarioFarmaciaApoyo(obj);
 
         obj['usuarioFarmaciaApoyo'] = (usuarioFarmaciaApoyo.length > 0) ? true : false;
         obj['farmacia_apoyo'] = (usuarioFarmaciaApoyo.length > 0) ? usuarioFarmaciaApoyo[0].farmacia_apoyo_id : null;
 
-        console.log("obj >>> ", obj);
-
         var formula = await this.FeQuery.buscarFormulas(obj);
-
-        console.log("formula >>> ", formula);
-
 
         return formula;
     }
 
 
     async obtenerLotesDeProducto(obj) {
-        console.log("obtenerLotesDeProducto - estamos aqui!!!!!!!");
-
         var esUsuarioFarmaciaApoyo = false;
         var formato = 'yyyy-MM-dd';
         var fechaExtTicinco = format(subDays(new Date(), 25), formato);
         var fechaToday = format(new Date(), formato);
         var fechaRegistro = "";
         var fechaDespacho = "";
-
-
 
         var parametrosUltimoRegistroDispensacion = {
             tipoPacienteId: obj.tipo_id_paciente,
@@ -317,10 +494,6 @@ class formulacionExternaHelper {
             today: fechaToday,
             movimientoFormulaPaciente: 1
         };
-
-        console.log("parametrosUltimoRegistroDispensacion >>>>>>>>> ", parametrosUltimoRegistroDispensacion);
-
-
 
         var userFA = await this.FeQuery.esUsuarioFarmaciaApoyo(obj);
         esUsuarioFarmaciaApoyo = (userFA.length > 0) ? true : false;
@@ -347,50 +520,44 @@ class formulacionExternaHelper {
         var fechaUltimaEntregaProducto = new Date(fechaDespacho);
         var diferenciaDeDias = differenceInDays(fechaActual, fechaUltimaEntregaProducto);
 
-        console.log("fechaActual >>> ", fechaActual);
-        console.log("fechaUltimaEntregaProducto >>> ", fechaUltimaEntregaProducto);
-        console.log("diferenciaDeDias >>> ", diferenciaDeDias);
+        // console.log("fechaActual >>> ", fechaActual);
+        // console.log("fechaUltimaEntregaProducto >>> ", fechaUltimaEntregaProducto);
+        // console.log("diferenciaDeDias >>> ", diferenciaDeDias);
 
-        console.log("\n\n\n\n\n\n\n\n\nvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv\n");
+        // console.log("\n\n\n\n\n\n\n\n\nvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv\n");
 
-        console.log("diferenciaDeDias >>>> ", diferenciaDeDias);
-        console.log(" obj.existenciasBodegas.autorizado >>>> ", obj.sw_autorizado);
-        console.log("\nvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv\n\n\n\n\n\n\n\n\n");
+        // console.log("diferenciaDeDias >>>> ", diferenciaDeDias);
+        // console.log(" obj.existenciasBodegas.autorizado >>>> ", obj.sw_autorizado);
+        // console.log("\nvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv\n\n\n\n\n\n\n\n\n");
+
+        if (
+            diferenciaDeDias > 23 ||
+            obj.sw_autorizado == '1' ||
+            obj.sw_autorizado == ''
+        ) {
+            var objLotesDeProducto = {
+                empresa_id: obj.empresaId,
+                centro_utilidad: obj.centroUtilidadId,
+                bodega: obj.bodegaId,
+                codigo_producto: obj.codigo_producto,
+                tmp_formula_id: obj.tmp_formula_id,
+                esUsuarioFarmaciaApoyo: esUsuarioFarmaciaApoyo
+            }
+
+            var lotesProducto = await this.FeQuery.obtenerLotesDeProducto(objLotesDeProducto);
 
 
-        // if(diferenciaDeDias < 23 && (obj.sw_autorizado != '1' && obj.sw_autorizado != "")){
-        if ((diferenciaDeDias < 23 && obj.sw_autorizado != '1' && obj.sw_autorizado != "")) {
-            console.log("funcionooo !!!!!!!!!!!");
-            // throw {msg: 'El usuario no posee privilegios para autorizar la dispensacion.'};
+            return lotesProducto;
+        }
+        else {
             return { status: 204, resultado: ultimoRegistroDispensacion };
-        } else {
-            console.log("raios !!!!!!!!!!!!!!!!!!!!!!!");
-
-
         }
-
-
-        var objLotesDeProducto = {
-            empresa_id: obj.empresaId,
-            centro_utilidad: obj.centroUtilidadId,
-            bodega: obj.bodegaId,
-            codigo_producto: obj.codigo_producto,
-            tmp_formula_id: obj.tmp_formula_id,
-            esUsuarioFarmaciaApoyo: esUsuarioFarmaciaApoyo
-        }
-
-        var lotesProducto = await this.FeQuery.obtenerLotesDeProducto(objLotesDeProducto);
-
-
-        return lotesProducto;
-
 
     }
 
     async insertarDispensacionMedicamentoTmp(obj) {
-        let trx = await this.FeQuery.knex.transaction();
+        let trx = await this.Glb.crearTrx();
         try {
-            console.log("obj en insertarDispensacionMedicamentoTmp >>>>>>>> ", obj);
             var formula_id = ('formula_id_tmp' in obj && !(obj.formula_id_tmp == '' || obj.formula_id_tmp == 'undefined' || obj.formula_id_tmp == null || obj.formula_id_tmp == 'null')) ? obj.formula_id_tmp : obj.formula_id;
 
             var lotesProducto = await this.FeQuery.verificarLoteEstaInsertado({
@@ -399,7 +566,7 @@ class formulacionExternaHelper {
                 fecha_vencimiento: obj.fecha_vencimiento,
                 lote: obj.lote,
             });
-            console.log("lotesProducto >>> ", lotesProducto);
+            // console.log("lotesProducto >>> ", lotesProducto);
             if (lotesProducto.length > 0) { throw { msg: 'El lote ya se encuentra registrado en temporal' }; }
 
             obj['sw_entregado_off'] = 0;
@@ -411,7 +578,6 @@ class formulacionExternaHelper {
             return medicamentoDispensado;
         } catch (error) {
             trx.rollback();
-            console.log("\n\n\n\n\n\n\n error ---- >>> ", error);
             throw error;
             // return error;
         }
@@ -419,26 +585,22 @@ class formulacionExternaHelper {
 
 
     async __insertarDispensacionMedicamentoTmp(obj, transaccion = null) {
-        console.log("__insertarDispensacionMedicamentoTmp ********************** ", obj);
+        // console.log("__insertarDispensacionMedicamentoTmp ********************** ", obj);
 
         // transaccion = (transaccion == null)?await this.FeQuery.knex.transaction():transaccion;
 
         var cantidadProductoTemporal = await this.FeQuery.cantidadProductoTemporal(obj, transaccion);
-        console.log("cantidadProductoTemporal >>>>> ", cantidadProductoTemporal, " - typeof ", typeof cantidadProductoTemporal[0].total);
-        console.log("obj.cantidad_solicitada 1 >>> ", obj.cantidad_solicitada);
-
 
         obj.cantidad_despachada = parseInt(obj.cantidad_despachada);
         cantidadProductoTemporal = parseInt(cantidadProductoTemporal[0].total);
         obj.cantidad_solicitada = parseInt(obj.cantidad_solicitada);
-        console.log("\n\n\n\n\n\n------------------------------------------------------");
+        // console.log("\n\n\n\n\n\n------------------------------------------------------");
 
-        console.log("obj.cantidad_despachada + cantidadProductoTemporal >>> ", obj.cantidad_despachada + cantidadProductoTemporal);
-        console.log("obj.cantidad_solicitada >>> ", obj.cantidad_solicitada);
-        console.log("obj.cantidad_solicitada 2 >>> ", obj.cantidad_solicitada);
+        // console.log("obj.cantidad_despachada + cantidadProductoTemporal >>> ", obj.cantidad_despachada + cantidadProductoTemporal);
+        // console.log("obj.cantidad_solicitada >>> ", obj.cantidad_solicitada);
+        // console.log("obj.cantidad_solicitada 2 >>> ", obj.cantidad_solicitada);
 
-        console.log("------------------------------------------------------\n\n\n\n\n\n");
-
+        // console.log("------------------------------------------------------\n\n\n\n\n\n");
 
         if (obj.cantidad_despachada + cantidadProductoTemporal > obj.cantidad_solicitada) {
             throw { msg: 'La cantidad dispensada supera la cantidada solicitada.' };
@@ -449,7 +611,7 @@ class formulacionExternaHelper {
     }
 
     async cambiarCodigoPendiente(obj) {
-        let trx = await this.FeQuery.knex.transaction();
+        let trx = await this.Glb.crearTrx();
 
         try {
             var updatePendientePorDispensar = await this.FeQuery.cambiarCodigoPendientePorDispensar(obj, trx);
@@ -459,13 +621,12 @@ class formulacionExternaHelper {
             return medicamentoCambiado;
         } catch (error) {
             trx.rollback();
-            console.log("\n\n\n\n\n\n\n error ---- >>> ", error);
             throw error;
         }
     }
 
     async generarEntrega(obj) {
-        const trx = await this.FeQuery.knex.transaction();
+        const trx = await this.Glb.crearTrx();
         let result;
 
         try {
@@ -475,20 +636,18 @@ class formulacionExternaHelper {
             if (result.generoPendientes && obj.sw_domicilio) {
                 obj.tieneDomicilios = false;
                 obj.domicilio = false;
-                intermedio = await this.FeQuery.handleDomicilios({ ...obj, ...result });
+                intermedio = await this.FeQuery.handleDomicilios({ ...obj, ...result }, trx);
             } else if (obj.sw_domicilio === false) {
-                intermedio = await this.FeQuery.insertarDatosResidenciaDispensacionFarmacia({ ...obj, ...result });
+                intermedio = await this.FeQuery.insertarDatosResidenciaDispensacionFarmacia({ ...obj, ...result }, trx);
             } else {
                 intermedio = { error: false };
             }
 
-            console.log("INTERMEDIO EN GENERAR ENTREGA", intermedio)
-
-            if (intermedio.error !== true && obj.sw_domicilio && ('payload' in intermedio)) {
+            if (intermedio.error !== true && obj.sw_domicilio) {
                 await this.tramitesDispensacion({
                     temporales: result.productos,
                     formula_id: result.formula_id,
-                    id: intermedio.payload[0]
+                    id: intermedio[0].id
                 });
             }
 
@@ -500,7 +659,7 @@ class formulacionExternaHelper {
                 await this.FeQuery.actualizarSwSincronizacionDispensacion({
                     formula_id: result.formula_id,
                     sw_sincronizacion_dispensacion: '0'
-                });
+                }, trx);
             }
 
             await trx.commit();
@@ -510,7 +669,6 @@ class formulacionExternaHelper {
 
         } catch (error) {
             await trx.rollback();
-            console.error('Error generando entrega:', error);
             throw { mensaje: 'Error generando entrega', error };
         }
     }
@@ -520,7 +678,7 @@ class formulacionExternaHelper {
 
         let tmp: any = {}
         let productos = null
-        transaccion = (transaccion != null) ? transaccion : await this.FeQuery.knex.transaction();
+        transaccion = await this.Glb.crearTrx(transaccion);
 
         let resultadoProductosBloqueados = await this.FeQuery.validarDomicilioProductoBloqueado(obj, transaccion);
 
@@ -557,17 +715,25 @@ class formulacionExternaHelper {
 
         tmp.productos = productosTmp
 
-        let respuestaGuardarBodegasDocumentosDetalle = await this.__guardarBodegasDocumentosDetalle({ ...obj, productos: tmp.productos }, transaccion)
-        if (!respuestaGuardarBodegasDocumentosDetalle) throw { msj: 'Error al guardar detalle de documentos bodegas' }
+        if (productosTmp.length > 0) {
+            let respuestaGuardarBodegasDocumentosDetalle = await this.__guardarBodegasDocumentosDetalle({ ...obj, productos: tmp.productos }, transaccion)
+            if (!respuestaGuardarBodegasDocumentosDetalle) throw { msj: 'Error al guardar detalle de documentos bodegas' }
+        }
 
         let medicamentosPendientes = await this.FeQuery.listarMedicamentosPendientesSinDispensar(obj, transaccion)
+
         if (medicamentosPendientes.length > 0) {
             tmp.generoPendientes = true;
+        } else {
+            tmp.generoPendientes = false;
         }
         productos = Object.values(medicamentosPendientes);
-
-        await this.__insertarMedicamentosPendientes(obj, productos, transaccion)
-        await this.FeQuery.eliminarDispensacionMedicamentosTmp(obj, transaccion)
+        if (productos.length > 0) {
+            await this.__insertarMedicamentosPendientes(obj, productos, transaccion)
+        }
+        if (obj.todo_pendiente == '0') {
+            await this.FeQuery.eliminarDispensacionMedicamentosTmp(obj, transaccion)
+        }
         await this.FeQuery.eliminarFormulaExternaMedicamentosTmp(obj, transaccion)
         await this.FeQuery.eliminarFormulaExternaDiagnosticosTmp(obj, transaccion)
         await this.FeQuery.eliminarFormulaExterna(obj, transaccion)
@@ -583,9 +749,9 @@ class formulacionExternaHelper {
 
     async tramitesDispensacion(obj) {
 
-        let existeTramite = await this.FeQuery.validarTramiteDispensacion(obj)
+        let existeTramite = (await this.FeQuery.validarTramiteDispensacion(obj)).payload
 
-        if (existeTramite.length > 0) { //REVISAR QUE DEVUELVE EXISTE TRAMITE
+        if (existeTramite.length > 0) {
             return { error: false }
         } else {
             let productos = obj.temporales
@@ -597,7 +763,6 @@ class formulacionExternaHelper {
                         sql = await this.FeQuery.SQLTramitesDispensacion(sql, { ...producto, formula_id: obj.formula_id, id: obj.id }, false);
                     }
                 } catch (err) {
-                    console.log("err =>>>>>>>>>>> ", err);
                     throw err;
                 }
             }
@@ -605,7 +770,7 @@ class formulacionExternaHelper {
     }
 
     async generarEntregaPendientes(obj) {
-        let trx = await this.FeQuery.knex.transaction();
+        let trx = await this.Glb.crearTrx();;
         try {
 
             var tmp = {
@@ -635,14 +800,9 @@ class formulacionExternaHelper {
             }
 
             var validacionDomicilios = await this.FeQuery.validarDomicilios(obj, trx);
-            console.log("validacionDomicilios >>>>> ", validacionDomicilios);
-
 
             obj.tieneDomicilios = parseInt(validacionDomicilios[0].domicilios) > 0;
             obj.generoPendientes = parseInt(validacionDomicilios[0].pendientes) > 0;
-
-            console.log("obj para ver validacionDomicilios >>>>> ", obj);
-            //var handleDomicilios = (obj.sw_domicilio || obj.tieneDomicilios) ? await this.FeQuery.handleDomicilios(obj, trx) : null;
 
             let handleDomicilios = null;
             if (obj.sw_domicilio || obj.tieneDomicilios) {
@@ -683,39 +843,35 @@ class formulacionExternaHelper {
 
         } catch (error) {
             trx.rollback();
-            console.log("\n\n\n\n\n\n\n error ---- >>> ", error);
             throw error;
         }
     }
 
     async __generarDispensacionFormulaPendientes(obj, transaccion = null) {
 
-        console.log("obj en __generarDispensacionFormulaPendientes >>> ", obj);
+        // console.log("obj en __generarDispensacionFormulaPendientes >>> ", obj);
 
         var tmp = {
             productos: null,
             generoPendientes: false,
             pendientesPorDispensar: null
         };
-        console.log("sera que transaccion es null?? ", transaccion == null);
 
-        transaccion = (transaccion != null) ? transaccion : await this.FeQuery.knex.transaction();
+        transaccion = await this.Glb.crearTrx(transaccion);
 
         tmp.productos = await this.FeQuery.obtenerDispensacionMedicamentosTmp({ numero_formula: obj.formula_id }, transaccion);
-        console.log("\n\n\ntmp['esUsuarioFarmaciaApoyo'] >>> ", obj.esUsuarioFarmaciaApoyo);
 
         var DocumentoEntradaFarmaciaApoyo = (obj.esUsuarioFarmaciaApoyo == true) ? await this.__generarDocumentoEntradaFarmaciaApoyo({ ...obj, productos: tmp.productos }, transaccion) : null;
 
         await this.FeQuery.insertarBodegasDocumentos(obj, transaccion);
 
         var bodegasDocumentosDetalle = await this.__guardarBodegasDocumentosDetalle({ ...obj, productos: tmp.productos }, transaccion);
-        console.log("bodegasDocumentosDetalle >>>>>>> ", bodegasDocumentosDetalle);
+
         if (bodegasDocumentosDetalle == false) { throw { msg: 'No hay suficientes existencias de un producto, verifique la existencia e intente de nuevo.' }; }
 
         await this.FeQuery.asignarDocumentoBodegaYNumeracionAPendientes(obj, transaccion);
         await this.FeQuery.insertaFormulacionDespachoMedicamentosPendientes(obj, transaccion);
         var listarMedicamentosPendientesSinDispensarPendientes = await this.FeQuery.listarMedicamentosPendientesSinDispensarPendientes(obj, transaccion);
-
 
         tmp.pendientesPorDispensar = listarMedicamentosPendientesSinDispensarPendientes;
         if (tmp.pendientesPorDispensar.length > 0) {
@@ -729,7 +885,7 @@ class formulacionExternaHelper {
     }
 
     async __generarDocumentoEntradaFarmaciaApoyo(obj, transaccion = null) {
-        transaccion = (transaccion != null) ? transaccion : await this.FeQuery.knex.transaction();
+        transaccion = await this.Glb.crearTrx(transaccion);
 
         var ingresoDocumento = {
             numeroDocumento: null,
@@ -748,9 +904,6 @@ class formulacionExternaHelper {
         }
 
         var id_tercero = await this.FeQuery.obtenerIDTercero(ingresoDocumento, transaccion);
-
-        console.log(" id_tercero >>>>>>>> ", id_tercero);
-
 
         ingresoDocumento.tipo_id_tercero = id_tercero[0].tipo_id_tercero;
         ingresoDocumento.tercero_id = id_tercero[0].tercero_id;
@@ -774,7 +927,7 @@ class formulacionExternaHelper {
 
     async __insertarMovimientoBodegaDetalle(obj, transaccion = null) {
 
-        console.log("obj en __insertarMovimientoBodegaDetalle >>>>>>>>>>> ", obj);
+        // console.log("obj en __insertarMovimientoBodegaDetalle >>>>>>>>>>> ", obj);
 
         var numeroDocumento = obj.numeroDocumento;
         var temporales = obj.temporales;
@@ -787,7 +940,6 @@ class formulacionExternaHelper {
         }
 
         var resultadoDetalle = await this.FeQuery.insertarMovimientoBodegaDetalle(numeroDocumento, null, true, sql, transaccion);
-        console.log("pues al parcer funciono !!!! ", rowCount);
         return { rowcout: rowCount, result: resultadoDetalle };
 
 
@@ -795,29 +947,27 @@ class formulacionExternaHelper {
 
     async __guardarBodegasDocumentosDetalle(obj, transaccion = null) {
 
-        console.log("obj en __guardarBodegasDocumentosDetalle >>> ", obj);
+        // console.log("obj en __guardarBodegasDocumentosDetalle >>> ", obj);
 
-        transaccion = (transaccion != null) ? transaccion : await this.FeQuery.knex.transaction();
+        transaccion = await this.Glb.crearTrx(transaccion);
         var continuar = true;
         var sql = ``;
         var productos = obj.productos;
 
         for (const producto of productos) {
-            console.log("producto antes >>>>>>>>>>>>>> ", producto);
             producto['plan'] = obj.plan;
             producto['bodegasDocId'] = obj.bodegasDocId;
             producto['numeracion'] = obj.numeracion;
-            console.log("producto DESPUES!!! >>>>>>>>>>>>>> ", producto);
 
             sql = await this.FeQuery.actualizarExistenciasBodegasLotesFv(producto, sql, false, transaccion);
             sql = await this.FeQuery.actualizarExistenciasBodegas(producto, sql, false, transaccion);
             sql = await this.FeQuery.insertarBodegasDocumentosDetalle(producto, sql, false, transaccion);
         }
-        console.log("SQL DE __guardarBodegasDocumentosDetalle", sql)
+        // console.log("SQL DE __guardarBodegasDocumentosDetalle", sql)
 
         var resultado = await this.FeQuery.actualizarExistenciasBodegasLotesFv(obj, sql, true, transaccion);
 
-        console.log("resultado >>>>>>>>>> ", resultado);
+        // console.log("resultado >>>>>>>>>> ", resultado);
 
         for (const item of resultado) {
             if (item.command == 'UPDATE' && item.rowCount == 0) {
@@ -830,11 +980,10 @@ class formulacionExternaHelper {
     }
 
     async __insertarMedicamentosPendientesPendientes(obj, productosPendientes, transaccion = null) {
-        transaccion = (transaccion != null) ? transaccion : await this.FeQuery.knex.transaction();
+        transaccion = await this.Glb.crearTrx(transaccion);
         var sql = ``;
 
-        console.log("obj de __insertarMedicamentosPendientesPendientes >>>>>>> ", obj);
-        console.log("productosPendientes de __insertarMedicamentosPendientesPendientes >>>>>>> ", productosPendientes);
+        // console.log("obj de __insertarMedicamentosPendientesPendientes >>>>>>> ", obj);
 
         for (const productoPendiente of productosPendientes) {
             console.log("productoPendiente >>>> ", productoPendiente);
@@ -845,18 +994,17 @@ class formulacionExternaHelper {
 
             sql = await this.FeQuery.actualizarEstadoPendienteAEntregado(productoPendiente, sql, false, transaccion);
             if (productoPendiente.total > 0) {
-                sql = await this.FeQuery.insertarPendientesPorDispensar(productoPendiente, sql, false, transaccion);
+                sql = await this.FeQuery.insertarPendientesPorDispensar(productoPendiente, sql, false, obj.todo_pendiente, transaccion);
             }
         }
         return await this.FeQuery.actualizarEstadoPendienteAEntregado({}, sql, true, transaccion);
     }
 
     async __insertarMedicamentosPendientes(obj, productosPendientes, transaccion) {
-        transaccion = (transaccion != null) ? transaccion : await this.FeQuery.knex.transaction();
+        transaccion = await this.Glb.crearTrx(transaccion);
         var sql = ``;
 
-        console.log("obj de __insertarMedicamentosPendientes >>>>>>> ", obj);
-        console.log("productosPendientes de __insertarMedicamentosPendientes >>>>>>> ", productosPendientes);
+        // console.log("obj de __insertarMedicamentosPendientes >>>>>>> ", obj);
 
         for (const productoPendiente of productosPendientes) {
             console.log("productoPendiente >>>> ", productoPendiente);
@@ -865,16 +1013,16 @@ class formulacionExternaHelper {
             productoPendiente['usuario_id'] = obj.usuarioId;
             productoPendiente['sw_domicilio'] = obj.sw_domicilio;
 
-            sql = await this.FeQuery.insertarPendientesPorDispensar(productoPendiente, sql, false, transaccion);
+            sql = await this.FeQuery.insertarPendientesPorDispensar(productoPendiente, sql, false, obj.todo_pendiente, transaccion);
         }
 
-        sql = await this.FeQuery.insertarPendientesPorDispensar({}, sql, true, transaccion);
+        sql = await this.FeQuery.insertarPendientesPorDispensar({}, sql, true, obj.todo_pendiente, transaccion);
 
     }
 
     async asignarPendientesFarmaciaApoyo(obj) {
-        let trx = await this.FeQuery.knex.transaction();
-        console.log("obj en asignarPendientesFarmaciaApoyo >>>>>>>>> ", obj);
+        let trx = await this.Glb.crearTrx();
+        // console.log("obj en asignarPendientesFarmaciaApoyo >>>>>>>>> ", obj);
         try {
 
             var temproales = await this.FeQuery.obtenerDispensacionMedicamentosTmp({ numero_formula: obj.formula_id }, trx);
@@ -892,7 +1040,6 @@ class formulacionExternaHelper {
 
         } catch (error) {
             trx.rollback();
-            console.log("\n\n\n\n\n\n\n error ---- >>> ", error);
             throw error;
         }
     }
@@ -907,7 +1054,7 @@ class formulacionExternaHelper {
         // ESTADO 1 -> SE BUSCA EN eps_afiliados
         //ESTADO 0 -> SE BUSCA EN LOS PLANES
 
-        let trx = await this.FeQuery.knex.transaction();
+        let trx = await this.Glb.crearTrx();
         try {
             var afiliado = null;
             var usuarioExterno = null;
@@ -934,14 +1081,13 @@ class formulacionExternaHelper {
 
         } catch (error) {
             trx.rollback();
-            console.log("\n\n\n\n\n\n\n error ---- >>> ", error);
             throw error;
         }
 
     }
 
     async consultaExisteFormula(obj) {
-        let trx = await this.FeQuery.knex.transaction();
+        let trx = await this.Glb.crearTrx();
         try {
             let existe = await this.FeQuery.consultaExisteFormula(obj, trx); // Obtener el resultado booleano
             trx.commit();
@@ -954,7 +1100,7 @@ class formulacionExternaHelper {
     }
 
     async consultaExisteFormulaTmp(obj) {
-        let trx = await this.FeQuery.knex.transaction();
+        let trx = await this.Glb.crearTrx();
         try {
             let existe = await this.FeQuery.consultaExisteFormulaTmp(obj, trx); // Obtener el resultado booleano
             trx.commit();
@@ -975,8 +1121,6 @@ class formulacionExternaHelper {
             }
 
             let valores = resultado.rows[0].valor ? resultado.rows[0].valor.split(',') : {};
-            console.log("bodega_id >>>>> ", bodega_id);
-            console.log("valores >>>>> ", valores);
 
             return empresa_id === 'FD' && valores.includes(bodega_id);
         } catch (error) {
@@ -985,16 +1129,9 @@ class formulacionExternaHelper {
         }
     }
 
-    // async insertarFormulaTmp(obj){
-    //     // obtener usuario contingencia
-    //     // obtener farmacias system modulo
-    //     // obtener formula de hc
-    //     // existe formula en la tabla de temporales
-    //     // buscar el plan para actualizar el rango que selecciona
-    // }
 
     async insertarDiagnosticoTmp(obj: any, transaccion = null) {
-        let trx = await this.FeQuery.knex.transaction();
+        let trx = await this.Glb.crearTrx();
 
         try {
             var diagnosticoInsertado = await this.FeQuery.insertarDiagnosticoTmp(obj, trx);
@@ -1010,7 +1147,7 @@ class formulacionExternaHelper {
 
     async insertarMedicamentoTmp(obj: any, transaccion = null) {
         // Si ya hay una transacción externa, úsala; si no, crea una nueva
-        const trx = transaccion || await this.FeQuery.knex.transaction();
+        const trx = await this.Glb.crearTrx(transaccion);
 
         let trxInterna = false;
         if (!transaccion) trxInterna = true;
@@ -1036,40 +1173,48 @@ class formulacionExternaHelper {
 
 
     async eliminarDiagnosticoTmp(obj: any, transaccion = null) {
-        let trx = await this.FeQuery.knex.transaction();
-
         try {
-            var diagnosticoEliminado = await this.FeQuery.eliminarDiagnosticoTmp(obj, trx);
-            trx.commit();
+            var diagnosticoEliminado = await this.FeQuery.eliminarDiagnosticoTmp(obj);
             return diagnosticoEliminado;
         } catch (error) {
-            trx.rollback();
             console.log("\n\n\n\n\n\n\n error ---- >>> ", error);
             throw error;
         }
     }
 
+    async eliminarMedicamentoTmp(obj: any, transaccion = null) {
+        let trx = await this.Glb.crearTrx(transaccion);
+        try {
+            await this.FeQuery.eliminarDispensacionesMedicamentoTmp(obj, trx);
 
+            await this.FeQuery.eliminarMedicamentoTmp(obj, trx);
+
+            if (trx) await trx.commit();
+
+            return { msg: 'Medicamento eliminado correctamente.' };
+        } catch (err) {
+            if (trx) await trx.rollback();
+            throw err
+        }
+    }
 
     async actualizarFormulaTmp(obj, transaccion = null) {
         let permisoContigencia: boolean | null = null;
-        let tieneFormulaHC: boolean | null = null;
-        transaccion = transaccion ? transaccion : await this.FeQuery.knex.transaction();
+
+        transaccion = await this.Glb.crearTrx(transaccion);;
 
         try {
+            let existeFormulaTmp = await this.FeQuery.consultaExisteFormula(obj, transaccion);
+
+            if (existeFormulaTmp) {
+                throw { msg: `El usuario ya cuenta con la fórmula ${obj.formula_papel}` };
+            }
+
             let usuarioContingencia = await this.FeQuery.obtenerUsuarioContigencia(obj);
             permisoContigencia = usuarioContingencia[0]?.contingencia || false;
 
-            let formulaHc = await this.FeQuery.obtenerFormulaHC(obj.formula_papel, obj.tipo_id_paciente, obj.paciente_id, transaccion);
-
-            if (Array.isArray(formulaHc) && formulaHc.length > 0) {
-                tieneFormulaHC = true;
-            }
-
             if (obj.contingencia == true && permisoContigencia == false) {
                 throw { msg: 'Este usuario no está autorizado para gestionar fórmulas externas con contingencia.' };
-            } else if (obj.contingencia == false && formulaHc == false) {
-                throw { msg: 'Este formula no existe en dispensacion HC o el paciente no cuenta con esta formula, por favor verifique el numero de la formula.' };
             } else {
                 let estructurasPlanes = await this.FeQuery.obtenerEstructurasPlanes(obj.plan_id, transaccion);
                 if (estructurasPlanes.length > 0) {
@@ -1097,20 +1242,10 @@ class formulacionExternaHelper {
             throw error;
         }
 
-        // try {
-        //     var diagnosticoInsertado = await this.FeQuery.actualizarFormulaTmp(obj, trx);
-
-        //     trx.commit();
-        //     return diagnosticoInsertado;
-        // } catch (error) {
-        //     trx.rollback();
-        //     console.log("\n\n\n\n\n\n\n error ---- >>> ", error);
-        //     throw error;
-        // }
     }
 
     async insertarFormulaTmp(obj: any, transaccion = null) {
-        transaccion = transaccion ? transaccion : await this.FeQuery.knex.transaction(); // Iniciar transacción si no se recibe una
+        transaccion = await this.Glb.crearTrx(transaccion); // Iniciar transacción si no se recibe una
 
         try {
             let usuario_id = obj.usuarioId;
@@ -1209,12 +1344,10 @@ class formulacionExternaHelper {
         } catch (error) {
             transaccion.rollback();
             console.error("Error en insertarFormulaTmp: ", error);
-            throw { error: true, msg: "Error al insertar fórmula TMP", detalle: error };
+            throw { error: true, msg: (error as any)?.msg || "Error al insertar la formula temporal." };
         }
     }
 
-    // async imprimirMedicamentosPendientesDispensados(obj: any, transaccion = null){
-    // }
 
     async imprimirMedicamentosPendientesDispensados(obj: any, transaccion = null) {
         try {
@@ -1237,6 +1370,12 @@ class formulacionExternaHelper {
             const resultadoCabecera = await this.FeQuery.obtenerCabeceraFormula(args.formula_id);
             const formula = resultadoCabecera[0];
 
+            console.log("-------------------------------------------------------->",obj)
+            if(!obj.pagaCuotaModeradora){
+                console.log("ENTRA EN EL IF")
+                formula.valor_cuota_moderadora = 0
+            }
+
             // Transformaciones monetarias y de letras
             const letras = this.FeQuery.Glb.numeroLetra(formula.valor_cuota_moderadora.toString());
             formula.valor_cuota_moderadora_letras = letras.charAt(0).toUpperCase() + letras.slice(1).toUpperCase();
@@ -1246,7 +1385,7 @@ class formulacionExternaHelper {
             console.log("tmp.formula (cabecera) ------------------------ ", formula);
 
             // Obtener medicamentos pendientes dispensados
-            const pendientesDispensados = await this.FeQuery.obtenerPendientesEnt(args.formula_id);
+            const pendientesDispensados = await this.FeQuery.obtenerPendientesEnt(args.formula_id, true);
 
             // Obtener diagnósticos
             const diagnosticos = await this.FeQuery.obtenerDiagnosticosDeFormula(args.formula_id);
@@ -1267,10 +1406,7 @@ class formulacionExternaHelper {
             // Generar el PDF
             const pdf = await this.__generarPdf(parametrosPDF);
 
-            return {
-                nombre_pdf: pdf.payload,
-                resultados: pendientesDispensados
-            };
+            return pdf.payload.base64
 
         } catch (err) {
             console.error("Error en imprimirMedicamentosPendientesDispensados: ", err);
@@ -1284,7 +1420,7 @@ class formulacionExternaHelper {
 
     async imprimirMedicamentosPendientesPorDispensar(obj: any, transaccion = null) {
         try {
-            const args = obj.body.data;
+            const args = obj;
             console.log("imprimirMedicamentosPendientesPorDispensar args ------------------------------ ", args);
 
             const date = new Date();
@@ -1305,30 +1441,25 @@ class formulacionExternaHelper {
 
             const formula = resultadoCabecera[0];
 
+            console.log(formula)
+
             // 3. Obtener diagnósticos
             const diagnosticos = await this.FeQuery.obtenerDiagnosticosDeFormula(args.formula_id);
+            let respuestaSms = ''
 
             // 4. Validación y envío de SMS si aplica
-            // if (args.valida_sms) {
-            //     const parametrosSms = {
-            //         formula_id: args.formula_id,
-            //         telefono: args.telefono,
-            //         cabecera: formula,
-            //         valida_domicilio: args.sw_domicilio
-            //     };
+            if (args.valida_sms) {
+                const parametrosSms = {
+                    formula_id: args.formula_id,
+                    telefono: args.telefono,
+                    cabecera: formula,
+                    valida_domicilio: args.sw_domicilio
+                };
 
-            //     console.log("args.valida_sms -------------------------- ", args);
+                console.log("args.valida_sms -------------------------- ", args);
 
-            //     await new Promise((resolve, reject) => {
-            //         __enviarNotificacionSms(this, parametrosSms, (err, response) => {
-            //             if (err) {
-            //                 console.error("Error al enviar SMS:", err);
-            //                 return reject(err);
-            //             }
-            //             resolve(response);
-            //         });
-            //     });
-            // }
+                respuestaSms = await this.__enviarNotificacionSms(parametrosSms);
+            }
 
             // 5. Generar PDF
             const parametrosPDF = {
@@ -1343,7 +1474,7 @@ class formulacionExternaHelper {
 
             const pdf = await this.__generarPdf(parametrosPDF);
 
-            return pdf.payload
+            return { pdf: pdf.payload.base64, sms: respuestaSms }
 
         } catch (err) {
             console.error("Error en imprimirMedicamentosDispensados: ", err);
@@ -1402,7 +1533,7 @@ class formulacionExternaHelper {
             // Generar PDF
             const pdf = await this.__generarPdf(parametrosPDF);
 
-            return pdf.payload
+            return pdf.payload.base64
 
         } catch (err) {
             console.error("Error en imprimirMedicamentosDispensados: ", err);
@@ -1453,10 +1584,11 @@ class formulacionExternaHelper {
         try {
             const obj = { ...args, moduloSincronizar: true };
             // 1) Buscar dispensaciones
+            console.log("OBJ EN EL HELPER", obj)
             const formulasDispensadas = await this.FeQuery.formulaExternaDispensado(obj.formula_id, obj);
 
             if (!formulasDispensadas || formulasDispensadas.length === 0) {
-                throw { msj: 'No se encontraron dispensaciones.' };
+                throw { msg: 'No se encontraron dispensaciones.' };
             }
 
             // 2) Codificar
@@ -1466,17 +1598,98 @@ class formulacionExternaHelper {
             const ofe = await this.ordernarFormulasExternas2(formulasCodificadas);
 
             // 4) Agregar PDF
-            // const formulasPdf = await this.__agregarPdf(ofe);
-            const formulasPdf = ""
+            const formulasPdf = await this.__agregarPdf(ofe, obj.serverUrl);
 
             return { mensaje: 'resultado dispensaciones', data: formulasPdf };
         } catch (error: any) {
-            const msj = 'msj' in error ? error.msj : 'error al sincronizar la dispensacion';
+            const msg = 'msg' in error ? error.msg : 'Error al buscar las dispensaciones.';
             const status = 'status' in error ? error.status : 404;
             // Propaga un error con formato consistente
-            throw { mensaje: msj, status, error };
+            throw { msg: msg, status, error };
         }
     }
+
+    async eliminarFormulaExternaTmp(obj, transaccion = null) {
+        try {
+
+            await this.FeQuery.eliminarDispensacionMedicamentosTmp(obj, transaccion)
+            await this.FeQuery.eliminarFormulaExternaMedicamentosTmp(obj, transaccion)
+            await this.FeQuery.eliminarFormulaExternaDiagnosticosTmp(obj, transaccion)
+            await this.FeQuery.eliminarFormulaExterna(obj, transaccion)
+            return { msg: 'Fórmula temporal eliminada correctamente.' };
+        } catch (error: any) {
+            const msg = 'msg' in error ? error.msg : 'Error al eliminar la formula temporal.';
+            const status = 'status' in error ? error.status : 404;
+            throw { msg: msg, status, error };
+        }
+    }
+
+    async wsSincronizarFormulasExternaDispensadasAsync(obj, transaccion = null) {
+        try {
+            var url = UrlsExternas.FORMULACION_EXTERNA.URL_COSMITET
+            var ws_dispensation = {
+                login: 'duana_dispensacion',
+                password: 'duana_dispensacion',
+                trace: 1
+            };
+
+            var datos = {
+                param: JSON.stringify(obj)
+            };
+
+            let respuestaWS: any = await this.soap.SOAPCall(url, `dispensacionFormulasExternas`, datos, ws_dispensation);
+
+            let resul = respuestaWS;
+
+            const formulas_id_error = [];
+            if (resul && 'errores' in resul && Array.isArray(resul.errores)) {
+                for (const registro of resul.errores) {
+                    if (registro?.type !== 'success') {
+                        formulas_id_error.push(registro.formula_id);
+                    }
+                }
+            }
+
+            await this.FeQuery.actualizar_logs_sincronizacion_formula_externa(
+                JSON.stringify(obj),
+                JSON.stringify(resul)
+            );
+
+            for (const f of obj) {
+                await this.FeQuery.actualizarSwSincronizacionDispensacion(
+                    {
+                        formula_id: f.formula_id_duana, // igual que el legacy
+                        sw_sincronizacion_dispensacion: '1',
+                    },
+                    transaccion
+                );
+            }
+
+            return resul
+
+        } catch (err) {
+            await this.FeQuery.actualizar_logs_sincronizacion_formula_externa(
+                JSON.stringify(obj),
+                typeof err === 'string' ? err : JSON.stringify(err)
+            );
+            throw err;
+        }
+    }
+
+    async sincronizarDispensacionAnterior(obj, transaccion = null) {
+        try {
+            var formula = obj
+            //console.log("formula >>>>> ", JSON.stringify([formula]));
+            const result = await this.wsSincronizarFormulasExternaDispensadasAsync([formula], transaccion);
+
+            return { mensaje: `Formula ${formula.formula_id} sincronizada correctamente`, result };
+        } catch (error: any) {
+            const msg = 'msg' in error ? error.msg : 'error al sincronizar la dispensacion';
+            const status = 'status' in error ? error.status : 404;
+            throw { msg: msg, status, error };
+        }
+    }
+
 
     // async __obtenerAfiliadosExternos(obj, transaccion = null) {
     // var sql = ``;
@@ -1499,16 +1712,6 @@ class formulacionExternaHelper {
     // return afiliadosExternos;
 
     // }
-
-    // async updateAutorizacionPorMedicamento(obj)
-    // {
-    //     let trx = await this.FeQuery.knex.transaction();
-    //     var esm_dispen_tmp_id = await this.FeQuery.updateAutorizacionPorMedicamento(obj, trx);
-
-    //     trx.rollback();
-    //     return esm_dispen_tmp_id;
-    // }
-
 
 }
 

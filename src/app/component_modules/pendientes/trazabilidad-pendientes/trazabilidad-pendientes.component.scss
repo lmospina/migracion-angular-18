@@ -21,6 +21,7 @@ td {
     font-size: 20px;
     color: gray;
 }
+
 .alerta-24h {
     background-color: #fff6b2;
     width: 100%;
@@ -39,7 +40,7 @@ td {
     align-items: center;
 }
 
-.custom-ngx-datatable span{
+.custom-ngx-datatable span {
     // text-overflow: ellipsis;
     white-space: normal !important;
     overflow: visible;
@@ -64,6 +65,33 @@ td {
     text-align: center;
 }
 
+:host ::ng-deep .tabla-pendientes .datatable-header .datatable-row-left,
+:host ::ng-deep .tabla-pendientes .datatable-header .datatable-row-left .datatable-header-cell {
+  background-color: #004aad !important;
+  color: #fff !important;
+  border-color: rgba(255,255,255,.2) !important;
+  align-content: center;
+}
+
+:host ::ng-deep .tabla-pendientes .col-select {
+  padding: 0 !important;
+}
+
+:host ::ng-deep .tabla-pendientes
+  .col-select .datatable-header-cell-template-wrap,
+:host ::ng-deep .tabla-pendientes
+  .col-select .datatable-body-cell-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%; height: 100%;
+}
+
+:host ::ng-deep .tabla-pendientes .col-select .datatable-checkbox,
+:host ::ng-deep .tabla-pendientes .col-select .datatable-checkbox > * {
+  margin: 0 !important;
+}
+
 .gray-icon {
     color: gray;
     margin-right: 2px;
@@ -72,4 +100,3 @@ td {
 .error {
     font-size: 21px;
 }
-

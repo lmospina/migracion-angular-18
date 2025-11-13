@@ -2,9 +2,12 @@ import { Component, OnInit } from '@angular/core';
 import { Router } from "@angular/router";
 import { FormulacionExternaService } from 'src/app/services/formulacionExterna/formulacion-externa.service';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import Tabla from '../../../helpers_g/tabla';
+import { global } from '../../../helpers_g/global';
 import { RegistroLlamadasComponent } from '../registro-llamadas/registro-llamadas.component';
 import { NgDialogAnimationService } from 'src/app/services/dialog.service';
+import { DetalleDispensacionComponent } from '../detalle-dispensacion/detalle-dispensacion.component';
 
 @Component({
     selector: 'app-sincronizar-dispensacion',
@@ -24,11 +27,12 @@ export class SincronizarDispensacionExternaComponent implements OnInit {
     tiposBusqueda: any = [];
     tipoBusqueda: any = [];
     listaFormulas: any = [];
+    listaDispensacionesRealizadas: any = []
     listaFarmaciasApoyo: any = [];
 
 
     // identificacion: string = '';
-    identificacion: string = '29221444';
+    identificacion: string = '';
     numero_formula: string = '';
     nombre_paciente: string = '';
     filtroBusqueda: string = '';
@@ -39,10 +43,10 @@ export class SincronizarDispensacionExternaComponent implements OnInit {
     constructor(
         private service: FormulacionExternaService,
         private _snackBar: SnackBarService,
+        private _matSnackBar: MatSnackBar,
         public tabla: Tabla,
         private router: Router,
         public _dialog: NgDialogAnimationService,
-
     ) { }
 
     async listarTipoDocumento() {
@@ -52,6 +56,57 @@ export class SincronizarDispensacionExternaComponent implements OnInit {
         this.tipoBusqueda = this.tiposBusqueda[1];
     }
 
+
+    async buscarDispensacionesRealizadas() {
+        this.loading = true;
+        var obj = {
+            tipo_id_paciente: this.tipoBusqueda.id,
+            paciente_id: this.identificacion,
+            formula_papel: this.numero_formula,
+            fecha_inicial: this.fecha_inicial,
+            fecha_final: this.fecha_final,
+        }
+
+        let buscarDispensacionesRealizadas = await this.service.get('buscarDispensacionesRealizadas', obj);
+
+        if (buscarDispensacionesRealizadas.error) {
+            this._snackBar.open(buscarDispensacionesRealizadas.msg, 'w')
+            return
+        }
+        this.listaDispensacionesRealizadas = buscarDispensacionesRealizadas.payload.data;
+        this.inicializarTabla();
+        this.loading = false;
+    }
+
+    async verPdf(row) {
+        global.visualizarBASE64(row.pdf_dispensacion)
+    }
+
+    async verDetalle(row) {
+        const dialogRef = this._dialog.open(DetalleDispensacionComponent, {
+            data: row,
+            maxWidth: 'none !important',
+            maxHeight: '95vh',
+            width: '90%',
+            disableClose: true,
+            animation: { to: 'left' }
+        });
+    }
+
+    async sincronizar(row) {
+        this.service.comunicacionesService.showLoader();
+        let respuestaSincronizacion = await this.service.post('sincronizarDispensacionAnterior', row)
+        if (this._snackBar.valError(respuestaSincronizacion)) {
+            this.service.comunicacionesService.hideLoader();
+        }
+        else {
+            this._matSnackBar.open('Fórmula sincronizada correctamente con Cosmitet', 'OK', {
+                duration: 4000,
+                panelClass: ['success-snackbar']
+            });
+            this.service.comunicacionesService.hideLoader();
+        }
+    }
     /**
     * asigna valor a las valirables
     * @param model nombre de la variable
@@ -62,38 +117,6 @@ export class SincronizarDispensacionExternaComponent implements OnInit {
         this[model] = event;
     }
 
-    /**
-   * metodo encargado de calcular las horas que transcurrieron desde que se
-   * dejo como pendiente la formula a la horas actual
-   * @param fechaPen decha pendiente
-   * @returns
-   */
-    calcularhoras(fechaPen) {
-
-        if (fechaPen == null) {
-            return 0;
-        }
-        var fechaActual = new Date();
-        var fechaPendiente = new Date(fechaPen);
-        var diferenciaEnMilisegundos = fechaActual.getTime() - fechaPendiente.getTime();
-        var diferenciaEnDias = Math.floor(diferenciaEnMilisegundos / (1000 * 60 * 60 * 24));
-        return diferenciaEnDias;
-    }
-
-    /**
-       * metodo encargado para dar la clase (color)
-       * deacuerdo a cuanto tiempo ha trascurrido
-       * desde que se dejo una formula como pendiente
-       * con respeto a la hora acutal
-       * @param fecha fecha del pendiente
-       * @returns
-       */
-    clase_by_time(fecha) {
-        var horas = this.calcularhoras(fecha)
-        var index = (horas > 2) ? 0 : 5;
-        return this.tabla.getDescripcionEstadoFormulas(index);
-    };
-
     async UsuarioFarmaciaApoyo() {
         let userFA = await this.service.get('esUsuarioFarmaciaApoyo', {});
         console.log("esFormulaFarmaciaApoyo >>> ", userFA);
@@ -101,184 +124,27 @@ export class SincronizarDispensacionExternaComponent implements OnInit {
         this.esUsuarioFarmaciaApoyo = userFA.payload;
     }
 
-
-    async buscarFormulas() {
-
-
-        var obj = {
-            fecha_inicial: this.fecha_inicial,
-            fecha_final: this.fecha_final,
-            nombre_paciente: this.nombre_paciente,
-            formula_papel: this.numero_formula,
-            tipo_id_paciente: this.tipoBusqueda.id,
-            paciente_id: this.identificacion
-        }
-        let formula = await this.service.get('buscarFormulas', obj);
-        if (this._snackBar.valError(formula)) return;
-        this.listaFormulas = formula.payload;
-        console.log("buscarFormulas >>>>>>>>>> ", this.listaFormulas);
-
-
-        this.inicializarTabla();
-    }
-
-
-
-    async listarFarmaciasApoyo(value = '') {
-
-        this.listaFarmaciasApoyo = [
-            {
-                id: 'NA',
-                descripcion: 'Sin Asignar',
-                fecha_creacion: '2023-08-04T15:37:29.275Z',
-                fecha_actualzacion: null,
-                estado: '1',
-                tercero_id: null,
-                tipo_id_tercero: null
-            }];
-
-        var obj = {
-            filtro: value
-        }
-        let listaFA = await this.service.get('listarFarmaciasApoyo', obj);
-        console.log("listaFA >>> ", listaFA);
-        if (this._snackBar.valError(listaFA)) return;
-        this.listaFarmaciasApoyo = this.listaFarmaciasApoyo.concat(listaFA.payload);
-        console.log("listarFarmaciasApoyo>>>> ", this.listaFarmaciasApoyo);
-    }
-
-    async nuevaFormula() {
-        if (this.esUsuarioFarmaciaApoyo == true) {
-            this._snackBar.open("No tiene los permisos necesarios para realizar esta accion", "e");
-            return;
-        }
-        const ruta = `formulacionExterna/Formula`;
-        this.router.navigate([ruta], {});
-    }
-
-    async dispensacionPendientes(row) {
-        console.log("row en dispensacionPendientes >>>>>>> ", row);
-
-        let formula = await this.service.get('esFormulaFarmaciaApoyo', { numero_formula: row.formula_id });
-        if (this._snackBar.valError(formula)) return;
-
-        var obj = {
-            formula_id: row.formula_id,
-            formula_papel: row.formula_papel,
-            tipo_id_paciente: row.tipo_id_paciente,
-            paciente_id: row.paciente_id,
-            plan_id: row.plan_id,
-            plan_descripcion: row.plan_descripcion,
-            nombre_paciente: row.nombre_paciente,
-            fecha_formula: row.fecha_formula,
-            direccion: row['direccion'],
-            telefono: row['telefono'],
-            observacion_domicilio: row['observacion_domicilio'],
-            tipoDptoId: row['tipo_dpto_id'],
-            tipoMpioId: row['tipo_mpio_id'],
-            sw_domicilio: row['sw_domicilio'],
-            domicilio: this.sw_domicilio
-        }
-        console.log("OBJ en dispensacionPendientes >>>>>>> ", obj);
-
-        const ruta = `formulacionExterna/formulacion-externa-pendientes`;
-        this.router.navigate([ruta], { state: obj });
-    }
-
-
-    /**
-    * muestra cual es la farmacia  de apoyo a la cual esta asiganada la formula
-    * @param farmaciaApoyo farmcia de apoyo de la formula
-    * @returns
-    */
-    mostrarFarmaicaApoyoSeleccionada(farmaciaApoyo) {
-        if (farmaciaApoyo == null) {
-            return this.listaFarmaciasApoyo[0];
-        } else {
-
-            var farmaciaSeleccionada = null;
-            this.listaFarmaciasApoyo.forEach(function (element) {
-                if (element.id == farmaciaApoyo) {
-                    farmaciaSeleccionada = element;
-                }
-            });
-            return farmaciaSeleccionada;
-        }
-    }
-
-    resitroLlamadas(formula) {
-        const dialogRef = this._dialog.open(RegistroLlamadasComponent, {
-            data: formula,
-            height: 'auto',
-            width: '80%',
-            disableClose: true,
-            animation: { to: 'left' }
-        });
-        dialogRef.afterClosed().subscribe(async result => {
-        })
-    }
-
-    async asignarPendientesFarmaciaApoyo(row) {
-        var obj = {
-            formula_id: row.formula_id,
-            farmaciaApoyo: row.farmacia_apoyo || 'NA'
-        }
-
-        let pendienteFaAsignado = await this.service.post('asignarPendientesFarmaciaApoyo', obj);
-        console.log("pendienteFaAsignado>>>> ", pendienteFaAsignado);
-        if (this._snackBar.valError(pendienteFaAsignado)) return;
-        this._snackBar.open(pendienteFaAsignado.payload, "s");
-
-    }
-
-    seleccionarFarmaciaApoyo(index, farmacia) {
-        this.listaFormulas[index].farmacia_apoyo = farmacia.id
-    }
-
-    onChangeDomicilio() {
-        this.sw_domicilio = !this.sw_domicilio;
-        console.log("sw_domicilio >>>>> ", this.sw_domicilio);
-
-    };
-
-    prueba(row = null) {
-        console.log("row >> ", row);
-
-    }
-
     async ngOnInit(): Promise<void> {
         await this.UsuarioFarmaciaApoyo()
         this.listarTipoDocumento();
-        this.listarFarmaciasApoyo();
     }
 
     inicializarTabla() {
         let columns: any = [];
-        if (this.esUsuarioFarmaciaApoyo == true) {
-            columns = [
-                { name: '#Formula', prop: 'formula_papel', width: 140 },
-                { name: 'IDENTIFICACION', prop: '', width: 140 },
-                { name: 'PACIENTE', prop: 'nombre_paciente', width: 250 },
-                { name: 'FECHA FORM', prop: 'fecha_formula', width: 110 },
-                { name: 'PLAN', prop: 'plan_descripcion', width: 250 },
-                { name: 'FARMACIA ORIGEN', prop: '', width: 140 },
-                { name: 'OPC', prop: '', width: 50 },
-            ];
-        } else {
 
-            columns = [
-                { name: '#FORMULA', prop: 'formula_papel', width: 110 },
-                { name: 'IDENTIFICACION', prop: '', width: 110 },
-                { name: 'PACIENTE', prop: 'nombre_paciente', width: 250 },
-                { name: 'FECHA FORM', prop: 'fecha_formula', width: 110 },
-                { name: 'PLAN', prop: 'plan_descripcion', width: 250 },
-                { name: 'TIEMPO TRANSCURRIDO', prop: '', width: 110 },
-                { name: 'FARMACIA APOYO', prop: '', width: 140 },
-                { name: 'OPC', prop: '', width: 30 },
-                { name: 'ENVIAR', prop: '', width: 30 },
-                { name: 'SINCRONIZAR', prop: '', width: 100 },
-            ];
-        }
+        columns = [
+            { name: 'FORMULA PAPEL', prop: 'formula_id', width: 110 },
+            { name: 'ID DUANA', prop: 'formula_id_duana', width: 110 },
+            { name: 'IDENTIFICACIÓN', prop: 'paciente_id', width: 200 },
+            { name: 'PACIENTE', prop: 'nombre_paciente', width: 300 },
+            { name: '#ENTREGA', prop: 'num_entrega', width: 110 },
+            { name: 'BODEGA', prop: 'bodega', width: 110 },
+            { name: 'CUOTA MODERADORA', prop: 'valor_cuota_moderadora', width: 110 },
+            { name: 'PLAN ID', prop: 'plan_id', width: 30 },
+            { name: 'PDF', prop: '', width: 30 },
+            { name: 'DETALLE', prop: '', width: 80 },
+            { name: 'SINCRONIZAR', prop: '', width: 80 },
+        ];
 
         this.colums.cols = columns;
 

@@ -88,8 +88,8 @@ class I011Helper {
     }
 
     async addItemDocTemporal(obj, trxn = null){
-        let trx = trxn ? trxn : await this.T001Query.knex.transaction()
-        glob.trx = trx
+        // let trx = trxn ? trxn : await this.T001Query.knex.transaction()
+        // glob.trx = trx
         let dcbQry:documentosBodegasQuery = this.dcbQry()
 
         let parametros = {
@@ -121,36 +121,36 @@ class I011Helper {
         console.log("parametros2 ------------------------- ", parametros2);
         
 
-        await dcbQry.ingresarBodegaMovimientoTmpProducto(parametros2, trx)
+        await dcbQry.ingresarBodegaMovimientoTmpProducto(parametros2, trxn)
 
         // if(!trxn) trx.rollback()
-        if(!trxn) trx.commit()
+        // if(!trxn) trx.commit()
 
         return
     }
 
     async actualizarProductoTemporal(obj, trxn = null){
-        let trx = trxn ? trxn : await this.T001Query.knex.transaction()
-        glob.trx = trx
+        // let trx = trxn ? trxn : await this.T001Query.knex.transaction()
+        // glob.trx = trx
 
-        await this.T001Query.actualizarProductoTemporal(obj, trx)
+        await this.T001Query.actualizarProductoTemporal(obj, trxn)
 
         // if(!trxn) trx.rollback()
-        if(!trxn) trx.commit()
+        // if(!trxn) trx.commit()
 
         return 
     }
 
     async eliminarProductoTemporal(obj, trxn = null){
-        let trx = trxn ? trxn : await this.T001Query.knex.transaction()
-        glob.trx = trx
+        // let trx = trxn ? trxn : await this.T001Query.knex.transaction()
+        // glob.trx = trx
 
         let dcbQry:documentosBodegasQuery = this.dcbQry()
 
-        await dcbQry.deleteProductoMovTem(obj, trx)
+        await dcbQry.deleteProductoMovTem(obj, trxn)
 
         // if(!trxn) trx.rollback()
-        if(!trxn) trx.commit()
+        // if(!trxn) trx.commit()
 
         return 
     }
@@ -174,8 +174,7 @@ class I011Helper {
     async crearDocumento(obj, trxn = null){
         console.log("crearDocumento obj -------------------------------- ", obj);
         
-        let trx = trxn ? trxn : await this.T001Query.knex.transaction()
-        glob.trx = trx
+        
         let dcbQry:documentosBodegasQuery = this.dcbQry()
 
         let cabecera = await this.T001Query.GetDocTemporal(obj.docTempId, obj.usuarioId)
@@ -183,7 +182,8 @@ class I011Helper {
         let detalle = await this.T001Query.GetItemsDocTemporal(obj.docTempId, obj.usuarioId)
         
         await dcbQry.__obtenerNumeracionDocumento(obj.empresaId, cabecera[0].documento_id)
-        
+        let trx = trxn ? trxn : await this.T001Query.knex.transaction()
+        glob.trx = trx
         let numeracion = await dcbQry.__actualizarNumeracion(obj.empresaId, cabecera[0].documento_id, trx)
 
         await this.T001Query.crearDocumentoCabecera(cabecera[0], obj.prefijoDoc, numeracion.numeracion, obj.usuarioId, trx) 
@@ -200,13 +200,13 @@ class I011Helper {
     }
 
     async crearDocumentoDetalle(cabecera, doc_tmp_id, usuario_id, prefijo_doc, numero_doc, trxn = null){
-        let trx = trxn ? trxn : await this.T001Query.knex.transaction()
-        glob.trx = trx
+        // let trx = trxn ? trxn : await this.T001Query.knex.transaction()
+        // glob.trx = trx
 
-        await this.T001Query.crearDocumentoDetalle(cabecera, doc_tmp_id, usuario_id, prefijo_doc, numero_doc, trx)
+        await this.T001Query.crearDocumentoDetalle(cabecera, doc_tmp_id, usuario_id, prefijo_doc, numero_doc, trxn)
 
         // if(!trxn) trx.rollback()
-        if(!trxn) trx.commit()
+        // if(!trxn) trx.commit()
     }
 
 }

@@ -103,6 +103,7 @@
 
     <!-- Segundo div al lado derecho -->
     <div class="material" style="position: relative; direction: rtl;">
+
         <button mat-stroked-button [matMenuTriggerFor]="menu"
             style="width: 38px !important; min-width: unset !important;" color="primary" title="Columnas disponibles">
             <mat-icon style="margin-right: -10px;">visibility</mat-icon>
@@ -115,6 +116,11 @@
                 </ul>
             </mat-menu>
         </button>
+        <button mat-button
+            class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10 flexible-button" style="margin-inline-start: 10px;"
+            (click)="tramiteMultiple()" [disabled]="!seleccionadas || seleccionadas.length === 0">
+            <span class="glyphicon glyphicon-plus"><b></b>Añadir trámite</span>
+        </button>
     </div>
 </div>
 
@@ -123,7 +129,26 @@
 <div [ngStyle]="{'padding-bottom': '50px'}">
     <ngx-datatable [ngStyle]="{'width': tabla.administrarColumnas.width_tabla}" #my_table_1
         class="material striped custom-ngx-datatable tabla-pendientes" [rows]="filtradosPendientes" [headerHeight]="60"
-        [columnMode]="tabla.ColumnMode.force" [rowHeight]="52" [footerHeight]="50" [limit]="12" [scrollbarH]="false">
+        [columnMode]="tabla.ColumnMode.force" [rowHeight]="52" [footerHeight]="50" [limit]="12" [scrollbarH]="false"
+        [selectionType]="selectionType" [selected]="seleccionadas" (select)="onSelect($event)"
+        [rowIdentity]="rowIdentity">
+
+        <ngx-datatable-column [width]="39" [minWidth]="39" [flexGrow]="0" [frozenLeft]="true" [sortable]="false"
+            [canAutoResize]="false" [draggable]="false" [resizeable]="false" [checkboxable]="true"
+            [headerCheckboxable]="true" [headerClass]="'col-select'" [cellClass]="'col-select'">
+        </ngx-datatable-column>
+
+        <!-- <ngx-datatable-column [width]="39" [minWidth]="39" [flexGrow]="0" [frozenLeft]="true" [checkboxable]="true"
+            [headerClass]="'col-select'" [cellClass]="'col-select'">
+
+            <ng-template ngx-datatable-header-template>
+                <mat-checkbox [checked]="isPageFullySelected()" [indeterminate]="isPagePartiallySelected()"
+                    (change)="togglePage($event.checked)">
+                </mat-checkbox>
+            </ng-template>
+
+        </ngx-datatable-column> -->
+
         <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width"
             [prop]="col.prop" [name]="col.name" [width]="col.width">
             <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value" ngx-datatable-cell-template>
@@ -193,7 +218,8 @@
                                 class="buttonEstdos _color_white {{ tabla.obtenerEstadoPedido(row.estado_pedido_duana)?.class }}">
                                 {{ tabla.obtenerEstadoPedido(row.estado_pedido_duana)?.descripcion }}
                             </button> -->
-                            <button class="buttonEstdos _color_white {{
+                            <button
+                                class="buttonEstdos _color_white {{
                                 tabla.obtenerEstadoPedido(row.pedido_multiple != null ? row.estado_pedido_multiple : row.estado_pedido_duana)?.class}}">
                                 {{
                                 tabla.obtenerEstadoPedido(row.pedido_multiple != null ? row.estado_pedido_multiple :

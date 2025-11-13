@@ -48,9 +48,10 @@
             [limit]="tabla.limit"
             [footerHeight]="50"
             [scrollbarH]="tabla.scrollH"
+            [loadingIndicator]="loading"
             >
                 <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of colums.cols;"  class="dft_row_width striped" [name]="col['name']" [width]="col['width']"  >
-                    <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value"  ngx-datatable-cell-template>
+                    <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value"  ngx-datatable-cell-template >
                         <span title="row[col.prop]" class="ng-star-inserted cell-padding">
                             {{row[col['prop']]}}
                         </span>
@@ -58,7 +59,7 @@
                             style="padding:0px; text-align: center;">
                             <button [class]="tabla.getEstadosLotesProxVencer(row.estado_producto)">{{ row.fecha_vencimiento}}</button>
                         </span>
-                        <input matInput [ngClass]="{'_input': !esUsuarioFarmaciaApoyo}" type="number" placeholder="0" [(ngModel)]="row.cantidad_despachada" *ngIf="( col['name'] === 'Cantidad')" style="text-align: center ;" [disabled]="row['loteseleccionado'] == true">
+                        <input matInput [ngClass]="{'_input': !esUsuarioFarmaciaApoyo}" type="number" placeholder="0" [(ngModel)]="row.cantidad_despachada" *ngIf="( col['name'] === 'Cantidad')" style="text-align: center ;" [disabled]="row['loteseleccionado'] == true || row.estado_producto == 1" (keydown)="_global.bloquearTeclasCampoNum($event)">
 
                         <button mat-icon-button *ngIf="(col['name'] === 'Dispensar')" style="text-align: center;"
                             [ngStyle]="{'color':  (row['loteseleccionado'] == false) ? '#2a4fc6':'#5cbc5c'}"
@@ -84,10 +85,6 @@
 
             </ngx-datatable>
         </div>
-
-
-
-
 
     </div>
     <br>

@@ -20,6 +20,7 @@ import Holidays from "date-holidays";
 import fetch from 'node-fetch';
 import crypto from 'crypto';
 import dotenv from 'dotenv';
+import { PDFDocument } from 'pdf-lib';
 
 dotenv.config(); // Cargar variables de entorno
 const SECRET_KEY = process.env.SECRET_KEY || '3b6f9e8a1c2d4f5a7e9b0c1d2e3f4a5b'; // 32 caracteres
@@ -225,6 +226,54 @@ class Global {
     }
 
     /**
+     * Función asíncrona para unir dos PDFs desde cadenas base64.
+     * @param {string} b64Pdf1 - El primer PDF en formato base64.
+     * @param {string} b64Pdf2 - El segundo PDF en formato base64.
+     * @returns Un string de los dos Base64 unidos
+     */
+    async mergeBase64PDFs (b64Pdf1, b64Pdf2) {
+        try {
+          // 1. Decodificar las cadenas base64 a buffers de bytes
+          const pdfBytes1 = Buffer.from(b64Pdf1, 'base64');
+          const pdfBytes2 = Buffer.from(b64Pdf2, 'base64');
+
+          // 2. Cargar los documentos PDF desde los buffers
+          const pdfDoc1 = await PDFDocument.load(pdfBytes1);
+          const pdfDoc2 = await PDFDocument.load(pdfBytes2);
+
+          // 3. Crear un nuevo documento PDF donde se unirán los otros
+          const pdfDocUnido = await PDFDocument.create();
+
+          // 4. Copiar las páginas del primer PDF al documento unido
+          const paginas1 = await pdfDocUnido.copyPages(pdfDoc1, pdfDoc1.getPageIndices());
+          for (const pagina of paginas1) {
+            pdfDocUnido.addPage(pagina);
+          }
+
+          // 5. Copiar las páginas del segundo PDF al documento unido
+          const paginas2 = await pdfDocUnido.copyPages(pdfDoc2, pdfDoc2.getPageIndices());
+          for (const pagina of paginas2) {
+            pdfDocUnido.addPage(pagina);
+          }
+
+          // 6. Guardar el resultado
+          // OPCIÓN A: Guardar el PDF unido en un archivo
+          const pdfUnidoBytes = await pdfDocUnido.save();
+        //   fs.writeFileSync('pdf-unido.pdf', pdfUnidoBytes);
+        //   console.log('¡PDF unido y guardado como "pdf-unido.pdf" exitosamente!');
+
+          // OPCIÓN B: Convertir el PDF unido de vuelta a base64 (por si necesitas enviarlo en una API)
+          const pdfUnidoBase64 = await pdfDocUnido.saveAsBase64();
+          // console.log("\nPDF unido en formato base64:\n", pdfUnidoBase64);
+
+          return pdfUnidoBase64;
+
+        } catch (error) {
+          console.error('Error al unir los PDFs:', error);
+        }
+      }
+
+    /**
      *
      * @param obj
      * @returns
@@ -329,20 +378,20 @@ class Global {
     async generatePdf(obj: any, options = null) {
         // Establecer opciones por defecto
         if (!options) options = null;
-    
+
         let htmlSuccess = false;
         let pdfSuccess = false;
         let pdfBuffer: Buffer | null = null;
-    
+
         return Promise.resolve().then(() => {
             const data = obj.data.info;
             const htmlUrl = obj.html;
             const namePdf = obj.name;
             const helpers = obj.helpers;
-    
+
             const html = this.jsrender.templates(htmlUrl).render(data, helpers);
             logger.info(`Ruta Assets : ${Settings.rutaAssets}`);
-    
+
             // Guardar HTML solo si obj.makeHtml es true
             const promesa_1 = obj.makeHtml
                 ? new Promise((resolve, reject) => {
@@ -358,7 +407,7 @@ class Global {
                     });
                 })
                 : Promise.resolve();
-    
+
             // Generar PDF en memoria y guardarlo en disco
             const promesa_2 = new Promise<Buffer>((resolve, reject) => {
                 htmlPdf.create(html, options).toBuffer((err, buffer) => {
@@ -369,7 +418,7 @@ class Global {
                         logger.info('PDF creado en memoria');
                         pdfSuccess = true;
                         pdfBuffer = buffer;
-    
+
                         // Guardar en disco
                         fs.writeFile(`${Settings.rutaAssets}/documents_generated/generals/${namePdf}.pdf`, buffer, (err) => {
                             if (err) {
@@ -383,16 +432,16 @@ class Global {
                     }
                 });
             });
-    
+
             return Promise.allSettled([promesa_1, promesa_2]);
         })
         .then(results => {
             // Si al menos uno tuvo éxito, retornar respuesta exitosa
             if (htmlSuccess || pdfSuccess) {
                 const pdfBase64 = pdfBuffer ? pdfBuffer.toString('base64') : null;
-    
+
                 logger.info('Proceso de generación de PDF/HTML completado con éxito parcial');
-    
+
                 return {
                     error: false,
                     payload: {
@@ -401,7 +450,7 @@ class Global {
                     },
                 };
             }
-    
+
             // Si ambos fallaron, lanzar error
             throw new Error('Error en la generación del HTML y del PDF');
         })
@@ -410,9 +459,9 @@ class Global {
             throw err;
         });
     }
-    
-    
-    
+
+
+
 
     /**
      *
@@ -708,9 +757,9 @@ class Global {
     }
 
 
-    async builderSelectResponseTrx(query: any, raw = false, transaccion = null, msg = undefined) {
+    async builderSelectResponseTrx(query: any, transaccion = null, msg = undefined) {
         if (transaccion) query.transacting(transaccion);
-        return await this.builderSelectResponse(query, raw, transaccion, msg);
+        return await this.builderSelectResponse(query, true, transaccion, msg);
     }
 
 
@@ -727,40 +776,52 @@ class Global {
         * Descripcion: Se encarga de registrar el log en el archivo
         * @param {any} err : el obj de error ya sea generado por el sistema o por un throw - para guardarlo
         * @param {any} req : el objeto de la request - para obtener la url y la información en ella
-        * @param {string} nombre : nombre del archivo en el cual se va a guardar
+        * @param {string} archivo : nombre del archivo en el cual se va a guardar
         * @param {string} tipo : string con el tipo de log que se va a registrar
         * @returns {void}
     */
-    registrarLog(err: any, req: any, nombre: string = 'general', tipo: string = 'i') {
+    registrarLog(obj) {
+        obj.tipo = obj.tipo || 'i';
+        obj.archivo = obj.archivo || 'general';
         try {
-            let config: object = tipo == 'e' ? { level: 'error', filename: `${Settings.logDir}${nombre}.erros.log` } : { filename: `${Settings.logDir}${nombre}.info.log` };
-            const request = {
-                url: req.originalUrl,
-                body: req.body,
-                query: req.query,
-                params: req.params
-            }
+            let config: object = obj.tipo == 'e' ? { level: 'error', filename: `${Settings.logDir}${obj.archivo}.error.log` } : { filename: `${Settings.logDir}${obj.archivo}.info.log` };
             let logConfiguration: object = {
                 format: winston.format.combine(
                     winston.format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
                     winston.format.json(),
-                    winston.format.metadata({ fillExcept: ['message', 'level', 'timestamp'] })
                 ), transports: [
                     new winston.transports.File(config)
                 ]
             };
+
             const logger = winston.createLogger(logConfiguration);
-            const message: string = `${new Date().getTime()} ${typeof err === 'object' ? JSON.stringify(err) : err}`
-            switch (tipo) {
+            // const message: string = `${new Date().getTime()} ${typeof data === 'object' ? JSON.stringify(data) : data}`
+            if (obj.data instanceof Error) {
+                obj.data = {
+                    name: obj.data?.name,
+                    message: obj.data?.message,
+                    stack: obj.data?.stack,
+                    ...obj.data
+                };
+            }
+            let logData: any = {
+                data : obj.data,
+                request: obj.req ? {
+                    url: obj.req.originalUrl,
+                    body: obj.req.body,
+                    query: obj.req.query,
+                    params: obj.req.params
+                } : {}
+            };
+            switch (obj.tipo) {
                 case 'e':
-                    logger.error(message, err);
-                    logger.error(request);
+                    logger.error(logData);
                     break;
                 case 'w':
-                    logger.warn('obj');
+                    logger.warn(logData);
                     break;
                 default:
-                    logger.info(err);
+                    logger.info(logData);
             }
         } catch (err) {
             console.log('err xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', err);
@@ -1144,9 +1205,9 @@ class Global {
     //     const estadoAnteriorPeds = {};
     //     for (const item of estadosPedidos) {
     //         const numero = item.numero_pedido;
-    //         if (!estadoAnteriorPeds.hasOwnProperty(numero)) 
+    //         if (!estadoAnteriorPeds.hasOwnProperty(numero))
     //             estadoAnteriorPeds[numero] = null;
-    //         if (estadoAnteriorPeds[numero] === null && ESTADOS_VALIDOS.includes(item.estado)) 
+    //         if (estadoAnteriorPeds[numero] === null && ESTADOS_VALIDOS.includes(item.estado))
     //             estadoAnteriorPeds[numero] = item;
     //     }
     //     return estadoAnteriorPeds;
@@ -1155,9 +1216,9 @@ class Global {
         const estadoAnteriorPeds = {};
         for (const item of obj.estadosPedidos) {
             const numero = item.numero_pedido;
-            if (!estadoAnteriorPeds.hasOwnProperty(numero)) 
+            if (!estadoAnteriorPeds.hasOwnProperty(numero))
                 estadoAnteriorPeds[numero] = null;
-            if (estadoAnteriorPeds[numero] === null && obj.estados.includes(item.estado)) 
+            if (estadoAnteriorPeds[numero] === null && obj.estados.includes(item.estado))
                 estadoAnteriorPeds[numero] = item;
         }
         if(obj.validar){

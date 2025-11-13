@@ -20,16 +20,8 @@
     </div>
     <div class="input-group">
         <mat-form-field appearance="legacy" class="dft_mr_right_5">
-            <mat-label>Plan paciente</mat-label>
-            <mat-select [(ngModel)]="planSeleccionado" name="TipoPlan">
-                <mat-option *ngFor="let plan of listaTiposPlanes" [value]="plan">
-                    {{plan.descripcion}}
-                </mat-option>
-            </mat-select>
-        </mat-form-field>
-        <mat-form-field appearance="legacy" class="dft_mr_right_5">
             <mat-label>Tipo de identificación</mat-label>
-            <mat-select [(ngModel)]="tipoBusquedaSeleccionado" name="TipoFormula">
+            <mat-select [(ngModel)]="tipoBusquedaSeleccionado" name="TipoBusqueda">
                 <mat-option *ngFor="let tipo of tiposBusqueda" [value]="tipo">
                     {{tipo.descripcion}}
                 </mat-option>
@@ -40,7 +32,14 @@
             <mat-label>Numero Identificación</mat-label>
             <input matInput placeholder="Buscar" [(ngModel)]="identificacion_busqueda">
         </mat-form-field>
-
+        <mat-form-field appearance="legacy" class="dft_mr_right_5">
+            <mat-label>Plan paciente</mat-label>
+            <mat-select [(ngModel)]="planSeleccionado" name="TipoPlan" (selectionChange)="buscarAfiliado()">
+                <mat-option *ngFor="let plan of listaTiposPlanes" [value]="plan">
+                    {{plan.descripcion}}
+                </mat-option>
+            </mat-select>
+        </mat-form-field>
         <div class="toggle-container contingencia">
             <input type="checkbox" id="check" [(ngModel)]="swContingencia" class="toggle-checkbox"
                 (click)="onChangeContingencia($event)">
@@ -52,13 +51,13 @@
             </span>
         </div>
 
-        <button type="button" class="button" (click)="obtenerAfiliado()">
+        <button type="button" class="button" (click)="buscarAfiliado()">
             <i class="bi bi-search"></i> Buscar
         </button>
 
-        <button type="button" class="button" (click)="obtenerAfiliado()">
+        <!-- <button type="button" class="button" (click)="obtenerAfiliado()">
             <i class="bi bi-plus"></i> Añadir Paciente
-        </button>
+        </button> -->
 
     </div>
     <div class="informacion-paciente">
@@ -66,42 +65,51 @@
                 identificacionPaciente}}</span></label>
         <label><strong>Nombre:</strong> <span style="padding-left: 10px;">{{ nombrePaciente }}</span></label>
         <label><strong>Plan:</strong> <span style="padding-left: 10px;">{{ planPaciente }}</span></label>
-        <label><strong>Valor cuota moderadora:</strong> <span style="padding-left: 10px;">${{
+        <label *ngIf="!swMipress"><strong>Valor cuota moderadora:</strong> <span style="padding-left: 10px;">${{
                 cuotaModeradora}}</span></label>
     </div>
 
     <div class="input-group space-between" *ngIf="mostrarFormulario">
         <!-- Fecha formulacion -->
-        <app-dft-date-picker _typeFecha="3M" (valueChange)="asignar('fecha', $event)"
+        <app-dft-date-picker _typeFecha="A" (valueChange)="asignar('fecha', $event)"
             placeholder="Fecha Formula"></app-dft-date-picker>
 
         <!-- Numero formulacion -->
         <mat-form-field appearance="outline">
             <mat-label>Numero Formula</mat-label>
-            <input matInput placeholder="Numero Formula" [(ngModel)]="numeroFormula">
+            <input matInput placeholder="Numero Formula" [(ngModel)]="numeroFormula" [value]="numeroFormula"
+                (keypress)="_global.bloquearTeclaDiferenteDeNum($event)">
         </mat-form-field>
+
+        <app-dft-select-srch-ngx [metodo]="buscarFormulasHc" [config]="config" [data]="listaFormulasHc"
+            *ngIf="esPacienteHc" [value]="formulaHcSeleccionada"
+            [placeholder]="formulaHcInicial + ' - Formula Cosmitet' || 'Formula Cosmitet'"
+            (valueChange)="asignar('formulaHcSeleccionada', $event)">
+        </app-dft-select-srch-ngx>
 
         <!-- Tipo formula -->
         <mat-form-field appearance="legacy" class="dft_mr_right_5">
             <mat-label>Tipo Formula</mat-label>
             <mat-select [(ngModel)]="tipoFormulaSeleccionado" name="TipoFormula">
-                <mat-option *ngFor="let tipo of listaTipoFormula" [value]="tipo.id">
+                <mat-option *ngFor="let tipo of listaTipoFormula" [value]="tipo">
                     {{tipo.descripcion}}
                 </mat-option>
             </mat-select>
         </mat-form-field>
 
         <!-- Numero Recetario-->
-        <mat-form-field appearance="outline" *ngIf="tipoFormulaSeleccionado == '11'">
+        <mat-form-field appearance="outline" *ngIf="tipoFormulaSeleccionado?.id == '11'">
             <mat-label>Numero Recetario</mat-label>
             <input matInput placeholder="Numero Recetario" [(ngModel)]="numeroRecetario">
         </mat-form-field>
 
         <!-- Rango plan -->
-        <mat-form-field appearance="legacy" class="dft_mr_right_5" style="width: 100px;">
+        <mat-form-field appearance="legacy" class="dft_mr_right_5" style="width: 100px;"
+            *ngIf="swMipress? false : planSeleccionado?.plan_id != '0' ">
             <mat-label>Rango plan</mat-label>
-            <mat-select [(ngModel)]="rangoPlanSeleccionado" name="RangoPlan">
-                <mat-option *ngFor="let rango of rangosPlan" [value]="rango.rango_id">
+            <mat-select [(ngModel)]="rangoPlanSeleccionado" name="RangoPlan"
+                (selectionChange)="actualizarCuotaModeradora($event.value)">
+                <mat-option *ngFor="let rango of rangosPlan" [value]="rango">
                     {{rango.rango_id}}
                 </mat-option>
             </mat-select>
@@ -119,19 +127,6 @@
             </span>
         </div>
 
-        <!-- Check domicilio -->
-        <div class="toggle-container domicilio">
-            <input type="checkbox" id="checkDomicilio" [(ngModel)]="sw_domicilio" class="toggle-checkbox"
-                (click)="onChangeDomicilio($event)">
-            <span class="toggle-switch" [class.domicilio]="sw_domicilio">
-                <label for="checkDomicilio" class="toggle-slider"></label>
-                <label for="checkDomicilio" class="toggle-label" [class.true]="sw_domicilio"
-                    [class.false]="!sw_domicilio">
-                    {{ sw_domicilio ? 'Domicilio' : 'Farmacia' }}
-                </label>
-            </span>
-        </div>
-
         <!-- numero autorización -->
         <mat-form-field appearance="outline" *ngIf="swMipress">
             <mat-label>Numero autorización</mat-label>
@@ -139,9 +134,18 @@
         </mat-form-field>
 
         <!-- cuota moderadora -->
-        <mat-form-field appearance="outline" *ngIf="swMipress">
+        <!-- <mat-form-field appearance="outline" *ngIf="swMipress">
             <mat-label>Cuota moderadora</mat-label>
             <input matInput type="number" placeholder="Cuota moderadorra" [(ngModel)]="nuevaCuotaModeradora">
+        </mat-form-field> -->
+        <mat-form-field appearance="outline" *ngIf="swMipress">
+            <mat-label>Cuota moderadora</mat-label>
+            <div style="display: flex; align-items: center;">
+                <span matTextPrefix>$&nbsp;</span>
+                <input matInput type="number" placeholder="Cuota moderadora" [(ngModel)]="nuevaCuotaModeradora" min="0"
+                    (keypress)="_global.bloquearTeclasCampoNum($event)">
+
+            </div>
         </mat-form-field>
 
         <!-- profesional -->
@@ -152,7 +156,7 @@
         </app-dft-select-srch-ngx> -->
 
         <app-dft-select-srch-ngx [metodo]="buscarProfesionales" [config]="config" [data]="listaProfesionales"
-            [value]="profesionalSeleccionado" placeholder="Profesional"
+            [value]="profesionalSeleccionado" [placeholder]="ProfesionalInicial || 'Profesional'"
             (valueChange)="asignar('profesionalSeleccionado', $event)">
         </app-dft-select-srch-ngx>
 
@@ -161,17 +165,14 @@
             (valueChange)="asignar('municipioSeleccionado', $event)">
         </app-dft-select-srch-ngx>
 
-        <app-dft-select-srch-ngx [metodo]="buscarFormulasHc" [config]="config" [data]="listaFormulasHc"
-            *ngIf="esPacienteHc" [value]="formulaHcSeleccionada" placeholder="Formula Cosmitet"
-            (valueChange)="asignar('formulaHcSeleccionada', $event)">
-        </app-dft-select-srch-ngx>
-
     </div>
     <div class="button-container">
-        <button type="button" class="button" (click)="guardarFormulaExternaTmp()" *ngIf="habilitarBotonActualizar && tmp_formula_id" [disabled]="mostrarBotonMedicamentos">
+        <button type="button" class="button" (click)="guardarFormulaExternaTmp()"
+            *ngIf="habilitarBotonActualizar && tmp_formula_id" [disabled]="listaMedicamentosTmp.length > 0">
             <i class="bi bi-save"></i> Actualizar
         </button>
-        <button type="button" class="button" (click)="guardarFormulaExternaTmp()" *ngIf="!habilitarBotonActualizar && !tmp_formula_id">
+        <button type="button" class="button" (click)="guardarFormulaExternaTmp()"
+            *ngIf="!habilitarBotonActualizar && !tmp_formula_id">
             <i class="bi bi-save"></i> Guardar
         </button>
     </div>
@@ -237,10 +238,11 @@
                             <button mat-icon-button (click)="marcar(row)"
                                 [matTooltip]="row.sw_marcado == 0 ? 'Marcar' : 'Desmarcar'">
                                 <i class="bi bi-check-circle-fill"
-                                [ngStyle]="{ 'color': row.sw_marcado == 0 ? 'gray' : '#2a4fc6', 'font-size': '18px'}">
+                                    [ngStyle]="{ 'color': row.sw_marcado == 0 ? 'gray' : '#2a4fc6', 'font-size': '18px'}">
                                 </i>
                             </button>
-                            <button mat-icon-button style="color: red;" (click)="eliminarMedicamentoTmp(row)" [matTooltip]="'Eliminar'">
+                            <button mat-icon-button style="color: red;" (click)="eliminarMedicamentoTmp(row)"
+                                [matTooltip]="'Eliminar'">
                                 <i class="bi bi-x-square-fill" style="font-size: 18px;"></i>
                             </button>
                             <!-- boton de despachar buscar un check -->
@@ -302,8 +304,11 @@
     </div>
     <br>
     <div class="button-container">
-        <button type="button" class="button" (click)="realizarEntrega()" *ngIf="true">
-            <i class="bi bi-save"></i> Realizar Entrega
+        <button type="button" class="button" (click)="volver()">
+            Volver
+        </button>
+        <button type="button" class="button" (click)="realizarEntrega()" *ngIf="mostrarBotonEntrega">
+            <i class="bi bi-save"></i>Realizar Entrega
         </button>
     </div>
     <br>

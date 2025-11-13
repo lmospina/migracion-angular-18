@@ -64,16 +64,64 @@ input:checked+.toggle-switch span {
 }
 
 
+// :host ::ng-deep .tabla-formulas .datatable-header .datatable-header-cell {
+//     white-space: normal !important;
+//     overflow: visible !important;
+//     word-wrap: break-word !important;
+//     display: block !important;
+//     font-size: 13px !important;
+//     padding: 0.8rem 0.2rem !important;
+//     line-height: 1.2;
+//     display: flex !important;
+//     justify-content: center;
+//     align-items: center;
+//     text-align: center;
+
+// }
+// ::ng-deep .datatable-body-cell span {
+//   display: inline;
+//   white-space: normal !important;
+//   overflow: visible !important;
+//   text-overflow: unset !important;
+//   word-wrap: break-word;
+//   word-break: break-word;
+//   line-height: 1.2;
+// }
+
+
+/* HEADER */
 :host ::ng-deep .tabla-formulas .datatable-header .datatable-header-cell {
-    white-space: normal !important;
-    overflow: visible !important;
-    word-wrap: break-word !important;
-    display: block !important;
-    font-size: 13px !important;
-    padding: 0.8rem 0.2rem !important;
-    line-height: 1.2;
-    display: flex !important;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: unset !important;
+  word-break: break-word;
+  line-height: 1.35 !important;
+  font-size: 13px !important;
+  padding: .8rem .2rem !important;
 }
+
+/* BODY: centra la celda */
+:host ::ng-deep .tabla-formulas .datatable-body-row .datatable-body-cell {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  padding: 0 .5rem;
+}
+
+/* BODY: permite salto y aplica line-height al contenido */
+:host ::ng-deep .tabla-formulas .datatable-body-cell .datatable-body-cell-label,
+:host ::ng-deep .tabla-formulas .datatable-body-cell span {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: unset !important;
+  word-break: break-word;
+  line-height: 1 !important;
+  display: inline !important;
+}
+

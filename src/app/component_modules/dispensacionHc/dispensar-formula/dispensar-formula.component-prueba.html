@@ -1,0 +1,23 @@
+<!-- <div style="width: 100%;">
+
+    <h1 mat-dialog-title>¿Desea anular la entrega de este medicamento?</h1>
+    <div class="modal-footer" style="margin-top: 0px">
+        <div style="width:100%;">
+            <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_ class="material striped" [rows]="listamovimientoFormulasPaciente" [headerHeight]="50" [columnMode]="tabla.ColumnMode.force" [rowHeight]="32" [limit]="tabla.limit" [footerHeight]="50" [scrollbarH]="tabla.scrollH" >
+                <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of colums.cols" class="dft_row_width"[name]="col['name']" [width]="col['width']">
+                    <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+                        <span title="row[col.prop]" class="ng-star-inserted" style="padding:0px; text-align: center;">
+                            {{row[col['prop']]}}
+                        </span>
+                    </ng-template>
+                
+                </ngx-datatable-column>
+            </ngx-datatable>
+            <br>
+        </div>
+    </div>
+    <div style="width:100%;" mat-dialog-actions>
+        <button type="button" class="_bg_primary _color_white dft_mr_right_5 mat-button mat-button-base"  mat-button (click)="cerrar(true)">Aceptar</button>
+        <button type="button" class="_bg_primary _color_white dft_mr_right_5 mat-button mat-button-base"  mat-button (click)="cerrar(false)">Cancelar</button>
+    </div>
+</div> -->

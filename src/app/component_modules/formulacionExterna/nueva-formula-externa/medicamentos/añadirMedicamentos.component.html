@@ -50,12 +50,12 @@
                         <ng-container [ngSwitch]="col.name">
                             <ng-container *ngSwitchCase="'Cantidad'">
                                 <input matInput type="number" class="_input" placeholder="0" [(ngModel)]="row.cantidad"
-                                    style="width: 100%; padding: 2px 4px;" />
+                                    style="width: 100%; padding: 2px 4px;" (keydown)="_global.bloquearTeclasCampoNum($event)"/>
                             </ng-container>
 
                             <ng-container *ngSwitchCase="'Tratamiento'">
                                 <input matInput type="number" class="_input" placeholder="0"
-                                    [(ngModel)]="row.tratamiento" style="width: 100%; padding: 2px 4px;" />
+                                    [(ngModel)]="row.tratamiento" style="width: 100%; padding: 2px 4px;" (keydown)="_global.bloquearTeclasCampoNum($event)"/>
                             </ng-container>
 
                             <ng-container *ngSwitchDefault>

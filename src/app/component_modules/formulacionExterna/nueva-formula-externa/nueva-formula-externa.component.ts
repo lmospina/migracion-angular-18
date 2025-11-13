@@ -7,6 +7,8 @@ import { ListarDiagnosticosComponent } from './diagnostico/listarDiagnosticos.co
 import { AñadirMedicamentosComponent } from './medicamentos/añadirMedicamentos.component';
 import { LotesMedicamentosFormuladosExternaComponent } from '../lotes-medicamentos-formulados-externa/lotes-medicamentos-formulados-externa.component';
 import { DispensacionRealizarEntregaExternaComponent } from '../dispensacion-realizar-entrega-externa/dispensacion-realizar-entrega-externa.component';
+import { Router } from "@angular/router";
+import { global } from '../../../helpers_g/global';
 
 @Component({
     selector: 'app-nueva-formula-externa',
@@ -14,80 +16,82 @@ import { DispensacionRealizarEntregaExternaComponent } from '../dispensacion-rea
     styleUrls: ['./nueva-formula-externa.component.scss']
 })
 export class NuevaFormulaExternaComponent implements OnInit {
+    /** Datos principales */
+    afiliado: any = [];
+    nombrePaciente: string = '';
+    identificacionPaciente: string = '';
+    planPaciente: string = '';
+    planSeleccionado: any = {};
+    rangoPlanSeleccionado: any = {};
+    cuotaModeradora: number = 0;
+    nuevaCuotaModeradora: number = 0;
+    tipoFormulaSeleccionado: any = '';
+    numeroFormula: number;
+    numeroRecetario: any = '';
+    numeroAutorizacion: any = '';
+    tmp_formula_id: string = '';
+    formulaHcSeleccionada: any = '';
+    profesionalSeleccionado: any = '';
+    municipioSeleccionado: any = '';
+    fecha: any = '';
+    formulaHcInicial: any = '';
+    ProfesionalInicial: any = '';
+
+    /** Listas y catálogos */
     tiposBusqueda: any = [];
     tipoBusquedaSeleccionado: any = [];
     listaTipoFormula: any = [];
     tiposFormula: any = [];
-    afiliado: any = [];
     listaProfesionales: any = [];
     listaFormulasHc: any = [];
-
     listaMunicipios: any = [];
-    listaMedicamentosSolicitados: any = [];
     listaTiposPlanes: any = [];
     rangosPlan: any = [];
     listaDiagnosticos: any = [];
+    listaMedicamentosSolicitados: any = [];
     listaMedicamentosTmp: any = [];
     listaDispensacionMedicamentosTmp: any = [];
 
+    /** Estado general y banderas */
+    loading: boolean = false;
+    mostrarFormulario: boolean = false;
+    esPacienteHc: boolean = false;
+    sw_domicilio: boolean = false;
+    swMipress: boolean = false;
+    swContingencia: boolean = false;
+    habilitarBotonActualizar: boolean = false;
+    mostrarBotonMedicamentos: boolean = false;
+    mostrarBotonEntrega: boolean = false;
+
+    /** Variables de control */
+    identificacion_busqueda: string = '';
+    numero_recetario: string = '';
+    dataUsuario: any = JSON.parse(localStorage.getItem("data") || '{}');
+    idPlanesCosmitet: any = [769, 770, 876, 877, 38, 39, 43, 44, 8, 7, 880, 882, 881, 1032, 1033];
+    config = { ctrl: this };
+    _global: any = global
+
+    /** Columnas */
     columnsDiagnostico: any = [
         { name: 'Descripción' },
         { name: 'Acción' }
     ];
 
-    loading: boolean = false;
-    identificacion_busqueda: string = '29104877';
-    sw_domicilio: boolean = false;
-    swMipress: boolean = false;
-    swContingencia: boolean = true;
-    mostrarFormulario: boolean = false;
-    esPacienteHc: boolean = false;
-    numeroFormula: number;
-    numero_recetario: string = '';
-    nombrePaciente: string = '';
-    identificacionPaciente: string = '';
-    planSeleccionado: any = {};
-    planPaciente: string = '';
-    cuotaModeradora: number = 0;
-    nuevaCuotaModeradora: number = 0;
-    tipoFormula: any = '';
-    rango: any = '';
-    numeroRecetario: any = '';
-    numeroAutorizacion: any = '';
-    tipoFormulaSeleccionado: string = '';
-    rangoPlanSeleccionado: string = '';
-    profesionalSeleccionado: any = '';
-    municipioSeleccionado: any = '';
-    formulaHcSeleccionada: any = '';
-    fecha: string = '';
-
-    tmp_formula_id: string = '';
-
-    dataUsuario: any = JSON.parse(localStorage.getItem("data") || '{}');
+    /** Métodos de búsqueda */
     buscarProfesionales = (term: string) => this.busqueda(term, 'profesionales');
     buscarMunicipios = (term: string) => this.busqueda(term, 'municipios');
     buscarFormulasHc = (term: string) => this.busqueda(term, 'formulasHc');
-
-    habilitarBotonActualizar: boolean = false;
-    mostrarBotonMedicamentos: boolean = false;
-    mostrarBotonEntrega: boolean = false;
-
-
-    config = { ctrl: this };
 
 
     constructor(
         private service: FormulacionExternaService,
         private _snackBar: SnackBarService,
         public tabla: Tabla,
-        public dialog: MatDialog
+        public dialog: MatDialog,
+        private router: Router
     ) { }
 
-    /**
-    * asigna valor a las valirables
-    * @param model nombre de la variable
-    * @param event valor que se quiere asignar
-    */
+
     asignar(model: string, event: any) {
         console.log(`asignar: \n model: ${model} \n event: ${event} `);
         console.log(event)
@@ -106,6 +110,10 @@ export class NuevaFormulaExternaComponent implements OnInit {
         this.swContingencia = !this.swContingencia;
     };
 
+    actualizarCuotaModeradora(rangoSeleccionado: any) {
+        this.cuotaModeradora = rangoSeleccionado.valor_cuota_moderadora;
+        console.log('Cuota moderadora actualizada:', this.cuotaModeradora);
+    }
 
     habilitarXpaciente() {
         return (this.afiliado.length == 0) ? true : false;
@@ -130,7 +138,6 @@ export class NuevaFormulaExternaComponent implements OnInit {
         console.log("listaTipoFormula >>>>>>>>>>>>> ", listaTipoFormula);
         if (this._snackBar.valError(listaTipoFormula)) return;
         this.listaTipoFormula = listaTipoFormula.payload;
-        this.tipoFormula = this.listaTipoFormula[0];
     }
 
     async listarRangos() {
@@ -158,35 +165,38 @@ export class NuevaFormulaExternaComponent implements OnInit {
         if (!this.fecha) {
             errores.push("El campo 'fecha' está vacío.");
         }
-        if (!this.numeroFormula || this.numeroFormula.toString().length < 4 || this.numeroFormula.toString().length > 14) {
-            errores.push("El campo 'Número de Fórmula' debe tener entre 4 y 14 dígitos.");
+        if (
+            !this.numeroFormula ||
+            !/^\d+$/.test(this.numeroFormula.toString()) ||
+            this.numeroFormula.toString().length < 4 ||
+            this.numeroFormula.toString().length > 14
+        ) {
+            errores.push("El campo 'Número de Fórmula' debe contener solo números y tener entre 4 y 14 dígitos.");
         }
-        if (!this.tipoFormula) {
+        if (!this.tipoFormulaSeleccionado) {
             errores.push("El campo 'Tipo de Fórmula' está vacío.");
         }
-        if (!this.numeroRecetario && this.tipoFormulaSeleccionado == '11') {
+        if (!this.numeroRecetario && this.tipoFormulaSeleccionado.id == '11') {
             errores.push("El campo 'Número de Recetario' está vacío.");
         }
-        if (!this.rangoPlanSeleccionado) {
+        if (this.planSeleccionado.plan_id != '0' && !this.rangoPlanSeleccionado) {
             errores.push("El campo 'Rango del Plan' está vacío.");
         }
         if (!this.profesionalSeleccionado) {
             errores.push("El campo 'Profesional' está vacío.");
         }
-        if (!this.municipioSeleccionado) {
-            errores.push("El campo 'Municipio' está vacío.");
-        }
+
         if (this.esPacienteHc && !this.formulaHcSeleccionada) {
             errores.push("El campo 'Formula Cosmitet' está vacío.");
         }
 
-        if (this.numeroFormula != this.formulaHcSeleccionada && this.tipoFormulaSeleccionado == '11') {
-            errores.push("El campo 'Formula Cosmitet' está vacío.");
-        }
-
-        // Si mipress es true, validar que numeroAutorizacion no esté vacío
+        // Si mipress es true
         if (this.swMipress && !this.numeroAutorizacion) {
             errores.push("El campo 'Número de Autorización' es obligatorio cuando Mipress está activado.");
+        }
+
+        if (this.swMipress && !this.nuevaCuotaModeradora) {
+            errores.push("Diligencie el valor de la cuotra Mipress.");
         }
 
         // Mostrar errores en el snackBar si existen
@@ -200,10 +210,28 @@ export class NuevaFormulaExternaComponent implements OnInit {
         return true;
     }
 
+    async buscarAfiliado() {
+        try {
+            await this.reiniciarVariablesUI()
+            await this.obtenerAfiliado();
+            let existeFormulaTmp: any = await this.obtenerFormulaExternaTmp();
+            if (existeFormulaTmp) {
+                await this.obtenerDiagnosticosTmp();
+                await this.obtenerMedicamentosTmp();
+                await this.obtenerDispensacionMedicamentosTmp();
+            } else {
+                this._snackBar.open('No se encontraron formulas temporales para este paciente', "w");
+            }
+
+        } catch (err) {
+            console.log(err)
+        }
+    }
+
 
     async obtenerAfiliado() {
 
-        this.esPacienteHc = this.planSeleccionado.plan_id == 0 ? true : false
+        const planIdSeleccionado = Number(this.planSeleccionado.plan_id);
 
         var obj = {
             tipo_busqueda: this.tipoBusquedaSeleccionado.id,
@@ -211,19 +239,19 @@ export class NuevaFormulaExternaComponent implements OnInit {
             ...this.planSeleccionado
         }
 
-        console.log("obj de obtenerAfiliado >>>>>>>>>> ", obj);
 
         let obtenerAfiliado = await this.service.get('obtenerAfiliado', obj);
         console.log("obtenerAfiliado >>>>>> ", obtenerAfiliado);
-        if (this._snackBar.valError(obtenerAfiliado)) return;
+        if (this._snackBar.valError(obtenerAfiliado)) throw new Error('valError obtenerAfiliado');
 
         if (obtenerAfiliado.payload[0].estado_afiliado_id == 'RE') {
             this._snackBar.open('Afiliado en estado retirado', "e");
-            return;
+            throw new Error('valError obtenerAfiliado');
         }
         this.afiliado = obtenerAfiliado.payload[0];
         // this.afiliado[0].identificacion = this.afiliado[0].tipo_id_paciente + " " + this.afiliado[0].paciente_id;
         //this.afiliado[0].nombre_completo = this.afiliado[0].nombres + ' ' + this.afiliado[0].apellidos;
+        this.esPacienteHc = this.idPlanesCosmitet.includes(Number(this.afiliado.plan_atencion));
 
         this.nombrePaciente = this.afiliado.nombres + ' ' + this.afiliado.apellidos;
         this.identificacionPaciente = this.afiliado.tipo_id_paciente + " " + this.afiliado.paciente_id;
@@ -232,10 +260,95 @@ export class NuevaFormulaExternaComponent implements OnInit {
         let resultado = this.rangosPlan.find(item => item.rango_id === this.afiliado.rango);
 
         this.cuotaModeradora = resultado ? parseFloat(resultado.valor_cuota_moderadora) : null;
-        this.rangoPlanSeleccionado = this.afiliado.rango
+        this.rangoPlanSeleccionado = this.rangosPlan.find(item => item.rango_id === this.afiliado.rango);
         this.sw_domicilio = false;
         this.mostrarFormulario = true;
 
+    }
+
+    reiniciarVariablesUI() {
+        // Datos base
+        this.tmp_formula_id = null;
+        this.numeroFormula = null;
+        this.fecha = null;
+
+        // Selects
+        this.tipoFormulaSeleccionado = '';
+        this.profesionalSeleccionado = '';
+        this.municipioSeleccionado = '';
+        this.rangoPlanSeleccionado = '';
+
+        // Listas
+        this.listaDiagnosticos = [];
+        this.listaMedicamentosTmp = [];
+        this.listaDispensacionMedicamentosTmp = [];
+
+        // Flags / campos
+        this.cuotaModeradora = 0;
+        this.nuevaCuotaModeradora = 0;
+        this.sw_domicilio = false;
+        this.swContingencia = false;
+        this.swMipress = false;
+        this.numeroRecetario = null;
+        this.numeroAutorizacion = null;
+        this.formulaHcInicial = null;
+        this.ProfesionalInicial = null;
+
+        this.mostrarBotonMedicamentos = false;
+        this.mostrarBotonEntrega = false;
+        this.habilitarBotonActualizar = false;
+    }
+
+    async obtenerFormulaExternaTmp() {
+
+        let obj = {
+            paciente_id: this.afiliado.paciente_id,
+            tipo_id_paciente: this.afiliado.tipo_id_paciente,
+            fecha_inicial: null,
+            fecha_final: null
+        }
+
+        let obtenerFormulaExternaTmp = await this.service.get('obtenerFormulaExternaTmp', obj)
+        if (obtenerFormulaExternaTmp.payload.length == 0) {
+            this._snackBar.open(`No se encontró temporal para este paciente.`, 'w')
+            return false
+        }
+        let formulaExternaTmp = obtenerFormulaExternaTmp.payload[0]
+
+        this.fecha = new Date(formulaExternaTmp.fecha_formula)
+        this.asignar('fecha', new Date(formulaExternaTmp.fecha_formula));
+
+        this.tipoFormulaSeleccionado = this.listaTipoFormula.find(
+            x => x.id == formulaExternaTmp.tipo_formula
+        );
+        this.profesionalSeleccionado = {
+            tipo_id_tercero: formulaExternaTmp.tipo_id_tercero,
+            id: formulaExternaTmp.tercero_id,
+            descripcion: `${formulaExternaTmp.nombre_profesional} - ${formulaExternaTmp.tipo_profesional}`
+        }
+        this.municipioSeleccionado = {
+            tipo_pais_id: formulaExternaTmp.tipo_pais_id || null,
+            tipo_dpto_id: formulaExternaTmp.tipo_dpto_id || null,
+            id: formulaExternaTmp.tipo_mpio_id || null,
+        }
+
+        this.rangoPlanSeleccionado = this.rangosPlan.find(
+            x => x.rango_id == formulaExternaTmp.rango
+        );
+        this.cuotaModeradora = parseFloat(formulaExternaTmp.valor_cuota_moderadora)
+        this.sw_domicilio = formulaExternaTmp.sw_domicilio
+        this.swContingencia = formulaExternaTmp.contingencia
+        this.numeroRecetario = formulaExternaTmp.numeroRecetario
+        this.swMipress = formulaExternaTmp.mipres
+        this.numeroAutorizacion = formulaExternaTmp.numero_autorizacion
+        this.nuevaCuotaModeradora = this.swMipress ? Number(formulaExternaTmp.valor_cuota_moderadora) : 0
+        this.tmp_formula_id = formulaExternaTmp.tmp_formula_id
+        this.numeroFormula = formulaExternaTmp.tmp_formula_papel
+        this.formulaHcInicial = formulaExternaTmp.numero_formula_hc
+        this.ProfesionalInicial = this.profesionalSeleccionado.descripcion || null
+        this.habilitarBotonActualizar = true
+
+        return true
     }
 
     async guardarFormulaExternaTmp() {
@@ -244,6 +357,7 @@ export class NuevaFormulaExternaComponent implements OnInit {
         var existeFormula = false
 
         if (camposCompletos) {
+
             let objExisteTmp = {
                 tipo_id_paciente: this.tipoBusquedaSeleccionado.id,
                 paciente_id: this.identificacion_busqueda,
@@ -257,13 +371,13 @@ export class NuevaFormulaExternaComponent implements OnInit {
                 centro_utilidad: this.dataUsuario.centro_utilidad_id,
                 bodega: this.dataUsuario.bodega_id,
                 fecha_formula: this.fecha,
-                tipo_formula: this.tipoFormula.id,
+                tipo_formula: this.tipoFormulaSeleccionado.id,
                 tipo_id_tercero: this.profesionalSeleccionado.tipo_id_tercero,
                 tercero_id: this.profesionalSeleccionado.id,
                 tipo_id_paciente: this.afiliado.tipo_id_paciente,
                 paciente_id: this.afiliado.paciente_id,
-                plan_id: this.planSeleccionado.plan_id,
-                rango: this.planSeleccionado.plan_id == 0 ? 0 : this.rangoPlanSeleccionado,
+                plan_id: this.afiliado.plan_atencion,
+                rango: this.planSeleccionado.plan_id == 0 ? 0 : (this.swMipress ? 0 : this.rangoPlanSeleccionado.rango_id),
                 tipo_afiliado_id: this.afiliado.tipo_afiliado_id,
                 tipo_pais_id: this.municipioSeleccionado.tipo_pais_id ? this.municipioSeleccionado.tipo_pais_id : null,
                 tipo_dpto_id: this.municipioSeleccionado.tipo_dpto_id ? this.municipioSeleccionado.tipo_dpto_id : null,
@@ -275,7 +389,7 @@ export class NuevaFormulaExternaComponent implements OnInit {
                 numero_autorizacion: this.numeroAutorizacion ? this.numeroAutorizacion : null,
                 usuario_id: this.dataUsuario.usuario_id,
                 valor_cuota_moderadora: this.swMipress ? this.nuevaCuotaModeradora : this.cuotaModeradora,
-
+                numero_formula_hc: this.formulaHcSeleccionada ? this.formulaHcSeleccionada.descripcion : null
             }
 
             let respuestaConsulta = await this.service.get('consultaExisteFormulaTmp', objExisteTmp)
@@ -299,6 +413,7 @@ export class NuevaFormulaExternaComponent implements OnInit {
                     this._snackBar.open(`Se ha guardado el temporal correctamente`)
                 }
             } else {
+
 
                 const objCabeceraConTmpId = {
                     ...objCabecera,
@@ -434,7 +549,7 @@ export class NuevaFormulaExternaComponent implements OnInit {
         const dialogRef = this.dialog.open(AñadirMedicamentosComponent, {
             maxWidth: 'none !important',
             width: '85%',
-            disableClose: true,
+            disableClose: false,
             data: data
         });
         dialogRef.afterClosed().subscribe(async result => {
@@ -452,21 +567,28 @@ export class NuevaFormulaExternaComponent implements OnInit {
             tipo_id_paciente: this.afiliado.tipo_id_paciente,
             paciente_id: this.afiliado.paciente_id,
         }
+
+        console.log(" obtenerLotes(row) >>>>>>>> ", data);
         const dialogRef = this.dialog.open(LotesMedicamentosFormuladosExternaComponent, {
             data: data,
             maxWidth: '95vw',
             maxHeight: '95vh',
             width: '90%',
-            disableClose: true,
+            disableClose: false,
             hasBackdrop: false,
             panelClass: 'child-modal'
         });
+        dialogRef.afterClosed().subscribe(async result => {
+            this.obtenerMedicamentosTmp()
+
+            this.obtenerDispensacionMedicamentosTmp()
+        })
     }
 
     async eliminarDiagnostico(row) {
 
         let obj = {
-            tmp_formula_id: this.numeroFormula,
+            tmp_formula_id: this.tmp_formula_id,
             diagnostico_id: row.id
         }
 
@@ -484,6 +606,7 @@ export class NuevaFormulaExternaComponent implements OnInit {
         if (this._snackBar.valError(listaMedicamentosTemporales)) return;
         this._snackBar.open("se elimino el temporal sastifactoriamente", "s");
         // this.listarMedicamentosPendientesPorDispensar();
+        this.obtenerMedicamentosTmp();
         this.obtenerDispensacionMedicamentosTmp();
     }
 
@@ -496,6 +619,7 @@ export class NuevaFormulaExternaComponent implements OnInit {
         this._snackBar.open("se elimino el temporal sastifactoriamente", "s");
         // this.listarMedicamentosPendientesPorDispensar();
         this.obtenerMedicamentosTmp();
+        this.obtenerDispensacionMedicamentosTmp();
     }
 
     async marcar(row) {
@@ -505,7 +629,7 @@ export class NuevaFormulaExternaComponent implements OnInit {
 
         console.log("MARCADO LUEGO DE CAMBIO: ", sw_marcado)
         let respuesta = await this.service.post('marcarMedicamento', { fe_medicamento_id: row.fe_medicamento_id, sw_marcado: sw_marcado });
-        console.log(" eliminarMedicamentoTmp >>>>> ", respuesta.payload);
+        console.log(" marcarMedicamento >>>>> ", respuesta.payload);
         if (this._snackBar.valError(respuesta)) return;
 
         if (sw_marcado == 1) {
@@ -519,34 +643,7 @@ export class NuevaFormulaExternaComponent implements OnInit {
         this.obtenerMedicamentosTmp();
     }
 
-    async realizarEntrega() {//PENDIENTE REALIZAR LA ENTREGA
-        console.log("entra en realizarEntrega")
-
-        // let obj = {
-        //     usuario_id: "",
-        //     tmp_formula_id: this.data.tmp_formula_id,
-        //     observacion: observacion,
-        //     todo_pendiente: todo_pendiente,
-        //     empresa_id: this.data.empresa_id,
-        //     centro_utilidad: this.data.centro_utilidad,
-        //     bodega: this.data.bodega,
-        //     plan: this.data.plan_id,
-        //     sw_domicilio: this.data.sw_domicilio,
-        //     mipres: this.data.mipres,
-        //     valor_cuota_moderadora: valor_cuota_moderadora,
-        //     numero_recetario: this.data.numero_recetario,
-        //     domicilio: {
-        //         direccion: this.direccion_domicilio,
-        //         telefono: this.telefono,
-        //         telefono2: this.numero_domicilio,
-        //         observacionDomicilio: this.observacionDomicilio,
-        //         tipoIdPaciente: paciente.tipoId,
-        //         pacienteId: paciente.id,
-        //         tipoDptoId: paciente.tipoDptoId,
-        //         tipoMpioId: paciente.tipoMpioId,
-        //         barrio: this.barrioSeleccionado
-        //     }
-        // };
+    async realizarEntrega() {
 
         let formula = {
             plan_cosmitet: this.planSeleccionado.plan_id == 0 ? true : false,
@@ -561,6 +658,9 @@ export class NuevaFormulaExternaComponent implements OnInit {
             mipres: this.swMipress,
             valor_cuota_moderadora: this.swMipress ? this.nuevaCuotaModeradora : this.cuotaModeradora,
             numero_recetario: this.numeroRecetario ? this.numeroRecetario : null,
+            telefono: this.afiliado.telefono || null,
+            telefono2: this.afiliado.telefono2 || null,
+            direccion: this.afiliado.residencia_direccion || null
         }
 
         let paciente = {
@@ -568,50 +668,16 @@ export class NuevaFormulaExternaComponent implements OnInit {
             id: this.afiliado.paciente_id,
             nombre_paciente: this.nombrePaciente
         }
+
+        const quedan_pendientes = this.listaMedicamentosTmp.some(
+            p => Number(p.cantidad_pendiente) > 0
+        );
+
         var data = {
             formula: formula,
             paciente: paciente,
+            quedan_pendientes: quedan_pendientes,
             medicamentosTemporales: this.listaDispensacionMedicamentosTmp,
-        }
-
-        var dataPrueba = {
-            "formula": {
-                "plan_cosmitet": false,
-                "usuario_id": 1350,
-                "tmp_formula_id": 6330702,
-                "empresa_id": "FD",
-                "centro_utilidad": "06",
-                "bodega": "06",
-                "plan": 881,
-                "sw_domicilio": false,
-                "mipres": false,
-                "valor_cuota_moderadora": 0,
-                "numero_recetario": null,
-                "formula_papel": '',
-            },
-            "paciente": {
-                "tipoId": "CC",
-                "id": "29104877",
-                "nombre_paciente": ""
-            },
-            "medicamentosTemporales": [
-                {
-                    "formula_id": null,
-                    "esm_dispen_tmp_id": 17001768,
-                    "formula_id_tmp": 6330702,
-                    "empresa_id": "FD",
-                    "centro_utilidad": "06",
-                    "bodega": "06",
-                    "codigo_producto": "1168A0030067",
-                    "cantidad_despachada": 1,
-                    "codigo_formulado": "1168A0030067",
-                    "fecha_vencimiento": "2027-01-30",
-                    "lote": "960577",
-                    "descripcion_prod": "ACIDO ACETILSALICILICO -  (ACIDO ACETIL SALICILICO) - 100mg- TABLETA- GEN-FAR S.A",
-                    "sw_entregado_off": "0",
-                    "tratamiento": "1"
-                }
-            ]
         }
 
         const dialogRef = this.dialog.open(DispensacionRealizarEntregaExternaComponent, {
@@ -623,32 +689,28 @@ export class NuevaFormulaExternaComponent implements OnInit {
 
 
         dialogRef.afterClosed().subscribe(async result => {
-            // if (result.tipo == 1) {
-            //     const ruta = 'formulacionExterna/FormulacionExterna';
-            //     this.router.navigate([ruta]);
-            // }
-            // else {
-
-            //     this.listarMedicamentosPendientesPorDispensar();
-            //     this.obtenerDispensacionMedicamentosTmp();
-            // }
+            console.log("RESULTADO PARA SABER COMO CERRAR LA MODAL", result)
+            if (result.error == false) {
+                this.volver()
+            }
         })
 
     }
 
+    volver() {
+        const ruta = 'formulacionExterna/FormulacionExterna';
+        this.router.navigate([ruta]);
+    }
+
 
     ngOnInit(): void {
+        this.listarRangos();
         this.listarTipoDocumento();
         this.listarTipoFormula();
-        this.listarRangos();
         this.listarPlanes()
 
 
-        //PRUEBA
-        // this.obtenerMedicamentosTmp()
         this.inicializarTabla();
-
-        // this.obtenerDispensacionMedicamentosTmp()
         this.inicializarTablaMedicamentosDespachados()
     }
 
@@ -680,7 +742,7 @@ export class NuevaFormulaExternaComponent implements OnInit {
 
         columns = [
             { name: 'CODIGO', prop: 'codigo_producto', width: 250 },
-            { name: 'MEDICAMENTO', prop: 'molecula', width: 700 },
+            { name: 'MEDICAMENTO', prop: 'descripcion_prod', width: 700 },
             { name: 'CANTIDAD', prop: 'cantidad_despachada', width: 200 },
             { name: 'FECHA VENCIMIENTO', prop: 'fecha_vencimiento', width: 200 },
             { name: 'LOTE', prop: 'lote', width: 200 },

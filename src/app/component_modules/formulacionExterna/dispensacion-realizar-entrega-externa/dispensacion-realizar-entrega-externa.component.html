@@ -10,7 +10,7 @@
         </div>
     </div>
     <div style="max-height: 70vh; overflow-y: auto; padding: 8px;">
-        <div style=" border: 1px solid #2a4fc6;">
+        <div style=" border: 1px solid #2a4fc6;"  *ngIf="tiene_pendientes">
             <div class="dft_flex_nowrap dft_justify_center dft_align_center dft_mr_bottom_10 "
                 style="background-color: #2a4fc6; color: #FFFFFF; padding-top: 8px; padding-bottom: 8px;">
                 <b>Modo de Entrega </b>
@@ -43,12 +43,12 @@
                         class="solo-inputs">
                         <mat-form-field appearance="outline" style="flex: 1;">
                             <mat-label>Celular</mat-label>
-                            <input matInput placeholder="# Celular" [(ngModel)]="telefono">
+                            <input matInput placeholder="# Celular" [(ngModel)]="telefono" (keypress)="_global.bloquearTeclaDiferenteDeNum($event)">
                         </mat-form-field>
 
                         <mat-form-field appearance="outline" style="flex: 1;">
                             <mat-label>Telefono</mat-label>
-                            <input matInput placeholder="# Telefono" [(ngModel)]="numero_domicilio">
+                            <input matInput placeholder="# Telefono" [(ngModel)]="numero_domicilio" (keypress)="_global.bloquearTeclaDiferenteDeNum($event)">
                         </mat-form-field>
                     </div>
                 </div>
@@ -81,6 +81,20 @@
                             <input matInput placeholder="Telefono" [(ngModel)]="numero_domicilio">
                         </mat-form-field>
                     </div>
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: center; margin-bottom: 10px;">
+                <div class="toggle-container domicilio">
+                    <input type="checkbox" id="checkSms" [(ngModel)]="sw_sms"
+                        class="toggle-checkbox" (click)="onChangeSms()">
+                    <span class="toggle-switch" [class.domicilio]="sw_sms">
+                        <label for="checkSms" class="toggle-slider"></label>
+                        <label for="checkSms" class="toggle-label" [class.true]="sw_sms"
+                            [class.false]="!sw_sms">
+                            {{ sw_sms ? 'Enviar SMS' : 'No enviar SMS' }}
+                        </label>
+                    </span>
                 </div>
             </div>
 

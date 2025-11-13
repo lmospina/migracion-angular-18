@@ -1,5 +1,5 @@
 import { Component, Inject, OnInit } from '@angular/core';
-import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { MatDialogRef, MAT_DIALOG_DATA, MatDialog } from '@angular/material/dialog';
 import Tabla from 'src/app/helpers_g/tabla';
 import { FormulacionExternaService } from 'src/app/services/formulacionExterna/formulacion-externa.service';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
@@ -19,24 +19,24 @@ export class LotesMedicamentosFormuladosExternaComponent implements OnInit {
     esUsuarioFarmaciaApoyo: boolean = false;
     numero_formula: string = null;
     tmp_formula_id: string = null;
+    loading: boolean = false;
 
     productos: any = [];
 
     colums: any = { ...this.tabla.columnas };
+    _global: any = global
 
     permisos: any = {
-        autorizar_confrontado: global.obtenerPermiso(this.service.modulo.opciones, 'sw_privilegio_autorizar_confrontado'),
+        autorizar_confrontado: this._global.obtenerPermiso(this.service.modulo.opciones, 'sw_privilegio_autorizar_confrontado'),
     };
 
     constructor(
         @Inject(MAT_DIALOG_DATA) public data: any,
         public tabla: Tabla,
         private service: FormulacionExternaService,
-        private dialogRef: MatDialogRef<FormulacionExternaPendientesComponent>,
+        private dialogRef: MatDialogRef<LotesMedicamentosFormuladosExternaComponent>,
         private _snackBar: SnackBarService,
-        public _dialog: NgDialogAnimationService,
-
-
+        public _dialog: MatDialog,
     ) { }
 
     async UsuarioFarmaciaApoyo() {
@@ -47,6 +47,7 @@ export class LotesMedicamentosFormuladosExternaComponent implements OnInit {
     }
 
     async obtenerLotesDeProducto() {
+        this.loading = true
         var obj = {
             codigo_producto: this.data.producto.codigo_producto,
             tmp_formula_id: this.tmp_formula_id,
@@ -55,29 +56,41 @@ export class LotesMedicamentosFormuladosExternaComponent implements OnInit {
             principio_activo: this.data.producto.principio_activo,
             sw_autorizado: this.data.producto.sw_autorizado
         }
+
         let lotesProductos = await this.service.get('obtenerLotesDeProducto', obj);
-        console.log("lotesProductos >>> ", lotesProductos);
+
         if (this._snackBar.valError(lotesProductos)) return;
         if (lotesProductos.payload.status == 204) {
-            // return true;
-            console.log("this.permisos.autorizar_confrontado >>> ", this.permisos.autorizar_confrontado);
+
             if (this.permisos.autorizar_confrontado) {
                 this.ventanaAutorizaDispensacion(lotesProductos.payload)
+            } else {
+                this._snackBar.open("El usuario no posee privilegios para autorizar la dispensacion", "e");
             }
+
         }
-        this.productos = lotesProductos.payload;
+        this.productos = lotesProductos.payload.resultado ? lotesProductos.payload.resultado : lotesProductos.payload;
         await this.asiganarCantidadSolicitada();
+        this.loading = false
         this.inicializarTabla();
+
     }
 
     async temporalProducto(row, index) {
         console.log(this.data);
 
+        if (row.cantidad_despachada <= 0) {
+            this._snackBar.open("Por favor ingrese una cantidad mayor a cero.", "w");
+            return
+        } else if (row.cantidad_despachada > row.existencia_actual) {
+            this._snackBar.open("Cantidad despachada mayor a la existente.", "w");
+            return
+        }
+
         if (!this.validacionCamposFarmaciaApoyo(row)) {
             this._snackBar.open("Por favor verifique que todos los campos esten diligenciados", "e");
             return;
         }
-
         else if (row.loteseleccionado == false) {
             console.log("row -->> ", row);
             console.log("this.data -->> ", this.data);
@@ -137,14 +150,15 @@ export class LotesMedicamentosFormuladosExternaComponent implements OnInit {
             // height: '80%',
             width: '80%',
             disableClose: true,
-            animation: { to: 'left' }
         });
 
         dialogRef.afterClosed().subscribe(async result => {
             console.log("resultado de cerrar ventanaAutorizaDispensacion >>>  ", result);
-
-            if (!result) {
+            if (result === false) {
                 this.onClose();
+            } else {
+                this.data.producto.sw_autorizado = '1'
+                this.obtenerLotesDeProducto();
             }
         })
     }
@@ -183,14 +197,12 @@ export class LotesMedicamentosFormuladosExternaComponent implements OnInit {
         }
     }
 
-
-
     onClose(data = null) {
         this.dialogRef.close(data);
     }
 
     ngOnInit(): void {
-        console.log("this.data >>>>> ", this.data);
+        console.log("this.data >>>>> ", this.service.modulo.opciones);
 
         this.tmp_formula_id = ('tmp_formula_id' in this.data) ? this.data.tmp_formula_id : null;
         this.numero_formula = ('numero_formula' in this.data) ? this.data.numero_formula : null;

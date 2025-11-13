@@ -89,6 +89,9 @@ router.route('/obtenerMunicipios')
 router.route('/obtenerFormulasHC')
     .get((req: any, res: any) => tcWrapper(formulacionExterna.obtenerFormulasHc, wrap, req, res)());
 
+router.route('/obtenerFormulaExternaTmp')
+    .get((req: any, res: any) => tcWrapper(formulacionExterna.obtenerFormulaExternaTmp, wrap, req, res)());
+
 router.route('/consultaExisteFormula')
     .get((req: any, res: any) => tcWrapper(formulacionExterna.consultaExisteFormula, wrap, req, res)());
 
@@ -97,6 +100,12 @@ router.route('/consultaExisteFormulaTmp')
 
 router.route('/insertarFormulaTmp')
     .post((req: any, res: any) => tcWrapper(formulacionExterna.insertarFormulaTmp, wrap, req, res)());
+
+router.route('/eliminarDispensacionMedicamentoTmpPorFormula')
+    .post((req: any, res: any) => tcWrapper(formulacionExterna.eliminarDispensacionMedicamentoTmpPorFormula, wrap, req, res)());
+
+router.route('/eliminarFormulaExternaTmp')
+    .post((req: any, res: any) => tcWrapper(formulacionExterna.eliminarFormulaExternaTmp, wrap, req, res)());
 
 router.route('/actualizarFormulaTmp')
     .post((req: any, res: any) => tcWrapper(formulacionExterna.actualizarFormulaTmp, wrap, req, res)());
@@ -125,8 +134,17 @@ router.route('/marcarMedicamento')
 router.route('/imprimirMedicamentosDispensados')
     .post((req: any, res: any) => tcWrapper(formulacionExterna.imprimirMedicamentosDispensados, wrap, req, res)());
 
+router.route('/imprimirTodoDispensado')
+    .post((req: any, res: any) => tcWrapper(formulacionExterna.imprimirTodoDispensado, wrap, req, res)());
+
+router.route('/imprimirPendientesDispensados')
+    .post((req: any, res: any) => tcWrapper(formulacionExterna.imprimirPendientesDispensados, wrap, req, res)());
+
 router.route('/imprimirMedicamentosPendientesPorDispensar')
     .post((req: any, res: any) => tcWrapper(formulacionExterna.imprimirMedicamentosPendientesPorDispensar, wrap, req, res)());
+
+router.route('/imprimirMedicamentosPendientesDispensados')
+    .post((req: any, res: any) => tcWrapper(formulacionExterna.imprimirMedicamentosPendientesDispensados, wrap, req, res)());
 
 router.route('/obtenerDiagnosticosFormula')
     .get((req: any, res: any) => tcWrapper(formulacionExterna.obtenerDiagnosticosFormula, wrap, req, res)());
@@ -142,6 +160,12 @@ router.route('/listarMedicamentosBloqueados')
 
 router.route('/validaTodoPendiente')
     .get((req: any, res: any) => tcWrapper(formulacionExterna.validaTodoPendiente, wrap, req, res)())
+
+router.route('/buscarDispensacionesRealizadas')
+    .get((req: any, res: any) => tcWrapper(formulacionExterna.buscarDispensacionesRealizadas, wrap, req, res)())
+
+router.route('/sincronizarDispensacionAnterior')
+    .post((req: any, res: any) => tcWrapper(formulacionExterna.sincronizarDispensacionAnterior, wrap, req, res)());
 
 router.route('*')
     .get((req: any, res: any) => res.send('Ruta inexistente'));

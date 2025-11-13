@@ -8,7 +8,7 @@ import { FormControl } from '@angular/forms';
 })
 export class FormulaExternaComponent implements OnInit {
 
-  titulos = ['Dispensación Formula', 'Sincronizar Dispensación']
+  titulos = ['Dispensación Formula', 'Sincronizar Dispensación', 'Formulas Temporales']
   index: any = 0;
   tabs: any[] = [];
 
@@ -17,6 +17,7 @@ export class FormulaExternaComponent implements OnInit {
   ngOnInit(): void {
     this.tabs.push({ index: 0, title: 'Dispensación Formula', tabKey: 'step1' });
     this.tabs.push({ index: 1, title: 'Sincronizar Dispensación', tabKey: 'step2' });
+    this.tabs.push({ index: 1, title: 'Formulas Temporales', tabKey: 'step3' });
   }
 
   tabChange(event) {

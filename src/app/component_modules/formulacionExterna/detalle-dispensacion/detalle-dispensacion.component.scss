@@ -1,0 +1,46 @@
+._input {
+    width: 100%;
+    padding: 3px 3px;
+    box-sizing: border-box;
+    border: 2px ridge;
+    border-radius: 5px;
+}
+
+fieldset {
+    padding: 0;
+    margin: 0;
+    border: 0;
+}
+
+legend {
+    display: block;
+    width: 100%;
+    padding: 0;
+    margin-bottom: 20px;
+    font-size: 21px;
+    line-height: 40px;
+    color: #999999;
+    border: 0;
+    border-bottom: 1px solid #e5e5e5;
+}
+
+.container {
+    display: flex;
+    align-items: stretch;
+}
+
+.quadrant {
+    flex: 1;
+    margin-right: 10px;
+    height: 100%;
+    // width: calc(33% - 5px);
+}
+
+._bg_primary:disabled {
+    background-color: #999999;
+}
+
+.cell-padding {
+    padding-left: 5px;
+    padding-right: 5px;
+}

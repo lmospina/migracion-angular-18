@@ -20,7 +20,12 @@ export class MainToolbarComponent implements OnInit {
     constructor(private comunicacionesService: ComunicacionesService,
         public dialog: MatDialog,
         private router: Router,
-        private texto: Texto) { }
+        private texto: Texto) {
+            this.toolbarClass = 'navbar mat-elevation-z4';
+            if (!environment.production) {
+                this.toolbarClass = 'navbar mat-elevation-z4 dev-mat-toolbar';
+            }
+        }
 
     @Input() loggedIn: boolean;
     @Input() opened_: boolean;
@@ -34,7 +39,7 @@ export class MainToolbarComponent implements OnInit {
     empresas = [];
     centrosUtilidad = [];
     bodegas = [];
-
+    toolbarClass: string;
     nombreEmpresa = "Seleccionar Empresa";
     nombreCentroUtilidad = "Centro Utilidad";
     nombreBodega = "Bodega";
@@ -295,22 +300,22 @@ export class MainToolbarComponent implements OnInit {
 
 
         if (!(localStorage.getItem("data") && JSON.parse(localStorage.getItem("usuario") || '{}').rol?.usuario_id) && (environment.production == false)) {
-            this.empresaSeleccionada = '03';
+            this.empresaSeleccionada = 'FD';
             this.nombreEmpresa = 'DUANA & CIA LTDA';
             this.nombreEmpresaFull = 'DUANA & CIA LTDA';
-            this.centroUtilidadSeleccionado = '1 ';
+            this.centroUtilidadSeleccionado = '06';
             this.direccionEmpresa = 'CALLE 9B  42 - 115   LA FINCA';
             this.telefonosEmpresa = '5185000';
             this.nombreCentroUtilidad = 'DUANA';
             this.nombreCentroUtilidadFull = 'DUANA';
-            this.bodegaSeleccionada = '03';
+            this.bodegaSeleccionada = '06';
             this.nombreBodega = 'BODEGA DUANA';
             this.nombreBodegaFull = 'BODEGA DUANA'
             this.bodegas = [
                 {
                     "centro_utilidad_id": "1 ",
                     "descripcion": "BODEGA DUANA",
-                    "bodega_id": "03",
+                    "bodega_id": "06",
                     "seleccionado_usuario": "1"
                 },
                 {

@@ -7,8 +7,8 @@ const logger = createLogger({
         format.printf(({ timestamp, level, message }) => `${timestamp} [${level.toUpperCase()}]: ${message}`)
     ),
     transports: [
-        new transports.File({ filename: 'logs/error.log', level: 'error' }), // Logs de errores
-        new transports.File({ filename: 'logs/combined.log' })              // Todos los logs
+        new transports.File({ filename: 'files/logs/error.log', level: 'error' }), // Logs de errores
+        new transports.File({ filename: 'files/logs/combined.log' })              // Todos los logs
     ],
 });
 

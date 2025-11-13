@@ -47,8 +47,6 @@ class I011Helper {
     }
 
     async newDocTemporal(obj:any, trxn = null){
-        let trx = trxn ? trxn : await this.I011Query.knex.transaction()
-        glob.trx = trx
         let dcbQry:documentosBodegasQuery = this.dcbQry()
         let args = obj
         let usuarioId = obj.usuarioId
@@ -63,7 +61,8 @@ class I011Helper {
         let observacion = args.observacion
 
         let doc_tmp_id = await dcbQry.obtenerIdentificadorMovimientoTemporal()
-
+        let trx = trxn ? trxn : await this.I011Query.knex.transaction()
+        glob.trx = trx;
         await dcbQry.ingresarMovimientoBodegaTemporal(doc_tmp_id, usuarioId, bodega_doc_id, observacion, trx)
 
         await this.I011Query.modificarIngresoDevolucionTmp({doc_tmp_id: doc_tmp_id, abreviatura: abreviatura}, trx)
@@ -95,8 +94,6 @@ class I011Helper {
     }
 
     async agregarItem(obj:any, trxn = null){
-        let trx = trxn ? trxn : await this.I011Query.knex.transaction()
-        glob.trx = trx
         let dcbQry:documentosBodegasQuery = this.dcbQry()
         var args = obj
         var usuarioId = obj.usuarioId
@@ -127,6 +124,9 @@ class I011Helper {
         let result = await dcbQry.isExistenciaEnBodegaDestino(parametros)
 
         if (result.length > 0) {
+            let trx = trxn ? trxn : await this.I011Query.knex.transaction()
+            glob.trx = trx
+            
             let result = await this.I011Query.agregarItem(parametros, trx)
             parametros.item_id = result[0].item_id
 

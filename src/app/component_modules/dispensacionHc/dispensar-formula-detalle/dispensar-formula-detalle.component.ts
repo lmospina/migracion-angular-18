@@ -59,7 +59,8 @@ export class DispensarFormulaDetalleComponent implements OnInit {
 
   async listarMedicamentosFormuladosPendientes() {
     var obj = {
-      evolucion_id: this.data.evolucion_id
+      evolucion_id: this.data.evolucion_id,
+      
     }
     let listaMedicamentosFormuladosPendientes = await this.service.get('listarMedicamentosFormuladosPendientes', obj);
     console.log("@@@@@@@@@@@@@@@@@listaMedicamentosFormuladosPendientes>>>>>>>>>>>>>    ",listaMedicamentosFormuladosPendientes);
@@ -118,11 +119,10 @@ export class DispensarFormulaDetalleComponent implements OnInit {
       codigo_producto: row.codigo_medicamento,
       principioActivo: row.cod_principio_activo,
     }
-
-    console.log("veamos que hay en obj de cantidadProductoTemporal >>> ", obj);
+    this.service.comunicacionesService.showLoader();    
     let cantidadProductoTemporal = await this.service.get('cantidadProductoTemporal', obj);
+    this.service.comunicacionesService.hideLoader();      
 
-    console.log("cantidadProductoTemporal.payload[0].total >> ",cantidadProductoTemporal.payload);
 
     this.cantidadPendiente = (cantidadProductoTemporal.payload.length > 0 && 'total' in cantidadProductoTemporal.payload[0] ? cantidadProductoTemporal.payload[0].total: 0);
 
@@ -137,7 +137,6 @@ export class DispensarFormulaDetalleComponent implements OnInit {
 
   async existenciasBodegas(row) {
 
-    console.log("row >>>>>>>>>>> ", row);
     var obj = {
       evolucion_id: this.data.evolucion_id,
       codigo_producto: row.codigo_medicamento,
@@ -147,32 +146,37 @@ export class DispensarFormulaDetalleComponent implements OnInit {
       pacienteId: row.paciente_id,
       tipoPacienteId: row.tipo_id_paciente,
     }
+    this.service.comunicacionesService.showLoader();
 
-    let existenciasBodegas = await this.service.get('existenciasBodegas', obj);
-    if (this._snackBar.valError(existenciasBodegas)) return;
+    
+    let validarTiempoDispensacion = await this.service.get('validarTiempoDispensacion', obj);
+    this.service.comunicacionesService.hideLoader();
+    if (this._snackBar.valError(validarTiempoDispensacion)) {
+      return;}
 
     /**
-     * si el resultado de existenciasBodegas quiere decir que se dispenso hace menos de 23 dias
+     * si el resultado de validarTiempoDispensacion quiere decir que se dispenso hace menos de 23 dias
      * y se entra a validar si se el usuario tiene los permisos necesarios para realizar
      * la dispensacion.
      *
      * En caso conttrario que resultado no sea true, se regresa el json con los lotes para relizar la dispensacion.
      */
-    console.log("existenciasBodegas.payload  >>>A> ", existenciasBodegas.payload );
+    if (!(validarTiempoDispensacion.payload.habilitado)) {
 
-    if (existenciasBodegas.payload.status && existenciasBodegas.payload.status === 204) {
-
+      this.service.comunicacionesService.showLoader();
       let obtenerParametrizacionUsuario = await this.service.getAUTH('obtenerParametrizacionUsuario', {});
-      if (this._snackBar.valError(obtenerParametrizacionUsuario)) return;
+      this.service.comunicacionesService.hideLoader();
+      if (this._snackBar.valError(obtenerParametrizacionUsuario)) {
+        return;}
 
       var opciones = (obtenerParametrizacionUsuario.payload.modulosJson && obtenerParametrizacionUsuario.payload.modulosJson.dispensar_formulas) ? obtenerParametrizacionUsuario.payload.modulosJson.dispensar_formulas.opciones : undefined;
 
       if (opciones.sw_privilegio_autorizar_confrontado == true) {
-        existenciasBodegas.payload.resultado[0].evolucion_Id = this.data.evolucion_id;
-        existenciasBodegas.payload.resultado[0].codigo_producto_fo = row.codigo_medicamento;
+        validarTiempoDispensacion.payload.resultado[0].evolucion_Id = this.data.evolucion_id;
+        validarTiempoDispensacion.payload.resultado[0].codigo_producto_fo = row.codigo_medicamento;
 
-        const dialogRef = this._dialog.open(DispensarAutorizaDispensacionComponent, {
-          data: existenciasBodegas.payload.resultado[0],
+        const dialogRef = await this._dialog.open(DispensarAutorizaDispensacionComponent, {
+          data: validarTiempoDispensacion.payload.resultado[0],
           maxWidth: '38vw',
           maxHeight: '70vh',
           // height: '80%',
@@ -181,54 +185,55 @@ export class DispensarFormulaDetalleComponent implements OnInit {
           animation: { to: 'left' }
         });
         dialogRef.afterClosed().subscribe(async result => {
-          console.log("resultado en >>< ", result);
-          console.log("this.data.pendientes ", this.data.pendientes);
-          if (this.data.pendientes == 0) {
-            this.listarMedicamentosFormulados()
-          }else{
-              // bla bla bla
-                await this.listarMedicamentosFormuladosPendientes();
-
-
+          if (result != null && result != undefined ) {
+            await this.__ventana_lotes_medicamentos_formulados(row, obj);
           }
-
         })
 
       } else {
         this._snackBar.open("El usuario no posee privilegios para autorizar la dispensacion.");
       }
     } else {
-      if (existenciasBodegas.payload.length > 0) {
-        var data = {
-          cabecera: row,
-          lotes: existenciasBodegas.payload,
-          esFormulaFarmaciaApoyo: this.esFormulaFarmaciaApoyo
-        }
-        data.cabecera.evolucion_Id=this.evolucion;
-        const dialogRef = this._dialog.open(LotesMedicamentosFormuladosComponent, {
-          data: data,
-          maxWidth: 'none !important',
-          maxHeight: '95vh',
-          // height: '90%',
-          width: '90%',
-          // disableClose: true,
-          animation: { to: 'left' }
-        });
-        dialogRef.afterClosed().subscribe(async result => {
-          if (this.data.pendientes=== 0) {
-            await this.listarMedicamentosFormulados();
-
-          } else if(this.data.pendientes=== 1) {
-
-            await this.listarMedicamentosFormuladosPendientes();
-
-          }
-          await this.consultarProductoTemporal();
-        })
+      if (validarTiempoDispensacion.payload.resultado.length > 0) {
+        await this.__ventana_lotes_medicamentos_formulados(row, obj);
       } else {
         this._snackBar.open("No hay lotes disponibles.", 'w');
       }
     }
+  }
+
+  async __ventana_lotes_medicamentos_formulados(row, campos)
+  {
+    var obj = {
+      cabecera: {...row, evolucion_Id: this.data.evolucion_id},
+      campos,
+      // lotes: existenciasBodegas.payload,
+      // lotes: existenciasBodegas,
+      esFormulaFarmaciaApoyo: this.esFormulaFarmaciaApoyo
+    }
+    // obj.cabecera.evolucion_Id=this.evolucion;
+    const dialogRef = this._dialog.open(LotesMedicamentosFormuladosComponent, {
+      data: obj,
+      maxWidth: 'none !important',
+      maxHeight: '95vh',
+      // height: '90%',
+      width: '90%',
+      // disableClose: true,
+      animation: { to: 'left' }
+    });
+
+    dialogRef.afterClosed().subscribe(async result => {
+      console.log("result en LotesMedicamentosFormuladosComponent >>>> ", result);
+      if (this.data.pendientes=== 0) {
+        await this.listarMedicamentosFormulados();
+
+      } else if(this.data.pendientes=== 1) {
+
+        await this.listarMedicamentosFormuladosPendientes();
+
+      }
+      await this.consultarProductoTemporal();
+    })
   }
 
   async ventanaTipoEntregaFormula(todoPendiente)
@@ -257,19 +262,19 @@ export class DispensarFormulaDetalleComponent implements OnInit {
       data: obj,
       maxWidth: 'none !important',
       // maxHeight: '70vh',
-      // height: '80%',
-      width: '30%',
+      height: '80%',
+      width: '80%',
       // disableClose: true,
       animation: { to: 'left' }
     });
     dialogRef.afterClosed().subscribe(async result => {
       console.log("DispensacionRealizarEntregaComponent - result >>>> ",result );
 
-      if (result.tipo == 1) {
+      if  ('tipo' in result && result.tipo == 1) {
 
         if (result.dispensacion != null) {
           await this.generarPDfPendientes(result.dispensacion);
-          await this.generarPDFmedicamentosDispensados(result.dispensacion);
+          if (result.dispensacion.todoPendiente ==false){ await this.generarPDFmedicamentosDispensados(result.dispensacion);}
         }
 
         // const ruta = `dispensacionHc/#/dispensar-formula`;
@@ -303,7 +308,10 @@ export class DispensarFormulaDetalleComponent implements OnInit {
     var obj = {
       evolucion_id: row.evolucion_id,
       tipoPacienteId: row.tipoIdPaciente,
-      pacienteId: row.pacienteId
+      pacienteId: row.pacienteId,
+      validaSms: row?.validaSms,
+      telefono: row?.telefono, 
+      swDomicilio: row?.swDomicilio
     }
     let pendietes_hc_PDF = await this.service.post('generarPDfPendientes', obj);
     if (this._snackBar.valError(pendietes_hc_PDF)) return;
@@ -319,7 +327,7 @@ export class DispensarFormulaDetalleComponent implements OnInit {
   async generarPDFmedicamentosDispensados(row, estado=0)
   {
     console.log("row - generarPDFmedicamentosDispensados >>>>> ", row);
-
+    this.service.comunicacionesService.showLoader();
     var obj = {
       evolucion_id: row.evolucion_id,
       tipoPacienteId: row.tipoIdPaciente,
@@ -333,8 +341,10 @@ export class DispensarFormulaDetalleComponent implements OnInit {
     // var response_html = pendietes_hc_PDF.payload.namePdf.replace('.pdf', '.html')
     let namePdf = '../../../assets/documents_generated/generals/' + medicamentos_PDF.payload.namePdf;
     console.log("namePdf>>>>>>>>> ", namePdf);
-
-    window.open(namePdf, '_blank')
+    setTimeout(async () => {
+      this.service.comunicacionesService.hideLoader();
+      window.open(namePdf, '_blank')
+    }, 2000);
   }
 
 
@@ -344,7 +354,7 @@ export class DispensarFormulaDetalleComponent implements OnInit {
     console.log("data >>>>>>> ", this.data);
     this.esFormulaFarmaciaApoyo = this.data.esFormulaFarmaciaApoyo;
     this.Documento = this.data.paciente_id;
-    this.paciente = this.data.nombres;
+    this.paciente = this.data.nombres+ " "+this.data.apellidos;
     var dte = new Date(this.data.fecha_registro)
     this.fecha_registro = format(dte, 'yyyy-MM-dd');;
     this.fecha_formula = this.data.fecha_formulacion;

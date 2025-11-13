@@ -1,4 +1,4 @@
-import { Component, OnInit, Input  } from '@angular/core';
+import { Component, OnInit, Input, AfterViewInit, ElementRef, ViewChild, Inject,  EventEmitter, Output  } from '@angular/core';
 import { DispensarFormulangService } from 'src/app/services/dispensacionHc/dispensar-formula/dispensar-formulang.service';
 import Tabla from '../../../helpers_g/tabla';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
@@ -8,7 +8,10 @@ import { JustificacionDispensacionComponent } from '../justificacion-dispensacio
 import { DispensacionMovimientoFormulasPacienteComponent } from '../dispensacion-movimiento-formulas-paciente/dispensacion-movimiento-formulas-paciente.component';
 import { ObservacioncancelDomicilioComponent } from '../observacioncancel-domicilio/observacioncancel-domicilio.component';
 import { global } from '../../../helpers_g/global';
-
+import { ColumnMode } from '@swimlane/ngx-datatable';
+import { MatDialogRef, MAT_DIALOG_DATA, MatDialog } from '@angular/material/dialog';
+import { FormsModule } from '@angular/forms';
+import { VentanaDispensacionComponent } from '../ventana-dispensacion/ventana-dispensacion.component';
 
 
 @Component({
@@ -16,14 +19,16 @@ import { global } from '../../../helpers_g/global';
   templateUrl: './dispensar-formula.component.html',
   styleUrls: ['./dispensar-formula.component.scss']
 })
-export class DispensarFormulaComponent implements OnInit {
+export class DispensarFormulaComponent implements OnInit, AfterViewInit {
 
   @Input() vistaPestana: string;
   @Input() dataPrincipal: any = [];;
+  @Output() ejecutarEnPadre = new EventEmitter<void>();
   loading: boolean = false;
   config  = {ctrl: this};
-  filtroBusqueda: string = '';
-  tipoBusqueda: any = [];
+  // filtroBusqueda: string = '4886397';
+  // filtroBusqueda: string = '4886427';
+  filtroBusqueda: string = '6908138';
   fechaInicial: string = '';
   fechaFinal: string = '';
   estadoFormula: any = 0;
@@ -31,8 +36,12 @@ export class DispensarFormulaComponent implements OnInit {
   listaFarmaciasApoyo: any = [];
   listaFormulasPendientes: any = [];
   listaFormulasDomicilios: any = [];
+  listaMedicamentosAnularDispensacion: any = [];
+  listaDispensadosSincronizaron: any = [];
   listaFarmaciasDuana: any = [];
   esUsuarioFarmaciaApoyo: boolean = false;
+  @ViewChild('my_table_1', { static: false, read: ElementRef }) my_table_1: ElementRef;
+  ColumnMode = ColumnMode;
 
   tiposBusqueda = [
     { id: 'EV', descripcion: 'Evolucion' },
@@ -41,6 +50,8 @@ export class DispensarFormulaComponent implements OnInit {
     { id: '2', descripcion: 'Form. Insumo' },
     { id: '3', descripcion: 'Trans. Insumo' },
   ];
+  tipoBusqueda: any = this.tiposBusqueda[0];
+
   estadosDomicilios = [
     "Activo",
     "Cancelado",
@@ -175,7 +186,6 @@ export class DispensarFormulaComponent implements OnInit {
     let listadoFormulaspendientes = await this.service.get('listarFormulasPendientes', obj);
     this.loading = false
     if (this._snackBar.valError(listadoFormulaspendientes)) return;
-    console.log("enserio > listadoFormulas %%%%%%%%%%%%%% ", listadoFormulaspendientes);
 
     this.listaFormulasPendientes = listadoFormulaspendientes.payload;
     console.log("listaFormulasPendientes>>>> ", this.listaFormulasPendientes);
@@ -186,7 +196,7 @@ export class DispensarFormulaComponent implements OnInit {
   async listarFormulasDomicilios(filtro) {
 
     var obj = {
-      tipoBusqueda: this.tipoBusqueda.id, /* >>>>>>>>>>>>>>>>>>>>>>>>>>>>> es el oficial ERICK!!!!!!!!!!!*/
+      tipoBusqueda: this.tipoBusqueda.id,
       filtroBusqueda: filtro,
       fechaInicial: this.fechaInicial,
       fechaFinal: this.fechaFinal,
@@ -203,12 +213,54 @@ export class DispensarFormulaComponent implements OnInit {
   }
 
   /**
+   * @author Erick Riascos
+   * @fecha 13/03/2025
+   * +Descripcion Metodo encargado de invocar el servicio que
+   *              listara todas la ultima entrega de una formula
+   */
+  async listarFormulaUtimaEntrega(filtro) {
+
+    var obj = {
+      tipoBusqueda: this.tipoBusqueda.id,
+      // filtroBusqueda: filtro,
+      filtroBusqueda: this.filtroBusqueda,
+      fechaInicial: this.fechaInicial,
+      fechaFinal: this.fechaFinal,
+    }
+    console.log("obj en listarFormulaUtimaEntrega >> ", obj);
+
+
+    let listadoFormulaUtimaEntrega = await this.service.get('listarFormulaUtimaEntrega', obj);
+    this.loading = false;
+    if (this._snackBar.valError(listadoFormulaUtimaEntrega)) return;
+    console.log("listadoFormulas >>>>  ", listadoFormulaUtimaEntrega);
+
+    this.listaMedicamentosAnularDispensacion = listadoFormulaUtimaEntrega.payload;
+    console.log("listaMedicamentosAnularDispensacion>>>> ", this.listaMedicamentosAnularDispensacion);
+    this.inicializarTabla();
+  }
+
+  async listarDispensadosSincronizar(filtro) {
+    var obj = {
+      tipoBusqueda: this.tipoBusqueda.id,
+      filtroBusqueda: this.filtroBusqueda,
+      fechaInicial: this.fechaInicial,
+      fechaFinal: this.fechaFinal,
+    }
+
+    let listarDispensadosSincronizar = await this.service.get('listarDispensadosSincronizar', obj);
+    this.loading = false;
+    this.listaDispensadosSincronizaron = listarDispensadosSincronizar.payload;
+    // console.log("this.listaDispensadosSincronizaron >>>>>>>>>> ", this.listaDispensadosSincronizaron);
+    this.inicializarTabla();
+  }
+
+  /**
    *
    */
   async busquedaOnclick(filtro) {
-    console.log("pasamos por busquedaOnclick jejejeje");
 
-    if (filtro == "" && this.vistaPestana != 'FA') {
+    if (filtro == "" && this.vistaPestana != 'FA'  && this.vistaPestana != 'sincronizar_dispensados') {
       this._snackBar.valError({ error: true, msg: "El campo buscar esta vacio." });
       return;
     }
@@ -226,6 +278,12 @@ export class DispensarFormulaComponent implements OnInit {
     }
     else if (this.vistaPestana == 'FA') {
       this.listarFormulas(filtro, true)
+    }
+    else if (this.vistaPestana == 'Anular_dispensacion') {
+      this.listarFormulaUtimaEntrega(filtro)
+    }
+    else if (this.vistaPestana == 'sincronizar_dispensados') {
+      this.listarDispensadosSincronizar(filtro)
     }
 
   }
@@ -329,6 +387,11 @@ export class DispensarFormulaComponent implements OnInit {
     })
   }
 
+  visualizarBASE64(base64)
+  {
+    var pad = global.visualizarBASE64(base64['cabecera'].pdf_dispensacion);
+  }
+
   /**
    * metodo encargado de abrir una ventana para visualizar los movimientos de un medicamento
    * @param row datos de la fila seleccionada
@@ -351,6 +414,44 @@ export class DispensarFormulaComponent implements OnInit {
     });
     dialogRef.afterClosed().subscribe(async result => {
     })
+  }
+
+  /**
+   * metodo encargado de abrir una ventana para visualizar el datalle de una dispensacion.
+   * @param row datos de la fila seleccionada
+   */
+  async verDestalleDispensacion(formula)
+  {
+    var data = {
+      main: "detalle-dispensacion",
+      titulo: "Detalle Dispensacion",
+      data: formula
+    }
+    const dialogRef = this._dialog.open(VentanaDispensacionComponent, {
+      data: data,
+      maxWidth: 'none !important',
+      width: '80%',
+      animation: { to: 'left' }
+    });
+    dialogRef.afterClosed().subscribe(async result => {
+    })
+  }
+
+  /**
+   * metodo encargado de enviar una dispensacion a comsitet.
+   * @param row datos de la fila seleccionada
+   */
+  async SincronizarFormulaDispensada(formula)
+  {
+    var obj = {
+      formula
+    }
+
+    let formulaSincronizada = await this.service.post('SincronizarFormulaDispensada', obj);
+    // console.log("SincronizarFormulaDispensada>>>> ", formulaSincronizada);
+    if (this._snackBar.valError(formulaSincronizada)) return;
+    this._snackBar.open(formulaSincronizada.payload, 's');
+
   }
 
   /**
@@ -436,6 +537,56 @@ export class DispensarFormulaComponent implements OnInit {
 
   }
 
+  mostrarPrefijoEmpresa(prefijo) {
+
+    var i =  (prefijo == 'COS')? 5:1;
+    return this.tabla.getDescripcionEstadoFormulas(i)
+  }
+
+  esSicronizado(row) {
+    var result  = (row.sw_sincronizacion_dispensacion==0)?false:true;
+    return result;
+  }
+
+  async sincronizar(row) {
+    console.log("row >>>>> ", row);
+
+    // this._snackBar.open("Falta proceso de sincronizar a cosmitet", 'w');
+
+    let resul = await this.service.post('sincronizarDispensadosCosmitet', row);
+    return '';
+  }
+
+  comfirmarAnulacion(row)
+  {
+    const dialogRef = this._dialog.open(ConfirmacionDialogComponent, {
+      data: row,
+      maxWidth: 'none !important',
+      width: '30%',
+      animation: { to: 'left' }
+    });
+    dialogRef.afterClosed().subscribe(async result => {
+      console.log("result >>>> ", result);
+      if (result.anular) {
+        await this.anularEntrega({...row, observacion: result.observacion});
+
+      }
+    })
+  }
+
+  async anularEntrega (row)
+  {
+    this.service.comunicacionesService.showLoader();
+    console.log("veamos el row >>> ", row);
+    let anularEntrega = await this.service.post('anularEntrega', row);
+    console.log("anularEntrega>>>> ", anularEntrega);
+    this.service.comunicacionesService.hideLoader();
+    if (this._snackBar.valError(anularEntrega)) return;
+    this._snackBar.open(anularEntrega.payload, 's');
+    this.listarFormulaUtimaEntrega("");
+
+  }
+
   /* ------------------------------------------------------------------------------ */
   /* -------------------------------- METODOS PDS --------------------------------- */
   /* ------------------------------------------------------------------------------ */
@@ -462,27 +613,32 @@ export class DispensarFormulaComponent implements OnInit {
 
   async generarPDFmedicamentosDispensados(row, estado=0) //usar este
   {
-
+    this.service.comunicacionesService.showLoader();
     var obj = {
       evolucion_id: row.evolucion_id,
       tipoPacienteId: row.tipo_id_paciente,
       pacienteId: row.paciente_id,
-      pendientes: estado 
+      pendientes: estado
     }
     let medicamentos_PDF = await this.service.get('listarMedicamentosDispensados', obj);
-    if (this._snackBar.valError(medicamentos_PDF)) return;
+    if (this._snackBar.valError(medicamentos_PDF)) {
+      this.service.comunicacionesService.hideLoader();
+      return;}
     console.log("medicamentos_PDF >>>>>>>>> ",medicamentos_PDF );
 
     // var response_html = pendietes_hc_PDF.payload.namePdf.replace('.pdf', '.html')
     let namePdf = '../../../assets/documents_generated/generals/' + medicamentos_PDF.payload.namePdf;
     console.log("namePdf>>>>>>>>> ", namePdf);
-
-    window.open(namePdf, '_blank')
+    setTimeout(async () => {
+      this.service.comunicacionesService.hideLoader();
+      window.open(namePdf, '_blank')
+    }, 2000);
   }
 
   async generarPDFtodoMedicamentosDispensados(row, estado=0)
   {
     console.log("row - listarTodoMedicamentosDispensados >>>>> ", row);
+    this.service.comunicacionesService.showLoader();
 
     var obj = {
       evolucion_id: row.evolucion_id,
@@ -491,14 +647,19 @@ export class DispensarFormulaComponent implements OnInit {
       pendientes: estado
     }
 
-    let todo_medicamentos_PDF = await this.service.get('listarTodoMedicamentosDispensados', obj);
-    if (this._snackBar.valError(todo_medicamentos_PDF)) return;
+    let todo_medicamentos_PDF = await this.service.post('listarTodoMedicamentosDispensados', obj);
+    if (this._snackBar.valError(todo_medicamentos_PDF)) {
+      this.service.comunicacionesService.hideLoader();
+      return;
+    };
     console.log("medicamentos_PDF >>>>>>>>> ",todo_medicamentos_PDF );
 
-    // // var response_html = pendietes_hc_PDF.payload.namePdf.replace('.pdf', '.html')
-    // let namePdf = '../../../assets/documents_generated/generals/' + todo_medicamentos_PDF.payload.namePdf;
-    // console.log("namePdf>>>>>>>>> ", namePdf);
-    // window.open(namePdf, '_blank');
+    let namePdf = '../../../assets/documents_generated/generals/' + todo_medicamentos_PDF.payload.namePdf;
+    // window.open(namePdf, '_blank')
+    setTimeout(async () => {
+      this.service.comunicacionesService.hideLoader();
+      window.open(namePdf, '_blank')
+    }, 2000);
   }
 
   async ngOnInit(): Promise<void> {
@@ -512,6 +673,7 @@ export class DispensarFormulaComponent implements OnInit {
 
     this.tabla.resizeTable(600);
     await this.obtenerTiposBusqueda();
+    await this.ngAfterViewInit();
 
   }
 
@@ -524,19 +686,20 @@ export class DispensarFormulaComponent implements OnInit {
 
     if (this.vistaPestana == 'dispensacion') {
       columns = [
-        { name: '#Evo', prop: 'evolucion_id', width: 140 },
-        { name: '#Formula', prop: 'numero_formula', width: 140 },
-        { name: '#Identificacion', prop: '', width: 140 },
-        { name: 'Paciente', prop: '', width: 140 },
-        { name: 'F.Formulacion', prop: 'fecha_formulacion', width: 140 },
-        { name: 'F.Finalizacion', prop: 'fecha_finalizacion', width: 140 },
-        { name: '#Entregas', prop: '', width: 140 },
-        { name: 'Ajuste', prop: '', width: 140 },
-        { name: 'Plan', prop: 'plan_descripcion', width: 140 },
-        { name: 'Tipo', prop: 'descripcion_tipo_formula', width: 140 },
-        { name: 'Prefijo Empresa', prop: 'prefijo_empresa', width: 140 },
-        { name: 'Opc', prop: 'tipo_movimiento', width: 140 },
-        { name: 'Estado', prop: '', width: 140 },
+        { name: '#Evo', prop: 'evolucion_id', width: 5 },
+        { name: '#Formula', prop: 'numero_formula', width: 9 },
+        { name: '#Identificacion', prop: '', width: 9 },
+        { name: 'Paciente', prop: '', width: 13 },
+        { name: 'F.Formulacion', prop: 'fecha_formulacion', width: 9 },
+        { name: 'F.Finalizacion', prop: 'fecha_finalizacion', width: 9 },
+        { name: '#Entregas', prop: '', width: 9 },
+        { name: 'Ajuste', prop: '', width: 9 },
+        { name: 'Plan', prop: 'plan_descripcion', width: 9 },
+        { name: 'Tipo', prop: 'descripcion_tipo_formula', width: 9 },
+        { name: 'Prefijo Empresa', prop: 'prefijo_empresa', width: 9 },
+        { name: 'Opc', prop: 'tipo_movimiento', width: 9 },
+        { name: 'Estado', prop: '', width: 9 },
+        { name: 'Sincronizar', prop: '', width: 9 },
       ];
     } else if (this.vistaPestana == 'pendientes') {
       columns = [
@@ -592,11 +755,84 @@ export class DispensarFormulaComponent implements OnInit {
         { name: 'Estado', prop: '', width: 140 },
         { name: 'Opc', prop: 'tipo_movimiento', width: 140 },
       ];
+    } else if (this.vistaPestana == 'Anular_dispensacion') {
+      columns = [
+
+        { name: '#Evo', prop: 'evolucion_id', width: 140 },
+        { name: '#Formula', prop: 'numero_formula', width: 140 },
+        { name: '#Identificacion', prop: '', width: 140 },
+        { name: 'Paciente', prop: '', width: 140 },
+
+        { name: 'Codigo', prop: 'codigo_producto', width: 140 },
+        { name: 'Descripcion', prop: 'descripcion_prod', width: 140 },
+        { name: 'Lote', prop: 'lote', width: 140 },
+        { name: 'Cantidad Dispensada', prop: 'numero_unidades', width: 140 },
+        { name: 'Opiones', prop: '', width: 140 },
+      ];
+    } else if (this.vistaPestana == 'sincronizar_dispensados') {
+
+
+      columns = [
+        { name: '#Evo', prop: 'evolucion_id', width: 100, shoyType: "0"},
+        { name: '#Formula', prop: 'numeroFormula', width: 100, shoyType: "0"},
+        { name: 'Identificacion', width: 150 },
+        { name: '# Entrega', prop: 'numeroEntrega', width: 100, shoyType: "0" },
+        { name: '# plan id', prop: 'plan_id', width: 100, shoyType: "0"},
+        { name: 'Fecha dispensacion', prop: 'fechaDispensacion', width: 150 , shoyType: "1"},
+        { name: 'PDF', width: 100 },
+        { name: 'Detalle', sortable: false, width: 100 },
+        { name: 'Sincronizar', sortable: false, width: 120 },
+      ];
+
     }
 
 
     this.colums.cols = columns;
     console.log('this.colums.cols', this.colums.cols);
+  }
+
+  ngAfterViewInit(): void {
+    const item = this.my_table_1.nativeElement;
+    new ResizeObserver((entries) => {
+        this.colums.cols = this.tabla.responseTabla(this.colums.cols, entries);
+    }).observe(item);
+  }
+
+}
+
+@Component({
+  selector: 'app-confirmacion-dialog',
+  templateUrl: `./dispensar-formula.component-comfirmar.html`,
+  styleUrls: ['./dispensar-formula.component.scss'],
+  standalone: true,
+  imports: [FormsModule],
+})
+
+export class ConfirmacionDialogComponent  implements OnInit {
+
+  observacion: string = "";
+
+    constructor(
+    // public dialogRef: MatDialogRef<ConfirmacionDialogComponent>,
+    public dialogRef: MatDialogRef<DispensarFormulaComponent>,
+    @Inject(MAT_DIALOG_DATA) public data: any,
+    public dialog: MatDialog,
+    public _dialog: NgDialogAnimationService,
+    private _snackBar: SnackBarService,
+  ) { }
+  ngOnInit(): void {
+    // throw new Error('Method not implemented.');
+  }
+
+  cerrar(anular) {
+    console.log("Observacion ", this.observacion);
+    console.log("cantidad caracteres ", this.observacion.length);
+
+    if ((this.observacion.length <20) && anular == true ) {
+      this._snackBar.open("la observacion debe tener mas de 20 caracteres.", 'w');
+      return;
+    }
+    this.dialogRef.close({anular, observacion: this.observacion});
   }
 
 }

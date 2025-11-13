@@ -38,6 +38,9 @@ router.route('/cantidadProductoTemporal')
 router.route('/existenciasBodegas')
     .get((req: any, res: any) => tcWrapper(dispensacionHC.existenciasBodegas, wrap, req, res)());
 
+router.route('/validarTiempoDispensacion')
+    .get((req: any, res: any) => tcWrapper(dispensacionHC.validarTiempoDispensacion, wrap, req, res)());
+
 router.route('/autorizarDispensacionMedicamento')
     .post((req: any, res: any) => tcWrapper(dispensacionHC.autorizarDispensacionMedicamento, wrap, req, res)());
 
@@ -93,7 +96,28 @@ router.route('/listarMedicamentosDispensados')
     .get((req: any, res: any) => tcWrapper(dispensacionHC.listarMedicamentosDispensados, wrap, req, res)());
 
 router.route('/listarTodoMedicamentosDispensados')
-    .get((req: any, res: any) => tcWrapper(dispensacionHC.listarTodoMedicamentosDispensados, wrap, req, res)());
+    .post((req: any, res: any) => tcWrapper(dispensacionHC.listarTodoMedicamentosDispensados, wrap, req, res)());
+
+router.route('/buscarBarrios')
+    .get((req: any, res: any) => tcWrapper(dispensacionHC.buscarBarrios, wrap, req, res)());
+
+router.route('/listarMedicamentosBloqueados')
+    .get((req: any, res: any) => tcWrapper(dispensacionHC.listarMedicamentosBloqueados, wrap, req, res)());
+
+router.route('/listarFormulaUtimaEntrega')
+    .get((req: any, res: any) => tcWrapper(dispensacionHC.listarFormulaUtimaEntrega, wrap, req, res)());
+
+router.route('/anularEntrega')
+    .post((req: any, res: any) => tcWrapper(dispensacionHC.anularEntrega, wrap, req, res)());
+
+router.route('/sincronizarDispensadosCosmitet')
+    .post((req: any, res: any) => tcWrapper(dispensacionHC.sincronizarDispensadosCosmitet, wrap, req, res)());
+
+router.route('/listarDispensadosSincronizar')
+    .get((req: any, res: any) => tcWrapper(dispensacionHC.listarDispensadosSincronizar, wrap, req, res)());
+
+router.route('/SincronizarFormulaDispensada')
+    .post((req: any, res: any) => tcWrapper(dispensacionHC.SincronizarFormulaDispensada, wrap, req, res)());
 
 // router.route('/listarTotalDispensacionesFormula')
 //     .get((req: any, res: any) => tcWrapper(dispensacionHC.listarTotalDispensacionesFormula, wrap, req, res)());

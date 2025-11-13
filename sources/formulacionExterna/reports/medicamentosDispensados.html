@@ -3,7 +3,7 @@
         <title>&nbsp;</title>
         <link href="{{:serverUrl}}stylesheets/DispensacionHc/style.css" rel=stylesheet type=text/css >
         <link href="{{:serverUrl}}stylesheets/DispensacionHc/style-print.css" rel=stylesheet type=text/css media="print">
-        
+
         <script>
            var imprimir = function(){
                document.getElementById("btnImprimir").style.display = 'none';
@@ -19,52 +19,52 @@
                     <table width="100%" class="label"  style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:9px">
                         <tr >
                             <td align="left" >FORMULA No: </td>
-                            <td align="left" >{{:formula.formula_papel}}</td>
-                            <td align="left" colspan="5">FECHA DE REGISTRO: {{:formula.fecha_registro}}</td>
+                            <td align="left" >{{:datos.formula.formula_papel}}</td>
+                            <td align="left" colspan="5">FECHA DE REGISTRO: {{:datos.formula.fecha_registro}}</td>
                         </tr>
                         <tr >
                             <td align="left">TIPO FORMULA:</td>
-                            <td align="left">{{:formula.descripcion_tipo_formula}}</td>
+                            <td align="left">{{:datos.formula.descripcion_tipo_formula}}</td>
                             <td align="left" colspan="5">FECHA DE DISPENSACIÒN: {{:fecha_imp}}</td>
                         </tr>
                         <tr >
                             <td align="left">PROFESIONAL:</td>
-                            <td colspan="2" align="left"> {{:formula.profesional}}</td>
+                            <td colspan="2" align="left"> {{:datos.formula.profesional}}</td>
                         </tr>
                         <tr>
                             <td align="left" >PACIENTE:</td>
-                            <td align="left">{{:formula.nombre_paciente}}</td>
-                            <td colspan="5" align="left">EDAD:&nbsp;{{:formula.edad}}&nbsp;AÑOS</td>
+                            <td align="left">{{:datos.formula.nombre_paciente}}</td>
+                            <td colspan="5" align="left">EDAD:&nbsp;{{:datos.formula.edad}}&nbsp;AÑOS</td>
                         </tr>
                         <tr>
                             <td align="left">IDENTIFICACION: </td>
-                            <td align="left">{{:formula.tipo_id_paciente}} {{:formula.paciente_id}}</td>
+                            <td align="left">{{:datos.formula.tipo_id_paciente}} {{:datos.formula.paciente_id}}</td>
                         </tr>
                         <tr>
                             <td align="left">TIPO PLAN:</td>
-                            <td align="left" >{{:formula.tipo_plan}}</td>
-                            <td colspan="5" align="left">TIPO VINCULACION: {{:formula.vinculacion}} </td>
+                            <td align="left" >{{:datos.formula.tipo_plan}}</td>
+                            <td colspan="5" align="left">TIPO VINCULACION: {{:datos.formula.vinculacion}} </td>
                         </tr>
                         <tr>
                             <td align="left">MUNERO RECETARIO:</td>
-                            <td align="left" >{{:formula.numero_recetario}}</td>
+                            <td align="left" >{{:datos.formula.numero_recetario}}</td>
                         </tr>
                         <tr>
                             <td align="left">NUMERO AUTORIZACION:</td>
-                            <td align="left" >{{:formula.numero_autorizacion}}</td>
+                            <td align="left" >{{:datos.formula.numero_autorizacion}}</td>
                         </tr>
                         <tr>
                             <td align="left">VALOR CUOTA MODERADORA:</td>
-                            <td align="left" >{{:formula.valor_cuota_m}}</td>
+                            <td align="left" >{{:datos.formula.valor_cuota_m}}</td>
                         </tr>
                         <tr>
                             <td align="left">VALOR CUOTA MODERADORA(LETRAS):</td>
-                            <td align="left" >{{:formula.valor_cuota_moderadora_letras}} PESOS</td>
+                            <td align="left" >{{:datos.formula.valor_cuota_moderadora_letras}} PESOS</td>
                         </tr>
-                        
+
                         <tr>
                             <td align="left">DIRECCION ENTREGA:</td>
-                            <td align="left" >{{:formula.direccion}}</td>
+                            <td align="left" >{{:datos.formula.direccion}}</td>
                         </tr>
                     </table>
             <tr>
@@ -75,7 +75,7 @@
         <table border="0" width="100%" align="center" >
             <tr>
                 <td>
-                {{if esDispensacionPendientes}}
+                {{if datos.esDispensacionPendientes}}
                     <center class="label"  style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:8.5px">MEDICAMENTOS PENDIENTES DISPENSADOS</center>
                 {{else}}
                     <center class="label"  style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:8.5px">MEDICAMENTOS DISPENSADOS</center>
@@ -91,7 +91,7 @@
                                     <td colspan="1" >FECHA VENC</td>
                                     <td colspan="1"  >LOTE</td>
                                 </tr>
-                                {{for dispensados}} 
+                                {{for datos.dispensados}}
                                 <tr>
                                     <td colspan="1">{{:codigo_producto}}</td>
                                     <td colspan="2">{{:descripcion_prod}}</td>
@@ -122,7 +122,7 @@
                </tr>
        <tr align='right'>
          <td align="right"  style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:8.5px">USUARIO  FORMULA:&nbsp;-&nbsp;</td>
-         <td width='50%' align="right"  style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:8.5px"> USUARIO  REALIZA DESPACHO: {{:formula.nombre}}&nbsp;-{{:formula.descripcion}}&nbsp; </td>
+         <td width='50%' align="right"  style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:8.5px"> USUARIO  REALIZA DESPACHO: {{:datos.formula.nombre}}&nbsp;-{{:datos.formula.descripcion}}&nbsp; </td>
      </tr>
     </table>
     </BODY>

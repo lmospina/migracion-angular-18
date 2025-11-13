@@ -40,7 +40,6 @@ export class DftDatePickerComponent implements OnInit, OnChanges {
         this.date.setValue(null);
       } else {
         let _date: Date;
-        console.log('this._typeFecha', this._typeFecha);
         _date = this.fecha.fechas[this._typeFecha];
 
         // Actualización: Vaciar la propiedad fechaSeleccionada para que el input esté vacío

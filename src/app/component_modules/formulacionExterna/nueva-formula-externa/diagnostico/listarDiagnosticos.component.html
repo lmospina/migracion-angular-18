@@ -1,0 +1,67 @@
+<!-- <p>listar-productos-documentos works!</p> -->
+<div>
+    <div class="dft_flex_nowrap dft_justify_center dft_align_center">
+        <hr style="width:100%;">
+        <div>
+            <p></p>
+            <mat-chip-list aria-label="Fish selection" style="width: 100%;">
+                <mat-chip style="width: max-content;
+                            display: block;
+                            text-align: center;
+                            min-width: 300px;">
+                    Buscar Diagnostico</mat-chip>
+            </mat-chip-list>
+            <p></p>
+        </div>
+        <hr style="width:100%;">
+    </div>
+    <div style="height: 88%;">
+
+        <div style="width: 100%;">
+            <app-dft-select-srch-ngx [showSearch]="false" _width="20%" [data]="listaTipoBusqueda"
+                placeholder="Buscar por" class="dft_mr_right_10" [value]="tipoBusquedaSeleccionado"
+                (valueChange)="seleccionarTipoFiltro($event)">
+            </app-dft-select-srch-ngx>
+
+            <mat-form-field appearance="outline">
+                <mat-label>Diagnóstico</mat-label>
+                <input matInput placeholder="Buscar" [(ngModel)]="diagnostico"
+                    (ngModelChange)="buscarDiagnosticos({ value: diagnostico })">
+                <mat-icon class="cursor-pointer" matSuffix (click)="buscarDiagnosticos({ value: diagnostico })">
+                    search
+                </mat-icon>
+            </mat-form-field>
+        </div>
+        <ngx-datatable *ngIf="listaDiagnosticos.length > 0" class="material striped" [rows]="listaDiagnosticos"
+            #my_table_1 [columnMode]="'force'" [headerHeight]="0" [rowHeight]="45" [limit]="7" [footerHeight]="50">
+
+            <!-- Columna con ID y nombre del diagnóstico -->
+            <ngx-datatable-column [width]="480">
+                <ng-template ngx-datatable-cell-template let-row="row">
+                    <div class="wrap-text">
+                        {{ row.diagnostico_id }} - {{ row.diagnostico_nombre }}
+                    </div>
+                </ng-template>
+            </ngx-datatable-column>
+
+            <!-- Columna con botón para seleccionar diagnóstico -->
+            <ngx-datatable-column [width]="70">
+                <ng-template ngx-datatable-cell-template let-row="row">
+                    <div class="center-content">
+                        <button mat-icon-button style="color: #2a4fc6;" (click)="seleccionarDiagnostico(row)">
+                            <i class="bi bi-check-circle-fill" style="font-size: 18px;"></i>
+                        </button>
+                    </div>
+                </ng-template>
+            </ngx-datatable-column>
+
+        </ngx-datatable>
+
+
+        <br>
+        <div style="height: 15%;">
+            <button type="button" class="pull-right _bg_primary _color_white dft_mr_right_5 mat-button mat-button-base"
+                (click)="onClose()">Cerrar</button>
+        </div>
+    </div>
+</div>

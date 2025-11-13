@@ -66,7 +66,7 @@ export class CambiarMedicamentoComponent implements OnInit {
           let cambiarCodigoPendiente = await this.service.post('cambiarCodigoPendiente', obj);
           console.log(" productosPorPrincipioActivo >>>>> ", cambiarCodigoPendiente);
           if (this._snackBar.valError(cambiarCodigoPendiente)) return;
-          this._snackBar.open("se realizo el cmabio del medicamento.","s");
+          this._snackBar.open("Se realizó el cambio del medicamento.","s");
           this.onClose();
         }
     })
@@ -88,7 +88,7 @@ export class CambiarMedicamentoComponent implements OnInit {
   }
 
     /********************** INICIA CODIGO TABLA **********************/
-  
+
   colums: any = { ...this.tabla.columnas };
   inicializarTabla() {
     var columns = [

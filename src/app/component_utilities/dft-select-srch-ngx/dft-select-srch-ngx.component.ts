@@ -178,8 +178,6 @@ export class DftSelectSrchNgxComponent implements OnInit, AfterViewInit, OnDestr
     }
 
     itemSeleccionado($event){
-        console.log('temmmmmmmmmmmmmmmmmmmmm ::::::::::::::..', $event);
-
         this.selectedItem = $event.value;
         if(Array.isArray(this.selectedItem)){
             let values = this.selectedItem.map(item => this.objData[item])

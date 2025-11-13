@@ -1,0 +1,122 @@
+.pull-right {
+    float: right;
+}
+
+.pull-left {
+    float: left;
+}
+
+fieldset {
+    padding: 0;
+    margin: 0;
+    border: 0;
+}
+
+legend {
+    display: block;
+    width: 100%;
+    padding: 0;
+    margin-bottom: 20px;
+    font-size: 21px;
+    line-height: 40px;
+    color: #999999;
+    border: 0;
+    border-bottom: 1px solid #e5e5e5;
+}
+
+.container {
+    display: flex;
+    align-items: stretch;
+}
+
+.quadrant {
+    flex: 1;
+    margin-right: 10px;
+    height: 100%;
+    width: calc(30% - 5px);
+}
+
+.input_with {
+    height: 100%;
+    width: 100%
+}
+
+._bg_primary:disabled {
+    background-color: #999999;
+}
+
+
+--------------------------------------- .toggle-container {
+    display: flex;
+    align-items: center;
+}
+
+.toggle-checkbox {
+    display: none;
+}
+
+.toggle-switch {
+    display: flex;
+    align-items: center;
+    position: relative;
+    padding: 5px;
+    border-radius: 1em;
+    border: 1px solid #999999;
+    background: #ff8100;
+    transition: background 0.5s ease-in-out;
+    cursor: pointer;
+}
+
+.toggle-switch.domicilio {
+    background: #45a92c;
+}
+
+.toggle-slider {
+    width: 2em;
+    height: 2em;
+    background: white;
+    border-radius: 1em;
+    border: 1px solid #999999;
+    position: absolute;
+    top: 0px;
+    left: 0px;
+    transition: left 0.5s ease-in-out;
+}
+
+.toggle-switch.domicilio .toggle-slider {
+    left: calc(100% - 2em + 2px);
+}
+
+.toggle-label {
+    color: white;
+    font-size: 14px;
+    transition: margin 0.5s ease-in-out;
+}
+
+.true {
+    margin-right: 2em;
+    margin-left: 0.5em;
+}
+
+.false {
+    margin-left: 2em;
+    margin-right: 0.5em;
+}
+
+app-dft-select-srch-ngx ::ng-deep .mat-form-field {
+    width: 100% !important;
+}
+
+::ng-deep .solo-inputs .mat-form-field-wrapper {
+    padding-bottom: 5px !important;
+}
+
+:host ::ng-deep .tabla-medicamentos .datatable-header .datatable-header-cell {
+    display: block !important;
+    font-size: 13px !important;
+    padding: 0.5rem 0.2rem !important;
+    display: flex !important;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}

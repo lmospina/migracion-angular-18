@@ -1,0 +1,38 @@
+::ng-deep .selected-row {
+    background-color: #2a4fc6;
+}
+
+._input {
+    width: 100%;
+    padding: 3px 3px;
+    box-sizing: border-box;
+    border: 2px ridge;
+    border-radius: 5px;
+}
+
+.mat-input-element {
+    align-items: center;
+    display: flex;
+    justify-content: center;
+}
+
+.mat-form-field-wrapper::after,
+.mat-form-field-wrapper::before {
+    height: 0 !important;
+}
+
+.wrap-text {
+    white-space: normal !important;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    line-height: 1;
+    padding-left: 5px;
+}
+
+.center-content {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+
+}

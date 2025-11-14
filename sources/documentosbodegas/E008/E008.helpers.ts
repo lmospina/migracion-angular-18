@@ -279,7 +279,7 @@ class E008Helper {
             if ((parseInt(cantidadTotal || 0) + parseInt(_prod.cantidad) > parseInt(_prod.cantidad)) && validar) errores.push(`En el producto ${_prod.codigo_producto} la cantidad ingresada no puede ser mayor a la pendiente`);
             if(!existencia) errores.push(`En el producto ${_prod.codigo_producto} (${_prod.fecha_vencimiento} - ${_prod.lote}) no fue idenditicado al consultar existencias`)
             else{
-                if (_prod.cantidad > existencia.disponible)  errores.push(`En el producto ${_prod.codigo_producto} la cantidad solicitada supera la disponibilidad del lote`);
+                if (_prod.cantidad > existencia.disponible)  errores.push(`En el producto ${_prod.codigo_producto} la cantidad solicitada supera la disponibilidad del lote (${_prod.lote}-${_prod.fecha_vencimiento})`);
             }
         })
         if(errores.length) {

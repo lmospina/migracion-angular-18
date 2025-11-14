@@ -23,6 +23,7 @@ export default class FacturacionDespachosQry {
             "a.telefono",
             "a.email",
             "a.nombre_tercero",
+            knex.raw("a.tipo_id_tercero || ' ' || a.tercero_id || ' - ' || a.nombre_tercero as descripcion"),
             "a.tipo_bloqueo_id",
             "f.departamento",
             "g.pais",
@@ -131,7 +132,13 @@ export default class FacturacionDespachosQry {
                 this.andWhere("a.id_factura_xconsumo", obj.idFacturaXConsumo);
             if(obj.sinFacturar == true)
                 this.andWhere(knex.raw('(a.factura_fiscal is null and a.documento_id is null and a.prefijo is null)'));
-        }).andWhere("a.empresa_id", obj.empresaId).orderBy("descripcion_estado_facturacion");
+        }).andWhere("a.empresa_id", obj.empresaId).orderBy(knex.raw(`CASE sw_facturacion
+                WHEN '0' THEN 1
+                WHEN '3' THEN 2
+                WHEN '2' THEN 3
+                WHEN '1' THEN 4
+                ELSE 5
+            END`)).orderBy("descripcion_estado_facturacion");
         query.limit(Stns.limit).offset(((obj.pagina || 1) - 1) * Stns.limit);
         console.log('listarFacturasTemporales ::::::::::::::', query.toString());
 
@@ -184,8 +191,19 @@ export default class FacturacionDespachosQry {
         return this.Glb.checkQueryAll(result);
     }
 
+
+    // async consultarCabeceraTemporalFacturaConsumo(obj, transaccion = null){
+    //     let query = knex.select('*')
+    //         .from('inv_facturas_xconsumo_tmp as a')
+    //         .where(this.buildFacturaXConsumoWhere(obj, false));
+    //     console.log('consultarCabeceraTemporalFacturaConsumo :::::::::::::::::::::::::', this.Glb.sql(query));
+    //     let result = await this.Glb.builderSelectResponseTrx(query, transaccion);
+    //     return this.Glb.checkQueryAll(result, null, true);
+            
+    // }
+
     async consultarDetalleTemporalFacturaConsumo(obj, transaccion = null){
-        // console.log('obj :::::::', obj);
+        console.log('obj :::::::', obj);
 
         var campos = [
             knex.raw("sum(b.cantidad_despachada) as cantidad_despachada"),
@@ -206,6 +224,7 @@ export default class FacturacionDespachosQry {
             "a.valor_total",
             "a.valor_sub_total",
             "a.valor_total_iva",
+            knex.raw("b.valor_unitario * ((b.porc_iva/100)+1) * b.cantidad_despachada as valor_total_producto"),
             "a.porcentaje_rtf",
             "a.porcentaje_ica",
             "a.porcentaje_reteiva",
@@ -218,13 +237,27 @@ export default class FacturacionDespachosQry {
             AND mov.codigo_producto = b.codigo_producto\
             AND mov.lote = b.lote AND mov.fecha_vencimiento = b.fecha_vencimiento  ) as total_costo_producto")
         ];
-        var camposGroupBy = ["b.tipo_id_vendedor", "b.vendedor_id", "b.empresa_id",
-            "b.prefijo", "b.factura_fiscal", "b.observacion",
-            "b.codigo_producto", "b.fecha_vencimiento", "b.lote", "b.porc_iva", "b.valor_unitario",
-            "a.id_factura_xconsumo","b.inv_facturas_xconsumo_tmp_d_id", "a.valor_total", "a.valor_sub_total", "a.valor_total_iva",
+        var camposGroupBy = ["b.tipo_id_vendedor", 
+            "b.vendedor_id", 
+            "b.empresa_id",
+            "b.prefijo",
+            "b.factura_fiscal",
+            "b.observacion",
+            "b.codigo_producto",
+            "b.fecha_vencimiento",
+            "b.lote", "b.porc_iva",
+            "b.valor_unitario",
+            "a.id_factura_xconsumo",
+            "b.inv_facturas_xconsumo_tmp_d_id",
+            "a.valor_total",
+            "a.valor_sub_total",
+            "a.valor_total_iva",
             "a.porcentaje_rtf",
             "a.porcentaje_ica",
-            "a.porcentaje_reteiva", "b.pedido_cliente_id", "total_costo_producto"];
+            "a.porcentaje_reteiva", 
+            "b.pedido_cliente_id",
+            "total_costo_producto"
+        ];
 
         if (obj.estado == 1) {
             //distinct on
@@ -245,59 +278,78 @@ export default class FacturacionDespachosQry {
             .innerJoin('inv_facturas_xconsumo_tmp_d as b', function () {
                 this.on("a.id_factura_xconsumo", "b.id_factura_xconsumo");
             })
-            .where(function () {
-
-                if (obj.estado === 0 || obj.estado === 1 || obj.estado === 2) {
-                    this.andWhere("a.tipo_id_tercero", obj.tipoIdTercero)
-                        .andWhere("a.tercero_id", obj.terceroId)
-                        .andWhere("b.empresa_id", obj.empresaId);
-
-                    if (obj.estado === 0 || obj.estado === 2) {
-                        this.andWhere("a.sw_facturacion", 0);
-                    }
-
-                    if (obj.estado !== 2) {
-                        this.andWhere("b.prefijo", obj.prefijo)
-                            .andWhere("b.factura_fiscal", obj.numero);
-                    }
-                    if (obj.estado === 1) {
-                        this.andWhere("b.codigo_producto", obj.codigoProducto)
-                            .andWhere("b.lote", obj.lote);
-                    }
-                }
-
-                if (obj.estado === 3) {
-                    this.andWhere("b.pedido_cliente_id", obj.pedidoClienteId);
-                }
-
-                if (obj.estado === 4) {
-                    this.andWhere("a.tipo_id_tercero", obj.tipoIdTercero)
-                        .andWhere("a.tercero_id", obj.terceroId)
-                        .andWhere("b.empresa_id", obj.empresaId)
-                        .andWhere("a.sw_facturacion", 0);
-                }
-
-                if (obj.idFacturaXConsumo) {
-                    this.andWhere("a.id_factura_xconsumo", obj.idFacturaXConsumo);
-                }
-
-                if (obj.estado === 5) {
-                    this.andWhere("a.id_factura_xconsumo", obj.idFacturaXConsumo);
-                }
-
-                if (obj.estado === 6) {
-                    this.andWhere("a.tipo_id_tercero", obj.tipoIdTercero)
-                        .andWhere("a.tercero_id", obj.terceroId)
-                        .andWhere("b.empresa_id", obj.empresaId)
-                        .andWhere("a.sw_facturacion", 0)
-                        .andWhere("a.id_factura_xconsumo", obj.idFacturaXConsumo);
-                }
-            })
+            .where(this.buildFacturaXConsumoWhere(obj))
             .groupBy(camposGroupBy);
-
-        if (transaccion) query.transacting(transaccion);
-        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        console.log('consultarDetalleTemporalFacturaConsumo :::::::::::::::::::::::::', this.Glb.sql(query));
+        let result = await this.Glb.builderSelectResponseTrx(query, transaccion);
         return this.Glb.checkQueryAll(result);
+    }
+
+
+    buildFacturaXConsumoWhere(obj, detalle = true) {
+        return function() {
+            if (obj.estado === 0 || obj.estado === 1 || obj.estado === 2) {
+                
+                this.andWhere("a.tipo_id_tercero", obj.tipoIdTercero)
+                    .andWhere("a.tercero_id", obj.terceroId)
+                    .andWhere("b.empresa_id", obj.empresaId);
+
+                if (obj.estado === 0 || obj.estado === 2) {
+
+                    this.andWhere("a.sw_facturacion", 0);
+                }
+
+                if (obj.estado !== 2 && detalle) {
+
+                    this.andWhere("b.prefijo", obj.prefijo)
+                        .andWhere("b.factura_fiscal", obj.numero);
+                }
+                if (obj.estado === 1 && detalle) {
+
+                    this.andWhere("b.codigo_producto", obj.codigoProducto)
+                        .andWhere("b.lote", obj.lote);
+                }
+            }
+
+            if (obj.estado === 3 && detalle) {
+                this.andWhere("b.pedido_cliente_id", obj.pedidoClienteId);
+            }
+
+            if (obj.estado === 4) {
+                this.andWhere("a.tipo_id_tercero", obj.tipoIdTercero)
+                    .andWhere("a.tercero_id", obj.terceroId)
+                    .andWhere("a.empresa_id", obj.empresaId)
+                    .andWhere("a.sw_facturacion", 0);
+                if(detalle){
+                    this.andWhere("b.empresa_id", obj.empresaId)
+                }
+            }
+
+            if (obj.idFacturaXConsumo) {
+                this.andWhere("a.id_factura_xconsumo", obj.idFacturaXConsumo);
+            }
+
+            if (obj.estado === 5) {
+                this.andWhere("a.id_factura_xconsumo", obj.idFacturaXConsumo);
+            }
+
+            if (obj.estado === 6) {
+                this.andWhere("a.tipo_id_tercero", obj.tipoIdTercero)
+                    .andWhere("a.tercero_id", obj.terceroId)
+                    .andWhere("a.empresa_id", obj.empresaId)
+                    .andWhere("a.sw_facturacion", 0)
+                    .andWhere("a.id_factura_xconsumo", obj.idFacturaXConsumo);
+                if(detalle){
+                    this.andWhere("b.empresa_id", obj.empresaId)
+                }
+            }
+            if(detalle === false){
+                this.andWhere("a.tipo_id_tercero", obj.tipoIdTercero)
+                    .andWhere("a.tercero_id", obj.terceroId)
+                    .andWhere("a.empresa_id", obj.empresaId)
+                    .andWhere("a.sw_facturacion", 0);
+            }
+        };
     }
 
     async obtenerDetallePorFacturar(obj){
@@ -471,7 +523,7 @@ export default class FacturacionDespachosQry {
                 this.on("a.tipo_id_vendedor", "d.tipo_id_vendedor")
                     .on("a.vendedor_id", "d.vendedor_id");
             })
-            .where('estado_factura_fiscal', 'not in', [2])
+            .where('estado_factura_fiscal', 'not in', [2, '2'])
             .andWhere('a.bodega_destino', obj.bodegaId)
             .andWhere('a.pedido_multiple_farmacia', obj.pedidoMultipleFarmacia)
             .andWhere('estado_proceso', obj.estadoProcesoPedido);
@@ -483,7 +535,7 @@ export default class FacturacionDespachosQry {
         console.log('si paso ::::::::::::::::::::::::::');
 
         query.orderBy("a.fecha_registro", 'desc');
-        // console.log('listarPedidosClientes ::::::::::::::::::::::', query.toString());
+        console.log('listarPedidosClientes ::::::::::::::::::::::', query.toString());
 
         if (obj.pagina) query.limit(Stns.limit).offset((obj.pagina - 1) * Stns.limit);
         let result = await this.Glb.builderSelectResponse(query);
@@ -511,11 +563,17 @@ export default class FacturacionDespachosQry {
         return this.Glb.checkQueryAll(result);
     }
 
-    async despachoClientes(documentos:Array<any>, empresaId:string = null){
+    async despachoClientes(obj){
         let columnas = [
             "a.prefijo",
             "a.numero"
         ];
+        let filtro = '';
+        console.log('obj.pedidos ::::::::::..', obj.pedidos);
+        
+        if(obj.pedidos?.length){
+            filtro = ` and x.pedido_cliente_id in (${obj.pedidos.join(',')})`
+        }
         let query = knex.distinct(columnas)
             .from('inv_bodegas_movimiento_despachos_clientes as a')
             .innerJoin("inv_bodegas_movimiento AS c", function () {
@@ -529,20 +587,36 @@ export default class FacturacionDespachosQry {
                 this.on("a.prefijo", "e.prefijo")
                     .on("a.numero", "e.numero")
             })
-            .where(knex.raw(`(a.prefijo,a.numero) in (${documentos.map(el => `('${el.prefijo}', ${el.numero})`).join(',')})`))
+            .where(knex.raw(`(a.prefijo,a.numero) in (${obj.documentos.map(el => `('${el.prefijo}', ${el.numero})`).join(',')})`))
             .andWhere('c.sw_estado', '1')
             .andWhere(knex.raw("d.numero is NULL"))
             .andWhere(knex.raw("e.numero is NULL"))
-            .andWhere("a.factura_gener", '0')
-            .andWhere(knex.raw(`pedido_cliente_id not in (
-                select distinct  pedido_cliente_id  from inv_facturas_despacho ifdd where pedido_cliente_id > 0
+            .andWhere("a.factura_gener", '0');
+            if(!(obj.esFacturaConsumo === true)){
+                query.andWhere(knex.raw(`pedido_cliente_id not in (
+                select distinct  x.pedido_cliente_id  from inv_facturas_despacho x where x.pedido_cliente_id > 0  ${filtro}
                 union all
-                select distinct ifadd.pedido_cliente_id
-                from inv_facturas_agrupadas_despacho  ifdd
-                inner join inv_facturas_agrupadas_despacho_d ifadd
-                on ifdd.empresa_id = ifadd.empresa_id and ifdd.prefijo = ifadd.prefijo and ifdd.factura_fiscal = ifadd.factura_fiscal
+                select distinct x.pedido_cliente_id
+                from inv_facturas_agrupadas_despacho_d x
+                where x.pedido_cliente_id > 0 ${filtro}
                )`));
-        console.log('listarPedidosClientes ::::::::::::::::::::::', query.toString());
+            }
+            
+        console.log('despachoClientes :::::::::::::::::::::: ....', this.Glb.sql(query));
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result);
+    }
+
+
+    async validacionProductosFacturados(obj){
+        let query = knex.distinct([
+            "ifadd.pedido_cliente_id",
+            "ifadd.codigo_producto ",
+            "ifadd.lote",
+            knex.raw("to_char(ifadd.fecha_vencimiento, 'yyyy-mm-dd') as fecha_vencimiento"),
+        ]).from('inv_facturas_agrupadas_despacho_d as ifadd')
+        .where(knex.raw(`(ifadd.pedido_cliente_id, ifadd.codigo_producto , ifadd.lote, ifadd.fecha_vencimiento) in (${obj.productos.map(el => `(${el.pedido_cliente_id}, '${el.codigo_producto}', '${el.lote}', '${el.fecha_vencimiento}')`).join(',')})`));            
+        console.log('validacionProductosFacturados ::::::::::::::::::::::', query.toString());
         let result = await this.Glb.builderSelectResponse(query);
         return this.Glb.checkQueryAll(result);
     }
@@ -578,6 +652,7 @@ export default class FacturacionDespachosQry {
 
     async validarProductosReguladosPenitas(obj:any){
         let query = knex.select([
+            "pc.grupo_id",
             "pc.codigo_producto",
             "pc.valor_unitario",
             knex.raw('fc_descripcion_producto(pc.codigo_producto) as descripcion'),
@@ -590,9 +665,13 @@ export default class FacturacionDespachosQry {
         })
         .innerJoin('inventarios_productos as ip', function () {
             this.on('pc.codigo_producto','ip.codigo_producto')
-        })
-        .where('pc.grupo_id',obj.facturaEspecial);
-        // console.log('query validarProductosRegulados', this.Glb.sql(query))
+        });
+        if(obj.grupalId){
+            query.where('pc.grupal_id',obj.grupalId)
+                .where('pc.sw_facturacion', '0');
+        } else
+            query.where('pc.grupo_id',obj.facturaEspecial);
+        console.log('query validarProductosReguladosPenitas', this.Glb.sql(query))
         let result = await this.Glb.builderSelectResponse(query);
         return this.Glb.checkQueryAll(result, 'Error al validar precio regulado consumo');
     }
@@ -684,7 +763,7 @@ export default class FacturacionDespachosQry {
             .from('pc_crea_facturacion')
             .where("ip", ip);
         let result = await this.Glb.builderSelectResponse(query);
-        return this.Glb.checkQueryAll(result, 'Error al consultar la direccion ip', true);
+        return this.Glb.checkQueryAll(result, 'La direccion ip no se encuentra regustrada.', true);
     }
 
     async insertarHeaderfacturaIndividual(obj, transaccion = null){
@@ -870,26 +949,24 @@ export default class FacturacionDespachosQry {
 
 
 
-    async __ValidarEstadoDesapachos(transaccion = null){
-        //select string_agg(prefijo  || '-' || numero || ' Pedido:' || pedido_cliente_id,', ') as invalidas from
-        const sql = `
-        select prefijo,numero,pedido_cliente_id from inv_bodegas_movimiento_despachos_clientes
-        where factura_gener  = '0'  and pedido_cliente_id in (
-        select distinct  pedido_cliente_id  from inv_facturas_despacho ifdd where pedido_cliente_id > 0
-        union all
-        select distinct ifadd.pedido_cliente_id
-        from inv_facturas_agrupadas_despacho  ifdd
-        inner join inv_facturas_agrupadas_despacho_d ifadd
-        on ifdd.empresa_id = ifadd.empresa_id and ifdd.prefijo = ifadd.prefijo and ifdd.factura_fiscal = ifadd.factura_fiscal
-        --where (ifdd.prefijo, ifdd.factura_fiscal) not in (('FCD', 24664))
-        );
-            `;
-        const query = knex.raw(sql);
-        if (transaccion) query.transacting(transaccion);
-        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
-        // return this.Glb.checkQueryAll(result, 'Error al validar numeracion.', 'invalidas', null, transaccion);
-        return this.Glb.query({result,transaccion});
-    }
+    // async __ValidarEstadoDesapachos(transaccion = null){
+    //     //select string_agg(prefijo  || '-' || numero || ' Pedido:' || pedido_cliente_id,', ') as invalidas from
+    //     const sql = `
+    //         select prefijo,numero,pedido_cliente_id from inv_bodegas_movimiento_despachos_clientes
+    //         where factura_gener  = '0'  and pedido_cliente_id in (
+    //         select distinct  pedido_cliente_id  from inv_facturas_despacho ifdd where pedido_cliente_id > 0
+    //         union all
+    //         select distinct ifadd.pedido_cliente_id
+    //         from inv_facturas_agrupadas_despacho  ifdd
+    //         inner join inv_facturas_agrupadas_despacho_d ifadd
+    //         on ifdd.empresa_id = ifadd.empresa_id and ifdd.prefijo = ifadd.prefijo and ifdd.factura_fiscal = ifadd.factura_fiscal
+    //         --where (ifdd.prefijo, ifdd.factura_fiscal) not in (('FCD', 24664))
+    //     );
+    //         `;
+    //     const query = knex.raw(sql);
+    //     let result = await this.Glb.builderSelectResponseTrx(query, transaccion);
+    //     return this.Glb.query({result,transaccion});
+    // }
 
 
     async __obtenerCantidadProductosFactura(empresaId: string, prefijo: string, facturaFiscal: string|number, agrupada: boolean, transaccion = null){
@@ -1019,22 +1096,27 @@ export default class FacturacionDespachosQry {
 
     async insertarProductosConsumo(obj:any, productos:any ,transaccion = null){
         let query = knex("productos_consumo")
-        .insert(productos.map(producto => { return {
-            empresa_id: obj.empresaId,
-            centro_utilidad: obj.centroUtilidadId,
-            bodega: obj.bodega_id,
-            observacion: obj.observacion,
-            nombre_producto_consumo: obj.nombreCorte,
-            codigo_producto: producto.codigo,
-            lote: producto.lote,
-            fecha_vencimiento: producto.fecha_vencimiento,
-            cantidad: producto.cantidad,
-            valor_unitario: producto.valor_unitario,
-            porcentaje_gravamen: producto.iva,
-            grupo_id: obj.grupoId,
-            tipo_id_tercero: obj.tipoIdTercero,
-            tercero_id: obj.terceroId
-        }}));
+        .insert(productos.map(producto => { 
+            let insert:any = {
+                empresa_id: obj.empresaId,
+                centro_utilidad: obj.centroUtilidadId,
+                bodega: obj.bodega_id,
+                observacion: producto.observacion ? producto.observacion : obj.observacion,
+                nombre_producto_consumo: obj.nombreCorte,
+                codigo_producto: producto.codigo,
+                lote: producto.lote,
+                fecha_vencimiento: producto.fecha_vencimiento,
+                cantidad: producto.cantidad,
+                valor_unitario: producto.valor_unitario,
+                porcentaje_gravamen: producto.iva,
+                grupo_id: producto.grupoId ? producto.grupoId : obj.grupoId,
+                tipo_id_tercero: obj.tipoIdTercero,
+                tercero_id: obj.terceroId
+            }
+            if(obj.grupal)
+                insert.grupal_id = obj.grupalId;
+            return insert;
+        }));
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         result = await this.Glb.checkQueryAll(result, 'Error al registrar productos consumo', null, null, transaccion);
@@ -1109,7 +1191,8 @@ export default class FacturacionDespachosQry {
             "prefijo",
             "factura_fiscal",
             "tipo_id_tercero",
-            "tercero_id"
+            "tercero_id",
+            "grupal_id",
         ];
         let query = knex.distinct(columnas)
             .from('productos_consumo')
@@ -1141,21 +1224,31 @@ export default class FacturacionDespachosQry {
 
 
     /**
-        * Descripcion: [CONTINGENCIA] Busca si hay alguno salto de conseutivo
+        * Descripcion: Obtiene del ultimo consecutivo del serial especificado
         * @return {any[]}}
     */
-     async consultarUltimoGrupo(transaccion = null){
+    async consultarUltimoGrupo(transaccion = null){
         var query = knex.select(knex.raw("NEXTVAL ('grupo_producto_consumo')"));
-        if (transaccion) query.transacting(transaccion);
-        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        let result = await this.Glb.builderSelectResponseTrx(query, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al consultar ultimo grupo', 'nextval', null, transaccion);
+    }
+
+
+    /**
+        * Descripcion: Obtiene del ultimo consecutivo del serial especificado
+        * @return {any[]}}
+    */
+    async consultarConsecutivosGrupo(obj){
+        var query = knex.select(knex.raw(`NEXTVAL('grupo_producto_consumo') AS id FROM GENERATE_SERIES(1, ${obj.cantidad})`));
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result, 'Error al consultar ultimo grupo');
     }
 
     /**
         * Descripcion: [CONTINGENCIA] Busca si hay alguno salto de conseutivo
         * @return {any[]}}
     */
-     async consultarProductosConsumo(facturaEspecial, transaccion = null){
+    async consultarProductosConsumo(facturaEspecial, transaccion = null){
         let query = knex.column("*")
             .from('productos_consumo as a')
             .where(function () {
@@ -1165,6 +1258,19 @@ export default class FacturacionDespachosQry {
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al consultar prodictos plano', null, null, transaccion);
+    }
+
+
+    async consultarGruposSinFactura(obj, transaccion = null){
+        let query = knex.distinct("grupo_id")
+            .from('productos_consumo as a')
+            .where(function () {
+                this.andWhere('grupo_id', 'in', obj.grupos)
+                this.andWhere(knex.raw("a.sw_facturacion = '0'"));
+            });
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'La lista de gtu´ps esta vacia o todos estan facturados', null, null, transaccion);
     }
 
     /**
@@ -1189,6 +1295,7 @@ export default class FacturacionDespachosQry {
             .where("empresa_id", empresaId)
             .andWhere("grupo_id", grupoId);
             if(pagina) query.limit(Stns.limit).offset((pagina - 1) * Stns.limit);
+            console.log('listarProductosConsumo :::::::::::::::', query.toString());
         let result = await this.Glb.builderSelectResponse(query, true);
         return this.Glb.checkQueryAll(result);
     }
@@ -1411,7 +1518,7 @@ export default class FacturacionDespachosQry {
         console.log('query :::::::::', query.toString());
         // console.log('query :::::::::::::::::::::::::::::::::::::::::::::::::', filtro.pagina);
         let result = await this.Glb.builderSelectResponse(query, true);
-        return this.Glb.checkQueryAll(result);
+        return this.Glb.checkQueryAll(result, filtro.obtenerUna === true ? 'Error al encontrar la factura' : null, filtro.obtenerUna === true ? true : null);
     }
 
     __camposListaFacturasGeneradas(){
@@ -1578,6 +1685,7 @@ export default class FacturacionDespachosQry {
     }
 
     async guardarLogEstadoFirmaFactura(obj:any, transaccion = null){
+        console.log('guardarLogEstadoFirmaFactura :::::::::::::::::::::::::', obj);
         let params = Array.isArray(obj) ? obj.map(el => { return {
             factura_fiscal: el.facturaFiscal,
             prefijo: el.prefijo,
@@ -1590,6 +1698,8 @@ export default class FacturacionDespachosQry {
             usuario_id: obj.usuarioId
         };
         const query = knex('logs_estado_firma_factura').insert(params);
+        console.log('guardarLogEstadoFirmaFactura :::::::::::::::::::::::::', this.Glb.sql(query));
+        
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.query({result, transaccion, cero: 'Error al guardar log firma factura.'});
@@ -1848,6 +1958,15 @@ export default class FacturacionDespachosQry {
         const groupBy = this.sqlGroupByFacturaGenerada({});
         // const groupBy2 = (groupBy).concat(['c.observacion']);
         const columnas = this.sqlSelectFacturaGenerada(obj);
+        columnas.push(
+            knex.raw(
+                `c.observacion ||''|| (case when c.observacion is null or c.observacion=''
+            then (
+                select observacion from productos_consumo
+                where ABS(factura_fiscal) = a.factura_fiscal and empresa_id=a.empresa_id and prefijo=a.prefijo limit 1
+            )
+            else '' end) as observacion`)
+        );
         // const columnas2 = (columnas).concat([  // const columnas2 = (columnas).concat([
         //     knex.raw(
         //         `c.observacion ||''|| (case when c.observacion is null or c.observacion=''
@@ -1889,6 +2008,7 @@ export default class FacturacionDespachosQry {
         //     query1.groupBy(groupBy);
         //     query2.groupBy(groupBy2);
         // }
+        console.log('query __consultaDetalleFacturaGenerada ::::::::::::::::::::::::', this.Glb.sql(query))
         let result = await this.Glb.builderSelectResponse(query);
         return this.Glb.checkQueryAll(result, 'Error al consultar el de la factura!');
     }

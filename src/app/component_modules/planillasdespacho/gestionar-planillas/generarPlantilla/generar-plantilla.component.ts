@@ -238,13 +238,13 @@ export class GenerarPlantilla implements OnInit {
     }
 
     async eliminarDocumentoPlanilla(url: string){
-        this.pdService.comunicacionesService.showLoader()
+        this.pdService.csSrvc.showLoader()
         let obj = {
             planilla_id: this.numeroPlantilla,
             documentos: this.listaDocPlantillaDespacho.filter(item => item.check === true)
         }
         let result = await this.pdService.post(url, obj)
-        this.pdService.comunicacionesService.hideLoader()
+        this.pdService.csSrvc.hideLoader()
         await this.buscarProductos()
         if(this._snackBar.valError(result)) return []
         this._snackBar.open('Documentos eliminados Correctamente', 's')
@@ -270,7 +270,7 @@ export class GenerarPlantilla implements OnInit {
     //-----------------------------------Tabla-----------------------------------//
 
     subscribeOpenedMenu(){
-        this.pdService.comunicacionesService.opened_.subscribe(opened_ => {
+        this.pdService.csSrvc.opened_.subscribe(opened_ => {
           this.opened_ = opened_;
           this.tabla.resizeTable(600);
         })
@@ -372,9 +372,9 @@ export class GenerarPlantilla implements OnInit {
 
 
     async reportePlanillaDespacho(){
-        this.pdService.comunicacionesService.showLoader();
+        this.pdService.csSrvc.showLoader();
         let result = await this.pdService.post('reportePlanillaDespacho', {planilla_id: this.numeroPlantilla})
-        this.pdService.comunicacionesService.hideLoader();
+        this.pdService.csSrvc.hideLoader();
         if(this._snackBar.valError(result)) return []
         // var response_pdf = result.payload.namePdf.replace('.pdf', '.pdf')
         let namePdf = '../../../../assets/documents_generated/generals/' + result.payload.namePdf
@@ -387,9 +387,9 @@ export class GenerarPlantilla implements OnInit {
             this._snackBar.open('No se puede despachar si no se a seleccionado ningun documento', 'e')
             return
         }else{
-            this.pdService.comunicacionesService.showLoader();
+            this.pdService.csSrvc.showLoader();
             let result = await this.pdService.post('despacharPlanilla', {planilla_id: this.numeroPlantilla, transportador_id: this.valueTransportadora.id})
-            this.pdService.comunicacionesService.hideLoader();
+            this.pdService.csSrvc.hideLoader();
             if(this._snackBar.valError(result)) return []
             this._snackBar.open('Planilla despachada correctamente')
         }
@@ -397,7 +397,7 @@ export class GenerarPlantilla implements OnInit {
     }
 
     async modificarPlanilla(){
-        this.pdService.comunicacionesService.showLoader();
+        this.pdService.csSrvc.showLoader();
         let obj = {
             transportador_id: this.valueTransportadora.id,
             nombre_conductor: this.valueConductor?.toUpperCase(),
@@ -408,7 +408,7 @@ export class GenerarPlantilla implements OnInit {
             numeroPlanilla: this.numeroPlantilla
         }
         let result = await this.pdService.post('modificarPlanilla', obj)
-        this.pdService.comunicacionesService.hideLoader();
+        this.pdService.csSrvc.hideLoader();
         if(this._snackBar.valError(result)) return []
         this._snackBar.open('Planilla Actualizada correctamente')
     }

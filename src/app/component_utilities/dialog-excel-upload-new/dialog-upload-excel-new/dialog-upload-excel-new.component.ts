@@ -25,6 +25,7 @@ export class DialogUploadExcelNewComponent {
     @Input() title: any = "Subir Archivo Plano";
     @Input() descripcion: any;
     @Input() infoAdicional: any;
+    @Input() adicional: any;
 
     public files: any[] = [];
     disableButton: boolean = true;
@@ -32,8 +33,7 @@ export class DialogUploadExcelNewComponent {
     respuestaUpload: any;
     cabecera: any
     data:any = null;
-    adicional: any = {};
-
+    // adicional: any = {};
 
     selectedFileName: string = ''
     isDragOver: boolean = false
@@ -65,7 +65,11 @@ export class DialogUploadExcelNewComponent {
             const worksheet: XLSX.WorkSheet = workbook.Sheets[worksheetName];
         
             // Convertir a arreglo de arreglos (AOA)
-            this.data = <AOA>XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+            const rawData = <AOA>XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+            this.data = rawData.filter(row => {
+                // row.some() devuelve true si al menos una celda cumple la condición
+                return row.some(cell => cell !== null && cell !== undefined && cell !== '');
+            });
         
             // Convertir los encabezados a minúsculas y limpiar espacios
             this.data[0] = this.data[0].map((cell: any) =>
@@ -206,84 +210,6 @@ export class DialogUploadExcelNewComponent {
         const minutes = totalMinutes % 60;
         return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
     }
-
-    /**
-     * Cierra ventana y envia los datos ajustados
-     * Verifica si el botón está habilitado (para evitar múltiples clics)
-     * Valida que todas las columnas requeridas estén presentes en los headers
-     * Convierte cada fila en un objeto, con los headers como clave
-     * Prepara los datos para enviarlos al método
-     * Llama al método dinámico que fue pasado a este componente
-     * Verifica si se debe cerrar el modal según la respuesta
-     * Si se debe cerrar, lo hace después de un pequeño delay
-     * @param event Evento de clic en el botón
-     */
-    async aceptClick(event) {
-        // Verifica si el botón está habilitado (para evitar múltiples clics)
-        if (!this.disableButton) {
-            this.disableButton = true; // Desactiva el botón temporalmente
-            let stop = false; // Bandera para detener el proceso si hay un error
-            let close = true; // Bandera para saber si se debe cerrar el modal
-            let data = [...this.data]; // Clona el arreglo de datos
-            let keys = data[0]; // Obtiene los encabezados (cabecera)
-    
-            // Valida que todas las columnas requeridas estén presentes en los headers
-            this.info.columnas.forEach(item => {
-                let columna = keys.find(text => text == item);
-                if (!columna) {
-                    this._snackBar.open(`No se identifico la columna '${item}'`, 'e'); // Muestra error
-                    stop = true; // Detiene el proceso
-                    return false; // Sale del forEach
-                }
-            });
-    
-            if (stop) return false; // Si hay error en columnas, detiene ejecución
-    
-            data.shift(); // Elimina la primera fila (encabezados)
-    
-            // Convierte cada fila en un objeto, con los headers como clave
-            const obj = data.flatMap((item) => {
-                if (item.length) {
-                    const object = {};
-                    keys.forEach((key, index) => (object[key] = item.at(index)));
-                    return [object]; // Devuelve objeto en array para usar flatMap
-                } else {
-                    return []; // Si la fila está vacía, no devuelve nada
-                }
-            });
-    
-            data = obj; // Actualiza `data` con los objetos generados
-    
-            // Prepara los datos para enviarlos al método
-            let resp = [data];
-            if (this.infoAdicional) resp.push(this.adicional); // Si hay info extra, la agrega
-    
-            this.cService.showLoader(); // Muestra cargando
-    
-            // Llama al método dinámico que fue pasado a este componente
-            let response: any = await this.metodo.apply(this.ctrl, resp);
-    
-            this.cService.hideLoader(); // Oculta cargando
-    
-            // Verifica si se debe cerrar el modal según la respuesta
-            if (typeof response == 'boolean')
-                close = response;
-            else if (typeof response == 'object' && 'close' in response)
-                close = response.close;
-    
-            // Si se debe cerrar, lo hace después de un pequeño delay
-            if (close) {
-                setTimeout(() => {
-                    this.dialogRef.close({
-                        info: this.info + ', valide el plano o cantacte a soporte',
-                        response,
-                        file: data
-                    });
-                }, 1000);
-            }
-        }
-    }
-
     // ----------------------------------------------------- OLD
   
     validaCargueArchivo(fileList, formato){  
@@ -342,10 +268,86 @@ export class DialogUploadExcelNewComponent {
     }
   
   
-
+    /**
+     * Cierra ventana y envia los datos ajustados
+     * Verifica si el botón está habilitado (para evitar múltiples clics)
+     * Valida que todas las columnas requeridas estén presentes en los headers
+     * Convierte cada fila en un objeto, con los headers como clave
+     * Prepara los datos para enviarlos al método
+     * Llama al método dinámico que fue pasado a este componente
+     * Verifica si se debe cerrar el modal según la respuesta
+     * Si se debe cerrar, lo hace después de un pequeño delay
+     * @param event Evento de clic en el botón
+     */
+    async aceptClick(event) {
+        // Verifica si el botón está habilitado (para evitar múltiples clics)
+        if (!this.disableButton) {
+            this.disableButton = true; // Desactiva el botón temporalmente
+            let stop = false; // Bandera para detener el proceso si hay un error
+            let close = true; // Bandera para saber si se debe cerrar el modal
+            let data = [...this.data]; // Clona el arreglo de datos
+            let keys = data[0]; // Obtiene los encabezados (cabecera)
     
-  
-    asignar(campo:string, $event, padre){
+            // Valida que todas las columnas requeridas estén presentes en los headers
+            this.info.columnas.forEach(item => {
+                let columna = keys.find(text => text == item);
+                if (!columna) {
+                    this._snackBar.open(`No se identifico la columna '${item}'`, 'e'); // Muestra error
+                    stop = true; // Detiene el proceso
+                    return false; // Sale del forEach
+                }
+            });
+    
+            if (stop) return false; // Si hay error en columnas, detiene ejecución
+    
+            data.shift(); // Elimina la primera fila (encabezados)
+    
+            // Convierte cada fila en un objeto, con los headers como clave
+            const obj = data.flatMap((item) => {
+                if (item.length) {
+                    const object = {};
+                    keys.forEach((key, index) => (object[key] = item.at(index)));
+                    return [object]; // Devuelve objeto en array para usar flatMap
+                } else {
+                    return []; // Si la fila está vacía, no devuelve nada
+                }
+            });
+    
+            data = obj; // Actualiza `data` con los objetos generados
+    
+            // Prepara los datos para enviarlos al método
+            let resp = [data];
+            console.log('this.infoAdicional ::::::::::::::::::::::::::', this.infoAdicional);
+            if (this.infoAdicional) resp.push(this.adicional); // Si hay info extra, la agrega
+    
+            this.cService.showLoader(); // Muestra cargando
+    
+            // Llama al método dinámico que fue pasado a este componente
+            let response: any = await this.metodo.apply(this.ctrl, resp);
+    
+            this.cService.hideLoader(); // Oculta cargando
+    
+            // Verifica si se debe cerrar el modal según la respuesta
+            if(typeof response == 'boolean')
+                close = response;
+            else if(typeof response == 'object' && 'close' in response)
+                close = response.close;
+    
+            // Si se debe cerrar, lo hace después de un pequeño delay
+            if (close) {
+                setTimeout(() => {
+                    this.dialogRef.close({
+                        info: this.info + ', valide el plano o cantacte a soporte',
+                        response,
+                        file: data
+                    });
+                }, 1000);
+            }
+            this.disableButton = false;
+        }
+    }
+    
+    asignar(campo:string, $event, padre = undefined){
         if(padre)
             this[padre][campo] = $event;
         else

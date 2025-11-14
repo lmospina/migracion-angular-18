@@ -6,7 +6,8 @@ import { promisify } from 'util';
 import { IPayload } from './authentication.interface';
 import Global from '../../global_helpers/global.helpers';
 import FacturacionDespachosHlp from './../facturacionDespachos/facturacionDespachos.helpers';
-import { glob } from '../../global_helpers/glob'
+import GlobalQry from './../global/global.query';
+// import { glob } from '../../global_helpers/glob'
 
 class AuthenticationHelper {
   AuthenticationQuery: AuthenticationQuery;
@@ -29,9 +30,11 @@ class AuthenticationHelper {
 
 
   fndsHlp(): FacturacionDespachosHlp { return new FacturacionDespachosHlp(); }
+  gblQry(): GlobalQry { return new GlobalQry(); }
 
 
   async login(obj: any, trxn = null){
+    let gblQry:GlobalQry = this.gblQry();
     var admin = obj.admin || false;
     let nombre_usuario = obj.userName;
     var contrasenia = obj.password;
@@ -75,6 +78,9 @@ class AuthenticationHelper {
 
       const bodegasPedidos = await this.AuthenticationQuery.listarBodegasPedidos();
       parametrizacionUsuario.payload.bodegasPedidos = bodegasPedidos;
+
+      const tiposIdTerceros = await gblQry.listarTipoDocumento();
+      parametrizacionUsuario.payload.tiposIdTerceros = tiposIdTerceros;
 
       var opciones = (parametrizacionUsuario.payload.modulosJson && parametrizacionUsuario.payload.modulosJson.dashboard) ? parametrizacionUsuario.payload.modulosJson.dashboard.opciones : {};
       
@@ -630,13 +636,13 @@ class AuthenticationHelper {
         //     usuario_id_modifica: 1350
         //   }
         //VARIABLE AGRREGADAS FACTURACIÓN (FACTURACION)
-        if(modulo.modulo_id == '41'){
+        if(modulo.modulo_id == '43'){
             // console.log('modulo :::::::::', modulo);
             let variable = {...modulo.variables[0]};
             let fndsHlp =  this.fndsHlp();
-            variable.nombre = 'Tipos Identificación';
-            variable.valor = await fndsHlp.pscsCtr().pscsHlp.tcrsCtl().tsHlp.tsQry.listarTiposTerceros();
-            modulo.variables.push({...variable});
+            // variable.nombre = 'Tipos Identificación';
+            // variable.valor = await fndsHlp.pscsCtr().pscsHlp.tcrsCtl().tsHlp.tsQry.listarTiposTerceros();
+            // modulo.variables.push({...variable});
             variable.nombre = 'Prefijos Facturación';
             variable.valor = await fndsHlp.fndsQry.listarPrefijosFacturas({empresaId: modulo.empresa_id, validar: false})
             modulo.variables.push({...variable});

@@ -1,11 +1,11 @@
 import { Component, OnInit } from '@angular/core';
 import Tabla from '../../../../helpers_g/tabla';
 import Form from '../../../../helpers_g/form';
+import Texto from '../../../../helpers_g/texto';
 import  { NgDialogAnimationService }  from '../../../../services/dialog.service';
 import { SnackBarService } from '../../../../services/snackBar/snack-bar.service';
 import { FacturacionDespachosService } from '../../../../services/FacturacionDespachos/facturacion-despachos/facturacion-despachos.service';
 import { DialogConfirmarComponent } from '../../../../component_utilities/dialog-confirmar/dialog-confirmar.component';
-import { Router } from "@angular/router";
 import { StepService } from '../../../../services/step-service.service';
 import { DialogFacturaComponent } from '../dialog-factura/dialog-factura.component';
 
@@ -18,7 +18,8 @@ export class FacturacionCosmitetComponent implements OnInit {
 
     readonly tipoIdTercero:string = 'NIT';
     readonly terceroId:string = '830023202';
-    tipoPagoFactura:string = '';
+    tipoPagoFactura:any = {};
+    tiposPago:Array<any> = this.texto.tiposPago;
     nmroPedido:string = '';
     fechaInicial:string = "";
     fechaFinal:string = "";
@@ -32,8 +33,8 @@ export class FacturacionCosmitetComponent implements OnInit {
         private srvc: FacturacionDespachosService,
         public dialog: NgDialogAnimationService,
         public tabla: Tabla,
-        private router: Router,
         public form: Form,
+        public texto: Texto,
         private _snackBar: SnackBarService,
         private stepService: StepService
     ) { }
@@ -73,7 +74,9 @@ export class FacturacionCosmitetComponent implements OnInit {
 
     async listarPedidosClientes() {
         //QUEMADO
-        const listado:any = await this.srvc.getNew('listarPedidosClientes', {pedidoClienteId: this.nmroPedido, fechaInicial: '2021-2-1', fechaFinal: this.fechaFinal, pedidoMultipleFarmacia: '1', estadoProcesoPedido: '0', pagina: this.page.number});
+        this.loading = true;
+        const listado:any = await this.srvc.get('listarPedidosClientes', {pedidoClienteId: this.nmroPedido, fechaInicial: '2021-2-1', fechaFinal: this.fechaFinal, pedidoMultipleFarmacia: '1', estadoProcesoPedido: '0', pagina: this.page.number});
+        this.loading = false;
         console.log('listado ::::::::::::::::::::', listado);
         if(this._snackBar.valError(listado)) return;
         this.pedidos = listado.payload;
@@ -92,34 +95,38 @@ export class FacturacionCosmitetComponent implements OnInit {
     }
 
     async generarFactura(porRango: boolean){
-        this.tipoPagoFactura = '3';
-        if(!this.tipoPagoFactura)
-            this._snackBar.open('El tipo de pago y docuemnto de facturación son requeridos', 'w')
+        console.log('this.tipoPagoFactura :::::::::::::::::::::::::::::', this.tipoPagoFactura);
+        if(!this.tipoPagoFactura?.id)
+            this._snackBar.open('El tipo de pago es requerido', 'w')
         else{
             const dialogRef = this.dialog.open(DialogConfirmarComponent, {
                 data: {title: `Generar factura agrupada`, mensaje: `Confirma que realizara la facturacion al tercero ${this.tipoIdTercero}-${this.terceroId}?`}, height: 'auto', width: '40%',});
             dialogRef.afterClosed().subscribe(async result => {
-                let response = porRango ? await this.generacionFacturaProceso() : await this.generacionFactura();
-                if(this._snackBar.valError(response)) {
-                    console.log('Entroooo porRango', porRango);
-                    if(porRango){
-                        this.stepService.data = {step: 3};
-                    }
-                } else {
-                    if(response){
-                        response = response.payload;
-                        this._snackBar.open('Se ha generado correctamente la factura');
-                        // const dialogRef = this.dialog.open(DialogConfirmarComponent, {
-                        //     data: {title: 'Resultado sincronizacion', mensaje: `
-                        //         <h2 style="display: inline; margin: 0">Respuesta WS:</h2> <h3 style="display: inline; margin: 0;"> No sincronizado</h3><br>
-                        //         <h2 style="display: inline; margin: 0">Respuesta BD:</h2> <h3 style="display: inline; margin: 0;"> Log Registrado Correctament</h3><br>
-                        //         <h2 style="display: inline; margin: 0">Cliente:</h2> <h3 style="display: inline; margin: 0;"> ${response.tipoIdTercero}-${response.terceroId} </h3><br>
-                        //         <h2 style="display: inline; margin: 0">Factura:</h2> <h3 style="display: inline; margin: 0;"><b>${response.prefijo}-${response.facturaFiscal}</b></h3>
-                        //     `, esHtml: true, _quitarBotones: true}, height: 'auto', width: '40%',});
-                        const dialogRef = this.dialog.open(DialogFacturaComponent, {data: response, height: 'auto', width: '40%',});
-                        dialogRef.afterClosed().subscribe(async result => {
-                            this.stepService.data = {step: 1, prefijo: response.prefijo,  facturaFiscal: response.facturaFiscal};
-                        })
+                if(result === true){
+                    this.srvc.csSrvc.showLoader();
+                    let response = porRango ? await this.generacionFacturaProceso() : await this.generacionFactura();
+                    this.srvc.csSrvc.hideLoader();
+                    if(this._snackBar.valError(response)) {
+                        console.log('Entroooo porRango', porRango);
+                        // if(porRango){
+                        //     this.stepService.data = {step: 3};
+                        // }
+                    } else {
+                        if(response){
+                            response = response.payload;
+                            this._snackBar.open('Se ha generado correctamente la factura');
+                            // const dialogRef = this.dialog.open(DialogConfirmarComponent, {
+                            //     data: {title: 'Resultado sincronizacion', mensaje: `
+                            //         <h2 style="display: inline; margin: 0">Respuesta WS:</h2> <h3 style="display: inline; margin: 0;"> No sincronizado</h3><br>
+                            //         <h2 style="display: inline; margin: 0">Respuesta BD:</h2> <h3 style="display: inline; margin: 0;"> Log Registrado Correctament</h3><br>
+                            //         <h2 style="display: inline; margin: 0">Cliente:</h2> <h3 style="display: inline; margin: 0;"> ${response.tipoIdTercero}-${response.terceroId} </h3><br>
+                            //         <h2 style="display: inline; margin: 0">Factura:</h2> <h3 style="display: inline; margin: 0;"><b>${response.prefijo}-${response.facturaFiscal}</b></h3>
+                            //     `, esHtml: true, _quitarBotones: true}, height: 'auto', width: '40%',});
+                            const dialogRef = this.dialog.open(DialogFacturaComponent, {data: response, height: 'auto', width: '40%',});
+                            dialogRef.afterClosed().subscribe(async result => {
+                                this.stepService.data = {step: 1, prefijo: response.prefijo,  facturaFiscal: response.facturaFiscal};
+                            })
+                        }
                     }
                 }
             })
@@ -133,7 +140,7 @@ export class FacturacionCosmitetComponent implements OnInit {
             empresa: this.srvc.emp.empresa_id,
             tipoIdTercero: this.tipoIdTercero,
             terceroId: this.terceroId,
-            tipoPago: this.tipoPagoFactura,
+            tipoPago: this.tipoPagoFactura.id,
             facturacionCosmitet: 1,
             fechaInicial: this.fechaInicial,
             fechaFinal: this.fechaFinal
@@ -154,7 +161,7 @@ export class FacturacionCosmitetComponent implements OnInit {
                 pagina: 1,
                 tipoIdTercero: this.tipoIdTercero,
                 terceroId: this.terceroId,
-                tipoPago: this.tipoPagoFactura,
+                tipoPago: this.tipoPagoFactura.id,
                 documentos,
                 facturacionCosmitet: 1,
             });

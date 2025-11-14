@@ -147,6 +147,10 @@ h3, h4, p {
   overflow-x: auto; /* Habilita el scroll horizontal */
   position: relative;
   padding-bottom: 10px; /* Opcional: espacio debajo para que no se vea apretado */
+
+  display: flex;
+  justify-content: center; 
+
 }
 
 /* Efecto visual para indicar que hay más columnas hacia la derecha */

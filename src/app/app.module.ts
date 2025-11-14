@@ -258,6 +258,8 @@ import { CreacionContratoClientesComponent } from './component_modules/Parametri
 import { DetallesDocumentoComponent } from './component_modules/autorizaciones/autorizaciones-ajuste/detallesDocumento/detalles-documento.component';
 import { ConvertirJsonComponent } from './component_modules/reportes/convertir-json/convertir-json.component';
 import { CronogramaDespachoComponent } from './component_modules/planillasdespacho/gestionar-planillas/cronograma-despacho/cronograma-despacho.component';
+import { DftButtonToggleGroupComponent } from './component_utilities/dft-button-toggle-group/dft-button-toggle-group.component';
+import { DialogFacturacionGrupalComponent } from './component_modules/FacturacionDespachos/despacho/dialog-facturacion-grupal/dialog-facturacion-grupal.component';
 
 @NgModule({
   declarations: [
@@ -494,7 +496,9 @@ import { CronogramaDespachoComponent } from './component_modules/planillasdespac
     NovedadesEntrega,
     CreacionContratoClientesComponent,
     ConvertirJsonComponent,
-    CronogramaDespachoComponent
+    CronogramaDespachoComponent,
+    DftButtonToggleGroupComponent,
+    DialogFacturacionGrupalComponent
   ],
   imports: [
     HttpClientModule,

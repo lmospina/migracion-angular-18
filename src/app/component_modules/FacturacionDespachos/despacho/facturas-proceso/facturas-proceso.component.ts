@@ -50,7 +50,7 @@ export class FacturasProcesoComponent implements OnInit {
             {name: 'Fecha fin', prop: 'fecha_fin', width: 100},
             {name: 'Productos', prop: 'productos', width: 100},
             {name: 'Opc', width: 40},
-            {name: 'Estado facturacion', prop: 'descripcion_estado_facturacion', width: 100},
+            {name: 'Estado facturacion', width: 100},
         ];
         this.columnas.cols = columns;
         this.columnas.allColumns = columns;

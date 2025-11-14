@@ -1327,7 +1327,7 @@ class Query {
     async __validarFilaOrden(params: any) {
         if (!params.orden.codigo_proveedor || params.orden.unidad_negocio === undefined || params.orden.unidad_negocio === null || !params.orden.codigo_producto ||
             !params.orden.costo || !params.orden.cantidad || !params.orden.observacion) {
-            return { error: true, msj: "Los campos son requeridos para todas las filas, producto " + params.orden.codigo_producto };
+            return { error: true, msg: "Los campos son requeridos para todas las filas, producto " + params.orden.codigo_producto };
         }
 
         let error = " Codigo producto: " + params.orden.codigo_producto + " y codigo proveedor: " + params.orden.codigo_proveedor;

@@ -185,6 +185,8 @@ export class DialogUploadExcelComponent {
 
             //Ejecuta la funcion envidada
             let resp = [data];
+            console.log('this.infoAdicional ::::::::::::::::::::::::::', this.infoAdicional);
+            if(this.infoAdicional) console.log('si hayyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy::::::::::::::::::::::::::', this.infoAdicional);
             if(this.infoAdicional) resp.push(this.adicional)
             this.cService.showLoader();
             let response: any = await this.metodo.apply(this.ctrl, resp);
@@ -200,7 +202,11 @@ export class DialogUploadExcelComponent {
 
             if(close){
                 setTimeout(() => {
-                    this.dialogRef.close({info: this.info + ', valide el plano o cantacte a soporte', response, file: data});
+                    this.dialogRef.close({
+                      info: this.info + ', valide el plano o cantacte a soporte',
+                      response,
+                      file: data
+                    });
                 }, 2000);
             }
             this.disableButton = false;

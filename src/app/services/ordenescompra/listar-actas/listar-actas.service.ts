@@ -9,8 +9,8 @@ import { BaseApiService } from '../../base-api.service';
 export class ListarActasService extends BaseApiService {
 
     constructor(
-        public override comunicacionesService: ComunicacionesService
+        public override csSrvc: ComunicacionesService
     ) {
-        super(comunicacionesService, 'actasTecnicas');
+        super(csSrvc, 'actasTecnicas');
     }
 }

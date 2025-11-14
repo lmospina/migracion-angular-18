@@ -22,7 +22,7 @@ export class DialogDatatableComponent implements OnInit {
     }
 
     ngOnInit(): void {
-
+        this.tabla.resizeTable(200);
     }
 
 

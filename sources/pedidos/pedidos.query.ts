@@ -528,7 +528,7 @@ class PedidosQuery {
     }
 
     async validarProductoInventariosProductosConCosto(empresaId, codigoProducto){
-        let query = knex.select(['ip.*', knex.raw('fc_descripcion_producto(i.codigo_producto)')])
+        let query = knex.select(['ip.*', knex.raw('fc_descripcion_producto(i.codigo_producto)'), "i.precio_regulado"])
             .from('inventarios as i')
             .innerJoin("inventarios_productos as ip", "i.codigo_producto", "ip.codigo_producto")
             .where('empresa_id', empresaId).where('i.costo', '>', 0)

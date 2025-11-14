@@ -1275,7 +1275,7 @@ class documentosBodegasHelpers {
 
             let resultE = await this.dsbsQry.isExistenciaEnBodega(parametros)
             if (resultE.codigo_producto === '') {
-                throw { msj: "EL PRODUCTO:" + parametros.codigo_producto + " - " + dProducto + " NO EXISTE EN BODEGA: " + dBodega, status: 403 };
+                throw { msg: "EL PRODUCTO:" + parametros.codigo_producto + " - " + dProducto + " NO EXISTE EN BODEGA: " + dBodega, status: 403 };
             }
             return
         }

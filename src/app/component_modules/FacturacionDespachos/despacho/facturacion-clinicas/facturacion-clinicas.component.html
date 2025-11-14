@@ -1,20 +1,20 @@
 <br>
 <div class="dft_flex dft_column">
     <div style="width: 100%;">
-        <span style="width: calc(10% - 5px);display: inline-block;">
+        <span style="width: calc(8% - 5px);display: inline-block;">
             <button mat-button  class="_bg_primary _color_white dft_mr_right_5" (click)="openUploadFile()">
                 <mat-icon class="example-tab-icon">list</mat-icon> Facturar
             </button>
         </span>
-        <span style="width: calc(30% - 5px);display: inline-block">
-            <mat-button-toggle-group name="fontStyle" aria-label="Font Style" [(ngModel)]="documento">
-                <mat-button-toggle [value]="null">Factura:</mat-button-toggle>
-                <mat-button-toggle [class]="documento?.documentoId === doc.documentoId ? doc.class : ''" *ngFor="let doc of documentos" [value]="doc">
-                    <button [class]="'buttonEstdos ' + doc.class">{{doc.prefijo}}</button>
-                </mat-button-toggle>
-            </mat-button-toggle-group>
+        <span style="width: calc(17% - 5px);display: inline-block;">
+            <button mat-button  class="_bg_success _color_white dft_mr_right_5" (click)="openUploadFile(false)">
+                <mat-icon class="example-tab-icon">list</mat-icon> Facturar por Paciemte
+            </button>
         </span>
-        <span style="width: calc(60% - 5px);display: inline-block;text-align: right !important;">
+        
+        <app-dft-button-toggle-group label="Prefijo Facturación" [_width]="'calc(25% - 5px)'" [data]="prefijosFat" [(value)]="prefijoFacturacion"></app-dft-button-toggle-group>
+        
+        <span style="width: calc(50% - 5px);display: inline-block;text-align: right !important;">
             <app-dft-select-data [data]="tiposBusqueda" [label]="'Busqueda por...'" class="dft_mr_right_10" [value]="tipoBusqueda"  (onValueChange)="tipoBusqueda=$event"></app-dft-select-data>
             <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
                 <mat-label>{{tipoBusqueda?.text || 'Buscar ...'}}</mat-label>
@@ -51,24 +51,30 @@
                     <button mat-menu-item  (click)="procesar(row)" *ngIf="(row.sw_facturacion === '0')">
                         <span>Facturar</span>
                     </button>
+                    <button mat-menu-item  (click)="procesar(row, row.grupal_id)" *ngIf="(row.grupal_id && row.sw_facturacion === '0')">
+                        <span>Facturar Grupo </span>
+                    </button>
                     <button mat-menu-item  (click)="eliminarTemporal(row)" *ngIf="(row.sw_facturacion === '0')">
                         <span>Eliminar</span>
                     </button>
                     <button mat-menu-item  (click)="verProductos(row)">
                         <span>Ver</span>
                     </button>
-
                     <button mat-menu-item  (click)="imprimirCsv(row)" *ngIf="(row.sw_facturacion === '0')">
-                        <span>Imprimir</span>
+                        <span>Descargar CSV</span>
                     </button>
                 </mat-menu>
             </div>
             <div *ngIf="(col.name == 'Estado facturacion')">
-                {{ row.descripcion_estado_facturacion }}
-                <mat-icon *ngIf="(row.sw_facturacion == '0')">border_color</mat-icon>
-                <mat-icon *ngIf="(row.sw_facturacion == '1')">check_circle</mat-icon>
-                <mat-icon *ngIf="(row.sw_facturacion == '2')">av_timer</mat-icon>
-                <mat-icon *ngIf="(row.sw_facturacion == '3')">av_timer</mat-icon>
+                
+                <button mat-flat-button  style="width: 80%; line-height: 27px;"  class=" _color_white" [ngClass]="{'_bg_primary' : row.sw_facturacion == '0', '_bg_success' :  row.sw_facturacion == '1', '_bg_warning' :  row.sw_facturacion == '2', '_bg_danger' :  row.sw_facturacion == '3' }">
+                    {{ row.descripcion_estado_facturacion }}
+                    <mat-icon *ngIf="(row.sw_facturacion == '0')">border_color</mat-icon>
+                    <mat-icon *ngIf="(row.sw_facturacion == '1')">check_circle</mat-icon>
+                    <mat-icon *ngIf="(row.sw_facturacion == '2')">av_timer</mat-icon>
+                    <mat-icon *ngIf="(row.sw_facturacion == '3')">av_timer</mat-icon>
+                </button>
+                    
             </div>
             <span>  {{ col.val ? col.val(row) : row[col.prop] }}  </span>
         </ng-template>

@@ -742,6 +742,63 @@ class Global {
         this.setSValue('trx', trx);
     }
 
+    validarDetencionTrx(){
+        let trx = this.getSValue('trx');
+        // console.log('trx ::::::::::::::...', trx);
+        if(trx){
+            console.log('vamos biennnnnnnn ----------------------------------------------', trx.isCompleted());
+            console.log('vamos biennnnnnnn ----------------------------------------------', trx.isCompleted());
+            console.log('vamos biennnnnnnn ----------------------------------------------', trx.isCompleted());
+            console.log('vamos biennnnnnnn ----------------------------------------------', trx.isCompleted());
+            if(!trx.isCompleted())
+                trx.rollback();
+        }
+    }
+
+    validacionErrorLog(obj){ 
+        if(!obj.err.msg)
+            this.registrarLog({data:obj.err?.payload || obj.err, req: obj.req , archivo: obj.wrap.file , tipo:'e' });
+    }
+
+    getResponse(obj){ 
+        return {error: true, status: obj.status, msg: obj.err?.msg ? obj.err.msg : (obj.err?.mssg ? obj.err.mssg : 'Se ha presentado un error.')};
+    }
+
+
+    /**
+        * Descripcion: Raliza las validaciones respectivas del precio regulado
+        * @param {any} obj : {precio_regulado: 21, valor_unitario: 23.5, sw_regulado: '0'}
+        * @returns {boolean}
+    */
+    validacionRegulado(obj){ 
+        console.log('obj.codigo_producto ::::::::::::::::::::::::::::', obj.codigo_producto);
+        console.log('obj.precio_regulado ::::::::::::::::::::::::::::', obj.precio_regulado);
+        console.log('obj.valor_unitario ::::::::::::::::::::::::::::', obj.valor_unitario);
+        console.log('obj.sw_regulado ::::::::::::::::::::::::::::', obj.sw_regulado);
+        obj.precio_regulado = parseFloat(obj.precio_regulado);
+        obj.valor_unitario = parseFloat(obj.valor_unitario);
+        return (obj.sw_regulado == '1' && obj.precio_regulado <= 1) || (obj.sw_regulado == '0' && obj.precio_regulado > 0) || (obj.precio_regulado > 0 && obj.valor_unitario > obj.precio_regulado);
+    }
+
+    validacionesError(obj){
+        this.validacionErrorLog(obj);
+        // if(glob.trx && !glob.trx.isCompleted()){
+        //     console.log('Tiene transacción ----------------------------------------------');
+        //     glob.trx.rollback();
+        // }
+        this.validarDetencionTrx();
+        console.log('err ----------------------------------------------', obj.err.msg);
+        console.log(obj.err);
+        console.log('err ----------------------------------------------', !obj.err.msg);
+        // let status = req.status ? req.status : 500;
+        let status = obj.err.status ? obj.err.status : 500;
+        let response:any = this.getResponse({err: obj.err, status});
+        if(obj.err && obj.err?.payload) response.payload = obj.err.payload;
+        return response;
+    }
+
+    
+
 
 
 

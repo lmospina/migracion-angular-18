@@ -49,9 +49,7 @@ export default class FacturacionDespachosController {
      async consultarDetalleTemporalFacturaConsumo(req:Request, res:Response){
         let data:any = req.query;
         console.log('consultarDetalleTemporalFacturaConsumo :::::::::::', data);
-        // let validacion = this.fncsHlp.fndsQry.Glb.validarCampos(data, [{op: 'empresaId', txt: 'empresa'}, {op: 'tipoIdTercero', txt: 'tipo tercero'}, {op: 'terceroId', txt: 'tercero'}, {op: 'prefijo', txt: 'prefijo'}, {op: 'numero', txt: 'numero'}]);
-        let validacion = this.fncsHlp.fndsQry.Glb.validarCampos(data, [{op: 'empresaId', txt: 'empresa'}, {op: 'tipoIdTercero', txt: 'tipo tercero'}, {op: 'terceroId', txt: 'tercero'}]);
-        if(validacion) throw { msg: validacion };
+        this.fncsHlp.fndsQry.Glb.validacionCampos(data, [{op: 'empresaId', txt: 'empresa'}, {op: 'tipoIdTercero', txt: 'tipo tercero'}, {op: 'terceroId', txt: 'tercero'}]);
         let payload = await this.fncsHlp.consultarDetalleTemporalFacturaConsumo(data);
         res.send(this.fncsHlp.fndsQry.Glb.r({payload}));
     }
@@ -128,8 +126,7 @@ export default class FacturacionDespachosController {
      async generarFacturaXConsumo(req:Request, res:Response){
         let data:any = req.body;
         console.log('generarFacturaXConsumo :::::::::::', data);
-        let validacion = this.fncsHlp.fndsQry.Glb.validarCampos(data, [{op: 'empresaId', txt: 'empresa'}, {op: 'tipoIdTercero', txt: 'tipo tercero'}, {op: 'terceroId', txt: 'identificacion'}, {op: 'idFacturaXConsumo', txt: 'temporal consumo'},]);
-        if(validacion) throw { msg: validacion };
+        this.fncsHlp.fndsQry.Glb.validacionCampos(data, [{op: 'empresaId', txt: 'empresa'}, {op: 'tipoIdTercero', txt: 'tipo tercero'}, {op: 'terceroId', txt: 'identificacion'}, {op: 'idFacturaXConsumo', txt: 'temporal consumo'},]);
         data.clientIp = ((req.ip || req.connection.remoteAddress) || '').replace('::ffff:', '');
         let payload = await this.fncsHlp.generarFacturaXConsumo(data);
         res.send(this.fncsHlp.fndsQry.Glb.r({payload}));
@@ -219,7 +216,15 @@ export default class FacturacionDespachosController {
      async generarFacturaIndividual(req:Request, res:Response){
         let data:any = req.body;
         console.log('listarClientes :::::::::::', data);
-        let validacion = this.fncsHlp.fndsQry.Glb.validarCampos(data, [
+        this.fncsHlp.fndsQry.Glb.validacionCampos(data, this.camposFacturacionIndividual());
+        data.clientIp = ((req.ip || req.connection.remoteAddress) || '').replace('::ffff:', '');
+        console.log('data.clientIp', data.clientIp);
+        let payload = await this.fncsHlp.generarFacturaIndividual(data);
+        res.send(this.fncsHlp.fndsQry.Glb.r({payload}));
+    }
+
+    camposFacturacionIndividual(){
+        return [
             {op: 'empresaId', txt: 'empresa id'},
             {op: 'empresa', txt: 'empresa'},
             {op: 'tipoPago', txt: 'tipo pago'},
@@ -230,11 +235,21 @@ export default class FacturacionDespachosController {
             {op: 'facturacionCosmitet', txt: 'facturación cosmitet', strict: false},
             {op: 'documentos', txt: 'documentos', obj: true}
 
+        ];
+    }
+
+    async generarFacturacionGrupalPlano(req:Request, res:Response){
+        let data:any = req.body;
+        console.log('listarClientes :::::::::::', data);
+        this.fncsHlp.fndsQry.Glb.validacionCampos(data, [
+            ...this.camposFacturacionIndividual(),
+            {op: 'grupos', txt: 'grupos', array: true},
+            {op: 'grupalId', txt: 'grupal Id'}
         ]);
-        if(validacion) throw { msg: validacion };
         data.clientIp = ((req.ip || req.connection.remoteAddress) || '').replace('::ffff:', '');
         console.log('data.clientIp', data.clientIp);
-        let payload = await this.fncsHlp.generarFacturaIndividual(data);
+        data.req = req;
+        let payload = await this.fncsHlp.generarFacturacionGrupalPlano(data);
         res.send(this.fncsHlp.fndsQry.Glb.r({payload}));
     }
 
@@ -281,7 +296,7 @@ export default class FacturacionDespachosController {
     */
      async listarFacturasGeneradas(req:Request, res:Response){
         let data:any = req.query;
-        console.log('data ::::::::::::::::::=>', data);
+        console.log('data --------------------::::::::::::::::::=>', data);
         if(!data.terceroId && !data.pedidoClienteId && !data.facturaFiscal && !data.nombreTercero) throw {msg: 'Debe diligenciar un criterio de busqueda'}
         let validacion = this.fncsHlp.fndsQry.Glb.validarCampos(data, [{op: 'empresaId', txt: 'empresa origen'}, {op: 'pagina', txt: 'pagina'},]);
         if(validacion) throw { msg: validacion };
@@ -376,16 +391,29 @@ export default class FacturacionDespachosController {
 
 
     /**
-        * +Descripcion: Obtiene la lista de terceros de acuerdo al criterio de busqueda
+        * +Descripcion: Permite subir un plano para facturar mendicamentos dispensados general
         * @returns {response {error: bool, payload: any[]}}
     */
      async subirArchivo(req:Request, res:Response){
         let data:any = req.body;
-        console.log('generarFacturasAgrupadasEnProceso ::::::::::::::::::=>', data);
+        console.log('subirArchivo ::::::::::::::::::=>', data);
         let validacion = this.fncsHlp.fndsQry.Glb.validarCampos(data, [{op: 'empresaId', txt: 'empresa origen'}, {op: 'productos', txt: 'productos'}, {op: 'nombreCorte', txt: 'nombre corte'}, {op: 'observacion', txt: 'observacion'}, {op: 'terceroId', txt: 'tercero'}, {op: 'tipoIdTercero', txt: 'tipoIdTercero'}]);
         data.clientIp = ((req.ip || req.connection.remoteAddress) || '').replace('::ffff:', '');
-        if(validacion) throw { msg: validacion };
         let payload = await this.fncsHlp.subirArchivo(data);
+        res.send(this.fncsHlp.fndsQry.Glb.r({payload}));
+    }
+
+
+    /**
+        * +Descripcion: Permite subir un plano para facturar mendicamentos dispensados por paciente
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async subirArchivoGrupal(req:Request, res:Response){
+        let data:any = req.body;
+        // console.log('subirArchivoGrupal ::::::::::::::::::=>', data);
+        let validacion = this.fncsHlp.fndsQry.Glb.validarCampos(data, [{op: 'empresaId', txt: 'empresa origen'}, {op: 'productos', txt: 'productos'}, {op: 'nombreCorte', txt: 'nombre corte'}, {op: 'observacion', txt: 'observacion'}, {op: 'terceroId', txt: 'tercero'}, {op: 'tipoIdTercero', txt: 'tipoIdTercero'}]);
+        data.clientIp = ((req.ip || req.connection.remoteAddress) || '').replace('::ffff:', '');
+        let payload = await this.fncsHlp.subirArchivoGrupal(data);
         res.send(this.fncsHlp.fndsQry.Glb.r({payload}));
     }
 
@@ -434,10 +462,11 @@ export default class FacturacionDespachosController {
         * @returns {response {error: bool, payload: any[]}}
     */
     async generarReporteFacturaGenerada(req:Request, res:Response){
-        let data = req.query;
-        let validacion = this.fncsHlp.fndsQry.Glb.validarCampos(data, [{op: 'empresaId', txt: 'empresa'}, {op: 'facturaFiscal', txt: 'factura fiscal'}, {op: 'prefijo', txt: 'prefijo'}]);
-        if(validacion) throw { msg: validacion };
+        let data:any = req.query;
+        this.fncsHlp.fndsQry.Glb.validacionCampos(data, [{op: 'empresaId', txt: 'empresa'}, {op: 'facturaFiscal', txt: 'factura fiscal'}, {op: 'prefijo', txt: 'prefijo'}]);
         data.serverUrl = this.fncsHlp.fndsQry.Glb.getReqReferer(req);
+        data.imprimir = (data.imprimir === 'true');
+        data.consultarDian = (data.consultarDian === 'true');
         console.log('data :::::::::::::::', data);
         let payload = await this.fncsHlp.generarReporteFacturaGenerada(data);
         res.send(this.fncsHlp.fndsQry.Glb.r({payload}));

@@ -29,6 +29,11 @@ const Cnts = {
     },
 }
 
+export const VENDEDOR_FACT_FCIAS = {
+    TIPO_ID: 'NIT',
+    ID: '830080649',
+};
+
 export const ESTADOS_PEDIDO = {
     NO_ASIGNADO: '0',
     ASIGNADO: '1',

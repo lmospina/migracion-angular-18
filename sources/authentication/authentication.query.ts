@@ -345,7 +345,7 @@ class Query {
                 where a.usuario = :1 and a.passwd= md5( :2 ) and a.activo='1' "+sqlAux;
 
         let query = knex.raw(sql, {1:usuario, 2:contrasenia})
-        // console.log("login Query ---------------------------------- ", this.Global.sql(query));
+        console.log("login Query ---------------------------------- ", this.Global.sql(query));
         let result = await this.Global.builderSelectResponse(query , true);
         return this.Global.checkQueryAll(result);
     }

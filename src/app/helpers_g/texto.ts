@@ -42,6 +42,22 @@ export default class Texto {
         {value: 5, estado:"denegado_cartera", descripcion:"Denegado cartera", esEstado: true, divide: true},
         ...this.estadosPedidoGeneral
     ];
+    
+
+    prefijosFat:any = {
+        '03': [
+            {id: 624, descripcion:"FCD", class: 'success'},
+            {id: 792, descripcion:"FED", class: 'primary'},
+        ],
+        'BQ' : []
+    }
+
+
+    tiposPago:Array<any> = [
+        {id: 1, descripcion:"Efectivo", class: 'success'},
+        {id: 2, descripcion:"Cheque", class: 'warning'},
+        {id: 3, descripcion:"Credito", class: 'danger'},
+    ];
 
 
     public capitalize (text) {

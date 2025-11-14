@@ -100,7 +100,7 @@ export class App {
             console.log('unhandledRejection -----------------------------------------', reason);
             console.log('unhandledRejection -----------------------------------------', promise);
             let trx = this.Global.getSValue('trx');
-            console.log('trx ::::::::::::::...', trx);
+            // console.log('trx ::::::::::::::...', trx);
             if(trx){
                 console.log('vamos biennnnnnnn ----------------------------------------------', trx.isCompleted());
                 console.log('vamos biennnnnnnn ----------------------------------------------', trx.isCompleted());
@@ -119,7 +119,7 @@ export class App {
             console.log('uncaughtException -----------------------------------------', reason);
             console.log('uncaughtException -----------------------------------------', promise);
             let trx = this.Global.getSValue('trx');
-            console.log('trx ::::::::::::::...', trx);
+            // console.log('trx ::::::::::::::...', trx);
             if(trx){
                 console.log('vamos biennnnnnnn ----------------------------------------------', trx.isCompleted());
                 console.log('vamos biennnnnnnn ----------------------------------------------', trx.isCompleted());

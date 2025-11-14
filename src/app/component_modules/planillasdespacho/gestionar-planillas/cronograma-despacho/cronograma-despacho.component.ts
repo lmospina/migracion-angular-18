@@ -141,7 +141,7 @@ export class CronogramaDespachoComponent implements OnInit, AfterViewInit {
   //-----------------------------------Tabla-----------------------------------//
 
   subscribeOpenedMenu(){
-    this.pdService.comunicacionesService.opened_.subscribe(opened_ => {
+    this.pdService.csSrvc.opened_.subscribe(opened_ => {
       this.opened_ = opened_;
       this.tabla.resizeTable(600);
     })
@@ -166,15 +166,15 @@ export class CronogramaDespachoComponent implements OnInit, AfterViewInit {
   //---------------------------------Servicios---------------------------------//
 
   async insertarRutas(datos){
-    this.pdService.comunicacionesService.showLoader();
+    this.pdService.csSrvc.showLoader();
     let result = await this.pdService.post('insertarRutas', {datos})
-    this.pdService.comunicacionesService.hideLoader();
+    this.pdService.csSrvc.hideLoader();
     if(this._snackBar.valError(result)) return []
     this._snackBar.open('Rutas cargadas correctamente')
   }
 
   async listarRutas(){
-    this.pdService.comunicacionesService.showLoader();
+    this.pdService.csSrvc.showLoader();
     let obj = {
       fechaFinal: this.fechaFinal,
       fechaInicial: this.fechaInicial,
@@ -183,16 +183,16 @@ export class CronogramaDespachoComponent implements OnInit, AfterViewInit {
       pageSize: this.page.limit
     }
     let result = await this.pdService.get('listarRutas', obj)
-    this.pdService.comunicacionesService.hideLoader();
+    this.pdService.csSrvc.hideLoader();
     if(this._snackBar.valError(result)) return []
     this.listaRutas = result.payload
     return this.listaRutas
   }
 
   async desactivarEstadoRutas(){
-    this.pdService.comunicacionesService.showLoader();
+    this.pdService.csSrvc.showLoader();
     let result = await this.pdService.post('desactivarEstadoRutas', {})
-    this.pdService.comunicacionesService.hideLoader();
+    this.pdService.csSrvc.hideLoader();
     if(this._snackBar.valError(result)) return []
     this._snackBar.open('Rutas desactivadas correctamente')
   }

@@ -144,6 +144,8 @@ export default class ComunicacionesService {
                 response = await await this.http.get<any>(urlString, { params, observe: 'response', headers: Constants.headerRequest() }).toPromise();
             }
             const body = response.body;
+            console.log('response ::::::::::::::::::::..', response);
+            
             if ((response.status >= 200 && response.status < 400) && !body.error) {
                 this.renovarToken(response.body.newToken);
                 return response.body;
@@ -444,6 +446,7 @@ export default class ComunicacionesService {
         //guarda el objeto de usuario en localstorage
         localStorage.setItem('usuario', JSON.stringify(response.usuario));
         localStorage.setItem('bodegasPedidos', JSON.stringify(response.usuario.bodegasPedidos));
+        localStorage.setItem('tiposIdTerceros', JSON.stringify(response.usuario.tiposIdTerceros));
 
         let bodegasPedidos = JSON.parse(localStorage.getItem("bodegasPedidos"));
 

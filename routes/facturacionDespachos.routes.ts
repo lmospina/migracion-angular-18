@@ -24,6 +24,10 @@ router.route('/generarPdfPedido')
 router.route('/generarFacturaIndividual')
     .post((req:any, res:any) => tcWrapper(facturacionDespachos.generarFacturaIndividual, wrap, req, res)());
 
+router.route('/generarFacturacionGrupalPlano')
+    .post((req:any, res:any) => tcWrapper(facturacionDespachos.generarFacturacionGrupalPlano, wrap, req, res)());
+    
+
 router.route('/generarFacturaAgrupada')
     .post((req:any, res:any) => tcWrapper(facturacionDespachos.generarFacturaAgrupada, wrap, req, res)());
 
@@ -53,6 +57,9 @@ router.route('/generarFacturasAgrupadasEnProceso')
 
 router.route('/subirArchivo')
     .post((req:any, res:any) => tcWrapper(facturacionDespachos.subirArchivo, wrap, req, res)());
+
+router.route('/subirArchivoGrupal')
+    .post((req:any, res:any) => tcWrapper(facturacionDespachos.subirArchivoGrupal, wrap, req, res)());
 
 router.route('/eliminarTemporalFacturaConsumoBarranquilla')
     .post((req:any, res:any) => tcWrapper(facturacionDespachos.eliminarTemporalFacturaConsumoBarranquilla, wrap, req, res)());

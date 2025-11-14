@@ -33,7 +33,9 @@ export class FacturarConsumoComponent implements OnInit {
     cliente:any = null;
     clientes:Array<any> = [];
     observaciones:string = ''
-    tipoPagoFactura:string = '';
+
+    tipoPagoFactura:any = {};
+    tiposPago:Array<any> = this.texto.tiposPago;
     idFacturaXConsumo:string = '';
     fechaCorte:string = '';
     loadingProductos:boolean = false;
@@ -128,7 +130,7 @@ export class FacturarConsumoComponent implements OnInit {
 
     async guardarTemporalFacturaConsumo(row){
         console.log('this.cliente ::::::', this.cliente);
-        if(!this.tipoPagoFactura || !this.observaciones)
+        if(!this.tipoPagoFactura?.id || !this.observaciones)
             this._snackBar.open('El tipo de pago y las observaciones son necesarias', 'w');
         else if(!this.validaciones(row)){
             let response = await this.srvc.post('generarTemporalFacturaConsumo', {
@@ -138,7 +140,7 @@ export class FacturarConsumoComponent implements OnInit {
                 observaciones: this.observaciones,
                 fechaCorte: this.fechaCorte,
                 estado: 1,
-                tipoPago: this.tipoPagoFactura,
+                tipoPago: this.tipoPagoFactura?.id,
                 documentos: {
                     pedido:row.pedido_cliente_id,
                     empresa: row.empresa_id,
@@ -150,6 +152,8 @@ export class FacturarConsumoComponent implements OnInit {
             });
             if(this._snackBar.valError(response)) return;
             this._snackBar.open('Se he agregado conrrectamente el producto del temporal');
+            console.log('response ::::::::::::::::::::::::::::::', response);
+            this.idFacturaXConsumo = response.payload;
             await this.actualizar();
         }
     }
@@ -167,6 +171,8 @@ export class FacturarConsumoComponent implements OnInit {
                 let response = await this.srvc.post('eliminarTotalTemporalFacturaConsumo', {idFacturaXConsumo: this.idFacturaXConsumo || this.detalleTemporal[0].id_factura_xconsumo, tipoIdTercero: this.cliente.tipo_id_tercero, terceroId: this.cliente.tercero_id});
                 if(this._snackBar.valError(response)) return;
                 this.idFacturaXConsumo = null;
+                this.cliente = null;
+                this.observaciones = '';
                 this._snackBar.open('Se he eliminado correctamente el producto del temporal');
                 await this.actualizar();
             }
@@ -195,10 +201,12 @@ export class FacturarConsumoComponent implements OnInit {
             await this.consultarDetalleTemporalFacturaConsumo();
             if(this.detalleTemporal.length){
                 const dialogRef = this.dialog.open(DialogConfirmarComponent, {
-                    data: {title: `Generar factura consumo`, mensaje: `Confirma que desea realizar la factura consumo por valor total de $${this.texto.price(this.totales.valorTotal)}?`}, height: 'auto', width: '40%',});
+                    data: {title: `Generar factura consumo`, mensaje: `Confirma que desea realizar la factura consumo por valor total de ${this.texto.price(this.totales.valorTotal)}?`}, height: 'auto', width: '40%',});
                 dialogRef.afterClosed().subscribe(async result => {
                     if(result === true){
+                        this.srvc.csSrvc.showLoader();
                         let response = await this.srvc.post('generarFacturaXConsumo', {tipoIdTercero: this.cliente.tipo_id_tercero, terceroId: this.cliente.tercero_id, idFacturaXConsumo: this.idFacturaXConsumo || this.detalleTemporal[0].id_factura_xconsumo});
+                        this.srvc.csSrvc.hideLoader();
                         if(this._snackBar.valError(response)) return;
                         this._snackBar.open('Se ha generado correctamente la factura');
                         const dialogRef = this.dialog.open(DialogFacturaComponent, {data: {...response.payload}, height: 'auto', width: '40%',});
@@ -215,7 +223,7 @@ export class FacturarConsumoComponent implements OnInit {
 
     async obtenerClientes(terminoBusqueda){
         console.log('terminoBusqueda ::::::::::::::::::', terminoBusqueda);
-        let response = await this.srvc.get('listarClientesGeneral', {terminoBusqueda});
+        let response = await this.srvc.get('listarClientes', {terminoBusqueda, pagina: 1, tipo: 'Todos'});
         if(this._snackBar.valError(response)) return [];
         return response.payload;
     }
@@ -231,16 +239,29 @@ export class FacturarConsumoComponent implements OnInit {
         this.documentos = response.payload;
 
     }
+    // async consultarCabeceraTemporalFacturaConsumo(){
+    //     let response = await this.srvc.get('consultarCabeceraTemporalFacturaConsumo', {tipoIdTercero: this.cliente?.tipo_id_tercero, terceroId: this.cliente?.tercero_id});
+    //     if(this._snackBar.valError(response)) return;
+    //     if(response.payload){
+    //         this.idFacturaXConsumo = response.payload.id_factura_xconsumo;
+    //         this.observaciones = response.payload.observaciones;
+    //         this._snackBar.open('Temporal encontrado y cargado correctamente');
+    //     }
+    // }
 
     async consultarDetalleTemporalFacturaConsumo(){
         this.detalleTemporal = [];
         this.loadingDetalleTemporal = true;
-        let response = await this.srvc.get('consultarDetalleTemporalFacturaConsumo', {tipoIdTercero: this.cliente?.tipo_id_tercero, terceroId: this.cliente?.tercero_id});
+        let response = await this.srvc.get('consultarDetalleTemporalFacturaConsumo', {tipoIdTercero: this.cliente?.tipo_id_tercero, terceroId: this.cliente?.tercero_id, idFacturaXConsumo: this.idFacturaXConsumo});
         this.loadingDetalleTemporal = false;
         if(this._snackBar.valError(response)) this.detalleTemporal = [];
         if(response.payload.length){
             this.detalleTemporal = response.payload;
             this.calcularValoresTemporalConsumo(this.detalleTemporal);
+            // this.dialog.open(DialogConfirmarComponent, {
+            //     disableClose: true, 
+            //     data: {title: 'Temporal Fact. Consumo', mensaje: `El cliente ya tiene un temporal, por favor cotinue con este o eliminelo y cree uno nuevo.`, _quitarBotones: true},
+            // });
             // this.idFacturaXConsumo = this.detalleTemporal[0].id_factura_xconsumo;
         }
         // console.log('this.detalleTemporal :::::::::::', this.detalleTemporal);
@@ -253,12 +274,12 @@ export class FacturarConsumoComponent implements OnInit {
         this.loadingProductos = false;
         if(this._snackBar.valError(response)) this.productos = [];
         this.productos = response.payload;
-        console.log('this.detalle :::::::::::', this.productos);
     }
 
     async actualizar(){
         await this.consultarDetalleTemporalFacturaConsumo();
-        await this.obtenerDetallePorFacturar();
+        if(this.documento?.prefijo)
+            await this.obtenerDetallePorFacturar();
     }
 
     volver(){

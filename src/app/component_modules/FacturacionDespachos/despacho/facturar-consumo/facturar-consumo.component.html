@@ -14,19 +14,13 @@
 <!-- </div><div style="width: 100%; display: flex; margin-bottom: 15px;" class="table"> -->
 <div class="dft_flex dft_column dft_mr_top_10">
     <div style="width: 100%;">
-        <span style="width: calc(22% - 5px);display: inline-block;">
-            <mat-button-toggle-group name="fontStyle" aria-label="Font Style" [(ngModel)]="tipoPagoFactura">
-                <mat-button-toggle value="0">Tipo de Pago:</mat-button-toggle>
-                <mat-button-toggle value="1" [ngClass]="{'_btn-success': tipoPagoFactura === '1'}">
-                <button class="buttonEstdos _btn-success">Efectivo</button>
-                </mat-button-toggle>
-                <mat-button-toggle value="2" [ngClass]="{'_btn-warning': tipoPagoFactura === '2'}">
-                    <button class="buttonEstdos _btn-warning">Cheque</button>
-                </mat-button-toggle>
-                <mat-button-toggle value="3" [ngClass]="{'_btn-danger': tipoPagoFactura === '3'}">
-                    <button class="buttonEstdos _color_white _btn-danger">Credito</button>
-                </mat-button-toggle>
-            </mat-button-toggle-group>
+        <app-dft-button-toggle-group label="Tipo de Pago" [_width]="'calc(22% - 5px)'" [data]="tiposPago" [(value)]="tipoPagoFactura"></app-dft-button-toggle-group>
+        <span style="width: calc(20% - 5px);display: inline-block;">
+            <app-dft-select-srch-ngx _width="95%" [metodo]="obtenerClientes" [config]="{ctrl: this}" [value]="cliente" [data]="clientes" placeholder="Cliente"  class="dft_mr_right_10"
+            (valueChange) = "asignar('cliente', $event);listarDocumentosPorFacturar();consultarDetalleTemporalFacturaConsumo();" ></app-dft-select-srch-ngx>
+        </span>
+        <span style="width: calc(10% - 5px);display: inline-block;margin-right: 10px;">
+            <app-dft-date-picker _typeFecha="T" _width='100%'  (valueChange)="asignar('fechaCorte', $event)"></app-dft-date-picker>
         </span>
         <span style="width: calc(20% - 5px);display: inline-block;">
             <mat-form-field style="width: 95%; height: 50%;" class="dft_mr_top_15">
@@ -34,16 +28,9 @@
                 <textarea matInput [(ngModel)]="observaciones"></textarea>
             </mat-form-field>
         </span>
-        <span style="width: calc(10% - 5px);display: inline-block;margin-right: 10px;">
-            <app-dft-date-picker _typeFecha="T" _width='100%'  (valueChange)="asignar('fechaCorte', $event)"></app-dft-date-picker>
-        </span>
-        <span style="width: calc(20% - 5px);display: inline-block;">
-            <app-dft-select-srch-ngx _width="95%" [metodo]="obtenerClientes" [config]="{ctrl: this}" [value]="cliente" [data]="clientes" placeholder="Cliente"  class="dft_mr_right_10"
-            (valueChange) = "asignar('cliente', $event);listarDocumentosPorFacturar(); " ></app-dft-select-srch-ngx>
-        </span>
         <span style="width: calc(28% - 5px);display: inline-block; text-align: right" class="dft_row" >
             <app-dft-select-srch-ngx _width="95%" [data]="documentos" [value]="documento" placeholder="Desapachos" class="dft_mr_right_10"
-        (valueChange) = "asignar('documento', $event); actualizar();"></app-dft-select-srch-ngx>
+        (valueChange) = "asignar('documento', $event);actualizar()"></app-dft-select-srch-ngx>
         </span>
     </div>
 </div>
@@ -152,7 +139,7 @@
 <div style="text-align: right ">
     <div style="padding-bottom: 1.34375em; margin: 0em 0.5em; margin-top: 5px;">
         <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="volver()">Volver</button>
-        <button mat-button class="_bg_warning _color_white dft_mr_right_5" (click)="eliminarTemporalCliente()">Eliminar Temporal</button>
-        <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="generarFacturaXConsumo()">Generar Documento</button>
+        <button mat-button class="_bg_warning _color_white dft_mr_right_5" (click)="eliminarTemporalCliente()"[disabled]="!idFacturaXConsumo">Eliminar Temporal</button>
+        <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="generarFacturaXConsumo()" [disabled]="!idFacturaXConsumo">Generar Documento</button>
     </div>
 </div>

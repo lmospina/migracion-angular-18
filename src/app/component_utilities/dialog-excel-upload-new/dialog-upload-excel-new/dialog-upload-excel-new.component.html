@@ -39,8 +39,26 @@
         <h3>{{ descripcion }}</h3>
     </div>
 
-    <div class="responsive-table-container">
-        <table class="info-table">
+    <div *ngIf="title == 'Cargar productos a facturar'">
+        <div class="dft_flex dft_column dft_mr_top_10">
+            <div style="width: 100%;">
+                <app-dft-select-srch-ngx _width="40%" [metodo]="infoAdicional.obtenerFarmacias" [config]="{ctrl}" [value]="adicional.farmacia" [data]="adicional.farmacias || []" placeholder="Farmacia"  style="width: 32%; height: 50%;margin-left: 5px;" class="dft_mr_top_15 "
+                (valueChange) = "asignar('farmacia', $event,'adicional')" ></app-dft-select-srch-ngx>
+                <mat-form-field class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(26% - 5px);;margin-left: 2px;">
+                    <mat-label>Nombre del Corte</mat-label>
+                    <input matInput [(ngModel)]="adicional.nombreCorte">
+                </mat-form-field>
+                <mat-form-field style="width: calc(26% - 5px); height: 50%;margin-left: 2px;" class="dft_mr_top_15 ">
+                    <mat-label>Observación Cartera</mat-label>
+                    <textarea matInput [(ngModel)]="adicional.observacion"></textarea>
+                </mat-form-field>
+            </div>
+        </div>
+        <br>
+    </div>
+
+    <div class="responsive-table-container" >
+        <table class="info-table" >
           <thead>
             <tr>
                 <th *ngFor="let text of info.columnas">{{ text }}</th>
@@ -98,7 +116,7 @@
     
     <div class="row" style="direction: rtl; margin-top: 10px;">
         <button mat-button class="_bg_primary _color_white dft_mr_right_5" [disabled]="disableButton" (click)="aceptClick($event)">Subir</button>
-        <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="cancelClick()">Cancelar</button>
+        <button mat-button class="_bg_danger _color_white dft_mr_right_5" (click)="cancelClick()">Cancelar</button>
     </div>
 
 <!-- </div> -->

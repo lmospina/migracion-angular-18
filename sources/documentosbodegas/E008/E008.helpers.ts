@@ -214,7 +214,7 @@ class E008Helper {
         let responsables = await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.pscsQry.obtenerResponsablesDelPedido(numeroPedido, trx);
         console.log('responsables ::::::::::', responsables);
         if(responsables.length){
-            if(responsables[0].estado == '1' && responsables[0].usuario_id_responsable == usuarioId){
+            if((responsables[0].estado == '1' || responsables[0].estado == '13' ) && responsables[0].usuario_id_responsable == usuarioId){
                 continuar = true;
             } 
         }
@@ -226,7 +226,7 @@ class E008Helper {
         let responsables = await this.psfsCtl().psfsHlp.psfsQry.obtenerResponsablesDelPedido(numeroPedido, trx);
         console.log('responsables ::::::::::::::::::::::::::::', responsables);
         if(responsables.length){
-            if(responsables[0].estado == '1' && responsables[0].usuario_id_responsable == usuarioId) continuar = true;
+            if((responsables[0].estado == '1' || responsables[0].estado == '13') && responsables[0].usuario_id_responsable == usuarioId) continuar = true;
         }
         return continuar;
     }
@@ -235,6 +235,15 @@ class E008Helper {
         let dsbsHlp = this.dsbsCtl().dsbsHlp;
         const movimientoTemporalId = await dsbsHlp.dsbsQry.obtenerIdentificadorMovimientoTemporal();
         let trx = await this.e008Qry.Glb.crearTrx(trxn);
+        console.log(`bodegasDocId > ${bodegasDocId} , empresaId > ${empresaId} , numeroPedido > ${numeroPedido} , tipoTerceroId > ${tipoTerceroId} , terceroId > ${terceroId} , observacion > ${observacion} , usuarioId > ${usuarioId}`);
+        let estado_despacho = await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.pscsQry.consultarResponsableEstadoPedido(numeroPedido, '13');
+        console.log("estado_despacho >>>>>>>>>> ", estado_despacho);
+        
+        (estado_despacho.length > 0)?
+        await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.pscsQry.actualizarResponsablesPedidos(numeroPedido, '13', null, usuarioId, trx ):
+        await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.pscsQry.insertarResponsablesPedidos(numeroPedido, '13', '0', usuarioId, trx )
+
+        
         await dsbsHlp.dsbsQry.ingresarMovimientoBodegaTemporal(movimientoTemporalId, usuarioId, bodegasDocId, observacion, trx);
         await this.e008Qry.ingresarMovimientoTmpClientes(movimientoTemporalId, numeroPedido, tipoTerceroId, terceroId, usuarioId, trx);
         if(!trxn) await trx.commit();
@@ -246,6 +255,15 @@ class E008Helper {
         let dsbsHlp = this.dsbsCtl().dsbsHlp;
         const movimientoTemporalId = await dsbsHlp.dsbsQry.obtenerIdentificadorMovimientoTemporal();
         let trx = await this.e008Qry.Glb.crearTrx(trxn);
+
+        let estado_despacho = await this.psfsCtl().psfsHlp.psfsQry.consultarEstadosPedidoFarmacia(numeroPedido, '13');
+        console.log("estado_despacho >>>>>>>>>> ", estado_despacho);
+        
+        (estado_despacho.length > 0)?
+        await this.psfsCtl().psfsHlp.psfsQry.actualizar_responsables_pedidos(numeroPedido, '13', null, usuarioId, trx ):
+        await this.psfsCtl().psfsHlp.psfsQry.insertar_responsables_pedidos(numeroPedido, '13', '0', usuarioId, trx )
+
+        
         await dsbsHlp.dsbsQry.ingresarMovimientoBodegaTemporal(movimientoTemporalId, usuarioId, bodegasDocId, observacion, trx);
         await this.e008Qry.ingresarMovimientoTmpFarmacias(movimientoTemporalId, numeroPedido, farmaciaId, usuarioId, trx);
         if(!trxn) await trx.commit();
@@ -306,7 +324,7 @@ class E008Helper {
     }
 
     // Eliminar un definitivamente un documento temporal de CLIENTES
-    async _eliminarDocumentoTemporalClientes(docTmpId, usuarioId, trxn = null){
+    async _eliminarDocumentoTemporalClientes(docTmpId, usuarioId, trxn = null){ // aqui erick
         let dsbsCtl = this.dsbsCtl();
         let trx = await this.e008Qry.Glb.crearTrx(trxn);
         await dsbsCtl.dsbsHlp.dsbsQry.eliminarDetalleMovimientoBodegaTemporal(docTmpId, usuarioId, trx);

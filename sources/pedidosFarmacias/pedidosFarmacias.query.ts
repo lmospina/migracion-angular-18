@@ -2302,7 +2302,7 @@ class Query {
         if(estado_pedido == '1' && responsable !== null){
             var resp = responsable
         }else{
-            var resp = (estado_pedido == '1' || estado_pedido == '2' || estado_pedido == '6' || estado_pedido == '7') ? knex.raw(`(SELECT operario_id FROM operarios_bodega WHERE usuario_id = ${usuario} LIMIT 1)`) : null;
+            var resp = (estado_pedido == '1' || estado_pedido == '2' || estado_pedido == '6' || estado_pedido == '7' ||  estado_pedido == '13') ? knex.raw(`(SELECT operario_id FROM operarios_bodega WHERE usuario_id = ${usuario} LIMIT 1)`) : null;
         }
 
         let updt: any = {responsable_id: resp, fecha: 'NOW()', usuario_id: usuario};

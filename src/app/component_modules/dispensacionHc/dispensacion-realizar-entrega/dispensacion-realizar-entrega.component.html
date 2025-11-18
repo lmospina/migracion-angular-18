@@ -13,7 +13,7 @@
     </div>
     <div style="height: 88%;"><div>
         <div style=" border: 1px solid #2a4fc6;">
-    
+
             <div class="dft_flex_nowrap dft_justify_center dft_align_center dft_mr_bottom_10 "
                 style="background-color: #2a4fc6; color: #FFFFFF; padding-top: 8px; padding-bottom: 8px;">
                 <b>Modo de Entrega </b>
@@ -29,8 +29,8 @@
                               'padding': '5px',
                               'borderRadius': '1em'
                           }">
-                    <label for="check">
-                        <span [ngStyle]="{
+                        <label for="check">
+                            <span [ngStyle]="{
                                   'display': 'block',
                                   'width': '2em',
                                   'position': 'absolute',
@@ -85,15 +85,15 @@
             <div class="container" style="width: 100%;">
                 <div class="" style="width: 20%;">
 
-                    <app-dft-select-srch-ngx 
-                    [metodo]="buscarBarrios" 
-                    [config]="config" 
-                    [data]="listaBarrios" 
-                    [value]="barrio" 
+                    <app-dft-select-srch-ngx
+                    [metodo]="buscarBarrios"
+                    [config]="config"
+                    [data]="listaBarrios"
+                    [value]="barrio"
                     placeholder="Barrio"
-                    class="" 
-                    _width="90%" 
-                    [deshabilitar]="false" 
+                    class=""
+                    _width="90%"
+                    [deshabilitar]="false"
                     (valueChange)="asignarBarrioDomicilio('barrio',$event)"
                     [activo]="true">
                   </app-dft-select-srch-ngx>
@@ -152,7 +152,7 @@
             </div>
 
 
-        </div>
+            </div>
 
 
 
@@ -166,9 +166,9 @@
                     <app-dft-select-srch-ngx class="dft_mr_right_10" _width="calc(100% - 5px)" [data]="listaTipoFormula" placeholder="Tipo Formula"
                         class="dft_mr_right_10" [value]="listaTipoFormula" (valueChange)="asignar('tipoFormula', $event)">
                     </app-dft-select-srch-ngx>
-    
+
                 </div>
-                <div style="height:30% ;">                    
+                <div style="height:30% ;">
                     <input matInput [(ngModel)]='numeroReceratio' type="number" placeholder="numero recetatio"
                         [disabled]="!(tipoFormula.id == 11)" [required]="(tipoFormula.id == 11)">
                     <mat-divider></mat-divider>
@@ -179,12 +179,12 @@
                             <mat-label>Ingresar Observación </mat-label>
                             <input matInput  [(ngModel)]="observacion" style=" width: 30%" >
                         </mat-form-field>
-    
+
                 </div>
             </div>
-    
+
         </div>
-    
+
         <div style=" border: 1px solid #2a4fc6;">
             <div>
                         <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_ class="material striped" [rows]="medicamentosTemporales" [headerHeight]="50" [columnMode]="tabla.ColumnMode.force" [rowHeight]="32" [limit]="tabla.limit" [footerHeight]="50" [scrollbarH]="tabla.scrollH">
@@ -211,10 +211,10 @@
             <button type="button" class="_bg_primary _color_white dft_mr_right_5 mat-button mat-button-base"
                 (click)="onClose()">
                 <span class="glyphicon glyphicon-plus"></span> CANCELAR
-    
+
             </button>
         </div>
-    
+
     </div>
     </div>
 </div>

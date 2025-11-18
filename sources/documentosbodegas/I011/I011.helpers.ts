@@ -20,9 +20,9 @@ class I011Helper {
     dcbHlp(): documentosBodegasHelpers { return new documentosBodegasHelpers() }
 
     async eliminarGetDocTemporal(obj:any, trxn = null){
-        let trx = trxn ? trxn : await this.I011Query.knex.transaction()
-        glob.trx = trx
-
+        // let trx = trxn ? trxn : await this.I011Query.knex.transaction()
+        // glob.trx = trx
+        let trx = await this.Glb.crearTrx(trxn);
         let parametros = {
             docTmpId: obj.doc_tmp_id,
             numero: obj.numero,
@@ -61,8 +61,9 @@ class I011Helper {
         let observacion = args.observacion
 
         let doc_tmp_id = await dcbQry.obtenerIdentificadorMovimientoTemporal()
-        let trx = trxn ? trxn : await this.I011Query.knex.transaction()
-        glob.trx = trx;
+        // let trx = trxn ? trxn : await this.I011Query.knex.transaction()
+        // glob.trx = trx;
+        let trx = await this.Glb.crearTrx(trxn);
         await dcbQry.ingresarMovimientoBodegaTemporal(doc_tmp_id, usuarioId, bodega_doc_id, observacion, trx)
 
         await this.I011Query.modificarIngresoDevolucionTmp({doc_tmp_id: doc_tmp_id, abreviatura: abreviatura}, trx)
@@ -124,8 +125,9 @@ class I011Helper {
         let result = await dcbQry.isExistenciaEnBodegaDestino(parametros)
 
         if (result.length > 0) {
-            let trx = trxn ? trxn : await this.I011Query.knex.transaction()
-            glob.trx = trx
+            // let trx = trxn ? trxn : await this.I011Query.knex.transaction()
+            // glob.trx = trx
+            let trx = await this.Glb.crearTrx(trxn);
             
             let result = await this.I011Query.agregarItem(parametros, trx)
             parametros.item_id = result[0].item_id
@@ -145,8 +147,9 @@ class I011Helper {
     }
 
     async eliminarItem(obj:any, trxn = null){
-        let trx = trxn ? trxn : await this.I011Query.knex.transaction()
-        glob.trx = trx
+        // let trx = trxn ? trxn : await this.I011Query.knex.transaction()
+        // glob.trx = trx
+        let trx = await this.Glb.crearTrx(trxn);
 
         let args = obj
 
@@ -170,8 +173,9 @@ class I011Helper {
     }
 
     async crearDocumento(obj:any, trxn = null){
-        let trx = trxn ? trxn : await this.I011Query.knex.transaction()
-        glob.trx = trx
+        // let trx = trxn ? trxn : await this.I011Query.knex.transaction()
+        // glob.trx = trx
+        let trx = await this.Glb.crearTrx(trxn);
         let dcbHlp:documentosBodegasHelpers = this.dcbHlp()
         let args = obj
         let usuarioId = args.usuarioId

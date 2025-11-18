@@ -60,7 +60,7 @@
                     <span>Modificar</span>
                   </button>
                   <button mat-menu-item *ngIf="(row.estado != '0') && !(row.estado === '6' || row.estado === '3' || row.estado === '5')" (click)="solicitarAutorizacion(row)">
-                    <span>Solicitar autorizacion</span>
+                    <span>Solicitar autorización</span>
                   </button>
                   <button mat-menu-item *ngIf="(texto.isEmpty(row.numero_pedido) && row.estado != '1' && row.estado != '0' && row.estado != '2') && permisos.cartera" (click)="generarObservacionCartera(row)">
                     <span>Cartera</span>

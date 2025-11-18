@@ -10,7 +10,7 @@ const wrap: object = { ctrl: dispensacionHC, file: 'dispensacionHC' };
 
 router.route('/listarTipoDocumento')
     .get((req: any, res: any) => tcWrapper(dispensacionHC.listarTipoDocumento, wrap, req, res)());
-    
+
 router.route('/listarFarmaciasApoyo')
         .get((req: any, res: any) => tcWrapper(dispensacionHC.listarFarmaciasApoyo, wrap, req, res)());
 

@@ -18,20 +18,23 @@
     <div style="height: 88%;">
         <div style="width: 100%;">
             <div class="container">
-                <div class="quadrant mat-form-field"  style="width: 60%;">
-                    <legend><strong>Producto</strong> {{data.producto.codigo_producto}} - {{ data.producto.molecula}}</legend>  
+                <div class="quadrant mat-form-field" style="width: fit-content; max-width: 70%; margin-right: 20px;">
+                    <legend><strong>Producto</strong> {{data.producto.codigo_producto}} - {{ data.producto.molecula}}</legend>
                 </div>
 
-                <div >
-                    <div class="quadrant mat-form-field">
-                        <legend>Cantidad solicitada</legend> 
-                        <h4><strong>{{data.producto.cantidad}}</strong></h4>  
-                    </div>
-                    <div class="quadrant mat-form-field" >
-                        <legend>Cantidad pendiente</legend> 
-                        <h4><strong>{{data.producto.cantidad_pendiente}}</strong>  </h4>  
-                    </div>
+                <div class="quadrant mat-form-field" style="max-width: 15%;">
+                    <legend>Cantidad solicitada</legend>
+                    <h4><strong>{{data.producto.cantidad}}</strong></h4>
                 </div>
+
+                <div class="quadrant mat-form-field" style="max-width: 15%;">
+                    <legend>Cantidad pendiente</legend>
+                    <h4><strong>{{data.producto.cantidad_pendiente}}</strong>  </h4>
+                </div>
+                <!-- <div style="display: flex; gap: 10px;">
+
+
+                </div> -->
             </div>
         </div>
 
@@ -45,17 +48,18 @@
             [limit]="tabla.limit"
             [footerHeight]="50"
             [scrollbarH]="tabla.scrollH"
+            [loadingIndicator]="loading"
             >
                 <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of colums.cols;"  class="dft_row_width striped" [name]="col['name']" [width]="col['width']"  >
-                    <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value"  ngx-datatable-cell-template>
-                        <span title="row[col.prop]" class="ng-star-inserted" style="padding:0px;" [ngStyle]="{'text-align': (col['name'] == 'Descripcion') ? 'right': 'center'}">
+                    <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value"  ngx-datatable-cell-template >
+                        <span title="row[col.prop]" class="ng-star-inserted cell-padding">
                             {{row[col['prop']]}}
-                        </span> 
-                        <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] === 'Fecha vencimiento' && esUsuarioFarmaciaApoyo == false)"
+                        </span>
+                        <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] === 'F. vencimiento' && esUsuarioFarmaciaApoyo == false)"
                             style="padding:0px; text-align: center;">
                             <button [class]="tabla.getEstadosLotesProxVencer(row.estado_producto)">{{ row.fecha_vencimiento}}</button>
                         </span>
-                        <input matInput [ngClass]="{'_input': !esUsuarioFarmaciaApoyo}" type="number" placeholder="0" [(ngModel)]="row.cantidad_despachada" *ngIf="( col['name'] === 'Cantidad')" style="text-align: center ;" [disabled]="row['loteseleccionado'] == true">
+                        <input matInput [ngClass]="{'_input': !esUsuarioFarmaciaApoyo}" type="number" placeholder="0" [(ngModel)]="row.cantidad_despachada" *ngIf="( col['name'] === 'Cantidad')" style="text-align: center ;" [disabled]="row['loteseleccionado'] == true || row.estado_producto == 1" (keydown)="_global.bloquearTeclasCampoNum($event)">
 
                         <button mat-icon-button *ngIf="(col['name'] === 'Dispensar')" style="text-align: center;"
                             [ngStyle]="{'color':  (row['loteseleccionado'] == false) ? '#2a4fc6':'#5cbc5c'}"
@@ -64,22 +68,23 @@
                         </button>
 
                         <input matInput type="text" placeholder="0" [(ngModel)]="row.lote" *ngIf="( col['name'] === 'Lote' && esUsuarioFarmaciaApoyo == true)" style="text-align: center ;" [disabled]="row['loteseleccionado'] == true"  >
-                        <input matInput type="date" placeholder="0" [(ngModel)]="row.fecha_vencimiento" *ngIf="( col['name'] === 'Fecha vencimiento' && esUsuarioFarmaciaApoyo == true)"  style="padding-right: 22%; padding-left: 22%;" [disabled]="row['loteseleccionado'] == true">
+                        <input matInput type="date" placeholder="0" [(ngModel)]="row.fecha_vencimiento" *ngIf="( col['name'] === 'F. vencimiento' && esUsuarioFarmaciaApoyo == true)"  style="padding-right: 22%; padding-left: 22%;" [disabled]="row['loteseleccionado'] == true">
 
-
-                        <button mat-icon-button *ngIf="(col['name'] === 'add')" style="color: #2a4fc6; text-align: center ;" (click)="duplicarProducto(row, rowIndex)">
+                        <!-- <button mat-icon-button  style="color: #2a4fc6; text-align: center ;" (click)="duplicarProducto(row, rowIndex)">
                             <i class="bi bi-plus-circle-fill"></i>
-                        </button>
+                        </button> -->
+
+                        <div class="center-content" *ngIf="(col['name'] === 'add')">
+                            <button mat-icon-button style="color: #2a4fc6;" (click)="duplicarProducto(row, rowIndex)">
+                                <i class="bi bi-check-circle-fill" style="font-size: 18px;"></i>
+                            </button>
+                        </div>
                     </ng-template>
                 </ngx-datatable-column>
 
 
             </ngx-datatable>
         </div>
-
-
-
-
 
     </div>
     <br>

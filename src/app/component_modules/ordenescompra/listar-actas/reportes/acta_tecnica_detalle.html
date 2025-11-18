@@ -73,12 +73,316 @@
             text-align: left;
             width: 50%
         }
+
+
+
+
+        table, th, td, th {
+            border: 1px solid black;
+            border-collapse: collapse;
+        }
+
+
+        .centrar {
+            text-align: center;
+        }
+
+        .tdtitle{
+            background-color:#C0C0C0;
+        }
+
+        .no-vertical-border {
+            border-top: none;
+            border-bottom: none;
+        }
+
+        .no-horizontal-border {
+            border-right: none;
+            border-left: none;
+        }
     </style>
 </head>
 
 <body>
     <div class="container">
-        <div class="row pad-top-botm"
+        <div class="row pad-top-botm" style="height: 35px;align-items: center;">
+            <table width='100%' align='center' style="border: none;border-top: 1px solid black;" class='mi-tabla'>
+                <tr>
+                    <td class='centrar' rowspan='3'><img height='30' src='{{:imagen}}' border='0'></td>
+                    <th>GESTIÓN TÉCNICA</th>
+                    <th class='no-vertical-border'>GTC-FT-12</th>
+                </tr>
+                <tr>    
+                    <td rowspan='2' class='centrar'>REGISTRO DE INSPECCIÓN DE MEDICAMENTOS</td>
+                    <th class='no-vertical-border'>VERSION 3</th>
+                </tr>
+                <tr>
+                    
+                    <td class='centrar no-vertical-border'>Pagina 1 de 1</td>
+                </tr>
+                <tr>
+                    <td  colspan='2' class='centrar no-vertical-border no-horizontal-border'></td>
+                    <td><b>Número:</b> {{:detalleProductoActaTecnica.acta_tecnica_id}}</td>
+                </tr>
+            </table>
+            <h3>INFORMACIÓN BÁSICA (Diligenciar)</h3>
+            <table width='100%' align='center'  class='mi-tabla'>
+                <tr>
+                    <td class='centrar' style='width:10%;'>NOMBRE COMERCIAL</td>
+                    <td class='' style='width:60%;'>{{:detalleProductoActaTecnica.codigo_producto }} - {{:detalleProductoActaTecnica.descripcion_producto }}</td>
+                    <td class='centrar' style='width:15%;'>PRESENTACIÓN</td>
+                    <td class='' style='width:15%;'>{{:detalleProductoActaTecnica.presentacion_comercial }}</td>
+                </tr>
+                <tr>
+                    <td class='centrar'>NOMBRE GENERICO</td>
+                    <td class=''>{{:detalleProductoActaTecnica.nombre_generico }}</td>
+                    <td class='centrar'><span>Registro Temperatura cadena de frio</span></td>
+                    <td class=''>{{:detalleProductoActaTecnica.temperatura }}</td>
+                </tr>
+            </table>
+            <table width='100%' align='center' style="border-top: none !important;">
+                <tr>
+                    <td class='no-vertical-border' style='width:15%;'>LOTE: {{:detalleProductoActaTecnica.lote}}</td>
+                    <td class='no-vertical-border' style='width:10%;'>C/NC*: {{:detalleProductoActaTecnica.c_nc_lote}}</td>
+                    <td class='no-vertical-border' style='width:25%;'>VENCIMIENTO: {{:detalleProductoActaTecnica.fecha_vencimiento}}</td>
+                    <td class='no-vertical-border' style='width:10%;'>C/NC*: {{:detalleProductoActaTecnica.c_nc_vencimiento}}</td>
+                    <td class='no-vertical-border' style='width:40%;'>ORIGEN: {{:detalleProductoActaTecnica.origen}}</td>
+                </tr>
+                <tr>
+                    <td class='' colspan="3">REGISTRO SANITARIO: {{:detalleProductoActaTecnica.registro_sanitario}}</td>
+                    <td class='' colspan="2">FABRICANTE: {{:detalleProductoActaTecnica.fabricante}}</td>
+                </tr>
+            </table>
+            <table width='100%' align='center' style="border: none !important;">
+                <tr>
+                    <td class='no-vertical-border no-horizontal-border'>*Frente al certificado de análisis del fabricante<br>
+                        CONVENCIONES: C = Cumple, NC = No cumple, NA = No aplica<br>
+                        <b>INFORMACIÓN SOBRE MUESTREO (Diligenciar)</b></td>
+                </tr>
+            </table>
+            <table width='100%' align='center' >
+                <tr>
+                    <td class='no-vertical-border' style='width:16%;'>No. DE ORDEN DE COMPRA</td>
+                    <td class='no-vertical-border' style='width:18%;'>{{:detalleProductoActaTecnica.orden_pedido_id}}</td>
+                    <td class='no-vertical-border' style='width:16%;'>No. DE REMISIÓN</td>
+                    <td class='no-vertical-border' style='width:17%;'>{{:detalleProductoActaTecnica.numero_remision}}</td>
+                    <td class='no-vertical-border' style='width:16%;'>No. DE FACTURA</td>
+                    <td class='no-vertical-border' style='width:17%;'>{{:detalleProductoActaTecnica.numero_factura}}</td>
+                </tr>
+                <tr>
+                    <td class='' >CANTIDAD<br>RECIBIDA</td>
+                    <td class='' colspan="3">{{:detalleProductoActaTecnica.cantidad}}</td>
+                    <td class='' >TOTAL<br>CORRUGADAS</td>
+                    <td class=''>{{:detalleProductoActaTecnica.total_corrugadas}}</td>
+                </tr>
+                <tr>
+                    <td>UN/CORRUGADA</td>
+                    <td>{{:detalleProductoActaTecnica.unidad_corrugadas}}</td>
+                    <td>CORRUGADAS A MUESTREAR</td>
+                    <td>{{:detalleProductoActaTecnica.corrugadas_a_muestrear}}</td>
+                    <td>UN/CORRUGADA A MUESTREAR</td>
+                    <td>{{:detalleProductoActaTecnica.unidad_corrugadas_a_muestrear}}</td>
+                </tr>
+                <tr>
+                    <td>UNIDADES A MUESTREAR</td>
+                    <td>{{:detalleProductoActaTecnica.unidad_corrugadas}}</td>
+                    <td>UNIDADES ADICIONALES A MUESTREAR*</td>
+                    <td>{{:detalleProductoActaTecnica.corrugadas_a_muestrear}}</td>
+                    <td colspan="2">* Diligenciar esta casilla solamente encaso de que el muestreo se amplíe adoble</td>
+                </tr>
+            </table>
+            <h3>ARGUMENTACION POR DOBLE MUESTREO: 
+                {{if detalleProductoActaTecnica.argumentacion_doble_muestreo}}
+                    <u>{{:detalleProductoActaTecnica.argumentacion_doble_muestreo}}</u>
+                {{else}}
+                    -------------------------------------------------------------------------------------------------------------------
+                {{/if}}
+            </h3>
+            <table width='100%' align='center' >
+                <tr>
+                    <td class='no-vertical-border no-horizontal-border' style='width:85%;'><b>EVALUACIÓN VISUAL REALIZADA (EMBALAJE)</b> <br><br></td>
+                    <td class='no-vertical-border no-horizontal-border' style='width:15%;'></td>
+                </tr>
+                <tr>
+                    <td class='no-vertical-border no-horizontal-border'></td>
+                    <td class='centrar no-vertical-border no-horizontal-border'>C/NC</td>
+                </tr>
+                <tr>
+                    <td class=''>APARIENCIA EXTERIOR DEL PRODUCTO</td>
+                    <th class='centrar'>{{:detalleProductoActaTecnica.uno}}</th>
+                </tr>
+                <tr>
+                    <td class=''>PRESENCIA DE RÓTULO EXTERNO CON INFORMACION BASICA DEL PRODUCTO</td>
+                    <th class='centrar'>{{:detalleProductoActaTecnica.dos}}</th>
+                </tr>
+                <tr>
+                    <td class=''>EMPAQUE EXTERIOR: TIPO/MATERIAL ADECUADO PARA EL PRODUCTO</td>
+                    <th class='centrar'>{{:detalleProductoActaTecnica.tres}}</th>
+                </tr>
+                <tr>
+                    <td class=''>OTRO:</td>
+                    <th class='centrar'>{{:detalleProductoActaTecnica.cuatro}}</th>
+                </tr>
+                <tr>
+                    <td class=''>OBSERVACIONES: {{:detalleProductoActaTecnica.observacion_visual}}</td>
+                    <th class='centrar'></th>
+                </tr>
+            </table>
+            <br>
+            <table width='100%' align='center' >
+                <tr>
+                    <td style='width:52%;'><b>RELACIÓN DE DEFECTOS DE ACUERDO AL ANEXO 3 INSPECCION DE PRODUCTO TERMINADO DE MEDICAMENTOS</b></td>
+                    <th class="centrar" style='width:10%;'>CRÍTICO</th>
+                    <th class="centrar" style='width:10%;'>MAYOR</th>
+                    <th class="centrar" style='width:10%;'>MENOR</th>
+                    <th class="centrar" style='width:9%;'>CANTIDAD</th>
+                    <th class="centrar" style='width:9%;'>MÁXIMO PERMITIDO</th>
+                </tr>
+                <tr>
+                    <td>{{:detalleProductoActaTecnica.observacion_defectuosos}}</td>
+                    <td class="centrar">
+                        {{if detalleProductoActaTecnica.relacion_defectos == '1'}}
+                            X
+                        {{/if}}
+                    </td>
+                    <td class="centrar">
+                        {{if detalleProductoActaTecnica.relacion_defectos == '2'}}
+                            X
+                        {{/if}}
+                    </td>
+                    <td class="centrar">
+                        {{if detalleProductoActaTecnica.relacion_defectos == '3'}}
+                            X
+                        {{/if}}
+                    </td>
+                    <td class="centrar">{{:detalleProductoActaTecnica.cantidad_defectusos}}</td>
+                    <td class="centrar">{{:detalleProductoActaTecnica.maximo_permitido}}</td>
+                </tr>
+                <tr>
+                    <td> &nbsp;</td>
+                    <td> &nbsp;</td>
+                    <td> &nbsp;</td>
+                    <td> &nbsp;</td>
+                    <td> &nbsp;</td>
+                    <td> &nbsp;</td>
+                </tr>
+                <tr>
+                    <td> &nbsp;</td>
+                    <td> &nbsp;</td>
+                    <td> &nbsp;</td>
+                    <td> &nbsp;</td>
+                    <td> &nbsp;</td>
+                    <td> &nbsp;</td>
+                </tr>
+            </table>
+            <table width='100%' align='center' style="border-top: none;">
+                <tr>
+                    <td class="no-vertical-border" style='width:24%;'><b>CONCEPTO DE CALIDAD (Marque con una X)</b></td>
+                    <td class="no-vertical-border" style='width:24%;'>APROBADO</td>
+                    <td class="no-vertical-border" style='width:4%;'>
+                        {{if detalleProductoActaTecnica.concepto_calidad == '1'}}
+                            X
+                        {{/if}}
+                    </td>
+                    <td class="no-vertical-border" style='width:26%;'>RECHAZADO</td>
+                    <td class="no-vertical-border" class="centrar" style='width:4%;'>
+                        {{if detalleProductoActaTecnica.concepto_calidad == '2'}}
+                            X
+                        {{/if}}
+                    </td>
+                    <td class="no-vertical-border" style='width:14%;'>RETENIDO EN CUARENTENA</td>
+                    <td class="no-vertical-border" class="centrar" style='width:4%;'>
+                        {{if detalleProductoActaTecnica.concepto_calidad == '3'}}
+                            X
+                        {{/if}}
+                    </td>
+                </tr>
+            </table>
+            <h3>ARGUMENTACION POR RECHAZO: 
+                {{if detalleProductoActaTecnica.concepto_calidad == '2'}}
+                    <u>{{:detalleProductoActaTecnica.observacion_calidad}}</u>
+                {{else}}
+                    -------------------------------------------------------------------------------------------------------------------
+                {{/if}}
+            </h3>
+            <h3>ARGUMENTACION POR CUARENTENA: 
+                {{if detalleProductoActaTecnica.concepto_calidad == '2'}}
+                    <u>{{:detalleProductoActaTecnica.observacion_calidad}}</u>
+                {{else}}
+                    -------------------------------------------------------------------------------------------------------------------
+                {{/if}}
+            </h3>
+            <h3>ARGUMENTACION POR LIBERACION: 
+                {{if detalleProductoActaTecnica.concepto_calidad == '1'}}
+                    <u>{{:detalleProductoActaTecnica.observacion_calidad}}</u>
+                {{else}}
+                    -------------------------------------------------------------------------------------------------------------------
+                {{/if}}
+            </h3>
+            <h3>OTRAS OBSERVACIONES: 
+                {{if detalleProductoActaTecnica.concepto_calidad == '0' || detalleProductoActaTecnica.observacion}}
+                    <u>{{:detalleProductoActaTecnica.observacion_calidad}} / {{:detalleProductoActaTecnica.observacion}}</u>
+                {{else}}
+                    -------------------------------------------------------------------------------------------------------------------
+                {{/if}}
+            </h3>
+            <table width='100%' align='center' style="border-top: none;">
+                <tr>
+                    <td class="centrar" style='width:25%;'>
+                        <br>
+                        {{:detalleProductoActaTecnica.responsable_realiza}}<br>
+                        <br>
+                        RESPONSABLE (NOMBRE REALIZA)
+                    </td>
+                    <td class="centrar" style='width:25%;'>
+                        <br>
+                        <br>
+                        <br>
+                        FIRMA
+                    </td>
+                    <td class="centrar" style='width:25%;'>
+                        <br>
+                        <br>
+                        <br>
+                        CARGO
+                    </td>
+                    <td class="centrar" style='width:25%;'>
+                        <br>
+                        {{:detalleProductoActaTecnica.fecha_registro}}<br>
+                        FECHA
+                        <br>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="centrar" style='width:25%;'>
+                        <br>
+                        {{:detalleProductoActaTecnica.responsable_verifica}}<br>
+                        <br>
+                        RESPONSABLE (NOMBRE REALIZA)
+                    </td>
+                    <td class="centrar" style='width:25%;'>
+                        <br>
+                        <br>
+                        <br>
+                        FIRMA
+                    </td>
+                    <td class="centrar" style='width:25%;'>
+                        <br>
+                        <br>
+                        <br>
+                        CARGO
+                    </td>
+                    <td class="centrar" style='width:25%;'>
+                        <br>
+                        {{:detalleProductoActaTecnica.fecha_registro}}<br>
+                        FECHA
+                        <br>
+                    </td>
+                </tr>
+            </table>
+        </div>
+        
+        <!-- <div class="row pad-top-botm"
             style="height: 35px; display: flex; justify-content: space-between; align-items: center;">
             <div class="box">
                 <div style="height: 100%;">
@@ -93,9 +397,9 @@
                 <br />
                 <hr />
             </div>
-        </div>
+        </div> -->
 
-        <div class="row  pad-top-botm client-info"><br>
+        <!-- <div class="row  pad-top-botm client-info"><br>
             <div class="col-lg-6 col-md-6 col-sm-6" style="line-height: 10px;">
                 <h4> <strong style="text-align: left;">Información producto - Acta tecnica</strong></h4>
                 <b>Orden compra: </b> {{:detalleProductoActaTecnica.orden_pedido_id }} 
@@ -107,9 +411,9 @@
 
 
             </div>
-        </div>
+        </div> -->
 
-        <div class="row pad-top-botm">
+        <!-- <div class="row pad-top-botm">
                 <div class="col-lg-12 col-md-12 col-sm-12">
                     <div class="">
 
@@ -305,7 +609,7 @@
                         </span>
                     </div>
                 </div>           
-            </div>
+        </div> -->
 
     </div>
 </body>

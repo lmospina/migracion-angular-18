@@ -1,40 +1,23 @@
 import { Request, Response, NextFunction } from 'express';
 import ActasTecnicasHelper from './actasTecnicas.helpers';
-import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
 
 export default class ActasTecnicasController {
-    ActasTecnicasHelper: ActasTecnicasHelper;
-    Error: any;
-    Global: any;
+    ActsTsHlp: ActasTecnicasHelper;
+    Glb: Global;
 
     constructor() {
-        this.ActasTecnicasHelper = new ActasTecnicasHelper();
-        this.Error = new Error();
-        this.Global = new Global();
-    }
-
-    ejemplo(req: Request, res: Response) {
-        res.send({ message: "funciona ************" });
+        this.ActsTsHlp = new ActasTecnicasHelper();
+        this.Glb = new Global();
     }
 
     async listarProveedores(req: Request, res: Response) {
-
-
-        const newToken = res.getHeader("newToken");
-        var empresa_info = req.query.empresa_info
-        var data = req.query;
-
-        try {
-            const registroslDetalleOrden = await this.ActasTecnicasHelper.listarProveedores(data);
-            registroslDetalleOrden['newToken'] = newToken;
-            res.send(registroslDetalleOrden);
-            return true;
-        } catch (err) {
-            const response = { error: true, payload: err, newToken: newToken };
-            res.send(response);
-            return false;
-        }
+        var data: any = req.query
+        this.Glb.validacionCampos(data, [
+            { op: 'empresaId', txt: 'empresa' },
+        ])
+        let payload = await this.ActsTsHlp.ActsTsQry.listarProveedores(data);
+        res.send(this.Glb.r({payload}));
     }
 
     async obtenerRegistrosRecepcion(req: Request, res: Response) {
@@ -43,7 +26,7 @@ export default class ActasTecnicasController {
         const fechaFinal = req.query.fechafin;
         const filtro = req.query.filtro;
         try {
-            const registroRecepcion = await this.ActasTecnicasHelper.obtenerRegistrosRecepcion(fechaInit, fechaFinal, filtro);
+            const registroRecepcion = await this.ActsTsHlp.obtenerRegistrosRecepcion(fechaInit, fechaFinal, filtro);
             registroRecepcion['newToken'] = newToken;
             res.send(registroRecepcion);
             return true;
@@ -55,74 +38,39 @@ export default class ActasTecnicasController {
     }
 
     async listarActasTecnicas(req: Request, res: Response) {
-        const newToken = res.getHeader("newToken");
-         
-        let data:any = req.query
-        try {
-            const registrosActasTecnicas = await this.ActasTecnicasHelper.listarActasTecnicas(data);
-            registrosActasTecnicas['newToken'] = newToken;
-            res.send(registrosActasTecnicas);
-            return true;
-        } catch (err) {
-            const response = { error: true, payload: err, newToken: newToken };
-            res.send(response);
-            return false;
-        }
+        var data: any = req.query
+        let response = await this.ActsTsHlp.ActsTsQry.listarActasTecnicas(data);
+        res.send(this.Glb.r({ error: false, payload: response }));
     }
 
     async listarDetalleOrden(req: Request, res: Response) {
-        const newToken = res.getHeader("newToken");
-            let data: any = req.query
-            let campos = [
-                { op: 'ordenPedido', txt: 'orden del pedido' },
-            ]
-            let validacion = this.Global.validarCampos(data, campos);
-            if (validacion) throw { msg: validacion };
-
-            const registroslDetalleOrden = await this.ActasTecnicasHelper.ActasTecnicaQuery.listarDetalleOrden(data);
-            // registroslDetalleOrden['newToken'] = newToken;
-            res.send(this.Global.r(registroslDetalleOrden));
-        
+        let data: any = req.query
+        this.Glb.validacionCampos(data, [
+            { op: 'ordenPedido', txt: 'orden del pedido' },
+        ])
+        const payload = await this.ActsTsHlp.ActsTsQry.listarDetalleOrden(data);
+        res.send(this.Glb.r({payload}));
     }
 
     async listarProducto(req: Request, res: Response) {
-        
-        const newToken = res.getHeader("newToken");
-        var data = {
-            ordenPedido: req.query.ordenPedido,
-            codigoProducto: req.query.codigoProducto
-        };
-        console.log(" Controller de a listar producto ------------------------ ", data);
-
-        try {
-            const lista_productos_actas_tecnicas = await this.ActasTecnicasHelper.listarProducto(data);
-            lista_productos_actas_tecnicas['newToken'] = newToken;
-            res.send(lista_productos_actas_tecnicas);
-            return true;
-        } catch (err) {
-            const response = { error: true, payload: err, newToken: newToken };
-            res.send(response);
-            return false;
-        }
+        let data: any = req.query;
+        this.Glb.validacionCampos(data, [
+            { op: 'ordenPedido', txt: 'orden del pedido' },
+            { op: 'codigoProducto', txt: 'codigo' },
+        ])
+        const payload = await this.ActsTsHlp.ActsTsQry.listarProducto(data)
+        res.send(this.Glb.r({payload}));
     }
     
     
     async guardarActa(req: Request, res: Response) {
-
-        const newToken = res.getHeader("newToken");
-        var that = this;
-        var obj = req.body;
-        var respuesta = {};
-
+        let obj = req.body;
         console.log("obj >>>>>>>>>>>>> ", obj);
-
-
-        var parametros = {
-            acta_tecnica_id: '13728',
-            empresa: obj.empresa['empresa_id'],
-            centro_utilidad: obj.empresa['centro_utilidad_id'],
-            bodega: obj.empresa['bodega_id'],
-            usuario_id: obj.user['usuario_id'],
+        let data = {
+            empresa: obj.empresaId,
+            centro_utilidad: obj.centroUtilidadId,
+            bodega: obj.bodegaId,
+            usuario_id: obj.usuarioId,
             orden_pedido_id: obj.ordenDetalle,
             codigo_producto: obj.codigo_producto,
             lote: obj.firstFormGroup['lote'],
@@ -152,112 +100,38 @@ export default class ActasTecnicasController {
             observacion_defectuosos: obj.secondFormGroup['observacionDefectuosos'],
             observacion_calidad: obj.thirdFormGroup['observacionConcepto'],
             fabricante: obj.firstFormGroup['fabricante'],
-            temperatura: obj.firstFormGroup['temperatura']
+            temperatura: obj.firstFormGroup['temperatura'],
+            evaluaciones: obj.iten_evalucionVisual,
+            oservacionVisualOtro: obj.secondFormGroup['oservacionVisualOtro'],
+            nuevoRegistroSanitario: obj.nuevoRegistroSanitario
         }
-
-
-        try {
-            const insert_acta_tecnica = await that.ActasTecnicasHelper.guardarActa(parametros).then(function (data) {
-
-                console.log("data >>> ", data);
-
-                parametros['acta_tecnica_id'] = data['acta_tecnica_id'];
-                parametros['visual'] = obj.iten_evalucionVisual;
-                parametros['oservacionVisualOtro'] = obj.secondFormGroup['oservacionVisualOtro'];
-                respuesta['data']= data;
-                return parametros;
-
-                
-            }).then(async function (parametros) {
-                
-                console.log("para visual seria : >>>> ", parametros);
-
-                const evaluacionVisual = await that.__insertarEvaluacionVisual(that, parametros, 0, function (params) {
-                });
-    
-                return evaluacionVisual;
-                
-            });
-
-            respuesta['newToken'] = newToken;
-            respuesta['msg'] = "Acta tecnica registrada correctamente";
-            console.log("insert_acta_tecnica >>> ", respuesta);
-
-            res.send(respuesta);
-            return true;
-        } catch (err) {
-            const response = { error: true, payload: err, msg: "Error al guardar el acta tecnica.", newToken: newToken };
-            console.log("error insert_acta_tecnica >>> ", response);
-            res.send(response);
-            return false;
-        }
+        console.log('obj.iten_evalucionVisual  :::::::::::::::::::::::::::.', obj.nuevoRegistroSanitario);
+        const payload = await this.ActsTsHlp.guardarActa(data)
+        res.send(this.Glb.r({payload}));
     }
 
 
-    async __insertarEvaluacionVisual(that, parametros = {}, index, callback) {
-
-        var evaluacion = parametros["visual"];
-        
-        console.log("visual *-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-");        
-
-        try {
-            
-            for (const index in evaluacion ) {
-
-                var visual = evaluacion[index];
-
     
-                visual.acta_tecnica_id = parametros["acta_tecnica_id"];
-                visual.observacionEvaluacion = "";
-    
-                if (visual.sw_cumple == false) {
-                    visual.observacionEvaluacion = parametros['oservacionVisualOtro']
-                }
-    
-                console.log(" visual seria :: ", visual);
-    
-                    var sqlVisual = await that.ActasTecnicasHelper.evalucacionVisual(visual);
-            }
-            
-        } catch (error) {
-            console.log("error >>>>>>>>>>>>>>>>>>>> ", error);
-            
-        }      
-    }
     async getProductoActaTecnica(req: Request, res: Response) {
+        let data: any = req.query;
+        this.Glb.validacionCampos(data, [
+            { op: 'ordenPedido', txt: 'orden del pedido' },
+            { op: 'codigoProducto', txt: 'codigo' },
+            { op: 'actaTecnicaId', txt: 'identificador acta' },
 
-        const newToken = res.getHeader("newToken");
-        var data = {
-            orden_compra: req.query.ordenPedido,
-            codigo_Producto: req.query.codigoProducto
-        };
-        console.log(" Controller de a listar detalle de acta tecnica ------------------------ ", data);
-
-        try {
-            const getProductoActaTecnica = await this.ActasTecnicasHelper.getProductoActaTecnica(data);
-            getProductoActaTecnica['newToken'] = newToken;            
-            res.send(getProductoActaTecnica);
-            return true;
-        } catch (err) {
-            const response = { error: true, payload: err, newToken: newToken };
-            res.send(response);
-            return false;
-        } 
+        ])
+        const payload = await this.ActsTsHlp.ActsTsQry.getProductoActaTecnica(data)
+        res.send(this.Glb.r({payload}));
     }
 
     
 
     async generarPdf(req: Request, res: Response) {
-        req.body.helpers = {formatMoney: this.Global.formatMoney}
-        const obj = {
-            name: req.body.name,
-            html: req.body.htmlUrl,
-            data: { info: req.body.data },
-            helpers: req.body.helpers,
-            makeHtml: req.body.makeHtml
-        };
-        const response = await this.Global.generatePdf(obj)
-        res.send(this.Global.r(response));
+        const obj = req.body;
+        console.log('generarPdf ::::::::::::::::::::::::::::::::::::::::', obj.data.info.detalleProductoActaTecnica);
+        obj.helpers = {formatMoney: this.Glb.formatMoney}
+        const response = await this.Glb.generatePdf(obj)
+        res.send(this.Glb.r(response));
         
         
     }

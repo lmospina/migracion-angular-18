@@ -5,7 +5,7 @@ import { SeparacionProductosService } from '../../../../../services/pedidos/sepa
 import Tabla from '../../../../../helpers_g/tabla';
 import  { NgDialogAnimationService }  from '../../../../../services/dialog.service';
 import { DialogConfirmarComponent } from '../../../../../component_utilities/dialog-confirmar/dialog-confirmar.component';
-// import { ColumnMode } from '../../../../../../../node_modules/@swimlane/ngx-datatable/bundles/swimlane-ngx-datatable.umd';
+// import { ColumnMode } from '@swimlane/ngx-datatable';
 
 @Component({
   selector: 'app-selcccionar-lote',

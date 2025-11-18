@@ -401,7 +401,7 @@ export default class PedidosClienteController {
         let obj = await this.pscsHlp.validarDetalleCotizacion(data);
         let noDisponiblles: any[] = obj.noDisponiblles;
         if(noDisponiblles.length > 0)
-            response = {error: true, msg: 'No hay disponibilidad los siguiente(s) producto(s): ' + noDisponiblles.map(itm => `${itm.codigo_producto}`).join(', ')};
+            throw {msg: 'No hay disponibilidad los siguiente(s) producto(s): ' + noDisponiblles.map(itm => `${itm.codigo_producto}`).join(', ')};
         else
             response = {error: false, payload: true}
         res.send(this.Glb.r(response));

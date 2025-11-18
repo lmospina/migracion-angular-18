@@ -3,6 +3,7 @@ import Global from '../../global_helpers/global.helpers';
 import knex from '../../config/db_connection';
 import { format } from 'date-fns';
 import Stns from '../../lib/Settings';
+import { CLIENTES_ESPECIALES_SINCRONIZACION } from '../../shared/Constants';
 import Constants from '../../lib/Constants';
 
 class DocumentosBodegasQuery {
@@ -1801,7 +1802,7 @@ class DocumentosBodegasQuery {
         return this.Glb.checkQueryAll(result, 'Error al consultar existencia bodega');
     }
 
-    async isExistenciaBodega2(obj: any) {
+    async isExistenciaBodega2(obj: any, transaction=null) {
         let filtro = ''
         let sql = ''
 
@@ -1830,32 +1831,42 @@ class DocumentosBodegasQuery {
                 and ${obj.codigosProducto ? `"c"."codigo_producto" in (${obj.codigosProducto})` : `"c"."codigo_producto" = '${obj.codProducto}'`}
                 group by 1,2,3,4;`
         } else {
-
-            if (obj.validaTipoDocTmp == '1') {
-                filtro = `and c.empresa_id = 'FC'
-                    and c.centro_utilidad = 'FC'
-                    and c.bodega= 'FC'`
-            } else if (obj.validaTipoDocTmp == '2') {
-                filtro = `and c.empresa_id = 'FC'
-                    and c.centro_utilidad = '01'
-                    and c.bodega= '01'`
-            } else if (obj.validaTipoDocTmp == '3') {
-                filtro = `and c.empresa_id = 'FC'
-                    and c.centro_utilidad = '02'
-                    and c.bodega= '02'`
-            } else if (obj.validaTipoDocTmp == '4') {
-                filtro = `and c.empresa_id = 'BQ'
-                    and c.centro_utilidad = 'BQ'
-                    and c.bodega= 'BQ'`
-            } else if (obj.validaTipoDocTmp == '5') {
-                filtro = `and c.empresa_id = 'FC'
-                    and c.centro_utilidad = '03'
-                    and c.bodega= '03'`
-            } else if (obj.validaTipoDocTmp == '6') {
-                filtro = `and c.empresa_id = 'FC'
-                    and c.centro_utilidad = '04'
-                    and c.bodega= '04'`
+            
+            let config = CLIENTES_ESPECIALES_SINCRONIZACION[`${obj.tipo_id_tercero}-${obj.tercero_id}`];
+            if(config){
+                filtro = `and c.empresa_id = '${config.empresaId}'
+                    and c.centro_utilidad = '${config.centroUtilidadId}'
+                    and c.bodega= '${config.bodegaId}'`;
             }
+            // if (obj.validaTipoDocTmp == '1') {
+            //     filtro = `and c.empresa_id = 'FC'
+            //         and c.centro_utilidad = 'FC'
+            //         and c.bodega= 'FC'`
+            // } else if (obj.validaTipoDocTmp == '2') {
+            //     filtro = `and c.empresa_id = 'FC'
+            //         and c.centro_utilidad = '01'
+            //         and c.bodega= '01'`
+            // } else if (obj.validaTipoDocTmp == '3') {
+            //     filtro = `and c.empresa_id = 'FC'
+            //         and c.centro_utilidad = '02'
+            //         and c.bodega= '02'`
+            // } else if (obj.validaTipoDocTmp == '4') {
+            //     filtro = `and c.empresa_id = 'BQ'
+            //         and c.centro_utilidad = 'BQ'
+            //         and c.bodega= 'BQ'`
+            // } else if (obj.validaTipoDocTmp == '5') {
+            //     filtro = `and c.empresa_id = 'FC'
+            //         and c.centro_utilidad = '03'
+            //         and c.bodega= '03'`
+            // } else if (obj.validaTipoDocTmp == '6') {
+            //     filtro = `and c.empresa_id = 'FC'
+            //         and c.centro_utilidad = '04'
+            //         and c.bodega= '04'`
+            // } else if (obj.validaTipoDocTmp == '6') {
+            //     filtro = `and c.empresa_id = 'FC'
+            //         and c.centro_utilidad = '05'
+            //         and c.bodega= '05'`
+            // }
 
             sql = `select
                     "c"."empresa_id",
@@ -1870,12 +1881,12 @@ class DocumentosBodegasQuery {
         }
 
         let query = knex.raw(sql)
-        let result = await this.Glb.builderSelectResponse(query, true);
-        // console.log("isExistenciaBodega Query ---------------------------------- ", query.toString());
+        console.log("isExistenciaBodega2 Query ---------------------------------- ", query.toString());
+        let result = await this.Glb.builderSelectResponseTrx(query, transaction);
         return this.Glb.checkQueryAll(result);
     }
 
-    async isBodegaDestino(obj: any) {
+    async isBodegaDestino(obj: any, transaction=null) {
         let sql = `select
                 "a"."bodega_destino"
             from
@@ -1885,7 +1896,7 @@ class DocumentosBodegasQuery {
                 and "a"."doc_tmp_id" = '${obj.docTmpId}'`
 
         let query = knex.raw(sql)
-        let result = await this.Glb.builderSelectResponse(query, true);
+        let result = await this.Glb.builderSelectResponseTrx(query, transaction);
         // console.log("isBodegaDestino Query ---------------------------------- ", query.toString());
         return this.Glb.checkQueryAll(result);
     }

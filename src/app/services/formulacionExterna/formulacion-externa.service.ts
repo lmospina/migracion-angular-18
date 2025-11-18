@@ -16,19 +16,18 @@ export class FormulacionExternaService {
 
   async getHC(api, obj: any) {
     var url = ApiRoutes.dispensacionHc[api];
-    const response = await this.comunicacionesService.getRequest(url, obj, this.emp);    
+    const response = await this.comunicacionesService.getRequest(url, obj, this.emp);
     return response;
   }
 
   async get(api, obj: any) {
-    console.log(">>>>>>>>>>>>>>> ");
-    
+
     var url = ApiRoutes.formulacionExterna[api];
-    const response = await this.comunicacionesService.getRequest(url, obj, this.emp);    
+    const response = await this.comunicacionesService.getRequest(url, obj, this.emp);
     return response;
   }
 
-  async post(api, obj: any) {    
+  async post(api, obj: any) {
     var url = ApiRoutes.formulacionExterna[api];
     const listaProductos = await this.comunicacionesService.postRequests(url, obj, this.emp);
     return listaProductos;

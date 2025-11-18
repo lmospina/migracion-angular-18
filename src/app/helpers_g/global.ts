@@ -23,6 +23,7 @@ export const global = {
                 documento = 'EFC';
             else if (tipo == 1 && emp?.empresa_id == 'EC')
                 documento = 'DCC';
+            console.log('El documento solicitado este :::::::::..', documento)
             documento = docuementos.find((el) => el.prefijo == documento);
             return documento;
         }
@@ -32,30 +33,33 @@ export const global = {
         console.log("base64String>>>>>>>>>>>>>>>> ", base64String);
         
         if (!base64String) {
-          console.error("No hay datos de PDF para mostrar.");
-          return;
+            console.error("No hay datos de PDF para mostrar.");
+            return;
         }
-    
+
         try {
-          //Se decodifica la cadena base64 en una cadena binaria
-          const binaryString = window.atob(base64String); 
-          const len = binaryString.length;
-          const bytes = new Uint8Array(len);
-          for (let i = 0; i < len; i++) {
-            bytes[i] = binaryString.charCodeAt(i);
-          }
-    
-          // Crea un Blob a partir de los datos binarios con el tipo MIME de PDF
-          const blob = new Blob([bytes], { type: 'application/pdf' });
-    
-          // Crea una URL de objeto para el Blob
-          const fileURL = URL.createObjectURL(blob);
-    
-          // Abre la URL en una nueva pestaña
-          window.open(fileURL, '_blank');
+            if (base64String.startsWith('data:application/pdf;base64,')) {
+                base64String = base64String.replace('data:application/pdf;base64,', '');
+            }
+            //Se decodifica la cadena base64 en una cadena binaria
+            const binaryString = window.atob(base64String);
+            const len = binaryString.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) {
+                bytes[i] = binaryString.charCodeAt(i);
+            }
+
+            // Crea un Blob a partir de los datos binarios con el tipo MIME de PDF
+            const blob = new Blob([bytes], { type: 'application/pdf' });
+
+            // Crea una URL de objeto para el Blob
+            const fileURL = URL.createObjectURL(blob);
+
+            // Abre la URL en una nueva pestaña
+            window.open(fileURL, '_blank');
         } catch (error) {
-          console.error("Error al decodificar o mostrar el PDF:", error);
-          alert("El formato del PDF (base64) no es válido y no se puede mostrar.");
+            console.error("Error al decodificar o mostrar el PDF:", error);
+            alert("El formato del PDF (base64) no es válido y no se puede mostrar.");
         }
       },
 
@@ -108,9 +112,23 @@ export const global = {
       console.error("Error al decodificar o mostrar el archivo:", error);
       alert("El formato del archivo (base64) no es válido y no se puede mostrar.");
     }
-  }
+  },
 
-      
+
+
+    bloquearTeclasCampoNum(evt: KeyboardEvent) {
+        const invalid = ['-', '+', 'e', 'E'];
+        if (invalid.includes(evt.key)) {
+            evt.preventDefault();
+        }
+    },
+
+    bloquearTeclaDiferenteDeNum(event: KeyboardEvent) {
+        const charCode = event.which ? event.which : event.keyCode;
+        if (charCode < 48 || charCode > 57) {
+            event.preventDefault();
+        }
+    }
 };
 
 
@@ -185,6 +203,8 @@ function validaCargueArchivo(fileList, formato) {
         };
         return obj;
     }
+
+
 }
 
 

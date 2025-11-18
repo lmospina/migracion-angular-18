@@ -1,0 +1,319 @@
+<html>
+
+<head>
+    <title>&nbsp;</title>
+    <style>
+        div.watermark {
+            display: block;
+            position: fixed;
+            z-index: -1;
+            width: 100%;
+            height: 100%;
+        }
+
+        div.content>*:first-child,
+        x:-moz-any-link {
+            margin-top: 0;
+        }
+
+        /* ff only */
+        div.watermark,
+        x:-moz-any-link {
+            z-index: auto;
+        }
+
+        /* ff only */
+        div.watermark,
+        x:-moz-any-link,
+        x:default {
+            z-index: -1;
+        }
+
+        /* ff3 only */
+        div.watermark {
+            position: absolute;
+            left: 0;
+            width: 100%;
+        }
+
+        /* watermark position */
+        /* horizontal */
+        div.left {
+            text-align: left;
+        }
+
+        div.center {
+            text-align: center;
+        }
+
+        div.right {
+            text-align: right;
+        }
+
+        /* vertical */
+        div.top {
+            top: 0;
+        }
+
+        div.middle {
+            top: 50%;
+            margin-top: -80px;
+        }
+
+        div.bottom {
+            bottom: 2px;
+        }
+
+        body {
+            font-family: Verdana, Arial, sans-serif;
+            font-size: 10px;
+            color: #000000;
+            font-weight: bold;
+            margin-left: 0px;
+            margin-top: 0px;
+        }
+
+        table {
+            font-family: Verdana, Arial, sans-serif;
+            font-size: 10px;
+            color: #000000;
+        }
+
+        .label {
+            font-family: Verdana, Arial, sans-serif;
+            font-size: 10px;
+            color: #000000;
+            font-weight: bold;
+        }
+
+        .normal_10AN {
+            font-family: Verdana, Arial, sans-serif;
+            font-size: 9px;
+            font-weight: bold;
+            color: #000000;
+        }
+    </style>
+
+    <script>
+        var imprimir = function () {
+            document.getElementById("btnImprimir").style.display = 'none';
+            window.print();
+        }
+    </script>
+</head>
+
+<body>
+    <center class="normal_10AN" style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:9px">ENTREGA DE
+        MEDICAMENTOS</center>
+    <table width="100%" cellspacing="2">
+        <tr>
+            <td align="center">
+                <table width="100%" class="label"
+                    style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:9px">
+                    <tr>
+                        <td align="left">FORMULA No: </td>
+                        <td align="left">{{:datos.formula.formula_papel}}</td>
+                        <td align="left" colspan="5">FECHA DE REGISTRO: {{:datos.formula.fecha_registro}}</td>
+                    </tr>
+                    <tr>
+                        <td align="left">TIPO FORMULA:</td>
+                        <td align="left">{{:datos.formula.descripcion_tipo_formula}}</td>
+                        {{if datos.fecha == true}}
+                        <td align="left" colspan="5">FECHA DE DISPENSACIÒN: {{:datos.fecha_disp}}</td>
+                        {{else}}
+                        {{/if}}
+
+                    </tr>
+                    <tr>
+                        <td align="left">PROFESIONAL:</td>
+                        <td colspan="2" align="left"> {{:datos.formula.profesional}}</td>
+                    </tr>
+                    <tr>
+                        <td align="left">PACIENTE:</td>
+                        <td align="left">{{:datos.formula.nombre_paciente}}</td>
+                        <td colspan="5" align="left">EDAD:&nbsp;{{:datos.formula.edad}}&nbsp;AÑOS</td>
+                    </tr>
+                    <tr>
+                        <td align="left">IDENTIFICACION: </td>
+                        <td align="left">{{:datos.formula.tipo_id_paciente}} {{:datos.formula.paciente_id}}</td>
+                    </tr>
+                    <tr>
+                        <td align="left">TIPO PLAN:</td>
+                        <td align="left">{{:datos.formula.tipo_plan}}</td>
+                        <td colspan="5" align="left">TIPO VINCULACION: {{:datos.formula.vinculacion}} </td>
+                    </tr>
+                    <tr>
+                        <td align="left">NUMERO RECETARIO:</td>
+                        <td align="left">{{:datos.formula.numero_recetario}}</td>
+                    </tr>
+                    {{if datos.formula.mostrar_couta}}
+                    <tr>
+                        <td align="left">VALOR CUOTA MODERADORA:</td>
+                        <td align="left">{{:datos.formula.valor_cuota_m}}</td>
+                    </tr>
+                    <tr>
+                        <td align="left">VALOR CUOTA MODERADORA(LETRAS):</td>
+                        <td align="left">{{:datos.formula.valor_cuota_moderadora_letras}} PESOS</td>
+                    </tr>
+                    {{else}}
+                    {{/if}}
+                    <tr>
+                        <td align="left">DIRECCION ENTREGA:</td>
+                        <td align="left">{{:datos.formula.direccion}}</td>
+
+                        <td align="left">TELEFONO PACIENTE:</td>
+                        <td align="left">{{:datos.formula.celular_telefono}}</td>
+                    </tr>
+                    <tr>
+                        {{if datos.formula.tiene_domicilio == false}}
+                        <td align="left">DIRECCION PACIENTE:</td>
+                        <td align="left">{{:datos.formula.direccion_paciente}}</td>
+                        {{else}}
+                        {{/if}}
+
+                        <td align="left">BODEGA:</td>
+                        <td align="left">{{:datos.formula.descripcion_bodega}}</td>
+                    </tr>
+                </table>
+        <tr>
+            <td align="center">
+            </td>
+        </tr>
+    </table>
+    <table border="0" width="100%" align="center">
+        <tr>
+        <tr>
+            <td>
+                {{if datos.tieneMedicamentosDispensados}}
+                <center class="label" style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:8.5px">
+                    MEDICAMENTOS DISPENSADOS</center>
+                <table width="100%" cellspacing="2">
+                    <tr>
+                        <td align="center">
+                            <table width="100%" class="label"
+                                style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:8.5px">
+                                <tr>
+                                    <td>CODIGO</td>
+                                    <td colspan="2">MEDICAMENTO</td>
+                                    <td>CANTIDAD</td>
+                                    <td colspan="1">FECHA VENC</td>
+                                    <td colspan="1">LOTE</td>
+                                </tr>
+                                {{for datos.dispensados}}
+                                <tr>
+                                    <td colspan="1">{{:codigo_producto}}</td>
+                                    <td colspan="2">{{:descripcion_prod}}</td>
+                                    <td>{{:numero_unidades}}</td>
+                                    <td colspan="1">{{:fecha_vencimiento}}</td>
+                                    <td colspan="1">{{:lote}}</td>
+                                </tr>
+                                {{/for}}
+                            </table>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td align="center">
+                        </td>
+                    </tr>
+                </table>
+                <table width="100%" class="label"
+                    style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:8.5px">
+                    <tr class="label" valign="bottom">
+                        {{if datos.firmaDispensados == null}}
+                        <td align="LEFT" height="50">________________________________________</td>
+                        {{else}}
+
+                        <td align="LEFT" height="50"><img src={{:datos.firmaDispensados}} alt="" height="100"></td>
+
+                        {{/if}}
+                    </tr>
+                    <tr class="label">
+                        <td style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:8.5px" align="LEFT">
+                            FIRMA PACIENTE</td>
+                    </tr>
+
+                </table>
+
+                {{else}}
+                {{/if}}
+            </td>
+        </tr>
+        <tr>
+            <td>
+                {{if datos.tieneMedicamentosPendientesDispensados}}
+                <center class="label" style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:8.5px">-
+                    MEDICAMENTOS PENDIENTES DISPENSADOS -</center>
+                <table width="100%" cellspacing="2">
+                    <tr>
+                        <td align="center">
+                            <table width="100%" class="label"
+                                style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:8.5px">
+                                <tr>
+                                    <td>CODIGO</td>
+                                    <td colspan="2">MEDICAMENTO</td>
+                                    <td>CANTIDAD</td>
+                                    <td colspan="1">FECHA VENC</td>
+                                    <td colspan="1">LOTE</td>
+                                </tr>
+                                {{for datos.pendientesDispensados}}
+                                <tr>
+                                    <td colspan="1">{{:codigo_producto}}</td>
+                                    <td colspan="2">{{:descripcion_prod}}</td>
+                                    <td>{{:numero_unidades}}</td>
+                                    <td colspan="1">{{:fecha_vencimiento}}</td>
+                                    <td colspan="1">{{:lote}}</td>
+                                </tr>
+                                {{/for}}
+                            </table>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td align="center"></td>
+                    </tr>
+                </table>
+                {{else}}
+                {{/if}}
+            </td>
+        </tr>
+        </tr>
+    </table>
+
+    <table width="100%" class="label" style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:8.5px">
+        {{if datos.tieneMedicamentosPendientesDispensados}}
+        <tr class="label" valign="bottom">
+            {{if datos.firma.documentoFirmado == false}}
+            <td align="LEFT" height="50">________________________________________</td>
+            {{else}}
+
+            <td align="LEFT" height="50"><img src={{:datos.firma.dataurl}} alt="" height="100"></td>
+
+            {{/if}}
+            <td width='50%' align="right" style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:8.5px">
+                FECHA DE IMPRESION : {{:datos.fecha_impresion}}&nbsp;</td>
+        </tr>
+        <tr class="label">
+            <td style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:8.5px" align="LEFT">FIRMA PACIENTE
+            </td>
+        </tr>
+        <tr align='right'>
+            <td align="right" style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:8.5px"> USUARIO
+                REALIZA DESPACHO: {{:datos.formula.nombre}}</td>
+            <td width='50%' align="right" style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:8.5px">
+                {{:datos.formula.descripcion}} </td>
+        </tr>
+        {{else}}
+        <tr class="label" valign="bottom">
+            <td width='50%' align="right" style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:8.5px">
+                FECHA DE IMPRESION : {{:datos.fecha_impresion}}&nbsp;</td>
+        </tr>
+        <tr align='right'>
+            <td align="right" style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:8.5px"> USUARIO
+                REALIZA DESPACHO: {{:datos.formula.nombre}}</td>
+            <td width='50%' align="right" style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:8.5px">
+                {{:datos.formula.descripcion}} </td>
+        </tr>
+        {{/if}}
+    </table>
+</body>
+
+</html>

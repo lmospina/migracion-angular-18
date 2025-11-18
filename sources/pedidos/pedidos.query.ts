@@ -444,6 +444,7 @@ class PedidosQuery {
                                 inv_bodegas_movimiento_tmp_d aa
                                 inner join login_empresas as le on le.login_id = aa.usuario_id
                                 and le.empresa_id = aa.empresa_id
+                                inner join inv_bodegas_movimiento_tmp bb on bb.doc_tmp_id = aa.doc_tmp_id
                             where
                                 aa.codigo_producto = a.codigo_producto
                                 and aa.lote = a.lote
@@ -451,14 +452,15 @@ class PedidosQuery {
                                 and aa.empresa_id = a.empresa_id
                                 and aa.centro_utilidad = a.centro_utilidad
                                 and aa.bodega = a.bodega
+                                and bb.bodegas_doc_id not in (select bodegas_doc_id from documentos d inner join inv_bodegas_documentos ibd on ibd.documento_id = d.documento_id where d.tipo_doc_general_id  = 'I002' and ibd.empresa_id = a.empresa_id)
                                 and(
                                     (
                                         aa.empresa_id = '03'
-                                        and le.rol_id in ('9', '6', '11', '8')
+                                        and le.rol_id in ('9', '6', '8')
                                     )
                                     or (
                                         aa.empresa_id = 'EC'
-                                        and le.rol_id in ('44', '43', '55')
+                                        and le.rol_id in ('44', '55')
                                     )
                                 ) ${excluirTempotal})::integer, 0)
                         ) as disponible,

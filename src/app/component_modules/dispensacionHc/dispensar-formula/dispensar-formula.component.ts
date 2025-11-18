@@ -196,7 +196,7 @@ export class DispensarFormulaComponent implements OnInit, AfterViewInit {
   async listarFormulasDomicilios(filtro) {
 
     var obj = {
-      tipoBusqueda: this.tipoBusqueda.id, 
+      tipoBusqueda: this.tipoBusqueda.id,
       filtroBusqueda: filtro,
       fechaInicial: this.fechaInicial,
       fechaFinal: this.fechaFinal,
@@ -211,7 +211,7 @@ export class DispensarFormulaComponent implements OnInit, AfterViewInit {
     console.log("listaFormulasDomicilios>>>> ", this.listaFormulasDomicilios);
     this.inicializarTabla();
   }
-  
+
   /**
    * @author Erick Riascos
    * @fecha 13/03/2025
@@ -221,14 +221,14 @@ export class DispensarFormulaComponent implements OnInit, AfterViewInit {
   async listarFormulaUtimaEntrega(filtro) {
 
     var obj = {
-      tipoBusqueda: this.tipoBusqueda.id, 
+      tipoBusqueda: this.tipoBusqueda.id,
       // filtroBusqueda: filtro,
       filtroBusqueda: this.filtroBusqueda,
       fechaInicial: this.fechaInicial,
       fechaFinal: this.fechaFinal,
     }
     console.log("obj en listarFormulaUtimaEntrega >> ", obj);
-    
+
 
     let listadoFormulaUtimaEntrega = await this.service.get('listarFormulaUtimaEntrega', obj);
     this.loading = false;
@@ -386,7 +386,7 @@ export class DispensarFormulaComponent implements OnInit, AfterViewInit {
 
     })
   }
- 
+
   visualizarBASE64(base64)
   {
     var pad = global.visualizarBASE64(base64['cabecera'].pdf_dispensacion);
@@ -423,7 +423,7 @@ export class DispensarFormulaComponent implements OnInit, AfterViewInit {
   async verDestalleDispensacion(formula)
   {
     var data = {
-      main: "detalle-dispensacion", 
+      main: "detalle-dispensacion",
       titulo: "Detalle Dispensacion",
       data: formula
     }
@@ -436,7 +436,7 @@ export class DispensarFormulaComponent implements OnInit, AfterViewInit {
     dialogRef.afterClosed().subscribe(async result => {
     })
   }
-  
+
   /**
    * metodo encargado de enviar una dispensacion a comsitet.
    * @param row datos de la fila seleccionada
@@ -451,7 +451,7 @@ export class DispensarFormulaComponent implements OnInit, AfterViewInit {
     // console.log("SincronizarFormulaDispensada>>>> ", formulaSincronizada);
     if (this._snackBar.valError(formulaSincronizada)) return;
     this._snackBar.open(formulaSincronizada.payload, 's');
-    
+
   }
 
   /**
@@ -556,13 +556,13 @@ export class DispensarFormulaComponent implements OnInit, AfterViewInit {
   }
 
   esSicronizado(row) {
-    var result  = (row.sw_sincronizacion_dispensacion==0)?false:true; 
+    var result  = (row.sw_sincronizacion_dispensacion==0)?false:true;
     return result;
   }
-  
+
   async sincronizar(row) {
     console.log("row >>>>> ", row);
-    
+
     // this._snackBar.open("Falta proceso de sincronizar a cosmitet", 'w');
 
     let resul = await this.service.post('sincronizarDispensadosCosmitet', row);
@@ -581,7 +581,7 @@ export class DispensarFormulaComponent implements OnInit, AfterViewInit {
       console.log("result >>>> ", result);
       if (result.anular) {
         await this.anularEntrega({...row, observacion: result.observacion});
-        
+
       }
     })
   }
@@ -630,7 +630,7 @@ export class DispensarFormulaComponent implements OnInit, AfterViewInit {
       evolucion_id: row.evolucion_id,
       tipoPacienteId: row.tipo_id_paciente,
       pacienteId: row.paciente_id,
-      pendientes: estado 
+      pendientes: estado
     }
     let medicamentos_PDF = await this.service.get('listarMedicamentosDispensados', obj);
     if (this._snackBar.valError(medicamentos_PDF)) {
@@ -817,7 +817,7 @@ export class DispensarFormulaComponent implements OnInit, AfterViewInit {
   templateUrl: `./dispensar-formula.component-comfirmar.html`,
   styleUrls: ['./dispensar-formula.component.scss'],
   standalone: true,
-  imports: [FormsModule], 
+  imports: [FormsModule],
 })
 
 export class ConfirmacionDialogComponent  implements OnInit {

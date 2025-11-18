@@ -4041,10 +4041,17 @@ class Query {
         return this.Glb.checkQueryAll(result, 'No se pudo realizar el moviemiento del producto.', null, null, transaccion);
     }
 
-    async actualizarEstadoPendienteSms(evolucionId, estado){
-        var query = knex('dispensacion_estados')
-            .where({ evolucion_id: evolucionId })
-            .update({ id_estado_sms: estado })
+    async actualizarEstadoPendienteSms(obj){
+
+        var query = (obj.tipo_formula_hc == true) ? knex('dispensacion_estados')
+            .where({ evolucion_id: obj.evolucionId }) :
+
+            knex('esm_formula_externa')
+                .where({ formula_id: obj.formula_id })
+            
+            query.update({ id_estado_sms: obj.estado });
+
+            
 
         // console.log("actualizarEstadoPendienteSms -------------------------  ", query.toString());
         let result = await this.Glb.builderSelectResponse(query, true);

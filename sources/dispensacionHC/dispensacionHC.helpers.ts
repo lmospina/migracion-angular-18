@@ -1655,6 +1655,7 @@ class dispensacionHCHelper {
                 telefono: obj.telefono,
                 nombre: detalleCabecera[0].nombre_paciente,
                 sw_domicilio: obj.swDomicilio,
+                tipo_formula_hc: true
             }
 
             await this.__enviarNotificacionSms(parametrosSms)
@@ -1689,7 +1690,7 @@ class dispensacionHCHelper {
         let resultado = await this.pdQry.obtenerParametrosSms()
         let parametros = resultado[0];
 
-        await this.hcQuery.actualizarEstadoPendienteSms(parametrosSms.evolucion_id, estado)
+        await this.hcQuery.actualizarEstadoPendienteSms({evolucionId: parametrosSms.evolucion_id, estado, tipo_formula_hc: parametrosSms.tipo_formula_hc})
 
         let password = await this.Glb.decryptPassword(parametros.contrasena)
 

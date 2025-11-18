@@ -259,6 +259,8 @@ import { DetallesDocumentoComponent } from './component_modules/autorizaciones/a
 import { ConvertirJsonComponent } from './component_modules/reportes/convertir-json/convertir-json.component';
 import { CronogramaDespachoComponent } from './component_modules/planillasdespacho/gestionar-planillas/cronograma-despacho/cronograma-despacho.component';
 import { VentanaDispensacionComponent } from './component_modules/dispensacionHc/ventana-dispensacion/ventana-dispensacion.component';
+import { FirmaPacienteComponent } from './component_modules/firmaPaciente/firma-paciente/firma-paciente.component';
+import { NovedadesComponent } from './component_modules/firmaPaciente/novedades/novedades.component';
 
 @NgModule({
   declarations: [
@@ -496,7 +498,9 @@ import { VentanaDispensacionComponent } from './component_modules/dispensacionHc
     CreacionContratoClientesComponent,
     ConvertirJsonComponent,
     CronogramaDespachoComponent,
-    VentanaDispensacionComponent
+    VentanaDispensacionComponent,
+    FirmaPacienteComponent,
+    NovedadesComponent
   ],
   imports: [
     HttpClientModule,

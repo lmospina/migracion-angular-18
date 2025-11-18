@@ -27,6 +27,7 @@ import actasTecnicasRoutes from '../routes/actasTecnicas.routes';
 import kardexRoutes from '../routes/kardex.routes'
 import documentosBodegasRoutes from '../routes/documentosbodegas.routes';
 import dispensacionHC from '../routes/dispensacionHc.routes';
+import firmaPaciente from '../routes/firmaPaciente.routes';
 import E008Routes from '../routes/documentosBodegas/E008.routes';
 import asignacionPedidos from '../routes/asignacionPedidos.routes';
 import separacionPedidos from '../routes/separacionPedidos.routes';
@@ -195,6 +196,7 @@ export class App {
         this.app.use(_path+'/documentosBodegas', documentosBodegasRoutes);
         this.app.use(_path+'/planillasDespacho', planillasDespacho);
         this.app.use(_path+'/dispensacionHC', dispensacionHC);
+        this.app.use(_path+'/firmaPaciente', firmaPaciente);
         this.app.use(_path+'/documentosBodegas/E008', E008Routes);
         this.app.use(_path+'/AsignarPedidos', asignacionPedidos);
         this.app.use(_path+'/SeparacionPedidos', separacionPedidos);

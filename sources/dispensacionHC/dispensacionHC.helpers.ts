@@ -85,7 +85,7 @@ class dispensacionHCHelper {
     }
 
     async eliminarTemporalFormula(obj) {
-        let trx = await this.hcQuery.knex.transaction();
+        let trx = await this.Glb.crearTrx();
         try {
 
 
@@ -305,7 +305,7 @@ class dispensacionHCHelper {
 
     async temporalLotes(obj) {
 
-        let trx = await this.hcQuery.knex.transaction();
+        let trx = await this.Glb.crearTrx();
 
         try {
 
@@ -412,7 +412,7 @@ class dispensacionHCHelper {
     }
 
     async guardarTodoPendiente(obj) {
-        let trx = await this.hcQuery.knex.transaction();
+        let trx = await this.Glb.crearTrx();
         try {
 
             var farmacia = { empresa: obj.empresaId, centro_utilidad: obj.centroUtilidadId, bodega: obj.bodegaId };
@@ -534,7 +534,7 @@ class dispensacionHCHelper {
 
 
     async dispensacionNormal(obj) {
-        let trx = await this.hcQuery.knex.transaction();
+        let trx = await this.Glb.crearTrx();
 
         try {
             var numeroFormula;
@@ -893,7 +893,7 @@ class dispensacionHCHelper {
     }
 
     async dispensacionPendientes(obj) {
-        let trx = await this.hcQuery.knex.transaction();
+        let trx = await this.Glb.crearTrx();
 
         try {
             var numeroFormula;
@@ -1432,7 +1432,7 @@ class dispensacionHCHelper {
     }
 
     async descartarProductoPendiente(obj) {
-        let trx = await this.hcQuery.knex.transaction();
+        let trx = await this.Glb.crearTrx();
 
         var descartado = await this.hcQuery.descartarProductoPendiente(obj, trx);
         if (descartado.rowCount == 0) { throw { msg: 'No se descarto el pendiente' } };
@@ -1485,7 +1485,7 @@ class dispensacionHCHelper {
     }
 
     async asignarPendientesFarmaciaApoyo(obj) {
-        let trx = await this.hcQuery.knex.transaction();
+        let trx = await this.Glb.crearTrx();
 
         var data = {
             filtroBusqueda: obj.evolucion_id,
@@ -1518,7 +1518,7 @@ class dispensacionHCHelper {
     }
 
     async registrarEvento(obj) {
-        let trx = await this.hcQuery.knex.transaction();
+        let trx = await this.Glb.crearTrx();
 
         var hcDespachoEventoId = "";
         var parametros = {
@@ -1930,7 +1930,7 @@ class dispensacionHCHelper {
      */
 
     async anularEntrega(obj) {
-        let trx = await this.hcQuery.knex.transaction();
+        let trx = await this.Glb.crearTrx();
 
 
         try {
@@ -1981,7 +1981,7 @@ class dispensacionHCHelper {
 
 
     async __execCrearDocumentoAutomatico(obj, trx = null) {
-        trx = (trx != null) ? trx : await this.hcQuery.knex.transaction();
+        trx = (trx != null) ? trx : await this.Glb.crearTrx();
         try {
 
             var numeracion = await this.hcQuery.obtener_numeracion_documentos(trx);

@@ -18,7 +18,7 @@ class I014Helper {
 
     async newDocTemporal(obj )
     {
-        var trx = await this.I014Query.knex.transaction();
+        var trx = await this.Glb.crearTrx();
         try {
 
             obj.bodegasDocId = obj.bodegas_doc_id;
@@ -45,7 +45,7 @@ class I014Helper {
 
     async eliminarGetDocTemporal(obj)
     {
-        var trx = await this.I014Query.knex.transaction();
+        var trx = await this.Glb.crearTrx();
         try {
 
             await this.docBodHelpers.dsbsQry.eliminarDocumentoTemporal_d(obj,trx);
@@ -64,7 +64,7 @@ class I014Helper {
 
     async crearDocumento(obj)
     {
-        var trx = await this.I014Query.knex.transaction();
+        var trx = await this.Glb.crearTrx();
         try {
             var parametros = {};
             var tablaUpdate;

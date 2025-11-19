@@ -49,7 +49,7 @@ class RotulosHelper {
     plntQry(): platillasQry { return new platillasQry(); }
 
     async registroSalidaBodega(args:any){
-        let trx = await this.vdQry.knex.transaction()
+        let trx = await this.Glb.crearTrx();
 
         let registro_salida_bodega_id
         let registroSalida

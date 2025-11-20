@@ -123,12 +123,37 @@ export default class Texto {
         return (numberComplete ? `$ ${numberFormat.format(numberComplete)}` : '$ 0.00');
     }
 
-    public valNum(e, adicional = true): boolean {
+    public valNum(e: any, permitirDecimales: boolean = true): boolean {
         const charCode = e.which ? e.which : e.keyCode;
-        if (charCode > 31 && (charCode < 48 || charCode > 57) && !(charCode == 46 && adicional == true)) {
-          return false
+        
+        // Obtenemos el valor actual que hay en el input
+        const valorActual = e.target.value; 
+
+        // CASO 1: Es un Numero (0-9) -> Permitir
+        if (charCode >= 48 && charCode <= 57) {
+            return true;
         }
-        return true
+
+        // CASO 2: Es un Punto (.)
+        if (charCode === 46) {
+            // Si el parámetro dice que NO queremos decimales -> Bloquear
+            if (!permitirDecimales) return false;
+
+            // Si ya existe un punto en el texto actual -> Bloquear (para evitar 1.2.3)
+            if (valorActual.includes('.')) return false;
+
+            // Si no hay punto y están permitidos -> Permitir
+            return true;
+        }
+
+        // CASO 3: Teclas de control (Backspace, Tab, Enter, Flechas) -> Permitir
+        // Usualmente códigos menores a 32
+        if (charCode < 32) {
+            return true;
+        }
+
+        // Cualquier otra cosa (letras, símbolos) -> Bloquear
+        return false;
     }
 
     public onKeyPressAll(event: KeyboardEvent) {

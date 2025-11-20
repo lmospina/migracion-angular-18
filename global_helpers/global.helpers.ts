@@ -938,6 +938,11 @@ class Global {
                 if (!Array.isArray(data[item.op]) || !data[item.op].length)
                     resp = text;
             }
+            if (item.numerico == true) {
+                if (!this.esNumero(data[item.op]))
+                    resp = `El campo '${item.txt}' debe ser numerico`;
+            }
+            
             //Como ultima opcion ha dos casos 1. que se desee validar un valor dentro de un objeto (dentro del objeto ppal) en el cual se debe enviar el obj en campo parent
             // 2. el caso normal en que sea un campo dentro del objeto en el cual solo se debe enviar el nombre en el campo opc
             if (item.op && !(item.obj == true)) {
@@ -948,6 +953,22 @@ class Global {
 
         });
         return resp;
+    }
+
+
+    esNumero(inputString) {
+        const value = parseFloat(inputString);
+        if (typeof value !== 'number') {
+            return false;
+        } if (!isFinite(value)) {
+            return false;
+        } if (isNaN(value)) {
+            return false;
+        }
+        // if (value <= 0) {
+        //     return false;
+        // }
+        return true;
     }
 
 

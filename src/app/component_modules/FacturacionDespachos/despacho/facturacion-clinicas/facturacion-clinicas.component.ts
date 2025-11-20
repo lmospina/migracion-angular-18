@@ -226,22 +226,84 @@ export class FacturacionClinicasComponent implements OnInit {
     }
 
 
+    async modificarProducto(data){
+        const dialogRef = this.dialog.open(DialogConfirmarComponent, { data: {title: `Modificar Producto`, mensaje: `Esta seguro que desea modificar el producto $${data.valor_unitario} sera el nuevo valor para todos los registros del codigo ${data.codigo_producto}?`} });
+        const result = await firstValueFrom(dialogRef.afterClosed());
+        if(result == true){
+            await this.modificacionProducto(data)
+        }
+    }
+
+    async modificacionProducto(data){
+        let response:any = await this.srvc.post('mofidicarProductosTemporalFactFarmacias', {
+            grupoId: data.grupoId,
+            valor: data.valor_unitario,
+            codigoProducto: data.codigo_producto,
+        }, {loader: true})
+        if(this._snackBar.valError(response)) return;
+        response = response.payload;
+        this._snackBar.open('Se ha modificado correctamente el prodcuto');
+    }
+
+    async eliminarProducto(data){
+        const dialogRef = this.dialog.open(DialogConfirmarComponent, { data: {title: `Eliminar Producto`, mensaje: `Esta seguro que desea eliminar este registro del producto ${data.codigo_producto}?`} });
+        const result = await firstValueFrom(dialogRef.afterClosed());
+        if(result == true){
+            await this.elimiacionProducto(data)
+        }
+    }
+
+    async elimiacionProducto(data){
+        let response:any = await this.srvc.post('eliminararProductoTemporalFactFarmacias', {
+            grupoId: data.grupoId,
+            productoConsumoId: data.producto_consumo_id,
+        }, {loader: true})
+        if(this._snackBar.valError(response)) return;
+        response = response.payload;
+        this._snackBar.open('Se ha eliminado correctamente el prodcuto');
+    }
+
+
     async verProductos(row){
         let campos = {grupoId: row.grupo_id, pagina: this.page.number};
         let productos = await this.listarProductosConsumo(campos);
+        let cols:any = [
+            {name: 'Codigo', prop: 'codigo_producto', width: 50},
+            {name: 'Producto', prop: 'descripcion', width: 200},
+            {name: 'Lote', prop: 'lote', width: 20},
+            {name: 'Fecha Vencimiento', prop: 'fecha_vencimiento', width: 40},
+            {name: 'Cantidad', prop: 'cantidad', width: 15},
+            {name: 'Valor Unitario', prop: 'valor_unitario', width: 50, editable: true, validacion: true, decimal: true},
+            {name: '% IVA', prop: 'iva', width: 20},
+            {name: 'Valor Total', width: 50, val: (row) => this.texto.price(row.total)},
+        ];
+        if(row.sw_facturacion == '0'){
+            cols.push( {name: 'Opc', width: 3, editar: true, eliminable: true, validacion: true} );
+        }
         const dialogRef = this.dialog.open(DialogDatatableComponent, {
-            data: {data: productos,cols: [
-                {name: 'Codigo', prop: 'codigo_producto', width: 50},
-                {name: 'Producto', prop: 'descripcion', width: 160},
-                {name: 'Lote', prop: 'lote', width: 20},
-                {name: 'Fecha Vencimiento', prop: 'fecha_vencimiento', width: 40},
-                {name: 'Valor Unitario', prop: 'valor_unitario', width: 50},
-                {name: '% IVA', prop: 'iva', width: 20},
-                {name: 'Valor Total', width: 50, val: (row) => this.texto.price(row.total)},
-            ], title: 'Productos cargados por archivo plano', paginado: true, metodo: this.listarProductosConsumo, ctrl: this, campos},
-            disableClose: true, height: 'auto', width: '70%',
+            data: {data: 
+                    productos, cols,
+                    title: 'Productos cargados por archivo plano', 
+                    paginado: true,
+                    metodo: this.listarProductosConsumo, 
+                    ctrl: this, 
+                    campos,
+                    tiposBusqueda: [
+                        { text: "Todos", value: 0,},
+                        { text: "Codigo", value: 1,},
+                        { text: "Descripcion", value: 2,},
+                        { text: "Lote", value: 3,},
+                        
+                    ],
+                    metodoEditar: this.modificarProducto,
+                    metodoEliminar: this.eliminarProducto,
+                    validacionEditar: (row) => !(row.sw_facturacion == '0'),
+                    validacionEliminar: (row) => !(row.sw_facturacion == '0'),
+                },
+            disableClose: true,
+            height: 'auto',
+            width: '80%',
         });
-        dialogRef.afterClosed().subscribe(async result => {});
         console.log('productos :::::::::::::::::::::::', productos);
     }
 

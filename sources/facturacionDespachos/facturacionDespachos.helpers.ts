@@ -515,7 +515,7 @@ export default  class FacturacionDespachosHlp {
 
 
     async imprimirCsv(data){
-        let productos = await this.fndsQry.listarProductosConsumo(data.empresaId, data.grupoId);
+        let productos = await this.fndsQry.listarProductosConsumo({...data, pagina: null});
         let pdf  = await this.__generarCsvBarranquilla(productos);
         console.log('filename --- ::::::::::::::', pdf);
         return { pdf };

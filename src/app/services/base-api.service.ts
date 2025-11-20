@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import ComunicacionesService from './comunicaciones.service';
 import ApiRoutes from '../lib/API_routes';
 import { global } from '../helpers_g/global';
+import { SnackBarService } from '../services/snackBar/snack-bar.service';
 
 export class BaseApiService {
 
@@ -16,21 +17,31 @@ export class BaseApiService {
         this.apiRoutes = ApiRoutes[this.routeKey];
     }
 
-    async get(api: string, obj: any) {
+    async get(api: string, obj: any, adic = null) {
         const url = this.apiRoutes[api];
+        if(adic?.loader) this.csSrvc.showLoader();
         const result = await this.csSrvc.getRequest(url, obj, this.emp);
+        if(adic?.loader) this.csSrvc.hideLoader();
         return result;
     }
 
-    async post(api: string, obj: any) {
+    async post(api: string, obj: any, adic = null) {
         const url = this.apiRoutes[api];
+        if(adic?.loader) this.csSrvc.showLoader();
         const result = await this.csSrvc.postRequest(url, obj, this.emp);
+        if(adic?.loader) this.csSrvc.hideLoader();
         return result;
     }
 
-    async upload(api: string, obj: any) {
+    // getConLoad(){
+
+    // }
+
+    async upload(api: string, obj: any, adic = null) {
         const url = this.apiRoutes[api];
+        if(adic?.loader) this.csSrvc.showLoader();
         const result = await this.csSrvc.uploadRequest(url, obj, this.emp);
+        if(adic?.loader) this.csSrvc.hideLoader();
         return result;
     }
 
@@ -45,8 +56,6 @@ export class BaseApiService {
                 return result.payload;
             }
         }
-        
-        
     }
 
 }

@@ -65,7 +65,7 @@
                     </button>
                 </mat-menu>
             </div>
-            <div *ngIf="(col.name == 'Estado facturacion')">
+            <div *ngIf="(col.name == 'Estado facturacion')" class="div_center">
                 
                 <button mat-flat-button  style="width: 80%; line-height: 27px;"  class=" _color_white" [ngClass]="{'_bg_primary' : row.sw_facturacion == '0', '_bg_success' :  row.sw_facturacion == '1', '_bg_warning' :  row.sw_facturacion == '2', '_bg_danger' :  row.sw_facturacion == '3' }">
                     {{ row.descripcion_estado_facturacion }}

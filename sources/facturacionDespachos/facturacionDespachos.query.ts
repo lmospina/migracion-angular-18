@@ -1201,9 +1201,8 @@ export default class FacturacionDespachosQry {
                     this.andWhere(knex.raw(`grupo_id::text ${Cnts.db.LIKE} '%${filtro.terminoBusqueda}%'`));
             }).andWhere("empresa_id", filtro.empresaId)
                 .orderBy('grupo_id', 'desc');
-
-        if (transaccion) query.transacting(transaccion);
-        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        if(filtro.pagina) query.limit(Stns.limit).offset((filtro.pagina - 1) * Stns.limit);
+        let result = await this.Glb.builderSelectResponseTrx(query, transaccion);
         return this.Glb.query({result, transaccion});
     }
 
@@ -1255,8 +1254,7 @@ export default class FacturacionDespachosQry {
                 this.andWhere(knex.raw("a.grupo_id = " + facturaEspecial));
                 this.andWhere(knex.raw("a.sw_facturacion = '0'"));
             });
-        if (transaccion) query.transacting(transaccion);
-        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        let result = await this.Glb.builderSelectResponseTrx(query, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al consultar prodictos plano', null, null, transaccion);
     }
 
@@ -1277,7 +1275,7 @@ export default class FacturacionDespachosQry {
         * Descripcion: [CONTINGENCIA] Busca si hay alguno salto de conseutivo
         * @return {any[]}}
     */
-     async listarProductosConsumo(empresaId, grupoId, pagina = null){
+     async listarProductosConsumo(data){
         var columnas = [
             "grupo_id",
             "producto_consumo_id",
@@ -1286,16 +1284,33 @@ export default class FacturacionDespachosQry {
             "lote",
             knex.raw("to_char(fecha_vencimiento,'DD/MM/YYYY') as fecha_vencimiento"),
             "cantidad",
+            "sw_facturacion",
             "valor_unitario",
             "porcentaje_gravamen as iva",
             knex.raw("(((cantidad))*(valor_unitario+(valor_unitario*(porcentaje_gravamen/100)))) as total")
         ];
         var query = knex.select(columnas)
             .from('productos_consumo')
-            .where("empresa_id", empresaId)
-            .andWhere("grupo_id", grupoId);
-            if(pagina) query.limit(Stns.limit).offset((pagina - 1) * Stns.limit);
-            console.log('listarProductosConsumo :::::::::::::::', query.toString());
+            .where("empresa_id", data.empresaId)
+            .andWhere("grupo_id", data.grupoId);
+        
+        if(data.filtroBusqueda){
+            if(data.tipoBusqueda == 0){
+                query.andWhere(function() {
+                    this.orWhere('codigo_producto', Cnts.db.LIKE, "%" + data.filtroBusqueda + "%")
+                    .orWhere(knex.raw("fc_descripcion_producto(codigo_producto)"), Cnts.db.LIKE, "%" + data.filtroBusqueda + "%")
+                    .orWhere('lote', Cnts.db.LIKE, "%" + data.filtroBusqueda + "%");
+                })
+            } else if(data.tipoBusqueda == 1)
+                query.andWhere('codigo_producto', Cnts.db.LIKE, "%" + data.filtroBusqueda + "%");
+            else if(data.tipoBusqueda == 2)
+                query.andWhere(knex.raw("fc_descripcion_producto(codigo_producto)"), Cnts.db.LIKE, "%" + data.filtroBusqueda + "%");
+            else if(data.tipoBusqueda == 3)
+                query.andWhere('lote', Cnts.db.LIKE, "%" + data.filtroBusqueda + "%");
+        }
+
+        if(data.pagina) query.limit(Stns.limit).offset((data.pagina - 1) * Stns.limit);
+        console.log('listarProductosConsumo :::::::::::::::', query.toString());
         let result = await this.Glb.builderSelectResponse(query, true);
         return this.Glb.checkQueryAll(result);
     }
@@ -1606,6 +1621,39 @@ export default class FacturacionDespachosQry {
         if(obj.numeroProductosInsertados && obj.numeroProductosInsertados != result) throw {msg: 'Error en la actualización de los producto insumo'}
         return result;
     }
+
+
+    async mofidicarProductoTemporalFactFarmacias(obj, transaccion = null){
+        const query = knex('productos_consumo')
+            .where({
+                empresa_id: obj.empresaId,
+                grupo_id: obj.grupoId,
+                codigo_producto: obj.codigoProducto,
+                sw_facturacion: '0'
+            }).update({
+                valor_unitario: obj.valor,
+                fecha_actualizacion: 'now()'
+            });
+        let result = await this.Glb.builderSelectResponseTrx(query, transaccion);
+        result = await this.Glb.checkQueryAll(result, 'Error al actualizar producto comsumo', null, null, transaccion);
+        return result;
+    }
+
+
+    async eliminararProductoTemporalFactFarmacias(obj, transaccion = null){
+        const query = knex('productos_consumo')
+            .where({
+                empresa_id: obj.empresaId,
+                grupo_id: obj.grupoId,
+                producto_consumo_id: obj.productoConsumoId,
+                sw_facturacion: '0'
+            }).delete();
+        let result = await this.Glb.builderSelectResponseTrx(query, transaccion);
+        result = await this.Glb.checkQueryAll(result, 'Error al eliminar producto comsumo', null, 'Error al eliminar producto comsumo.', transaccion);
+        return result;
+    }
+
+    
 
     async eliminarProductoTemporalFacturaConsumo(obj: any ,transaccion = null){
         const query = knex('inv_facturas_xconsumo_tmp_d')

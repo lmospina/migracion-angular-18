@@ -570,6 +570,8 @@ const ApiRoutes = {
         generarPdfPedido: ruta('generarPdfPedido',facturacionDespachos),
         generarFacturaIndividual: ruta('generarFacturaIndividual',facturacionDespachos),
         generarFacturacionGrupalPlano: ruta('generarFacturacionGrupalPlano',facturacionDespachos),
+        mofidicarProductosTemporalFactFarmacias: ruta('mofidicarProductosTemporalFactFarmacias',facturacionDespachos),
+        eliminararProductoTemporalFactFarmacias: ruta('eliminararProductoTemporalFactFarmacias',facturacionDespachos),
         generarFacturaAgrupada: ruta('generarFacturaAgrupada',facturacionDespachos),
         consultarDocumentosPorTipo: ruta('consultarDocumentosPorTipo',facturacionDespachos),
         procesarDespachos: ruta('procesarDespachos',facturacionDespachos),

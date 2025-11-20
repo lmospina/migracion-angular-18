@@ -61,6 +61,13 @@ router.route('/subirArchivo')
 router.route('/subirArchivoGrupal')
     .post((req:any, res:any) => tcWrapper(facturacionDespachos.subirArchivoGrupal, wrap, req, res)());
 
+router.route('/mofidicarProductosTemporalFactFarmacias')
+    .post((req:any, res:any) => tcWrapper(facturacionDespachos.mofidicarProductosTemporalFactFarmacias, wrap, req, res)());
+
+router.route('/eliminararProductoTemporalFactFarmacias')
+    .post((req:any, res:any) => tcWrapper(facturacionDespachos.eliminararProductoTemporalFactFarmacias, wrap, req, res)());
+    
+
 router.route('/eliminarTemporalFacturaConsumoBarranquilla')
     .post((req:any, res:any) => tcWrapper(facturacionDespachos.eliminarTemporalFacturaConsumoBarranquilla, wrap, req, res)());
 

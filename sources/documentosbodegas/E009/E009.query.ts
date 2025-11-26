@@ -15,14 +15,17 @@ class Query {
 
     async listarBodegas(obj, transaccion = null)
     {
-        let bod = { sw_modulo: '1' };
+        let bod = {
+            orden: obj.empresaId == 'FC'? 0 : 1,
+            sw_modulo: '1'
+        };
         var query = knex
             .select(knex.raw('b.*'))
             //.from('bodegas')
             //.whereIn('bodega', ['03', '06']);
             .from('bodegas_pedidos as bo')
             .where('sw_modulo', bod.sw_modulo)
-            .andWhere('orden', 1)
+            .andWhere('orden', bod.orden)
             .innerJoin("bodegas AS b", function () {
                 this.on("b.empresa_id", "bo.empresa_id")
                     .on("b.centro_utilidad", "bo.centro_utilidad")
@@ -65,7 +68,7 @@ class Query {
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.query({ result, transaccion });
     }
-    
+
     async consultarDetalleDevolucion(parametros, transaccion = null)
     {
         var columnas = [
@@ -74,10 +77,10 @@ class Query {
             "invD.total_costo",
             "invenPro.tipo_producto_id",
             knex.raw("fc_descripcion_producto(\"invD\".\"codigo_producto\") as descripcion"),
-            "invD.cantidad",
+            knex.raw("\"invD\".\"cantidad\"::int as cantidad"),
             "subclase.descripcion AS subClase",
             "invD.lote",
-            "invD.fecha_vencimiento"
+            knex.raw("to_char(\"invD\".\"fecha_vencimiento\", 'YYYY-MM-DD') as fecha_vencimiento")
         ];
 
         var query = knex.select(columnas)
@@ -182,7 +185,7 @@ class Query {
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.query({ result, transaccion });
     }
-   
+
     async getTipoProducto(parametros, transaccion = null)
     {
         var query =  knex
@@ -228,7 +231,7 @@ class Query {
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.query({ result, transaccion });
     }
- 
+
     async modificarDocumentoDevolucion(parametros, transaccion = null)
     {
 
@@ -242,7 +245,7 @@ class Query {
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.query({ result, transaccion });
     }
-    
+
     async eliminarDocumentoTemporal_d(parametros, transaccion = null)
     {
         var query = knex("inv_bodegas_movimiento_tmp_d").
@@ -255,21 +258,21 @@ class Query {
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al eliminar el detalle documento temporal', null, null, transaccion);
     }
-    
-    
+
+
     async eliminarDocumentoTemporal(parametros, transaccion = null)
     {
         var query = knex("inv_bodegas_movimiento_tmp").
         where('doc_tmp_id', parametros.docTmpId).
         andWhere('usuario_id', parametros.usuarioId).
         del();
-        
+
         if (transaccion) query.transacting(transaccion);
         console.log("\n\nQuery de eliminarDocumentoTemporal ->   ", query.toString());
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al eliminar el documento temporal', null, null, transaccion);
     }
-    
+
 
 
 }

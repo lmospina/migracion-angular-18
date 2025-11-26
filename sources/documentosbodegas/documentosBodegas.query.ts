@@ -1229,7 +1229,7 @@ class DocumentosBodegasQuery {
 
 
     async consultar_detalle_documento(parametros, transaccion: any = null) {
-        console.log("PARAMETRO DETALLES DE DOCUMENTOS---------------------------",parametros)
+        console.log("PARAMETRO DETALLES DE DOCUMENTOS---------------------------", parametros)
         var sql = `select
             "a"."codigo_producto",
             "a"."lote",
@@ -1802,7 +1802,7 @@ class DocumentosBodegasQuery {
         return this.Glb.checkQueryAll(result, 'Error al consultar existencia bodega');
     }
 
-    async isExistenciaBodega2(obj: any, transaction=null) {
+    async isExistenciaBodega2(obj: any, transaction = null) {
         let filtro = ''
         let sql = ''
 
@@ -1831,9 +1831,9 @@ class DocumentosBodegasQuery {
                 and ${obj.codigosProducto ? `"c"."codigo_producto" in (${obj.codigosProducto})` : `"c"."codigo_producto" = '${obj.codProducto}'`}
                 group by 1,2,3,4;`
         } else {
-            
+
             let config = CLIENTES_ESPECIALES_SINCRONIZACION[`${obj.tipo_id_tercero}-${obj.tercero_id}`];
-            if(config){
+            if (config) {
                 filtro = `and c.empresa_id = '${config.empresaId}'
                     and c.centro_utilidad = '${config.centroUtilidadId}'
                     and c.bodega= '${config.bodegaId}'`;
@@ -1886,7 +1886,7 @@ class DocumentosBodegasQuery {
         return this.Glb.checkQueryAll(result);
     }
 
-    async isBodegaDestino(obj: any, transaction=null) {
+    async isBodegaDestino(obj: any, transaction = null) {
         let sql = `select
                 "a"."bodega_destino"
             from
@@ -1993,7 +1993,7 @@ class DocumentosBodegasQuery {
             WHERE doc_tmp_id = ${obj.docTempId} AND t.usuario_id = ${obj.usuarioId};`
 
         let query = knex.raw(sql)
-        // console.log("consulta en __consultarDocumentoBodegaTemporal >>> ", query.toString());
+        console.log("consulta en __consultarDocumentoBodegaTemporal >>> ", query.toString());
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al consultar el documento termporal', true, null, transaccion);
@@ -3520,6 +3520,7 @@ class DocumentosBodegasQuery {
         let sql = `INSERT INTO inv_bodegas_movimiento_tmp (doc_tmp_id, usuario_id, bodegas_doc_id, observacion, fecha_registro) VALUES ( :1, :2, :3, :4, now())`;
         const query = knex.raw(sql, { 1: docTmpId, 2: usuarioId, 3: bodegaDocId, 4: observacion });
         if (transaccion) query.transacting(transaccion);
+        console.log("\n\nQuery de ingresarMovimientoBodegaTemporal ->   ", query.toString());
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al insertar el docuemento temporal', null, null, transaccion);
     }

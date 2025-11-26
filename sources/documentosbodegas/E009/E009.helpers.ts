@@ -56,7 +56,7 @@ class E009Helper {
 
             // let agregarItem = await this.E009Query.agregarItem(obj,trx);
             let agregarItem = await this.E009Query.agregarItem(obj);
-            
+
             // trx.commit();
             return true;
         } catch (error) {
@@ -102,6 +102,7 @@ class E009Helper {
             var objDoc =
             {
                 empresa_id: _crearDocumento.empresaId,
+                empresaId: _crearDocumento.empresaId,
                 prefijo: _crearDocumento.prefijoDocumento,
                 numero: _crearDocumento.numeracionDocumento,
                 tipo_doc_bodega_id: 'E009'

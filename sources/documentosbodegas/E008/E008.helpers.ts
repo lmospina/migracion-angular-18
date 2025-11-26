@@ -193,8 +193,8 @@ class E008Helper {
     async documentoTemporalClientes(empresaId, numeroPedido, tipoTerceroId, terceroId, observacion, usuarioId, trx = null){
         let bodegasDocId = 0;
         let valido = await this.__validarEstadoPedidoDesasignadoClientes(numeroPedido, usuarioId, trx);
-        if(!valido) { 
-            await trx.rollback(); 
+        if(!valido) {
+            await trx.rollback();
             throw {msg: 'No se puedo crear el temporal de Clientes ya que no paso la validación de estado'}
         };
         let docTmpId = this.ingresarDespachoClientesTemporal(bodegasDocId, empresaId, numeroPedido, tipoTerceroId, terceroId, observacion, usuarioId, trx)
@@ -216,7 +216,7 @@ class E008Helper {
         if(responsables.length){
             if(responsables[0].estado == '1' && responsables[0].usuario_id_responsable == usuarioId){
                 continuar = true;
-            } 
+            }
         }
         return continuar;
     }
@@ -1419,7 +1419,7 @@ class E008Helper {
     validarStaSofia(identificacion_cliente, tipo_id_cliente){
         return (identificacion_cliente === '900228989' && tipo_id_cliente === "NIT");
     }
-    
+
     validarCartagena(identificacion_cliente, tipo_id_cliente){
         return (identificacion_cliente === '900775143' && tipo_id_cliente === "NIT");
     }
@@ -1528,7 +1528,7 @@ class E008Helper {
             console.log("numeroSiguiente >>>> ", numeroSiguiente);
             console.log("params.numero_caja >>>> ", params.numero_caja);
             console.log("(numeroSiguiente < params.numero_caja) >>>> ", (numeroSiguiente < params.numero_caja));
-            
+
             if (numeroSiguiente < params.numero_caja){throw { msg: `El número debe ser consecutivo, el número siguiente debe ser ${numeroSiguiente}` };}
 
             //Se consultar la existencia del rotulo de la caja en la
@@ -1562,7 +1562,7 @@ class E008Helper {
 
             console.log("que tenemos de parametros >>> ", parametros);
             // throw { msg: `ALV!!!!!!!!!!!!!!!!!!!!!`};
-            await this.e008Qry.generar_rotulo_caja(parametros);            
+            await this.e008Qry.generar_rotulo_caja(parametros);
 
 
             return {caja_valida:true};

@@ -400,7 +400,7 @@ const ApiRoutes = {
         newDocTemporalAlba: ruta('newDocTemporalAlba', bodegas),
         isExistenciaBodega: ruta('isExistenciaBodega', bodegas),
         integracionDocumentoDespachoAlba: ruta('integracionDocumentoDespachoAlba', bodegas),
-        
+
         //E008
         detalleDocumentoAuditado: ruta('E008/detalleDocumentoAuditado', bodegas),
         imprimirDocumentoDespacho: ruta('E008/imprimirDocumentoDespacho', bodegas),
@@ -472,6 +472,15 @@ const ApiRoutes = {
     },
     I008: {
         listarTraslados: ruta('listarTraslados', I008),
+        listarProductosTraslados: ruta('listarProductosTraslados', I008),
+        listarProductosValidados: ruta('listarProductosValidados', I008),
+        nuevoDocTemporal: ruta('nuevoDocTemporal', I008),
+        agregarItem: ruta('agregarItem', I008),
+        eliminarItem: ruta('eliminarItem', I008),
+        crearDocumento: ruta('crearDocumento', I008),
+        eliminarDocTmp: ruta('eliminarDocTmp', I008),
+        consultarTrasladoPorDocumento: ruta('consultarTrasladoPorDocumento', I008)
+
     },
     I011: {
         listarBodegas: ruta('listarBodegas', I011),

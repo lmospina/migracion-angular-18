@@ -16,12 +16,12 @@ export class E009Component implements OnInit {
   data = null;
   doc_tmp_id: string = "";
   observacion:string ='';
-  
+
   listaBodegas:any = [];
   bodega:any = [];
   listado_productos:any = [];
   tipoProducto: string = "";
-  
+
   colums: any = { ...this.tabla.columnas };
   config  = {ctrl: this};
 
@@ -39,7 +39,7 @@ export class E009Component implements OnInit {
   async listarBodegas() {
 
     let lista_bodegas = await this.service.get('listarBodegas', {});
-    
+
     if (this._snackBar.valError(lista_bodegas)) return;
     this.listaBodegas=lista_bodegas.payload
 
@@ -48,13 +48,13 @@ export class E009Component implements OnInit {
   async consultarDetalleDevolucion()
   {
     let detalle_devolucion = await this.service.get('consultarDetalleDevolucion', {doc_tmp_id: this.doc_tmp_id});
-    
+
     if (this._snackBar.valError(detalle_devolucion)) return;
     this.listado_productos=detalle_devolucion.payload;
     this.tipoProducto=(this.listado_productos.length>0)?this.listado_productos[0].tipo_producto_id:this.listado_productos;
-    this.inicializarTabla() 
+    this.inicializarTabla()
   }
- 
+
   async listarBodegaId()
   {
     let listar_bodega_id = await this.service.get('listarBodegaId', {bodega: this.data.empresa_destino});
@@ -67,13 +67,14 @@ export class E009Component implements OnInit {
   {
     this.data['tipo_doc']='E009';
     this.data['tipoProducto']=this.tipoProducto;
+    this.data['doc_tmp_id'] = this.doc_tmp_id;
     const dialogRef = this.dialog.open(ListarProductosDocumentosComponent, {
       maxWidth: 'none !important',
       maxHeight: '95vh',
       width: '90%',
       disableClose: true,
       data: this.data,
-    });    
+    });
     dialogRef.afterClosed().subscribe(async result => {
 
       if (result != null && result != undefined) {
@@ -95,10 +96,10 @@ export class E009Component implements OnInit {
       bodega_seleccionada:this.bodega,
       observacion: this.observacion
     }
-    
+
     let newDocTemporal = await this.service.post('newDocTemporal', obj);
     if (this._snackBar.valError(newDocTemporal)) return;
-    this.doc_tmp_id=newDocTemporal.payload;
+    this.doc_tmp_id = newDocTemporal.payload;
   }
 
   async eliminarItem(item) {
@@ -164,7 +165,7 @@ export class E009Component implements OnInit {
   }
 
   ngOnInit(): void {
-    
+
     this.doc_tmp_id = (this.data.doc_tmp_id != null && this.data.doc_tmp_id != "") ? this.data.doc_tmp_id : this.doc_tmp_id;
     this.listarBodegas();
     if (this.doc_tmp_id != null && this.doc_tmp_id !="" ) {
@@ -177,14 +178,13 @@ export class E009Component implements OnInit {
   inicializarTabla() {
     let width = 150;
     let columns:any = [
-        {name: '#OC', prop: 'codigo_producto', width: 225},
-        {name: '#Recepcion', prop: 'descripcion', width: 450},
-        {name: 'Documento', prop: 'subClase', width: 150 },
-        {name: 'Proveedor', prop: 'cantidad', width: 225},
-        {name: 'Fecha', prop: 'fecha_vencimiento', width: 150},
-        {name: 'Usuario', prop: 'lote', width: 150},
-        {name: 'Observación', prop: 'lote', width: 150},
-        {name: 'Opcion',  prop: '', width: 150},
+        {name: 'Codigo', prop: 'codigo_producto', width: 150},
+        {name: 'Descripcion', prop: 'descripcion', width: 600},
+        {name: 'Molecula', prop: 'subClase', width: 220 },
+        {name: 'Cantidad', prop: 'cantidad', width: 90},
+        {name: 'Fecha Vencimiento', prop: 'fecha_vencimiento', width: 180},
+        {name: 'Lote', prop: 'lote', width: 150},
+        {name: 'Opcion',  prop: '', width: 70},
     ];
     this.colums.cols = columns;
 }

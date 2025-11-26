@@ -753,7 +753,7 @@ class Global {
         return await query.then((res: any) => {
             return { error: false, payload: typeof res == 'number' ? res : ('command' in res ? (res.command == 'INSERT' || res.command == 'UPDATE' || res.command == 'DELETE' ? (res.rows.length ? res.rows : res.rowCount) : res.rows) : res) };
         }).catch((err: any) => {
-            console.log('[builderSelectResponse ERRROR]', err);
+            // console.log('[builderSelectResponse ERRROR]', err);
             if (transaccion) {
                 console.log('Voy ha hacer el roolback --------');
                 transaccion.rollback();

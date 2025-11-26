@@ -1,106 +1,134 @@
 <html>
-    <head>
-        <title>&nbsp;</title>
-        
-        <link href="{{:serverUrl}}stylesheets/documentosbodegas/style.css" rel=stylesheet type=text/css >
-        <link href="{{:serverUrl}}stylesheets/documentosbodegas/style-print.css" rel=stylesheet type=text/css media="print">
-        
-        <script>
-            
-          
-           var imprimir = function(){
-               
-               document.getElementById("btnImprimir").style.display = 'none';
-               window.print();
-              
-           }
-        </script>
-        
-    </head>
-    <body>
-        <br>
-        <p class="normal_10AN" align="center" >{{:cabecera.descripcion}}</p>
 
-        <table width="100%" border ='0' >
-            <tr>
-                <td align="center">
-                  <hr />
-                    <table width="90%"  class="label" border ='0' style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:12px">
-                        <tr >
-                            <td >BODEGA:</td>
-                            <td >{{:cabecera.bodega}}</td>
-                            
-                            <td >TIPO MOVIMIENTO</td>
-                            <td  > {{:cabecera.tipo_movimiento}}</td>
+<head>
+    <title>&nbsp;</title>
 
-                            <td >DOC BOD ID: </td>
-                            <td >{{:cabecera.tipo_doc_bodega_id}}</td>
-                            
-                        </tr>
-                        <tr>
-                            <td >DESCRIPCI&Oacute;N</td>
-                            <td colspan='3'> {{:cabecera.tipo_clase_documento}}</td>
-                            <td >NUMERO</td>
-                            <td > {{:cabecera.prefijo}} {{:cabecera.numero}}</td>
-                        </tr>
-                        <tr> 
-                            <td >USUARIO</td>
-                            <td colspan='3'> {{:cabecera.nombre}}</td> 
-                            <td >FECHA</td>
-                            <td colspan='2'> {{:cabecera.fecha_registro}}</td>                           
-                        </tr>
-                        <tr>
-                            <td >OBSERVACI&Oacute;N</td>
-                            <td colspan='5'> {{:cabecera.observacion}}</td>                              
-                        </tr>
-                    </table>
-                     <hr /> 
-                </td>
-             </tr>
+    <script>
+        var imprimir = function () {
+
+            document.getElementById("btnImprimir").style.display = 'none';
+            window.print();
+
+        }
+    </script>
+    <style>
+        body,
+        table {
+            font-family: Verdana, Arial, sans-serif;
+            font-size: 9px !important;
+            color: #000;
+        }
+
+        @media print {
+
+            body,
+            table {
+                font-size: 10px !important;
+            }
+        }
+
+        .normal_10AN {
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        .label {
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        table.modulo_table_list td {
+            border: 1px solid black;
+        }
+    </style>
+
+</head>
+
+<body>
+    <br>
+    <p class="normal_10AN" align="center">{{:cabecera.descripcion}}</p>
+
+    <table width="100%" border='0'>
+        <tr>
+            <td align="center">
+                <hr />
+                <table width="90%" class="label" border='0'
+                    style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:12px">
+                    <tr>
+                        <td>BODEGA:</td>
+                        <td>{{:cabecera.bodega}}</td>
+
+                        <td>TIPO MOVIMIENTO</td>
+                        <td> {{:cabecera.tipo_movimiento}}</td>
+
+                        <td>DOC BOD ID: </td>
+                        <td>{{:cabecera.tipo_doc_bodega_id}}</td>
+
+                    </tr>
+                    <tr>
+                        <td>DESCRIPCI&Oacute;N</td>
+                        <td colspan='3'> {{:cabecera.tipo_clase_documento}}</td>
+                        <td>NUMERO</td>
+                        <td> {{:cabecera.prefijo}} {{:cabecera.numero}}</td>
+                    </tr>
+                    <tr>
+                        <td>USUARIO</td>
+                        <td colspan='3'> {{:cabecera.nombre}}</td>
+                        <td>FECHA</td>
+                        <td colspan='2'> {{:cabecera.fecha_registro}}</td>
+                    </tr>
+                    <tr>
+                        <td>OBSERVACI&Oacute;N</td>
+                        <td colspan='5'> {{:cabecera.observacion}}</td>
+                    </tr>
+                </table>
+                <hr />
+            </td>
+        </tr>
     </table>
     <table width="100%" cellspacing="2">
         <tr>
             <td align="center">
-                <table width="100%" class="modulo_table_list" border ='0' style="font-family: sans_serif, Verdana, helvetica, Arial;  font-size:12px; border-collapse :collapse;">
-                    <tr style="border: black 1px solid;" >  
+                <table width="100%" class="modulo_table_list" border='0'
+                    style="font-family: sans_serif, Verdana, helvetica, Arial;  font-size:12px; border-collapse :collapse;">
+                    <tr style="border: black 1px solid;">
                         <td align="center" style="border: black 1px solid;"><b>CODIGO</b></td>
                         <td align="center" style="border: black 1px solid;"><b>DESCRIPCI&Oacute;N</b></td>
                         <td align="center" style="border: black 1px solid;"><b>FECHA V.</b></td>
                         <td align="center" style="border: black 1px solid;"><b>LOTE</b></td>
                         <td align="center" style="border: black 1px solid;"><b>CANT</b></td>
-                   </tr>
+                    </tr>
 
-              {{for detalle}}
-                            <tr>
-                                <td style="border: black 1px solid;">{{:codigo_producto}}</td>
-                                <td style="border: black 1px solid;">{{:nombre}}</td>
-                                <td align="center" style="border: black 1px solid;">{{:fecha_vencimiento}}</td>
-                                <td align="center" style="border: black 1px solid;">{{:lote}}</td>
-                                <td align="right" style="border: black 1px solid;">{{:cantidad}}</td>
-                            </tr>
-              {{/for}}
-                            
+                    {{for detalle}}
+                    <tr>
+                        <td style="border: black 1px solid;">{{:codigo_producto}}</td>
+                        <td style="border: black 1px solid;">{{:nombre}}</td>
+                        <td align="center" style="border: black 1px solid;">{{:fecha_vencimiento}}</td>
+                        <td align="center" style="border: black 1px solid;">{{:lote}}</td>
+                        <td align="right" style="border: black 1px solid;">{{:cantidad}}</td>
+                    </tr>
+                    {{/for}}
+
                 </table>
-             </td>
+            </td>
         </tr>
-       </table> 
-       <br />
-        <br>
-        
-        <br>
-        <div id = "btnImprimir"><input type="button" name="imprimir" value="Imprimir" onclick="imprimir()" ></div>
-    </BODY>
-    <footer>
-        <table class="modulo_table_list" align="right" border ='1' style="font-family: sans_serif, Verdana, helvetica, Arial;  font-size:10px; border-collapse :collapse;">
-            <tr>
-                <td align="right">FECHA DE IMPRESION:</td>
-                <td align="left">{{:footerr.fechaActual}}</td>
-                <td align="right">USUARIO IMPRESION:</td>
-                <td align="left">{{:footerr.nombreUsuario}}</td>
-            </tr>
-        </table>
-    </footer>
+    </table>
+    <br />
+    <br>
+
+    <br>
+    <div id="btnImprimir"><input type="button" name="imprimir" value="Imprimir" onclick="imprimir()"></div>
+</BODY>
+<footer>
+    <table class="modulo_table_list" align="right" border='1'
+        style="font-family: sans_serif, Verdana, helvetica, Arial;  font-size:10px; border-collapse :collapse;">
+        <tr>
+            <td align="right">FECHA DE IMPRESION:</td>
+            <td align="left">{{:footerr.fechaActual}}</td>
+            <td align="right">USUARIO IMPRESION:</td>
+            <td align="left">{{:footerr.nombreUsuario}}</td>
+        </tr>
+    </table>
+</footer>
+
 </HTML>
-
-
-

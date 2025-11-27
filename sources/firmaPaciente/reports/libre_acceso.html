@@ -1,0 +1,161 @@
+<html>
+
+<head>
+    <title>Reporte de Diferencias</title>
+    <style>
+        body {
+            font-family: sans_serif, Verdana, helvetica, Arial;
+            margin: 15px;
+        }
+
+        p {
+            font-size: 8px;
+            text-align: center;
+        }
+
+        .footer-table {
+            font-size: 8px;
+            width: 100%;
+            margin-top: 20px;
+            border: none !important;
+        }
+
+        .footer-table td {
+            padding: 2px !important;
+            text-align: left !important;
+            border: none !important;
+        }
+
+        .title-table {
+            width: 100%;
+            margin-bottom: 20px;
+            border-collapse: collapse;
+        }
+
+        .title-table td {
+            border: 1px solid black;
+            text-align: center;
+            padding: 5px;
+            font-size: 8px;
+            vertical-align: middle;
+        }
+
+        .title-table img {
+            max-width: 100%;
+            height: auto;
+        }
+    </style>
+</head>
+
+<body>
+
+    <table class="title-table">
+        <tr>
+            <td>
+                <!-- <img src="{{:serverUrl}}src/img/logocliente.png" alt="Logo Duana"> -->
+                <img src="{{: serverUrl }}assets/img/logocliente.png" style="padding-bottom:0px !important; height: 100% !important;"/>
+            </td>
+            <td colspan="3">
+                <b>
+                    <p>MANIFESTACIÓN DE LIBRE ACCESO A LA RED DE FARMACIA</p>
+                </b>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="4">
+                <b>
+                    <p>I. DATOS USUARIO Y SERVICIO A PRESTAR</p>
+                </b>
+            </td>
+        </tr>
+        <tr>
+            <td width="25%">FECHA Y CIUDAD: </td>
+            <td width="25%">{{:datos.info.fecha_registro}}, {{:datos.info.ciudad}}</td>
+            <td width="25%">SEDE: </td>
+            <td width="25%">{{:datos.info.sede}}</td>
+        </tr>
+        <tr>
+            <td width="25%">NOMBRE DEL USUARIO: </td>
+            <td width="25%">{{:datos.info.nombre_paciente}}</td>
+            <td width="25%">SERVICIO:</td>
+            <td width="25%">FARMACIA</td>
+        </tr>
+        <tr>
+            <td width="25%">TIPO DE IDENTIFICACIÓN: </td>
+            <td width="25%">{{:datos.info.tipo_id_paciente}}</td>
+            <td width="25%">NÚMERO DE IDENTIFICACIÓN: </td>
+            <td width="25%">{{:datos.info.paciente_id}}</td>
+        </tr>
+        <tr>
+            <td width="25%">NÚMERO DE TELÉFONO:</td>
+            <td width="25%">{{:datos.info.numero_telefono}}</td>
+            <td width="25%">CORREO ELECTRÓNICO:</td>
+            <td width="25%">{{:datos.info.correo_electronico}}</td>
+        </tr>
+        <tr>
+            <td width="25%">NOMBRE REPRESENTANTE USUARIO (SI APLICA):</td>
+            <td width="25%">{{:datos.info.nombre_representante}}</td>
+            <td width="25%">NÚMERO DE IDENTIFICACIÓN REPRESENTANTE USUARIO:</td>
+            <td width="25%">{{:datos.info.identificacion_representante}}</td>
+        </tr>
+        <tr>
+            <td colspan="4">
+                <b>
+                    <p>II. AUTORIZACIÓN</p>
+                </b>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="4">
+                <p>En mi calidad de usuario del Fondo Nacional de Prestaciones Sociales del Magisterio -
+                    FOMAG,
+                    expreso de manera libre y voluntaria, que deseo hacer uso del servicio farmacéutico
+                    ofrecido
+                    por DUANA LTDA, para garantizar la continuidad y oportunidad en la atención y el goce
+                    efectivo de mi derecho a la salud, vida y dignidad.</p>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="4">
+                <b>
+                    <p>III. FIRMAS</p>
+                </b>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="4">
+                <table class="footer-table">
+                    <tr>
+                        {{if datos.info.nombre_representante == ''}}
+                        <td colspan="2"><img src={{:datos.info.firma}} alt="Firma Usuario" style="height: 100;"></td>
+                        <td colspan="2"></td>
+                        {{else}}
+                        <td colspan="2"></td>
+                        <td colspan="2"><img src={{:datos.info.firma}} alt="Firma Representante" style="height: 100;"></td>
+                        {{/if}}
+                    </tr>
+                    <tr>
+                        <td colspan="2">__________________________________________</td>
+                        <td colspan="2">__________________________________________</td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" width="20%"><b>NOMBRE Y APELLIDO:</b> {{:datos.info.nombre_paciente}}</td>
+                        <td colspan="2" width="20%"><b>NOMBRE Y APELLIDO:</b> {{:datos.info.nombre_representante}}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" width="20%"><b>C.C. No. {{:datos.info.paciente_id}}</b></td>
+                        <td colspan="2" width="20%"><b>C.C. No. {{:datos.info.identificacion_representante}}</b></td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" width="20%"><b>USUARIO </b></td>
+                        <td colspan="2" width="20%"><b>REPRESENTANTE DEL USUARIO </b></td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+
+
+</body>
+
+</html>

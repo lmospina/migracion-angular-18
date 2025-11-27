@@ -175,8 +175,10 @@ export class DispensarFormulaDetalleComponent implements OnInit {
         validarTiempoDispensacion.payload.resultado[0].evolucion_Id = this.data.evolucion_id;
         validarTiempoDispensacion.payload.resultado[0].codigo_producto_fo = row.codigo_medicamento;
 
+        let ultimoRegistro = ('ultimoRegistro' in validarTiempoDispensacion.payload)?validarTiempoDispensacion.payload.ultimoRegistro: [];
+
         const dialogRef = await this._dialog.open(DispensarAutorizaDispensacionComponent, {
-          data: validarTiempoDispensacion.payload.resultado[0],
+          data: {formula: validarTiempoDispensacion.payload.resultado[0], ultimoRegistro},
           maxWidth: '38vw',
           maxHeight: '70vh',
           // height: '80%',
@@ -345,6 +347,10 @@ export class DispensarFormulaDetalleComponent implements OnInit {
       this.service.comunicacionesService.hideLoader();
       window.open(namePdf, '_blank')
     }, 2000);
+  }
+
+  async volver(){
+    this.router.navigate(['dispensacionHc/DispensacionHc']);
   }
 
 

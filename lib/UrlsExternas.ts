@@ -12,7 +12,7 @@ const CUCUTA = (Settings.prod) ? "http://10.200.1.22/MD/asistencial/ws/" : "http
 const SERVICIOREMISIONES = (Settings.prod) ? "ws_remision_medicamentos_insumos.php?wsdl" : "FacturacionClienteRemision/WebServices.php?wsdl";
 const FINANCIEROCOSMITET = (Settings.prod) ? "https://fi.dc.cosmitet.net/SinergiasFinanciero3-ejb" : "http://devcosmitet.fidev.cosmitet.net/SinergiasFinanciero3-ejb";
 // const FORMULAS_DISPENSADAS = (Settings.prod) ? "https://dusoft.cosmitet.net/dusoft/ws/" : "https://migracion.cosmitet.net/jose.rojas/asistencial/ws/";
-const FORMULAS_DISPENSADAS = (Settings.prod) ? "https://dusoft.cosmitet.net/dusoft/ws/" : "https://migracion.cosmitet.net/ever.mosquera/asistencial/ws/";
+const FORMULAS_DISPENSADAS = (Settings.prod) ? "https://dusoft.cosmitet.net/dusoft/ws/" : "https://migracion.cosmitet.net/oscar.clavijo/asistencial/ws/";
 
 
 const fi = (Settings.prod) ? "http://10.90.0.2/APP/APP_2023/" : "http://10.90.0.2/APP/PRUEBAS_ANDRES_GONZALEZ/";

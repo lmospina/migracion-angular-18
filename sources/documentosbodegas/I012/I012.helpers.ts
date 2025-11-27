@@ -19,7 +19,7 @@ class I012Helper {
 
     async eliminarItem(obj)
     {
-        let trx = await this.I012Query.knex.transaction();
+        let trx = await this.Glb.crearTrx();
 
         try {
 
@@ -65,7 +65,7 @@ class I012Helper {
 
     async crearDocumento(obj)
     {
-        let trx = await this.I012Query.knex.transaction();
+        let trx = await this.Glb.crearTrx();
         try {
 
             var parametros = {};
@@ -135,7 +135,7 @@ class I012Helper {
 
     async agregarItem(obj)
     {
-        let trx = await this.I012Query.knex.transaction();
+        let trx = await this.Glb.crearTrx();
 
         try {
             var tablaUpdate;
@@ -169,7 +169,7 @@ class I012Helper {
 
     async newDocTemporal(obj )
     {
-        var trx = await this.I012Query.knex.transaction();
+        var trx = await this.Glb.crearTrx();
         try {
 
             obj.bodegasDocId = obj.bodegas_doc_id;
@@ -194,7 +194,7 @@ class I012Helper {
 
     async eliminarGetDocTemporal(obj){
 
-        var trx = await this.I012Query.knex.transaction();
+        var trx = await this.Glb.crearTrx();
         try {
 
             var tablaUpdate;

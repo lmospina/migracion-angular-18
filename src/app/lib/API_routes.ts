@@ -38,6 +38,7 @@ let I011 = 'I011';
 let E017 = 'E017';
 let T001 = 'T001';
 let notasProveedores = 'notasProveedores'
+let firmaPaciente = 'firmaPaciente';
 
 //Funcion que retorna la ruta
 //patam: api - para saber si se le debe incluir el 'path' o no
@@ -679,6 +680,7 @@ const ApiRoutes = {
         sincronizarDispensadosCosmitet: ruta('sincronizarDispensadosCosmitet', dispensacionHc),
         listarDispensadosSincronizar: ruta('listarDispensadosSincronizar', dispensacionHc),
         SincronizarFormulaDispensada: ruta('SincronizarFormulaDispensada', dispensacionHc),
+        eliminarTmpFormula: ruta('eliminarTmpFormula', dispensacionHc),
         // listarTotalDispensacionesFormula: ruta('listarTotalDispensacionesFormula', dispensacionHc),
 
     },
@@ -790,6 +792,17 @@ const ApiRoutes = {
         sincronizarDocumentos: ruta('sincronizarDocumentos', sincronizacionDocumentos),
 
     },
+    firmaPaciente: {
+        prueba: ruta('prueba', firmaPaciente),
+        buscarFormula: ruta('buscarFormula', firmaPaciente),
+        verNovedadesEntrega: ruta('verNovedadesEntrega', firmaPaciente),
+        traerMunicipioFarmacia: ruta('traerMunicipioFarmacia', firmaPaciente),
+        ingresarNovedadEntrega: ruta('ingresarNovedadEntrega', firmaPaciente),
+        guardarFirma: ruta('guardarFirma', firmaPaciente),
+        
+    }
+
+
 }
 
 export default ApiRoutes;

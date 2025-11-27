@@ -63,7 +63,7 @@ export default class validacionDespachosController {
         * @returns {response {error: bool, payload: any[]}}
     */
     async registroEntrada(req:Request, res:Response){
-        let trx = await this.vdQry.knex.transaction()
+        let trx = await this.Global.crearTrx();
         let data: any = req.body
         let campos = [
             {op: 'tipoEmpaque', txt: 'Tipo de empaque'},
@@ -81,7 +81,7 @@ export default class validacionDespachosController {
         * @returns {response {error: bool, payload: any[]}}
     */
     async modificarRegistroEntradaBodega(req:Request, res:Response){
-        let trx = await this.vdQry.knex.transaction()
+        let trx = await this.Global.crearTrx();
         let data: any = req.body
         let campos = [
             {op: 'registro_entrada_bodega_id', txt: 'Id registro entrada'},

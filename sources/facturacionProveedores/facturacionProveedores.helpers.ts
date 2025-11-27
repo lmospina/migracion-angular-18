@@ -31,7 +31,7 @@ class facturacionProveedoresHelpers {
 
   async ingresarFactura(obj){
 
-    let trx = await this.fcProveedores.knex.transaction();
+    let trx = await this.Global.crearTrx();
     try {
 
       let parametros = {
@@ -99,7 +99,7 @@ class facturacionProveedoresHelpers {
 
   async ingresar_factura(obj)
   {
-    let trx = await this.fcProveedores.knex.transaction();
+    let trx = await this.Global.crearTrx();
     console.log("obj >>>>>>>>>>>>>>>> ", obj);
 
     try {
@@ -200,7 +200,7 @@ class facturacionProveedoresHelpers {
   }
 
   async __ingresarFacturaDetalle(index, detalle, parametros, transaction = null){
-    var trx = (transaction!=null)? transaction: await this.fcProveedores.knex.transaction();
+    var trx = (transaction!=null)? transaction: await this.Global.crearTrx();
     var recepcioParId = 0
     let productos
     let lengthDatos = detalle.length
@@ -229,7 +229,7 @@ class facturacionProveedoresHelpers {
 
   async __ingresar_FacturaDetalle(detalle, parametros, transaction = null)
   {
-    var trx = (transaction!=null)? transaction: await this.fcProveedores.knex.transaction();
+    var trx = (transaction!=null)? transaction: await this.Global.crearTrx();
     let recepciones = detalle;
     var recepcionParcialId = 0;
 

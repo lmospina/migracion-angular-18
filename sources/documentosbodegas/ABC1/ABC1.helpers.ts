@@ -86,7 +86,7 @@ class ABC1 {
 
     async bajaCosto(obj)
     {
-        let trx = await this.ABC1Query.knex.transaction();
+        let trx = await this.Glb.crearTrx();
         
         try {
             var parametros = {...obj}

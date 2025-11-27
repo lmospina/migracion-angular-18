@@ -266,6 +266,8 @@ import { ListarDiagnosticosComponent } from './component_modules/formulacionExte
 import { AñadirMedicamentosComponent } from './component_modules/formulacionExterna/nueva-formula-externa/medicamentos/añadirMedicamentos.component';
 import { CronogramaDespachoComponent } from './component_modules/planillasdespacho/gestionar-planillas/cronograma-despacho/cronograma-despacho.component';
 import { VentanaDispensacionComponent } from './component_modules/dispensacionHc/ventana-dispensacion/ventana-dispensacion.component';
+import { FirmaPacienteComponent } from './component_modules/firmaPaciente/firma-paciente/firma-paciente.component';
+import { NovedadesComponent } from './component_modules/firmaPaciente/novedades/novedades.component';
 
 @NgModule({
   declarations: [
@@ -508,7 +510,9 @@ import { VentanaDispensacionComponent } from './component_modules/dispensacionHc
     ListarDiagnosticosComponent,
     AñadirMedicamentosComponent,
     CronogramaDespachoComponent,
-    VentanaDispensacionComponent
+    VentanaDispensacionComponent,
+    FirmaPacienteComponent,
+    NovedadesComponent
   ],
   imports: [
     HttpClientModule,

@@ -1243,6 +1243,7 @@ class DocumentosBodegasQuery {
             "a"."valor_unitario",
             "a"."observacion_cambio",
             "a"."porcentaje_gravamen",
+            "a".valor_unitario * (("a".porcentaje_gravamen/100)+1) * "a".cantidad as valor_total_producto,
             "ip"."descripcion",
             "clas"."descripcion" as laboratorio,
             (coalesce(ip.contenido_unidad_venta, '') || ' ' || coalesce(uni.descripcion, '') || ' | ' || coalesce(ipre.descripcion, '') || ' X ' || coalesce(ip.cantidad, '')) as presentacion,
@@ -1289,6 +1290,7 @@ class DocumentosBodegasQuery {
             9,
             10,
             11,
+            valor_total_producto,
             ip.descripcion,
             ip.contenido_unidad_venta,
             uni.descripcion,
@@ -1302,7 +1304,7 @@ class DocumentosBodegasQuery {
 
         if (transaccion)
             query.transacting(transaccion);
-        console.log("consulta en consultar_detalle_documento >>> ", query.toString());
+        console.log("consulta en consultar_detalle_documento >>>  -----------------", query.toString());
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al obtener el detalle del documento.', null, null, transaccion);
 

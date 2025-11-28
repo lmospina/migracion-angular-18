@@ -511,7 +511,7 @@ import { NovedadesComponent } from './component_modules/firmaPaciente/novedades/
     ConvertirJsonComponent,
     CronogramaDespachoComponent,
     DftButtonToggleGroupComponent,
-    DialogFacturacionGrupalComponent
+    DialogFacturacionGrupalComponent,
     ListarDiagnosticosComponent,
     AñadirMedicamentosComponent,
     CronogramaDespachoComponent,

@@ -14,10 +14,10 @@
         <mat-label>{{prefijoFactura?.text || 'Numero Factura ...'}}</mat-label>
         <input matInput placeholder="Buscar" (keypress)="buscadorFacturas($event)" [(ngModel)]="facturaFiscal">
     </mat-form-field>&nbsp;&nbsp;&nbsp;
-    <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
+    <!-- <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
         <mat-label>Nombre Tercero</mat-label>
         <input matInput placeholder="Buscar" (keypress)="buscadorFacturas($event)" [(ngModel)]="nombreTercero">
-    </mat-form-field>
+    </mat-form-field> -->
 </div>
 <div>
     <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"

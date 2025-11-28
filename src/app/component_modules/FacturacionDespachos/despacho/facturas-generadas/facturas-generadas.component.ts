@@ -84,7 +84,7 @@ export class FacturasGeneradasComponent implements OnInit {
             {name: 'F.Factura', prop: 'fecha_registro', width: 100},
             {name: 'Valor', prop: 'valor_total', width: 100},
             {name: 'Saldo', prop: 'saldo', width: 100},
-            {name: 'Estado FI', width: 50},
+            {name: 'Estado FI',prop: 'descripcion_estado', width: 50},
             {name: 'inhabil. despacho', width: 50},
             {name: 'Opc', width: 40},
             {name: 'Dian', width: 50},
@@ -100,6 +100,15 @@ export class FacturasGeneradasComponent implements OnInit {
     */
      async listarFacturas() {
         this.loading = true;
+        if(this.terceroId && this.terceroId.length <= 2){
+            this._snackBar.open('identificacion debe terner al menos 2 carateres', 'e')
+            this.loading = false;
+            return false;
+        } if(this.nombreTercero && this.nombreTercero.length <= 4){
+            this._snackBar.open('Nombre tercero debe terner al menos 4 carateres', 'e')
+            this.loading = false;
+            return false;
+        }
         const listado = await this.srvc.get('listarFacturasGeneradas', {
             pagina: this.page.number,
             pedidoClienteId: this.pedidoClienteId,

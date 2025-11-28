@@ -33,7 +33,7 @@ class AsignacionPedidosHelper {
             } else
                 throw {msg: `El pedido ${numeroPedido} no pudo ser consultado.`}
         }
-        let trx = await this.anpsQry.knex.transaction();
+        let trx = await this.Glb.crearTrx();
         let asignaciones = await pedidos.map(async numeroPedido => {
                 return await this.pscsCtl().pscsHlp.asignarResponsablesPedidos(numeroPedido, estadoPedido, responsable, usuarioId, trx);
         });

@@ -664,7 +664,7 @@ class documentosBodegasHelpers {
     async generarPDfDocumentoBodega(parametros) {
         console.log("parametros.tipo_doc_bodega_id >>> ", parametros);
         var formatoDocumentoPdf = null;
-
+        let valorTotalDoc = 0;
         let documento_cabecera: any = await this.getDoc(parametros);
         var documento_detalle = await this.dsbsQry.consultar_detalle_documento(parametros);
         var complementos = null;
@@ -693,7 +693,10 @@ class documentosBodegasHelpers {
         else if (parametros.tipo_doc_bodega_id == 'E009') {
             formatoDocumentoPdf = 'documentoE009.html'
         }
-        else if (parametros.tipo_doc_bodega_id == 'I012') {
+        else if (parametros.tipo_doc_bodega_id == 'I012') {   
+            documento_detalle.forEach(item => {
+                valorTotalDoc += parseFloat(item.valor_total_producto);
+            })
             formatoDocumentoPdf = 'documentoI012.html'
             complementos = await this.complementosPdfI012({ total_costo: documento_cabecera.payload[0].total_costo, ...parametros });
         }
@@ -741,6 +744,9 @@ class documentosBodegasHelpers {
 
         documento.cabecera.fecha_registro = this.Global.dateFrmt2(documento.cabecera.fecha_registro)
         documento.cabecera = { ...documento['cabecera'], ...complementos };
+        if(valorTotalDoc > 0){
+            documento.cabecera.valorTotal = valorTotalDoc;
+        }
 
         console.log("complementos -->>  ", complementos);
         console.log("el documento total es >>>> ", documento);
@@ -938,15 +944,15 @@ class documentosBodegasHelpers {
 
     async complementosPdfI012(parametros) {
 
-        var obj = {
-            esTemporal: true,
-            prefijo: parametros.prefijo,
-            factura_fiscal: parametros.numero
-        }
+        // var obj = {
+        //     esTemporal: true,
+        //     prefijo: parametros.prefijo,
+        //     factura_fiscal: parametros.numero
+        // }
 
         var resultado = {};
         let listarClienteId: any = await this.listarClienteId(parametros);
-        let factura: any = await this.i012Query().listarFacturas(obj);
+        // let factura: any = await this.i012Query().listarFacturas(obj);
 
         resultado['valorTotal'] = parseFloat(parametros.total_costo).toFixed(2);
         resultado['cliente'] = listarClienteId[0].tipo_id_tercero + " " + listarClienteId[0].tercero_id + ": " + listarClienteId[0].nombre_tercero;

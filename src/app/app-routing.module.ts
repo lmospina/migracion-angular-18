@@ -93,6 +93,7 @@ import { DispensarFormulaComponent } from './component_modules/dispensacionHc/di
 import { DispensarFormulaDetalleComponent } from './component_modules/dispensacionHc/dispensar-formula-detalle/dispensar-formula-detalle.component';
 import { FormulacionExternaPendientesComponent } from './component_modules/formulacionExterna/formulacion-externa-pendientes/formulacion-externa-pendientes.component';
 import { NuevaFormulaExternaComponent } from './component_modules/formulacionExterna/nueva-formula-externa/nueva-formula-externa.component';
+import { FormulaExternaComponent } from './component_modules/formulacionExterna/formulaExterna.component';
 import { I012Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i012/i012.component';
 import { I014Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i014/i014.component';
 import { ABC1Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/abc1/abc1.component';
@@ -103,6 +104,7 @@ import { E017Component } from './component_modules/documentosbodegas/documentos-
 import { T001Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/t001/t001.component';
 
 import { PendientesComponent } from './component_modules/pendientes/pendientes.component'
+import { FirmaPacienteComponent } from './component_modules/firmaPaciente/firma-paciente/firma-paciente.component';
 
 
 //DialogOverviewExampleDialog
@@ -152,7 +154,7 @@ const routes: Routes = [
   { path: 'sistema/Logs', canActivate: [AuthGuard], component: LogsComponent, pathMatch: 'full' },
   { path: 'sistema/Sistema', canActivate: [AuthGuard], component: SistemaComponent, pathMatch: 'full' },
   { path: 'sistema/Movil', canActivate: [AuthGuard], component: MovilComponent, pathMatch: 'full' },
-  { path: 'formulacionExterna/FormulacionExterna', canActivate: [AuthGuard], component: FormulacionExternaComponent, pathMatch: 'full' },
+  { path: 'formulacionExterna/FormulacionExterna', canActivate: [AuthGuard], component: FormulaExternaComponent, pathMatch: 'full' },
   { path: 'NotasProveedores/NotasProveedores', canActivate: [AuthGuard], component: NotasProveedoresComponent, pathMatch: 'full' },
   { path: 'FacturacionDespachos/Notas', canActivate: [AuthGuard], component: NotasComponent, pathMatch: 'full' },
   { path: 'gestionRotaciones/GestionRotaciones', canActivate: [AuthGuard], component: GestionRotacionesComponent, pathMatch: 'full' },
@@ -217,8 +219,9 @@ const routes: Routes = [
   { path: 'formulacionExterna/formulacion-externa-pendientes', canActivate: [AuthGuard], component: FormulacionExternaPendientesComponent, pathMatch: 'full' },
 
 
-  { path: 'formulacionExterna/formula-externa-nueva', canActivate: [AuthGuard], component: NuevaFormulaExternaComponent, pathMatch: 'full' },
+  { path: 'formulacionExterna/Formula', canActivate: [AuthGuard], component: NuevaFormulaExternaComponent, pathMatch: 'full' },
   { path: 'pendientes/TrazabilidadPendientes', canActivate: [AuthGuard], component: PendientesComponent, pathMatch: 'full' },
+  { path: 'firmaPaciente/FirmaPaciente', canActivate: [AuthGuard], component: FirmaPacienteComponent, pathMatch: 'full' },
   //Otras rutas
   { path: 'no_autorizado', component: RutaNoAutorizadaContenedor, pathMatch: 'full' },
   { path: '**', component: DashboardComponent },

@@ -14,6 +14,7 @@ export default class Fecha {
         'I': this.getFechaIncial(),
         'T': this.getFechaMenosMeses(),
         '3M': this.getFechaMenos3Meses(),
+        '1M': this.getFechaMenos1Mes(),
         'A': this.getFechaActual(),
         '1D1M': this.getPrimerDiaPrimerMes()
     };
@@ -35,6 +36,12 @@ export default class Fecha {
     }
 
     public getFechaMenos3Meses(meses:number = 3){
+        let date = new Date();
+        date.setMonth(date.getMonth() - meses);
+        return date;
+    }
+
+    public getFechaMenos1Mes(meses:number = 1){
         let date = new Date();
         date.setMonth(date.getMonth() - meses);
         return date;

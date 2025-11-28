@@ -38,6 +38,7 @@ let I011 = 'I011';
 let E017 = 'E017';
 let T001 = 'T001';
 let notasProveedores = 'notasProveedores'
+let firmaPaciente = 'firmaPaciente';
 
 //Funcion que retorna la ruta
 //patam: api - para saber si se le debe incluir el 'path' o no
@@ -656,6 +657,7 @@ const ApiRoutes = {
         eliminarTemporalFormula: ruta('eliminarTemporalFormula', dispensacionHc),
         cantidadProductoTemporal: ruta('cantidadProductoTemporal', dispensacionHc),
         existenciasBodegas: ruta('existenciasBodegas', dispensacionHc),
+        validarTiempoDispensacion: ruta('validarTiempoDispensacion', dispensacionHc),
         autorizarDispensacionMedicamento: ruta('autorizarDispensacionMedicamento', dispensacionHc),
         listarMedicamentosFormuladosPendientes: ruta('listarMedicamentosFormuladosPendientes', dispensacionHc),
         temporalLotes: ruta('temporalLotes', dispensacionHc),
@@ -675,6 +677,14 @@ const ApiRoutes = {
         generarPDfPendientes: ruta('generarPDfPendientes', dispensacionHc),
         listarMedicamentosDispensados: ruta('listarMedicamentosDispensados', dispensacionHc),
         listarTodoMedicamentosDispensados: ruta('listarTodoMedicamentosDispensados', dispensacionHc),
+        buscarBarrios: ruta('buscarBarrios', dispensacionHc),
+        listarMedicamentosBloqueados: ruta('listarMedicamentosBloqueados', dispensacionHc),
+        listarFormulaUtimaEntrega: ruta('listarFormulaUtimaEntrega', dispensacionHc),
+        anularEntrega: ruta('anularEntrega', dispensacionHc),
+        sincronizarDispensadosCosmitet: ruta('sincronizarDispensadosCosmitet', dispensacionHc),
+        listarDispensadosSincronizar: ruta('listarDispensadosSincronizar', dispensacionHc),
+        SincronizarFormulaDispensada: ruta('SincronizarFormulaDispensada', dispensacionHc),
+        eliminarTmpFormula: ruta('eliminarTmpFormula', dispensacionHc),
         // listarTotalDispensacionesFormula: ruta('listarTotalDispensacionesFormula', dispensacionHc),
 
     },
@@ -715,29 +725,61 @@ const ApiRoutes = {
     },
 
     formulacionExterna: {
-        esUsuarioFarmaciaApoyo: ruta('esUsuarioFarmaciaApoyo', formulacionExterna),
-        esFormulaFarmaciaApoyo: ruta('esFormulaFarmaciaApoyo', formulacionExterna),
+        actualizarFormulaTmp: ruta('actualizarFormulaTmp', formulacionExterna),
+        asignarPendientesFarmaciaApoyo: ruta('asignarPendientesFarmaciaApoyo', formulacionExterna),
         buscarFormulas: ruta('buscarFormulas', formulacionExterna),
-        listarFarmaciasApoyo: ruta('listarFarmaciasApoyo', formulacionExterna),
-        listarMedicamentosPendientesPorDispensar: ruta('listarMedicamentosPendientesPorDispensar', formulacionExterna),
-        obtenerDispensacionMedicamentosTmp: ruta('obtenerDispensacionMedicamentosTmp', formulacionExterna),
-        eliminarDispensacionMedicamentoTmp: ruta('eliminarDispensacionMedicamentoTmp', formulacionExterna),
-        obtenerLotesDeProducto: ruta('obtenerLotesDeProducto', formulacionExterna),
-        insertarDispensacionMedicamentoTmp: ruta('insertarDispensacionMedicamentoTmp', formulacionExterna),
-        verificarLoteEstaInsertado: ruta('verificarLoteEstaInsertado', formulacionExterna),
-        updateAutorizacionPorMedicamento: ruta('updateAutorizacionPorMedicamento', formulacionExterna),
-        inactivarPendiente: ruta('inactivarPendiente', formulacionExterna),
+        buscarProductos: ruta('buscarProductos', formulacionExterna),
         buscarProductosPorPrincipioActivo: ruta('buscarProductosPorPrincipioActivo', formulacionExterna),
         cambiarCodigoPendiente: ruta('cambiarCodigoPendiente', formulacionExterna),
+        consultaExisteFormula: ruta('consultaExisteFormula', formulacionExterna),
+        consultaExisteFormulaTmp: ruta('consultaExisteFormulaTmp', formulacionExterna),
+        consultarBarrios: ruta('consultarBarrios', formulacionExterna),
+        listarMedicamentosBloqueados: ruta('listarMedicamentosBloqueados', formulacionExterna),
+        eliminarDiagnosticoTmp: ruta('eliminarDiagnosticoTmp', formulacionExterna),
+        eliminarDispensacionMedicamentoTmp: ruta('eliminarDispensacionMedicamentoTmp', formulacionExterna),
+        eliminarMedicamentoTmp: ruta('eliminarMedicamentoTmp', formulacionExterna),
+        esFormulaFarmaciaApoyo: ruta('esFormulaFarmaciaApoyo', formulacionExterna),
+        esUsuarioFarmaciaApoyo: ruta('esUsuarioFarmaciaApoyo', formulacionExterna),
         generarEntregaPendientes: ruta('generarEntregaPendientes', formulacionExterna),
+        generarEntrega: ruta('generarEntrega', formulacionExterna),
+        buscarDispensacionesRealizadas: ruta('buscarDispensacionesRealizadas', formulacionExterna),
         guardarNuevaCantidadPendiente: ruta('guardarNuevaCantidadPendiente', formulacionExterna),
+        imprimirMedicamentosDispensados: ruta('imprimirMedicamentosDispensados', formulacionExterna),
+        imprimirTodoDispensado: ruta('imprimirTodoDispensado', formulacionExterna),
+        imprimirPendientesDispensados: ruta('imprimirPendientesDispensados', formulacionExterna),
+        imprimirMedicamentosPendientesPorDispensar: ruta('imprimirMedicamentosPendientesPorDispensar', formulacionExterna),
+        imprimirMedicamentosPendientesDispensados: ruta('imprimirMedicamentosPendientesDispensados', formulacionExterna),
+        inactivarPendiente: ruta('inactivarPendiente', formulacionExterna),
+        insertarDiagnosticoTmp: ruta('insertarDiagnosticoTmp', formulacionExterna),
+        insertarDispensacionMedicamentoTmp: ruta('insertarDispensacionMedicamentoTmp', formulacionExterna),
+        insertarFormulaTmp: ruta('insertarFormulaTmp', formulacionExterna),
         insertarLlamadaPacientes: ruta('insertarLlamadaPacientes', formulacionExterna),
+        insertarMedicamentoTmp: ruta('insertarMedicamentoTmp', formulacionExterna),
+        listarFarmaciasApoyo: ruta('listarFarmaciasApoyo', formulacionExterna),
         listarLlamadasPacientes: ruta('listarLlamadasPacientes', formulacionExterna),
-        asignarPendientesFarmaciaApoyo: ruta('asignarPendientesFarmaciaApoyo', formulacionExterna),
+        listarMedicamentosPendientesPorDispensar: ruta('listarMedicamentosPendientesPorDispensar', formulacionExterna),
+        listarTiposPlanes: ruta('listarTiposPlanes', formulacionExterna),
+        marcarMedicamento: ruta('marcarMedicamento', formulacionExterna),
         obtenerAfiliado: ruta('obtenerAfiliado', formulacionExterna),
+        obtenerDiagnosticosFormula: ruta('obtenerDiagnosticosFormula', formulacionExterna),
+        obtenerDiagnosticosFormulaTmp: ruta('obtenerDiagnosticosFormulaTmp', formulacionExterna),
+        obtenerDispensacionMedicamentosTmp: ruta('obtenerDispensacionMedicamentosTmp', formulacionExterna),
+        obtenerFarmaciasSystemModulo: ruta('obtenerFarmaciasSystemModulo', formulacionExterna),
+        obtenerFormulaExternaTmp: ruta('obtenerFormulaExternaTmp', formulacionExterna),
+        eliminarFormulaExternaTmp: ruta('eliminarFormulaExternaTmp', formulacionExterna),
+        eliminarDispensacionMedicamentoTmpPorFormula: ruta('eliminarDispensacionMedicamentoTmpPorFormula', formulacionExterna),
+        obtenerFormulasHc: ruta('obtenerFormulasHc', formulacionExterna),
+        obtenerLotesDeProducto: ruta('obtenerLotesDeProducto', formulacionExterna),
+        obtenerMedicamentosTmp: ruta('obtenerMedicamentosTmp', formulacionExterna),
+        obtenerMunicipios: ruta('obtenerMunicipios', formulacionExterna),
         obtenerProfesionales: ruta('obtenerProfesionales', formulacionExterna),
-
+        obtenerRangos: ruta('obtenerRangos', formulacionExterna),
+        sincronizarDispensacionAnterior: ruta('sincronizarDispensacionAnterior', formulacionExterna),
+        updateAutorizacionPorMedicamento: ruta('updateAutorizacionPorMedicamento', formulacionExterna),
+        validaTodoPendiente: ruta('validaTodoPendiente', formulacionExterna),
+        verificarLoteEstaInsertado: ruta('verificarLoteEstaInsertado', formulacionExterna)
     },
+
 
     notasProveedores: {
         listarNotasProveedor: ruta('listarNotasProveedor', notasProveedores),
@@ -754,6 +796,17 @@ const ApiRoutes = {
         sincronizarDocumentos: ruta('sincronizarDocumentos', sincronizacionDocumentos),
 
     },
+    firmaPaciente: {
+        prueba: ruta('prueba', firmaPaciente),
+        buscarFormula: ruta('buscarFormula', firmaPaciente),
+        verNovedadesEntrega: ruta('verNovedadesEntrega', firmaPaciente),
+        traerMunicipioFarmacia: ruta('traerMunicipioFarmacia', firmaPaciente),
+        ingresarNovedadEntrega: ruta('ingresarNovedadEntrega', firmaPaciente),
+        guardarFirma: ruta('guardarFirma', firmaPaciente),
+        
+    }
+
+
 }
 
 export default ApiRoutes;

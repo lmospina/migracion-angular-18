@@ -17,7 +17,7 @@ class E009Helper {
 
     async newDocTemporal(obj) {
 
-        let trx = await this.E009Query.knex.transaction();
+        let trx = await this.Glb.crearTrx();
 
         try {
             obj.bodegasDocId = obj.bodegas_doc_id;
@@ -69,7 +69,7 @@ class E009Helper {
 
     async crearDocumento(obj)
     {
-        let trx = await this.E009Query.knex.transaction();
+        let trx = await this.Glb.crearTrx();
         try {
             var parametros = {};
             var ExistenciasBodegasLotesFv = await this.__validarExistencias(obj, obj.productos, trx)

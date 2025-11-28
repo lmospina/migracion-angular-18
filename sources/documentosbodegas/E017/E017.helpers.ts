@@ -16,7 +16,7 @@ class E017Helper {
 
     async agregarItem(obj)
     {
-        // let trx = await this.E017Query.knex.transaction();
+        // let trx = await this.Glb.crearTrx();
         try {
 
             let existe_producto = await this.docBodHelpers.consultarItem({...obj, lote:{lote: obj.lote, fecha_vencimiento: obj.fecha_vencimiento}});
@@ -38,7 +38,7 @@ class E017Helper {
     }
 
     async newDocTemporal(obj) {
-        let trx = await this.E017Query.knex.transaction();
+        let trx = await this.Glb.crearTrx();
 
         try {
             if (!('bodega_seleccionada' in obj) || obj.bodega_seleccionada.length == 0) {
@@ -80,7 +80,7 @@ class E017Helper {
 
     async crearDocumento(obj)
     {
-        let trx = await this.E017Query.knex.transaction();
+        let trx = await this.Glb.crearTrx();
         console.log("veamos el obj de crearDocumento >>>>>>>>>>>>>>>>>> ", obj);
 
         try {

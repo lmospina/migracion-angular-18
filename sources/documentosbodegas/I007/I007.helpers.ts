@@ -37,7 +37,7 @@ class I007Helper {
     {
         console.log("veamos el obj de cre >>>>>>>>>>>>>>>>>> ", obj);
 
-        let trx = await this.I007Query.knex.transaction();
+        let trx = await this.Glb.crearTrx();
 
         try {
 
@@ -189,7 +189,7 @@ class I007Helper {
 
     async newDocTemporal(obj)
     {
-        let trx = await this.I007Query.knex.transaction();
+        let trx = await this.Glb.crearTrx();
         try {
 
             obj.bodegasDocId = obj.bodegas_doc_id;

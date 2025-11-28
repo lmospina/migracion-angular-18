@@ -11,6 +11,7 @@ import { DispensarFormulaDetalleComponent } from '../dispensar-formula-detalle/d
 })
 export class DispensarAutorizaDispensacionComponent implements OnInit {
   Observacion: any = [];
+  ultimoRegistro: any = [];
   tipoObservacion = [
     { id: '0', descripcion: "Entrega tarde"},
     { id: '1', descripcion: "Aumento de dosis"},
@@ -37,8 +38,8 @@ export class DispensarAutorizaDispensacionComponent implements OnInit {
       this._snackBar.open("Debe seleccionar una opcion.", 'w');
     } else {
       var obj = {
-        evolucion_id: this.data.evolucion_Id,
-        codigo_producto: this.data.codigo_producto_fo,
+        evolucion_id: this.data.formula.evolucion_Id,
+        codigo_producto: this.data.formula.codigo_producto_fo,
         observacion: this.Observacion.descripcion
       }
 
@@ -56,6 +57,7 @@ export class DispensarAutorizaDispensacionComponent implements OnInit {
 
   ngOnInit(): void {
     console.log("vamos que nos trajeron en el data DispensarAutorizaDispensacionComponent >>>>  ", this.data);
+    this.ultimoRegistro = this.data.ultimoRegistro[0]
     
   }
 

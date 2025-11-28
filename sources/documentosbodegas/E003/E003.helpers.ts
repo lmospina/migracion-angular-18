@@ -17,7 +17,7 @@ class E003Helper {
 
     async newDocTemporal(obj) {
         console.log("ENTRA A NEWDOCTEMPORAL")
-        let trx = await this.E003Query.knex.transaction();
+        let trx = await this.Glb.crearTrx();
 
         try {
             obj.bodegasDocId = obj.bodegas_doc_id;
@@ -42,7 +42,7 @@ class E003Helper {
     }
 
     async agregarItem(obj) {
-        let trx = await this.E003Query.knex.transaction();
+        let trx = await this.Glb.crearTrx();
         try {
 
             let existenciaEnBodegaDestino = await this.docBodHelpers.dsbsQry.isExistenciaEnBodegaDestino({ ...obj, codProducto: obj.codigo_producto });
@@ -133,7 +133,7 @@ class E003Helper {
     }
 
     async crearDocumento(obj) {
-        let trx = await this.E003Query.knex.transaction();
+        let trx = await this.Glb.crearTrx();
         try {
             var parametros = {};
             console.log("DATOS QUE LLEGAN AL HELPER DE CREAR DOCUMENTO _______________________", obj)

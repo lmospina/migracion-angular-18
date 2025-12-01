@@ -164,7 +164,7 @@ class AuthenticationHelper {
     try {
       //guarda en redis el token auto expirable (como clave), con su usuario_id como valor
       const tokenCache = await this.guardarTokenCache(token, usuario_id, this.token_expiration);
-      console.log("este es el token cache: ", tokenCache);
+      // console.log("este es el token cache: ", tokenCache);
       if (tokenCache.error) { return tokenCache };
       //guarda la parametrizacion del usuario con el usuario_id como clave, fecha de logueo y boolean
       //logout, para controlar el logout por parte de usuario y por parte del cronjob
@@ -279,7 +279,7 @@ class AuthenticationHelper {
     try {
       // const guardarTokenCache = await this.redis_client.setex(token, tiempo_expiracion, usuario_id, tokenOld);
       const guardarTokenCache = await this.redis_client.setex(token, tiempo_expiracion, usuario_id);
-      console.log("guardarTokenCache ------------------------- ", guardarTokenCache);
+      // console.log("guardarTokenCache ------------------------- ", guardarTokenCache);
       
     } catch (err) {
       return { error: true, payload: err };
@@ -337,7 +337,7 @@ class AuthenticationHelper {
       return { error: true, payload: err };
     }
     const obtenerSesionUsuario = await this.obtenerSesionUsuario(parametrizacion.rol.usuario_id);
-    console.log("sesion usuario retorno recibido, error = ", obtenerSesionUsuario.error);
+    // console.log("sesion usuario retorno recibido, error = ", obtenerSesionUsuario.error);
     //retorna {error:boolean, payload:usuario_id_correspondiente_al_token_guardado || el_error}
     return obtenerSesionUsuario;
   }

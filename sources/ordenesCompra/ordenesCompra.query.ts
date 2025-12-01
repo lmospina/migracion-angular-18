@@ -2783,19 +2783,15 @@ class Query {
         let query = knex.raw(sql, { 1: numero_orden });
         // console.log("consultarOrdenCompra Query ---------------------------------- ", this.Global.sql(query));
         let result = await this.Global.builderSelectResponse(query, true);
-        return this.Global.checkQueryAll(result);
+        return this.Global.checkQueryAll(result, 'Error al obtener orden de compra.', true);
     }
 
     async modificarObservacion(numero_orden, observacion, transaccion = null) {
-
         var sql = "  update compras_ordenes_pedidos set observacion = :2 where orden_pedido_id = :1 and (estado= '1' or estado = '3' or estado = '4' or estado = '6') ";
-
         let query = knex.raw(sql, { 1: numero_orden, 2: observacion });
-        if (transaccion)
-            query.transacting(transaccion)
-        // console.log("finalizarRecepcionMercancia Query ---------------------------------- ", this.Global.sql(query));
-        let result = await this.Global.builderSelectResponse(query, true, transaccion);
-        return this.Global.checkQueryAll(result, 'Se ha presentado un error al actualizar la recepcion de mercancia', null, null, transaccion);
+        console.log("modificarObservacion Query ---------------------------------- ", this.Global.sql(query));
+        let result = await this.Global.builderSelectResponseTrx(query, transaccion);
+        return this.Global.checkQueryAll(result, 'Se ha presentado un error al actualizar la orden de compra', null, 'Se ha presentado un error al actualizar la orden de compra.', transaccion);
     }
 
     async listOrdenCompraDestino_1(parametros: any, transaccion = null) {

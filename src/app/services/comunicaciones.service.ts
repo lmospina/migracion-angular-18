@@ -137,7 +137,9 @@ export default class ComunicacionesService {
             else if (method == 'POST')
                 response = await await this.http.post<any>(urlString, params, { observe: 'response', headers: Constants.headerRequest() }).toPromise();
             else if (method == 'UPLOAD') {
-                response = await await this.http.post<any>(urlString, usarObjeto ? obj : parametros, { observe: 'response', headers: { empresa_id: data?.empresa_id } }).toPromise();
+                let upHeaders: any = Constants.headerRequest(false);
+                upHeaders.empresa_id =  data?.empresa_id;
+                response = await await this.http.post<any>(urlString, usarObjeto ? obj : parametros, { observe: 'response', headers: upHeaders }).toPromise();
             }
             else {
                 console.log("LOS PARAMETROS SON LOS CORRECTOS PARA ENVIAR --------------------------------------------------------------", params)

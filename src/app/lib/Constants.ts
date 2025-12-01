@@ -5,14 +5,16 @@ const Constants = {
         'token' : localStorage.getItem('userToken'),
         'access-control-expose-headers':'Accept'
     }*/
-    headerRequest : ()=>{
+    headerRequest : (json = true)=>{
         const token = localStorage.getItem('userToken');
         let obj = {
-            'Content-Type' : 'application/json',
             'access-control-expose-headers':'Accept'
         };
-        if(token)
-            obj['Authorization'] = `Bearer ${token}`;
+        if(json)
+            obj['Content-Type'] = 'application/json';
+        //Ahora se va encargar el interceptor
+        // if(token)
+        //     obj['Authorization'] = `Bearer ${token}`;
         return obj;
     },
 

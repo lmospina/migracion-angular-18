@@ -411,6 +411,10 @@ export default class AuthenticationController {
         try {
             // const token = req.header('token');
             const authHeader = req.header('authorization');
+            if (!authHeader) {
+                res.status(401).send({ error: true, payload: 'Acceso Denegado.' });
+                return;
+            }
             const [scheme, token] = authHeader.split(' ');
             // console.log("enviado::::::::::: ", !token, token);
 
@@ -465,7 +469,7 @@ export default class AuthenticationController {
                 } else if(base[1] == Cnts.authentication)
                     next();
                 else
-                    res.status(401).send({ error: true, payload: 'Acceso Denegado--' });
+                    res.status(401).send({ error: true, payload: 'Acceso Denegado.' });
             } else {
                 //PENDIENTE; EN CASO DE QUE ENTRE AQUI REGISTRARLO EN EL LOGER
                 //No se pudo verificar el token

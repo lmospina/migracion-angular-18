@@ -6,13 +6,14 @@ const Constants = {
         'access-control-expose-headers':'Accept'
     }*/
     headerRequest : ()=>{
-        // const token = localStorage.getItem('userToken');
-        // console.log('headerRequest',token);
-        return {
+        const token = localStorage.getItem('userToken');
+        let obj = {
             'Content-Type' : 'application/json',
-            // 'token' : token || '{}',
             'access-control-expose-headers':'Accept'
-        }
+        };
+        if(token)
+            obj['Authorization'] = `Bearer ${token}`;
+        return obj;
     },
 
     getUserRol : ()=>{

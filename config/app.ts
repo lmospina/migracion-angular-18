@@ -187,7 +187,24 @@ export class App {
         // this.app.use(express.json());
         // // this.app.use(express.json({limit: '5mb'}));
         // // this.app.use(express.urlencoded({limit: '5mb', parameterLimit:100000, extended: false}));
+        this.app.use((req, res, next) => {
+            const originHeader = req.headers.origin;
+            const method = req.method;
+            // const requestedHeaders = req.headers['access-control-request-headers'] || 'N/A';
 
+            // console.log('----------------------------------------------------');
+            // console.log(`[CORS DEBUG] Solicitud Entrante: ${method}`);
+            // console.log(`[CORS DEBUG] Origen (Header 'Origin'): ${originHeader || 'N/A'}`);
+            // if (method === 'OPTIONS') {
+            //     console.log(`[CORS DEBUG] Cabeceras Solicitadas (Preflight): ${requestedHeaders}`);
+            // }
+            // console.log('----------------------------------------------------');
+            if (!originHeader) {
+                console.log(`[BLOQUEO] Intento de acceso sin origen (Posible N/A o Postman): ${method}`);
+                return res.status(401).send({ error: true, payload: 'Acceso Denegado-' });
+            }
+            next();
+        });
         this.app.use(express.json({ limit: '80mb' })); // Ajusta el límite según sea necesario
         this.app.use(express.urlencoded({ limit: '80mb', extended: true })); // Ajusta el límite según sea necesario
         console.log('Hosts *********',Hosts, Hosts.map(host => { return 'http://' + host + ':' + port;}));
@@ -265,17 +282,17 @@ var setvalidarUsuario = async function(req, res, next) {
     var base = "";
     base = url.split("/");
 
-    // if (base[1] == "apiRoutes") {
-    //     console.log("------------------- entramos en la validacion de setvalidarUsuario  -------------------");
-    //     await Authentication.validarSesion(req, res, next);
-    //     await console.log("salimos de la valicacion *************************");
-    //     // next();
-    // }
-    // else if (base[1] == "authentication") {
+    if (base[1] == "apiRoutes") {
+        console.log("------------------- entramos en la validacion de setvalidarUsuario  -------------------");
+        await Authentication.validarSesion(req, res, next);
+        await console.log("salimos de la valicacion *************************");
+        // next();
+    }
+    else if (base[1] == "authentication") {
         next();
-    // }
-    // else{
-    //     res.status(400).send( { error:true, payload: 'Token Inválido' } );
-    //     // next();
-    // }
+    }
+    else{
+        res.status(400).send( { error:true, payload: 'Token Inválido' } );
+        // next();
+    }
 }

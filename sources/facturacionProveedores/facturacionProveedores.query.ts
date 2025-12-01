@@ -877,6 +877,7 @@ class Query {
             "tp.porcentaje_rtf",
             "tp.porcentaje_ica",
             "tp.porcentaje_reteiva",
+            "a.sw_facturado",
             knex.raw("(SELECT count(*) \
                         FROM\
                         inv_recepciones_parciales AS a\

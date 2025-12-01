@@ -7,22 +7,22 @@ import Texto from 'src/app/helpers_g/texto';
 import { I011Service } from 'src/app/services/bodegas/I011/i011.service';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 import { AddItemsLotes } from './add-items-lotes/add-items-lotes.component'
-import  { NgDialogAnimationService }  from 'src/app/services/dialog.service';
+import { NgDialogAnimationService } from 'src/app/services/dialog.service';
 
 @Component({
-  selector: 'app-i011',
-  templateUrl: './i011.component.html',
-  styleUrls: ['./i011.component.scss']
+    selector: 'app-i011',
+    templateUrl: './i011.component.html',
+    styleUrls: ['./i011.component.scss']
 })
 export class I011Component implements OnInit {
 
     // -------------------------- Variables + Constructor -------------------------- \\
 
-    config  = {ctrl: this}
+    config = { ctrl: this }
     data: any
     doc_tmp_id: number = 0
-    columnas:any = {...this.tabla.columnas}
-    columnas2:any = {...this.tabla.columnas}
+    columnas: any = { ...this.tabla.columnas }
+    columnas2: any = { ...this.tabla.columnas }
     loading: boolean = false
 
     listaBodegas: any = []
@@ -44,10 +44,10 @@ export class I011Component implements OnInit {
         public tabla: Tabla,
         public texto: Texto,
         private _snackBar: SnackBarService,
-        private  service: I011Service,
+        private service: I011Service,
         public dialog: MatDialog,
         public _dialog: NgDialogAnimationService,
-    ) {this.data = this.router.getCurrentNavigation().extras.state}
+    ) { this.data = this.router.getCurrentNavigation().extras.state }
 
 
     //---------------------------------Funciones---------------------------------//
@@ -66,7 +66,7 @@ export class I011Component implements OnInit {
             this.valueEmpresas = this.listaEmpresas.find(item => item.empresa_id === this.data.farmacia_id.trim())
             await this.listarDevoluciones()
             this.valueDocumento = this.listaDocumento.find(item => item.numero === this.data.numero_edb)
-            this.valueObservacion = this.data.observacion? this.data.observacion : ''
+            this.valueObservacion = this.data.observacion ? this.data.observacion : ''
             await this.consultarDetalleDevolucion()
             await this.consultarProductosValidados()
             this.listarNovedades()
@@ -77,26 +77,26 @@ export class I011Component implements OnInit {
 
     }
 
-    asignar(campo:string, $event){
+    asignar(campo: string, $event) {
         this[campo] = $event;
         if (campo == 'valueEmpresas') {
             this.listarDevoluciones()
-        }else if (campo == 'valueDocumento') {
+        } else if (campo == 'valueDocumento') {
             this.consultarDetalleDevolucion()
             this.listarNovedades()
             this.inicializarTabla()
             this.tabla.resizeTable(300)
-        }else if (campo == 'valueBodegas') {
+        } else if (campo == 'valueBodegas') {
             this.valueEmpresas = undefined
             this.valueDocumento = undefined
         }
     }
 
-    asignarTabla(tabla, campo, index, $event){
+    asignarTabla(tabla, campo, index, $event) {
         this[tabla][index][campo] = $event
     }
 
-    atras(){
+    atras() {
         this.router.navigate(['/documentosbodegas/DocumentosBodegas']);
     }
 
@@ -104,13 +104,13 @@ export class I011Component implements OnInit {
         return (this.doc_tmp_id != null && this.doc_tmp_id != 0 && this.doc_tmp_id != undefined) ? true : false;
     }
 
-    eliminarTmp(){
+    eliminarTmp() {
         const dialogRef = this.dialog.open(DialogConfirmarComponent, {
-            data: {title: 'Mensaje del Sistema', mensaje: 'Desea eliminar el documento?'},
+            data: { title: 'Mensaje del Sistema', mensaje: 'Desea eliminar el documento?' },
         });
-    
+
         dialogRef.afterClosed().subscribe(async result => {
-            if(result == true){
+            if (result == true) {
                 await this.eliminarGetDocTemporal()
                 this.valueDocumento = undefined
                 this.ListaProductosDevueltos = undefined
@@ -124,8 +124,13 @@ export class I011Component implements OnInit {
         })
     }
 
-    agregarItemsLotes(row){
+    agregarItemsLotes(row) {
         console.log("actualizarProducto ------------------------ ", row);
+
+        if (this.valueObservacion == undefined || this.valueObservacion == '') {
+            this._snackBar.open('Diligenciar la observacion para continuar', 'e')
+            return
+        }
 
         let data = {
             row: row,
@@ -143,7 +148,7 @@ export class I011Component implements OnInit {
             animation: { to: 'bottom' }
         });
 
-        dialogRef.afterClosed().subscribe(async result => { 
+        dialogRef.afterClosed().subscribe(async result => {
             await this.consultarDetalleDevolucion()
             await this.consultarProductosValidados()
             await this.listarNovedades()
@@ -153,7 +158,7 @@ export class I011Component implements OnInit {
         })
     }
 
-    async adicionarProducto(row){
+    async adicionarProducto(row) {
         if (this.doc_tmp_id > 0) {
             await this.agregarItem(row)
             await this.consultarDetalleDevolucion()
@@ -162,11 +167,11 @@ export class I011Component implements OnInit {
             this.inicializarTabla()
             this.inicializarTabla2()
             this.tabla.resizeTable(300)
-        }else{
+        } else {
             if (this.valueObservacion == undefined || this.valueObservacion == '') {
                 this._snackBar.open('Diligenciar la observacion para continuar', 'e')
                 return
-            }else{
+            } else {
                 await this.newDocTemporal()
                 await this.agregarItem(row)
                 await this.consultarDetalleDevolucion()
@@ -179,13 +184,13 @@ export class I011Component implements OnInit {
         }
     }
 
-    eliminarProducto(row){
+    eliminarProducto(row) {
         const dialogRef = this.dialog.open(DialogConfirmarComponent, {
-            data: {title: 'Desea eliminar el siguiente producto?', mensaje: row.descripcion},
+            data: { title: 'Desea eliminar el siguiente producto?', mensaje: row.descripcion },
         });
-    
+
         dialogRef.afterClosed().subscribe(async result => {
-            if(result == true){
+            if (result == true) {
                 await this.eliminarItem(row)
                 await this.consultarDetalleDevolucion()
                 await this.consultarProductosValidados()
@@ -196,19 +201,19 @@ export class I011Component implements OnInit {
         })
     }
 
-    habilitarAdicion(row){
+    habilitarAdicion(row) {
         if (row.cantidad_ingresada == undefined || row.cantidad_ingresada == "" || parseInt(row.cantidad_ingresada) <= 0) {
             return true
         }
-        
+
         if (row.novedad == undefined || row.novedad == "") {
             return true
         }
-        
+
         if (parseInt(row.cantidad_ingresada) > parseInt(row.cantidad)) {
             if (this.edicion) {
                 return true
-            }else{
+            } else {
                 this.edicion = true
                 this._snackBar.open('la cantidad ingresada no puede superar la cantidad enviada', 'w')
                 return true
@@ -219,7 +224,7 @@ export class I011Component implements OnInit {
         return false
     }
 
-    async generarDocumento(dato){
+    async generarDocumento(dato) {
         let condicion = true;
         let productos = this.ListaProductosDevueltos
         let productos_devueltos = this.ListaProductosValidados
@@ -232,7 +237,7 @@ export class I011Component implements OnInit {
                 }
             }
         })
-        
+
         if (condicion) {
             await this.crearDocumento(dato);
         }
@@ -242,16 +247,16 @@ export class I011Component implements OnInit {
 
     //-----------------------------------Tabla-----------------------------------//
 
-    subscribeOpenedMenu(){
+    subscribeOpenedMenu() {
         this.service.comunicacionesService.opened_.subscribe(opened_ => {
-          this.opened_ = opened_
-          this.tabla.resizeTable(600)
+            this.opened_ = opened_
+            this.tabla.resizeTable(600)
         })
     }
 
     inicializarTabla() {
         let width = 150;
-        let columns:any = [
+        let columns: any = [
             { name: 'Torre', prop: 'torre', width: 1 },
             { name: 'Codigo', prop: 'codigo_producto', width: 1 },
             { name: 'Descripcion', prop: 'descripcion', width: 350 },
@@ -267,14 +272,14 @@ export class I011Component implements OnInit {
 
     inicializarTabla2() {
         let width = 150;
-        let columns:any = [
+        let columns: any = [
             { name: 'Torre', prop: 'torre', width: 1 },
             { name: 'Codigo', prop: 'codigo_producto', width: 1 },
-            { name: 'Descripcion', prop: 'descripcion', width: 400 },
+            { name: 'Descripcion', prop: 'descripcion', width: 450 },
             { name: 'Fecha. Vencimiento', prop: 'fecha_vencimiento', width: 1 },
             { name: 'Lote', prop: 'lote', width: 1 },
             { name: 'Cantidad', prop: 'cantidad', width: 1 },
-            { name: 'Novedad', prop: 'novedad', width: 1 },
+            { name: 'Novedad', prop: 'novedad', width: 100 },
             { name: 'Opcion', width: 1 },
         ];
         this.columnas2.cols = columns
@@ -283,28 +288,28 @@ export class I011Component implements OnInit {
 
     //---------------------------------Servicios---------------------------------//
 
-    async listarBodegas(){
+    async listarBodegas() {
         let result = await this.service.get('listarBodegas', {})
-        if(this._snackBar.valError(result)) return []
+        if (this._snackBar.valError(result)) return []
         return this.listaBodegas = result.payload
     }
 
-    async listarNovedades(){
+    async listarNovedades() {
         let result = await this.service.get('listarNovedades', {})
-        if(this._snackBar.valError(result)) return []
+        if (this._snackBar.valError(result)) return []
         return this.listaNovedades = result.payload
     }
 
-    async listarEmpresas(){
+    async listarEmpresas() {
         let result = await this.service.get('listarEmpresas', {})
-        if(this._snackBar.valError(result)) return []
+        if (this._snackBar.valError(result)) return []
         result.payload.forEach(element => {
             element.descripcion = element.razon_social
         });
         return this.listaEmpresas = result.payload
     }
 
-    async listarDevoluciones(){
+    async listarDevoluciones() {
         this.service.comunicacionesService.showLoader()
         let obj = {
             bodega: this.valueBodegas.bodega,
@@ -312,14 +317,14 @@ export class I011Component implements OnInit {
         }
         let result = await this.service.get('listarDevoluciones', obj)
         this.service.comunicacionesService.hideLoader()
-        if(this._snackBar.valError(result)) return []    
+        if (this._snackBar.valError(result)) return []
         result.payload.forEach(element => {
-            element.descripcion = element.prefijo+'-'+element.numero
-        });    
+            element.descripcion = element.prefijo + '-' + element.numero
+        });
         return this.listaDocumento = result.payload
     }
 
-    async consultarDetalleDevolucion(){
+    async consultarDetalleDevolucion() {
         this.loading = true
         let obj = {
             numero_doc: this.valueDocumento.numero,
@@ -328,28 +333,28 @@ export class I011Component implements OnInit {
         }
         let result = await this.service.get('consultarDetalleDevolucion', obj)
         this.loading = false
-        if(this._snackBar.valError(result)) return []
+        if (this._snackBar.valError(result)) return []
         result.payload.forEach(element => {
             element.cantidad_ingresada = 0
-            element.novedad
+            element.novedad = ''
             element.novedadAnexa = ' '
-        });  
-        
+        });
+
         return this.ListaProductosDevueltos = result.payload
     }
 
-    async consultarProductosValidados(){
+    async consultarProductosValidados() {
         this.loading = true
         let obj = {
             numero_doc: this.doc_tmp_id,
         }
         let result = await this.service.get('consultarProductosValidados', obj)
         this.loading = false
-        if(this._snackBar.valError(result)) return []
+        if (this._snackBar.valError(result)) return []
         return this.ListaProductosValidados = result.payload
     }
 
-    async eliminarGetDocTemporal(){
+    async eliminarGetDocTemporal() {
         this.service.comunicacionesService.showLoader()
         let obj = {
             doc_tmp_id: this.doc_tmp_id,
@@ -363,7 +368,7 @@ export class I011Component implements OnInit {
         this._snackBar.open(`Se elimino el documento temporal exitosamente`);
     }
 
-    async newDocTemporal(){
+    async newDocTemporal() {
         this.service.comunicacionesService.showLoader()
         let obj = {
             bodega_doc_id: this.data.bodegas_doc_id,
@@ -379,13 +384,14 @@ export class I011Component implements OnInit {
         return this.doc_tmp_id = result.payload.doc_tmp_id
     }
 
-    async agregarItem(producto){
+    async agregarItem(producto) {
+        console.log('PRODUCTOOO....', producto)
         this.service.comunicacionesService.showLoader()
         let obj = {
             codigoProducto: producto.codigo_producto,
             cantidad: producto.cantidad_ingresada,
             item_id: producto.movimiento_id,
-            novedadId: producto.novedad.novedad_devolucion_id,
+            novedadId: producto.novedad,
             novedadAnexa: producto.novedadAnexa,
             numero_doc: this.valueDocumento.numero,
             empresa_envia: this.valueEmpresas.empresa_id,
@@ -400,7 +406,7 @@ export class I011Component implements OnInit {
         this._snackBar.open(`producto agregado correctamente`);
     }
 
-    async eliminarItem(producto){
+    async eliminarItem(producto) {
         this.service.comunicacionesService.showLoader()
         let obj = {
             item_id: producto.item_id,
@@ -415,7 +421,7 @@ export class I011Component implements OnInit {
         this._snackBar.open(`Producto Borrado Correctamente`);
     }
 
-    async crearDocumento(dato){
+    async crearDocumento(dato) {
         this.service.comunicacionesService.showLoader()
         let obj = {
             doc_tmp_id: this.doc_tmp_id,

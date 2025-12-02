@@ -187,7 +187,13 @@ export default class AuthenticationController {
     }
 
     async logout(req: Request, res: Response) {
-        const token = req.header('token');
+        // const token = req.header('token');
+        const authHeader = req.header('authorization');
+        if (!authHeader) {
+            res.status(401).send({ error: true, payload: 'Acceso Denegado.' });
+            return;
+        }
+        const [scheme, token] = authHeader.split(' ');
         //this.AuthenticationHelper.logout(token);
         try {
             const eliminarToken = await this.AuthenticationHelper.eliminarToken(token);
@@ -352,7 +358,7 @@ export default class AuthenticationController {
         //si es así, genere nuevo token y devuelvalo al usuario
         const newToken = res.getHeader("newToken");
 
-        const token = req.header('token');
+        // const token = req.header('token');
         console.log("obtenerBodegasEmpresaCentroUtilidad ------------------ ", req.query);
 
 

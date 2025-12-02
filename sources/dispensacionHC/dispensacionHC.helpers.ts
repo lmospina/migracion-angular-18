@@ -884,7 +884,7 @@ class dispensacionHCHelper {
             console.log("\n\n\n\n\n\n\n\n\n\n\n\n----------------------------------------------------------------->>>> ", o);
         } catch (error) {
             // Manejar errores y rollback si es necesario
-            console.error('Error:', error);
+            console.error('Error:::', error);
             await transaccion.rollback();
         } finally {
             // Cerrar la transacción

@@ -201,7 +201,7 @@ export class App {
             // console.log('----------------------------------------------------');
             if (!originHeader) {
                 console.log(`[BLOQUEO] Intento de acceso sin origen (Posible N/A o Postman): ${method}`);
-                return res.status(401).send({ error: true, payload: 'Acceso Denegado-' });
+                return res.status(401).send({ error: true, payload: 'Acceso Denegado.' });
             }
             next();
         });

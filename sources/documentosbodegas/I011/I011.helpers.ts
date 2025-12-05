@@ -9,7 +9,7 @@ class I011Helper {
     Glb: Global
     I011Query: I011Query
     // dbHelper: documentosBodegasHelpers
-    
+
     constructor() {
         this.Glb = new Global()
         this.I011Query= new I011Query()
@@ -42,7 +42,7 @@ class I011Helper {
 
         // if(!trxn) trx.rollback()
         if(!trxn) trx.commit()
-        
+
         return parametros
     }
 
@@ -128,12 +128,12 @@ class I011Helper {
             // let trx = trxn ? trxn : await this.I011Query.knex.transaction()
             // glob.trx = trx
             let trx = await this.Glb.crearTrx(trxn);
-            
+
             let result = await this.I011Query.agregarItem(parametros, trx)
             parametros.item_id = result[0].item_id
 
             await this.I011Query.agregarMovimientoDevolucionFarmaciaTmpD(parametros, trx)
-            
+
             await this.I011Query.agregarDocumentoVerificacionTmpD(parametros, trx)
 
             await this.I011Query.updateMovimientoD(parametros, trx)
@@ -202,7 +202,7 @@ class I011Helper {
 
         if (datoSeleccion === 0) {
             await this.creacion_documento(parametros, trx)
-        } 
+        }
 
         await this.I011Query.eliminarMovimientoDevolucionFarmacia(parametros, trx)
 
@@ -215,6 +215,7 @@ class I011Helper {
 
         var objDoc = {
             empresa_id: _crearDocumento.empresaId,
+            empresaId: _crearDocumento.empresaId,
             prefijo: _crearDocumento.prefijoDocumento,
             numero: _crearDocumento.numeracionDocumento,
             tipo_doc_bodega_id: 'I011',
@@ -230,7 +231,7 @@ class I011Helper {
     async creacion_documento(parametros, transaccion){
         try {
             await this.I011Query.__ingresar_documento_verificacion(parametros, transaccion)
-            
+
             await this.I011Query.__ingresar_detalle_documento_verificacion(parametros, transaccion)
 
             return

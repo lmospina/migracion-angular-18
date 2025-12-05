@@ -137,6 +137,9 @@ export class I011Component implements OnInit {
             doc_tmp_id: this.doc_tmp_id,
             numero_doc: this.valueDocumento.numero,
             empresa_envia: this.valueEmpresas.empresa_id,
+            observacion: this.valueObservacion,
+            abreviatura: this.data.prefijo,
+            bodega_doc_id: this.data.bodegas_doc_id
         }
 
         const dialogRef = this._dialog.open(AddItemsLotes, {
@@ -149,6 +152,7 @@ export class I011Component implements OnInit {
         });
 
         dialogRef.afterClosed().subscribe(async result => {
+            this.doc_tmp_id = result.doc_tmp_id
             await this.consultarDetalleDevolucion()
             await this.consultarProductosValidados()
             await this.listarNovedades()
@@ -159,7 +163,7 @@ export class I011Component implements OnInit {
     }
 
     async adicionarProducto(row) {
-        if (this.doc_tmp_id > 0) {
+        if (this.doc_tmp_id != 0) {
             await this.agregarItem(row)
             await this.consultarDetalleDevolucion()
             await this.consultarProductosValidados()
@@ -228,6 +232,11 @@ export class I011Component implements OnInit {
         let condicion = true;
         let productos = this.ListaProductosDevueltos
         let productos_devueltos = this.ListaProductosValidados
+
+        if(this.ListaProductosDevueltos.length > 0){
+            this._snackBar.open(`Deben validarse todos los productos.`, 'w');
+            return;
+        }
 
         productos_devueltos.forEach(data => {
             for (var i = 0; i < productos.length; i++) {

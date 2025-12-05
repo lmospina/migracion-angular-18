@@ -93,7 +93,7 @@ export class E009Component implements OnInit {
     var obj ={
       abreviatura:this.data.prefijo,
       bodegas_doc_id:this.data.bodegas_doc_id,
-      bodega_seleccionada:this.bodega,
+      bodega_seleccionada:this.bodega.bodega,
       observacion: this.observacion
     }
 

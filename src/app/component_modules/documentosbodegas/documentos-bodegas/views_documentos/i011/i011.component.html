@@ -100,7 +100,7 @@
         <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas2.cols" class="dft_row_width"
             [name]="col['name']" [width]="col['width']">
             <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-            
+
                 <span title="row[col.prop]" class="ng-star-inserted"
                     *ngIf="(col.name != 'Codigo' && col.name != 'Opcion')"
                     style="padding:8px; text-align: left;">

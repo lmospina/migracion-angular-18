@@ -32,7 +32,7 @@ class Query {
         let query = knex
             .select()
             .from('empresas')
-            .whereIn('empresa_id', ['FD', 'HV', '01'])
+            .whereIn('empresa_id', ['FD', 'HV', '01', 'FC'])
             .andWhere('sw_activa', '1');
 
         // console.log("listarEmpresas Query ---------------------------------- ", this.Glb.sql(query));
@@ -271,6 +271,7 @@ class Query {
     }
 
     async agregarItem(parametros: any, transaccion = null) {
+        console.log('PARAMETROOOOS....', parametros)
         let query = knex("inv_bodegas_movimiento_tmp_d")
             .returning('item_id')
             .insert({

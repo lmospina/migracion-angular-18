@@ -133,7 +133,7 @@ class Query {
             .where('doc_tmp_id', parametros.doc_tmp_id)
             .update({
                 abreviatura: parametros.abreviatura,
-                empresa_destino: parametros.bodega_destino
+                empresa_destino: parametros.bodega_seleccionada
             });
 
         if (transaccion) query.transacting(transaccion);

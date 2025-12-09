@@ -761,53 +761,51 @@ class OrdenesComprasHelper {
     if(!trxn) await trx.commit();
   }
 
-  async modificarObservacion(obj:any,  trxn = null){
-    
+    async modificarObservacion(obj:any,  trxn = null){
+        
 
-    let result = await this.OrdenesComprasQuery.consultarOrdenCompra(obj.numero_orden, obj.empresaId)
-    let orden_compra = result[0]
+        let orden_compra = await this.OrdenesComprasQuery.consultarOrdenCompra(obj.numero_orden, obj.empresaId);
+        if (orden_compra.tiene_ingreso_temporal == 0 && (orden_compra.estado == '1' || orden_compra.estado == '3' || orden_compra.estado == '4' || orden_compra.estado == '6')) {
+            if (obj.observacion != orden_compra.observacion) {
+                let trx = await this.Glb.crearTrx(trxn);
+                await this.OrdenesComprasQuery.modificarObservacion(obj.numero_orden, obj.observacion, trx)
+                var parametros = {
+                    observacion: obj.observacion,
+                    numero_orden: obj.numero_orden,
+                    descripcion: 'modificar_observacion',
+                    estado: orden_compra.estado,
+                    tiene_ingreso_temporal: orden_compra.tiene_ingreso_temporal,
+                    descripcionAccion: 'modifico observacion'
+                };
 
-    let trx = await this.Glb.crearTrx(trxn);
-    if (orden_compra.tiene_ingreso_temporal == 0 && (orden_compra.estado == '1' || orden_compra.estado == '3' || orden_compra.estado == '4' || orden_compra.estado == '6')) {
+                var parametro = {
+                    orden_compra_id: obj.numero_orden,
+                    usuario_id: obj.usuarioId,
+                    tabla: 'compras_ordenes_pedidos',
+                    accion: '2',
+                    anterior: JSON.stringify({"observacion": orden_compra.observacion}),
+                    detalle: JSON.stringify(parametros),
+                    fecha: new Date()
+                };
+                await this.OrdenesComprasQuery.insertarOrdenCompraLogs(parametro)
 
-      if (obj.observacion != orden_compra.observacion) {
+                if(!trxn) await trx.commit();
 
-        await this.OrdenesComprasQuery.modificarObservacion(obj.numero_orden, obj.observacion, trx)
+                return
+            }
+            // else{
+                
+            //     // if(!trxn) trx.rollback();
+            //     return
+            // }
 
-        var parametros = {
-          observacion: obj.observacion,
-          numero_orden: obj.numero_orden,
-          descripcion: 'modificar_observacion',
-          estado: orden_compra.estado,
-          tiene_ingreso_temporal: orden_compra.tiene_ingreso_temporal,
-          descripcionAccion: 'modifico observacion'
-        };
-
-        var parametro = {
-            orden_compra_id: obj.numero_orden,
-            usuario_id: obj.usuarioId,
-            tabla: 'compras_ordenes_pedidos',
-            accion: '2',
-            anterior: JSON.stringify({"observacion": orden_compra.observacion}),
-            detalle: JSON.stringify(parametros),
-            fecha: new Date()
-        };
-
-        await this.OrdenesComprasQuery.insertarOrdenCompraLogs(parametro)
-
-        if(!trxn) await trx.commit();
-
-        return
-      }else{
-        if(!trxn) trx.rollback();
-        return
-      }
-
-    }else{
-      if(!trxn) trx.rollback();
-      return
+        }
+        else{
+            throw {msg: !(orden_compra.tiene_ingreso_temporal == 0) ? 'La orden de compra ya se encuentra en temporal' : 'El estado actual de la orden no permite modificarla-'}
+            // if(!trxn) trx.rollback();
+            return
+        }
     }
-  }
 
   async guardarBodega(obj:any,  trxn = null){
     let trx = await this.Glb.crearTrx(trxn);

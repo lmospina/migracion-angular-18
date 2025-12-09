@@ -37,7 +37,9 @@ let I008 = 'I008';
 let I011 = 'I011';
 let E017 = 'E017';
 let T001 = 'T001';
+let I015 = 'I015';
 let notasProveedores = 'notasProveedores'
+let firmaPaciente = 'firmaPaciente';
 
 //Funcion que retorna la ruta
 //patam: api - para saber si se le debe incluir el 'path' o no
@@ -515,6 +517,18 @@ const ApiRoutes = {
         eliminarDocumentoTemporal: ruta('eliminarDocumentoTemporal', T001),
         crearDocumento: ruta('crearDocumento', T001),
     },
+    I015: {
+        listarBodegas: ruta('listarBodegas', I015),
+        listarTraslados: ruta('listarTraslados', I015),
+        listarProductosTraslados: ruta('listarProductosTraslados', I015),
+        listarProductosValidados: ruta('listarProductosValidados', I015),
+        guardarNewDocTmp: ruta('guardarNewDocTmp', I015),
+        guardarProductoTmp: ruta('guardarProductoTmp', I015),
+        eliminarItem: ruta('eliminarItem', I015),
+        eliminarGetDocTemporal: ruta('eliminarGetDocTemporal', I015),
+        crearDocumento: ruta('crearDocumento', I015),
+
+    },
 
     rotulos : {
         listarClientes: ruta('listarClientes', rotulos),
@@ -578,6 +592,9 @@ const ApiRoutes = {
         imprimirDocumentoDespacho: ruta('imprimirDocumentoDespacho',facturacionDespachos),
         generarPdfPedido: ruta('generarPdfPedido',facturacionDespachos),
         generarFacturaIndividual: ruta('generarFacturaIndividual',facturacionDespachos),
+        generarFacturacionGrupalPlano: ruta('generarFacturacionGrupalPlano',facturacionDespachos),
+        mofidicarProductosTemporalFactFarmacias: ruta('mofidicarProductosTemporalFactFarmacias',facturacionDespachos),
+        eliminararProductoTemporalFactFarmacias: ruta('eliminararProductoTemporalFactFarmacias',facturacionDespachos),
         generarFacturaAgrupada: ruta('generarFacturaAgrupada',facturacionDespachos),
         consultarDocumentosPorTipo: ruta('consultarDocumentosPorTipo',facturacionDespachos),
         procesarDespachos: ruta('procesarDespachos',facturacionDespachos),
@@ -588,6 +605,7 @@ const ApiRoutes = {
         listarFacturasConsumoBarranquillaTemporales: ruta('listarFacturasConsumoBarranquillaTemporales',facturacionDespachos),
         listarClientesGeneral: ruta('listarClientesGeneral',facturacionDespachos),
         subirArchivo: ruta('subirArchivo',facturacionDespachos),
+        subirArchivoGrupal: ruta('subirArchivoGrupal',facturacionDespachos),
         listarProductosConsumo: ruta('listarProductosConsumo',facturacionDespachos),
         eliminarTemporalFacturaConsumoBarranquilla: ruta('eliminarTemporalFacturaConsumoBarranquilla',facturacionDespachos),
         imprimirCsv: ruta('imprimirCsv',facturacionDespachos),
@@ -688,6 +706,7 @@ const ApiRoutes = {
         sincronizarDispensadosCosmitet: ruta('sincronizarDispensadosCosmitet', dispensacionHc),
         listarDispensadosSincronizar: ruta('listarDispensadosSincronizar', dispensacionHc),
         SincronizarFormulaDispensada: ruta('SincronizarFormulaDispensada', dispensacionHc),
+        eliminarTmpFormula: ruta('eliminarTmpFormula', dispensacionHc),
         // listarTotalDispensacionesFormula: ruta('listarTotalDispensacionesFormula', dispensacionHc),
 
     },
@@ -799,6 +818,17 @@ const ApiRoutes = {
         sincronizarDocumentos: ruta('sincronizarDocumentos', sincronizacionDocumentos),
 
     },
+    firmaPaciente: {
+        prueba: ruta('prueba', firmaPaciente),
+        buscarFormula: ruta('buscarFormula', firmaPaciente),
+        verNovedadesEntrega: ruta('verNovedadesEntrega', firmaPaciente),
+        traerMunicipioFarmacia: ruta('traerMunicipioFarmacia', firmaPaciente),
+        ingresarNovedadEntrega: ruta('ingresarNovedadEntrega', firmaPaciente),
+        guardarFirma: ruta('guardarFirma', firmaPaciente),
+        
+    }
+
+
 }
 
 export default ApiRoutes;

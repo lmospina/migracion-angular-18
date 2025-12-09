@@ -6,14 +6,15 @@
             <mat-icon class="example-tab-icon">list</mat-icon>
             Fact. Despacho
         </ng-template>
-        <app-facturas-generadas *ngIf="step == 0"></app-facturas-generadas>
+        <app-facturacion-despachos *ngIf="step == 0"></app-facturacion-despachos>
     </mat-tab>
     <mat-tab>
+        
         <ng-template mat-tab-label>
             <mat-icon class="example-tab-icon">list</mat-icon>
             Fact. Generada
         </ng-template>
-        <app-facturacion-despachos *ngIf="step == 1"></app-facturacion-despachos>
+        <app-facturas-generadas *ngIf="step == 1"></app-facturas-generadas>
     </mat-tab>
     <mat-tab>
         <ng-template mat-tab-label>

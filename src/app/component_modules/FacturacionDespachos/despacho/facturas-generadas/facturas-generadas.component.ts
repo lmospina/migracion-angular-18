@@ -43,9 +43,8 @@ export class FacturasGeneradasComponent implements OnInit {
 
     ngOnInit(): void {
         const state:any = this.location.getState();
-        let tiposTerceros = this.srvc.modulo.variables.find(el => el.nombre == 'Tipos Identificación')?.valor || [];
+        this.getTiposIdTerceros();
         this.prefijosFactura = this.srvc.modulo.variables.find(el => el.nombre == 'Prefijos Facturación')?.valor || [];
-        this.tiposIdTercero = [...this.tiposIdTercero, ...tiposTerceros];
         if(state.prefijo && state.facturaFiscal){
             let prefijo = this.prefijosFactura.find(el => el.descripcion === state.prefijo);
             if(prefijo){
@@ -60,10 +59,15 @@ export class FacturasGeneradasComponent implements OnInit {
                 if(prefijo){
                     this.facturaFiscal = data.facturaFiscal;
                     this.prefijoFactura = prefijo;
+                    this.listarFacturas();
                 }
             }
         });
 
+    }
+    async getTiposIdTerceros(){
+        let tiposIdTerceros = await this.srvc.getTiposIdTerceros();
+        this.tiposIdTercero = [...this.tiposIdTercero, ...tiposIdTerceros];
     }
 
     /**
@@ -80,7 +84,7 @@ export class FacturasGeneradasComponent implements OnInit {
             {name: 'F.Factura', prop: 'fecha_registro', width: 100},
             {name: 'Valor', prop: 'valor_total', width: 100},
             {name: 'Saldo', prop: 'saldo', width: 100},
-            {name: 'Estado FI', width: 50},
+            {name: 'Estado FI',prop: 'descripcion_estado', width: 50},
             {name: 'inhabil. despacho', width: 50},
             {name: 'Opc', width: 40},
             {name: 'Dian', width: 50},
@@ -96,12 +100,21 @@ export class FacturasGeneradasComponent implements OnInit {
     */
      async listarFacturas() {
         this.loading = true;
+        if(this.terceroId && this.terceroId.length <= 2){
+            this._snackBar.open('identificacion debe terner al menos 2 carateres', 'e')
+            this.loading = false;
+            return false;
+        } if(this.nombreTercero && this.nombreTercero.length <= 4){
+            this._snackBar.open('Nombre tercero debe terner al menos 4 carateres', 'e')
+            this.loading = false;
+            return false;
+        }
         const listado = await this.srvc.get('listarFacturasGeneradas', {
             pagina: this.page.number,
             pedidoClienteId: this.pedidoClienteId,
             prefijoFactura: this.prefijoFactura?.descripcion || '',
             facturaFiscal: this.facturaFiscal,
-            tipoIdTercero: this.tipoIdTercero?.descripcion  || '',
+            tipoIdTercero: this.tipoIdTercero?.id  || '',
             terceroId: this.terceroId,
             nombreTercero: this.nombreTercero,
         });
@@ -148,10 +161,10 @@ export class FacturasGeneradasComponent implements OnInit {
 
     async imprimirFactura(row){
         this.srvc.csSrvc.showLoader();
-        let reporte = await this.srvc.get('generarReporteFacturaGenerada', {facturaFiscal: row.factura_fiscal, prefijo: row.prefijo});
+        let reporte = await this.srvc.get('generarReporteFacturaGenerada', {facturaFiscal: row.factura_fiscal, prefijo: row.prefijo, imprimir: true, consultarDian: false});
         this.srvc.csSrvc.hideLoader();
         console.log('reporte.payload', reporte.payload);
-        if(this._snackBar.valError(reporte)) return;
+        if(this._snackBar.valError(reporte) || !reporte) return;
         let namePdf = '../../../../assets/documents_generated/generals/'+reporte.payload.namePdf
         window.open(namePdf, '_blank')
     }

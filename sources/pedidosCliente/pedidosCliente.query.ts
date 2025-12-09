@@ -1730,7 +1730,7 @@ class Query {
             order by e.descripcion ; `;
 
         var query = knex.raw(sql, data);
-        // console.log('consultarDetallePedidoClientes --------------------------------------- ', this.Glb.sql(query));
+        console.log('consultarDetallePedidoClientes --------------------------------------- ', this.Glb.sql(query));
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, null, null, null, transaccion);
@@ -2127,7 +2127,7 @@ class Query {
             where("a.pedido_cliente_id", numeroPedido).
             andWhere("a.estado", estadoPedido).
             whereRaw("(a.sw_terminado is null or a.sw_terminado = '0')");
-        // console.log('consultarResponsableEstadoPedido', this.Glb.sql(query));
+        console.log('consultarResponsableEstadoPedido', this.Glb.sql(query));
         if (transaccion) query.transacting(transaccion);
         let result =  await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result);
@@ -2159,7 +2159,7 @@ class Query {
         if(estadoPedido == '1' && responsable !== null){
             resp = responsable
         }else{
-            resp = (estadoPedido == '1' || estadoPedido == '2' || estadoPedido == '6' || estadoPedido == '7') ? knex.raw(`(SELECT operario_id FROM operarios_bodega WHERE usuario_id = ${usuarioId} LIMIT 1)`) : null;
+            resp = (estadoPedido == '1' || estadoPedido == '2' || estadoPedido == '6' || estadoPedido == '7' || estadoPedido == '13') ? knex.raw(`(SELECT operario_id FROM operarios_bodega WHERE usuario_id = ${usuarioId} LIMIT 1)`) : null;
         }
 
         let updt:any = {responsable_id: resp, fecha: 'NOW()', usuario_id: usuarioId};
@@ -2195,7 +2195,7 @@ class Query {
                     venta_orden_pedido_estado_id`;
         let query = knex.raw(sql);
         if (transaccion) query.transacting(transaccion);
-        // console.log('insertarResponsablesPedidos', this.Glb.sql(query));
+        console.log('insertarResponsablesPedidos', this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'El responsable del pedido ' + numeroPedido + ' no fue actualizado', 'venta_orden_pedido_estado_id', 'Se actualizaron mas de dos responsables del pedido.', transaccion);
     }

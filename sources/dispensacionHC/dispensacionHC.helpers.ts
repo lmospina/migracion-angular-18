@@ -85,7 +85,7 @@ class dispensacionHCHelper {
     }
 
     async eliminarTemporalFormula(obj) {
-        let trx = await this.hcQuery.knex.transaction();
+        let trx = await this.Glb.crearTrx();
         try {
 
 
@@ -293,8 +293,9 @@ class dispensacionHCHelper {
 
             var existencia = await this.hcQuery.existenciasBodegas(obj);
 
-            return { status: 204, habilitado, resultado: existencia };
+            // return { status: 204, habilitado, resultado: existencia };
 
+            return {status:204, habilitado, resultado: existencia, ultimoRegistro}; 
 
         } catch (error) {
             console.log("Error en validarTiempoDispensacion >>>> ", error);
@@ -304,7 +305,7 @@ class dispensacionHCHelper {
 
     async temporalLotes(obj) {
 
-        let trx = await this.hcQuery.knex.transaction();
+        let trx = await this.Glb.crearTrx();
 
         try {
 
@@ -411,7 +412,7 @@ class dispensacionHCHelper {
     }
 
     async guardarTodoPendiente(obj) {
-        let trx = await this.hcQuery.knex.transaction();
+        let trx = await this.Glb.crearTrx();
         try {
 
             var farmacia = { empresa: obj.empresaId, centro_utilidad: obj.centroUtilidadId, bodega: obj.bodegaId };
@@ -533,7 +534,7 @@ class dispensacionHCHelper {
 
 
     async dispensacionNormal(obj) {
-        let trx = await this.hcQuery.knex.transaction();
+        let trx = await this.Glb.crearTrx();
 
         try {
             var numeroFormula;
@@ -883,7 +884,7 @@ class dispensacionHCHelper {
             console.log("\n\n\n\n\n\n\n\n\n\n\n\n----------------------------------------------------------------->>>> ", o);
         } catch (error) {
             // Manejar errores y rollback si es necesario
-            console.error('Error:', error);
+            console.error('Error:::', error);
             await transaccion.rollback();
         } finally {
             // Cerrar la transacción
@@ -892,7 +893,7 @@ class dispensacionHCHelper {
     }
 
     async dispensacionPendientes(obj) {
-        let trx = await this.hcQuery.knex.transaction();
+        let trx = await this.Glb.crearTrx();
 
         try {
             var numeroFormula;
@@ -1431,7 +1432,7 @@ class dispensacionHCHelper {
     }
 
     async descartarProductoPendiente(obj) {
-        let trx = await this.hcQuery.knex.transaction();
+        let trx = await this.Glb.crearTrx();
 
         var descartado = await this.hcQuery.descartarProductoPendiente(obj, trx);
         if (descartado.rowCount == 0) { throw { msg: 'No se descarto el pendiente' } };
@@ -1484,7 +1485,7 @@ class dispensacionHCHelper {
     }
 
     async asignarPendientesFarmaciaApoyo(obj) {
-        let trx = await this.hcQuery.knex.transaction();
+        let trx = await this.Glb.crearTrx();
 
         var data = {
             filtroBusqueda: obj.evolucion_id,
@@ -1517,7 +1518,7 @@ class dispensacionHCHelper {
     }
 
     async registrarEvento(obj) {
-        let trx = await this.hcQuery.knex.transaction();
+        let trx = await this.Glb.crearTrx();
 
         var hcDespachoEventoId = "";
         var parametros = {
@@ -1560,8 +1561,9 @@ class dispensacionHCHelper {
 
     }
 
-    async ajustarNumeroEntregaFormula(obj) {
-        let trx = await this.hcQuery.knex.transaction();
+    async ajustarNumeroEntregaFormula(obj)
+    {
+        // let trx = await this.hcQuery.knex.transaction();
 
         const formato = 'yyyy-MM-dd';
         var now = new Date();
@@ -1596,9 +1598,10 @@ class dispensacionHCHelper {
         };
 
 
-        var ultimnaEntrega = await this.hcQuery.actualizarFechaMinimaMaxima(parametros, trx);
+        var ultimnaEntrega =  await this.hcQuery.actualizarFechaMinimaMaxima(parametros);
 
-        trx.rollback();
+        // trx.commit();
+        // trx.rollback();
         return 'Se realiza el ajuste satisfactoriamente';
 
     }
@@ -1637,6 +1640,7 @@ class dispensacionHCHelper {
                 telefono: obj.telefono,
                 nombre: detalleCabecera[0].nombre_paciente,
                 sw_domicilio: obj.swDomicilio,
+                tipo_formula_hc: true
             }
 
             await this.__enviarNotificacionSms(parametrosSms)
@@ -1671,7 +1675,7 @@ class dispensacionHCHelper {
         let resultado = await this.pdQry.obtenerParametrosSms()
         let parametros = resultado[0];
 
-        await this.hcQuery.actualizarEstadoPendienteSms(parametrosSms.evolucion_id, estado)
+        await this.hcQuery.actualizarEstadoPendienteSms({evolucionId: parametrosSms.evolucion_id, estado, tipo_formula_hc: parametrosSms.tipo_formula_hc})
 
         let password = await this.Glb.decryptPassword(parametros.contrasena)
 
@@ -1715,11 +1719,13 @@ class dispensacionHCHelper {
 
 
         if (obj.pendientes === 1) {
+            console.log("listarMedicamentosPendientesDispensados XFXFXF1 >>>>>");            
             productosDispensados = await this.hcQuery.listarMedicamentosPendientesDispensados(parametros);
 
         } else if (obj.pendientes !== 1 && esUsuarioFarmaciaApoyo) {
             productosDispensados = await this.hcQuery.listarUltimaDispensacionFormula_Farmacia_Apoyo(parametros);
         } else {
+            console.log("listarUltimaDispensacionFormula XFXFXF1 >>>>>");            
             productosDispensados = await this.hcQuery.listarUltimaDispensacionFormula(parametros);
         }
         if (productosDispensados.length == 0) { throw { msg: 'No hay pendientes por dispensar' }; }
@@ -1740,9 +1746,11 @@ class dispensacionHCHelper {
         if (profesional.length == 0) { throw { msg: 'Consulta sin resultados' }; }
 
 
+        console.log("productosDispensados >>>>>", productosDispensados);
+        
 
-        parametros['bodegasDocId'] = productosDispensados[0].bodegas_doc_id ? productosDispensados[0].bodegas_doc_id : '';
-        parametros['numeracion'] = productosDispensados[0].numeracion ? productosDispensados[0].numeracion : '';
+        parametros['bodegasDocId'] = productosDispensados[0].bodegas_doc_id ? productosDispensados[0].bodegas_doc_id : 0;
+        parametros['numeracion'] = productosDispensados[0].numeracion ? productosDispensados[0].numeracion : 0;
 
         var firmaPaciente = await this.hcQuery.firmaPaciente(parametros);
         console.log("firmaPaciente >>>>>>> ", firmaPaciente);
@@ -1926,12 +1934,11 @@ class dispensacionHCHelper {
      */
 
     async anularEntrega(obj) {
-        let trx = await this.hcQuery.knex.transaction();
+        let trx = await this.Glb.crearTrx();
 
 
         try {
             console.log("obj >>>> ", obj);
-
 
             var parametros = {
                 evolucion_id: obj.evolucion_id,
@@ -1941,6 +1948,7 @@ class dispensacionHCHelper {
                 observacion: obj.observacion,
                 usuario_id: obj.usuarioId,
                 cantidad: obj.numero_unidades,
+                lote: obj.lote,
             }
 
             var fecha_dispensacion = await this.hcQuery.obtener_fecha_dispensacion(parametros);
@@ -1977,7 +1985,7 @@ class dispensacionHCHelper {
 
 
     async __execCrearDocumentoAutomatico(obj, trx = null) {
-        trx = (trx != null) ? trx : await this.hcQuery.knex.transaction();
+        trx = (trx != null) ? trx : await this.Glb.crearTrx();
         try {
 
             var numeracion = await this.hcQuery.obtener_numeracion_documentos(trx);
@@ -2150,9 +2158,9 @@ class dispensacionHCHelper {
             const numeroEntrega = dispensacionesAgrupada[0].numeroEntrega;
 
             const pdfDispensacion = await this.__agregarPDF({ ...formObject.cabecera, ...datosAdicionales });
-
-            var existe_pdf_autorizacion = (formObject.cabecera['pdf_autorizacion'] != undefined && formObject.cabecera['pdf_autorizacion'] != null);
-            var pdf_unidos = (existe_pdf_autorizacion) ? await this.Glb.mergeBase64PDFs(pdfDispensacion, formObject.cabecera['pdf_autorizacion']) : pdfDispensacion;
+            
+            var existe_pdf_autorizacion =(formObject.cabecera['pdf_autorizacion'] != undefined && formObject.cabecera['pdf_autorizacion'] != null && formObject.cabecera['pdf_autorizacion'] != 'null')?true:false;
+            var pdf_unidos = (existe_pdf_autorizacion) ? await this.Glb.mergeBase64PDFs(pdfDispensacion, formObject.cabecera['pdf_autorizacion'] ) :pdfDispensacion;
 
             delete formObject['cabecera'].esPendiente;
             delete formObject['cabecera'].pdf_autorizacion;
@@ -2372,7 +2380,8 @@ class dispensacionHCHelper {
             var datos = {
                 param: JSON.stringify(obj)
             };
-            console.log("\n\n\n\n\n\n\n datos >>>>>>>>>>>>>>>>>>> ", JSON.stringify(datos));
+            // console.log("\n\n\n\n\n\n\n datos >>>>>>>>>>>>>>>>>>> ", JSON.stringify(datos));
+            console.log("url de cosmitet >>>>>", url);
 
             var ws_dispensation = {
                 login: 'duana_dispensacion',

@@ -35,8 +35,14 @@ export class FacturacionDespachosComponent implements OnInit {
         private _snackBar: SnackBarService) { }
 
     ngOnInit(): void {
-        let tiposTerceros = this.srvc.modulo.variables.find(el => el.nombre == 'Tipos Identificación')?.valor || [];
-        this.tiposBusqueda = [...this.tiposBusqueda, ...tiposTerceros]
+        this.getTiposIdTerceros();
+        // let tiposTerceros = this.srvc.modulo.variables.find(el => el.nombre == 'Tipos Identificación')?.valor || [];
+        // this.tiposBusqueda = [...this.tiposBusqueda, ...tiposTerceros]
+    }
+
+    async getTiposIdTerceros(){
+        let tiposIdTerceros = await this.srvc.getTiposIdTerceros();
+        this.tiposBusqueda = [...this.tiposBusqueda, ...tiposIdTerceros];
     }
 
 

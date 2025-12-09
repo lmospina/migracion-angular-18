@@ -137,13 +137,17 @@ export default class ComunicacionesService {
             else if (method == 'POST')
                 response = await await this.http.post<any>(urlString, params, { observe: 'response', headers: Constants.headerRequest() }).toPromise();
             else if (method == 'UPLOAD') {
-                response = await await this.http.post<any>(urlString, usarObjeto ? obj : parametros, { observe: 'response', headers: { empresa_id: data?.empresa_id } }).toPromise();
+                let upHeaders: any = Constants.headerRequest(false);
+                upHeaders.empresa_id =  data?.empresa_id;
+                response = await await this.http.post<any>(urlString, usarObjeto ? obj : parametros, { observe: 'response', headers: upHeaders }).toPromise();
             }
             else {
                 console.log("LOS PARAMETROS SON LOS CORRECTOS PARA ENVIAR --------------------------------------------------------------", params)
                 response = await await this.http.get<any>(urlString, { params, observe: 'response', headers: Constants.headerRequest() }).toPromise();
             }
             const body = response.body;
+            console.log('response ::::::::::::::::::::..', response);
+            
             if ((response.status >= 200 && response.status < 400) && !body.error) {
                 this.renovarToken(response.body.newToken);
                 return response.body;
@@ -444,6 +448,7 @@ export default class ComunicacionesService {
         //guarda el objeto de usuario en localstorage
         localStorage.setItem('usuario', JSON.stringify(response.usuario));
         localStorage.setItem('bodegasPedidos', JSON.stringify(response.usuario.bodegasPedidos));
+        localStorage.setItem('tiposIdTerceros', JSON.stringify(response.usuario.tiposIdTerceros));
 
         let bodegasPedidos = JSON.parse(localStorage.getItem("bodegasPedidos"));
 

@@ -58,5 +58,17 @@ export default class Form {
 
 
 
+    esObjetoValido = (obj) => {
+        return (
+            obj !== null &&
+            obj !== undefined &&
+            typeof obj === 'object' &&
+            !Array.isArray(obj) &&
+            Object.keys(obj).length > 0
+        );
+    };
+
+
+
 }
 

@@ -36,9 +36,15 @@ export class FacturacionConsumoComponent implements OnInit {
 
     ngOnInit(): void {
         console.log('modulo ::::::::::::::::', this.srvc.modulo);
-        let tiposTerceros = this.srvc.modulo.variables.find(el => el.nombre == 'Tipos Identificación')?.valor || [];
-        this.tiposBusqueda = [...this.tiposBusqueda, ...tiposTerceros]
+        // let tiposTerceros = this.srvc.modulo.variables.find(el => el.nombre == 'Tipos Identificación')?.valor || [];
+        // this.tiposBusqueda = [...this.tiposBusqueda, ...tiposTerceros]
+        this.getTiposIdTerceros();
         this.inicializarTabla();
+    }
+
+    async getTiposIdTerceros(){
+        let tiposIdTerceros = await this.srvc.getTiposIdTerceros();
+        this.tiposBusqueda = [...this.tiposBusqueda, ...tiposIdTerceros];
     }
 
     /**
@@ -104,6 +110,15 @@ export class FacturacionConsumoComponent implements OnInit {
 
     async facturar(row: any = {}){
         this.router.navigateByUrl(`/FacturacionDespachos/GuardarFacturaConsumo`, { state: row });
+    }
+
+    async imprimirFactura(row){
+        this.srvc.csSrvc.showLoader();
+        let reporte = await this.srvc.get('generarReporteFacturaGenerada', {facturaFiscal: row.factura_fiscal, prefijo: row.prefijo, imprimir: true, consultarDian: false});
+        this.srvc.csSrvc.hideLoader();
+        if(this._snackBar.valError(reporte) || !reporte) return;
+        let namePdf = '../../../../assets/documents_generated/generals/'+reporte.payload.namePdf
+        window.open(namePdf, '_blank')
     }
 
     async cambiarPagina(event: any): Promise<void> {

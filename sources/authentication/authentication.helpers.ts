@@ -6,7 +6,8 @@ import { promisify } from 'util';
 import { IPayload } from './authentication.interface';
 import Global from '../../global_helpers/global.helpers';
 import FacturacionDespachosHlp from './../facturacionDespachos/facturacionDespachos.helpers';
-import { glob } from '../../global_helpers/glob'
+import GlobalQry from './../global/global.query';
+// import { glob } from '../../global_helpers/glob'
 
 class AuthenticationHelper {
   AuthenticationQuery: AuthenticationQuery;
@@ -29,9 +30,11 @@ class AuthenticationHelper {
 
 
   fndsHlp(): FacturacionDespachosHlp { return new FacturacionDespachosHlp(); }
+  gblQry(): GlobalQry { return new GlobalQry(); }
 
 
   async login(obj: any, trxn = null){
+    let gblQry:GlobalQry = this.gblQry();
     var admin = obj.admin || false;
     let nombre_usuario = obj.userName;
     var contrasenia = obj.password;
@@ -75,6 +78,9 @@ class AuthenticationHelper {
 
       const bodegasPedidos = await this.AuthenticationQuery.listarBodegasPedidos();
       parametrizacionUsuario.payload.bodegasPedidos = bodegasPedidos;
+
+      const tiposIdTerceros = await gblQry.listarTipoDocumento();
+      parametrizacionUsuario.payload.tiposIdTerceros = tiposIdTerceros;
 
       var opciones = (parametrizacionUsuario.payload.modulosJson && parametrizacionUsuario.payload.modulosJson.dashboard) ? parametrizacionUsuario.payload.modulosJson.dashboard.opciones : {};
       
@@ -164,7 +170,7 @@ class AuthenticationHelper {
     try {
       //guarda en redis el token auto expirable (como clave), con su usuario_id como valor
       const tokenCache = await this.guardarTokenCache(token, usuario_id, this.token_expiration);
-      console.log("este es el token cache: ", tokenCache);
+      // console.log("este es el token cache: ", tokenCache);
       if (tokenCache.error) { return tokenCache };
       //guarda la parametrizacion del usuario con el usuario_id como clave, fecha de logueo y boolean
       //logout, para controlar el logout por parte de usuario y por parte del cronjob
@@ -279,7 +285,7 @@ class AuthenticationHelper {
     try {
       // const guardarTokenCache = await this.redis_client.setex(token, tiempo_expiracion, usuario_id, tokenOld);
       const guardarTokenCache = await this.redis_client.setex(token, tiempo_expiracion, usuario_id);
-      console.log("guardarTokenCache ------------------------- ", guardarTokenCache);
+      // console.log("guardarTokenCache ------------------------- ", guardarTokenCache);
       
     } catch (err) {
       return { error: true, payload: err };
@@ -337,7 +343,7 @@ class AuthenticationHelper {
       return { error: true, payload: err };
     }
     const obtenerSesionUsuario = await this.obtenerSesionUsuario(parametrizacion.rol.usuario_id);
-    console.log("sesion usuario retorno recibido, error = ", obtenerSesionUsuario.error);
+    // console.log("sesion usuario retorno recibido, error = ", obtenerSesionUsuario.error);
     //retorna {error:boolean, payload:usuario_id_correspondiente_al_token_guardado || el_error}
     return obtenerSesionUsuario;
   }
@@ -630,13 +636,13 @@ class AuthenticationHelper {
         //     usuario_id_modifica: 1350
         //   }
         //VARIABLE AGRREGADAS FACTURACIÓN (FACTURACION)
-        if(modulo.modulo_id == '41'){
+        if(modulo.modulo_id == '43'){
             // console.log('modulo :::::::::', modulo);
             let variable = {...modulo.variables[0]};
             let fndsHlp =  this.fndsHlp();
-            variable.nombre = 'Tipos Identificación';
-            variable.valor = await fndsHlp.pscsCtr().pscsHlp.tcrsCtl().tsHlp.tsQry.listarTiposTerceros();
-            modulo.variables.push({...variable});
+            // variable.nombre = 'Tipos Identificación';
+            // variable.valor = await fndsHlp.pscsCtr().pscsHlp.tcrsCtl().tsHlp.tsQry.listarTiposTerceros();
+            // modulo.variables.push({...variable});
             variable.nombre = 'Prefijos Facturación';
             variable.valor = await fndsHlp.fndsQry.listarPrefijosFacturas({empresaId: modulo.empresa_id, validar: false})
             modulo.variables.push({...variable});

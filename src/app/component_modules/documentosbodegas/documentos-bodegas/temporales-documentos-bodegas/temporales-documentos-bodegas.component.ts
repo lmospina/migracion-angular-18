@@ -132,6 +132,9 @@ export class TemporalesDocumentosBodegasComponent implements OnInit,AfterViewIni
       let result = await this.consultarProductosValidados(row)
       await this.eliminarGetDocTemporal(row, result)
       await this.listarDocumetosTemporales('');
+    }else if (row.tipo_doc_bodega_id == 'I015'){
+      await this.deleteGetDocTemp_I015(row)
+      await this.listarDocumetosTemporales('');
     }else{
       var obj = {
         doc_tmp_id: row.doc_tmp_id
@@ -189,6 +192,20 @@ export class TemporalesDocumentosBodegasComponent implements OnInit,AfterViewIni
             }
         }
     })
+}
+  async deleteGetDocTemp_I015(row){
+    let obj = {
+      doc_tmp_id: row.doc_tmp_id,
+      numero_documento: row.numero_factura,
+      prefijo_documento: row.prefijo_idc,
+    }
+    
+    const response = await this.service.post('eliminarGetDocTemporal', obj, 'I015');
+    if (this._snackBar.valError(response)) return [];
+    if (!response.error) {
+      this._snackBar.open('Se elimino el documento correctamente', 's')
+    }
+        
 }
 
   validarDelete(row)

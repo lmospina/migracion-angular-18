@@ -73,7 +73,8 @@ export class RecepcionesParcialesFactProveedoresComponent implements OnInit, Aft
       tipoBusqueda: this.tipoBusqueda.id,
       fechaInicio: this.fechaInicio,
       fechaFin: this.fechaFin,
-      porFacturar: (this.sw_facturar)?1:0
+      // porFacturar: (this.sw_facturar)?1:0,
+      porFacturar: 1
     }
 
     console.log("obj de listarOrdenesCompraProveedor >>>>>> ", obj);

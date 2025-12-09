@@ -53,10 +53,10 @@ export class LoginComponent implements OnInit {
     this.comunicacionesService.showLoader(); // volver activar 
     //realiza la petición
     const respuestaLogin = await this.comunicacionesService.postRequest(ApiRoutes.authentication.login, { userName: this.usuario, password: this.password, device: 'web', appId: 'dusoft-web'});
-    console.log('login :::::::::::::', respuestaLogin);
+    // console.log('login :::::::::::::', respuestaLogin);
     // const respuestaLogin = await Promise.resolve(login);
     //oculta el loader
-    console.log("No entro", this.usuario);
+    // console.log("No entro", this.usuario);
     this.comunicacionesService.hideLoader(); // volver activar 
 
     // renderiza el layout dependiendo de si la respuesta es o no exitosa

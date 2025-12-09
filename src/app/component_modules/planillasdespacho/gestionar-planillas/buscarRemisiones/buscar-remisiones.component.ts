@@ -798,7 +798,7 @@ export class seleccionDocumentosLios implements OnInit {
     //---------------------------------Servicios---------------------------------//
 
     async modificarLio(){
-        this.pdService.comunicacionesService.showLoader()
+        this.pdService.csSrvc.showLoader()
         let obj = {
             documentos: this.listaDocumentoLios,
             totalCaja: this.valueCajas,
@@ -811,7 +811,7 @@ export class seleccionDocumentosLios implements OnInit {
         }
 
         let result = await this.pdService.post('modificarLioDocumento',obj)
-        this.pdService.comunicacionesService.hideLoader()
+        this.pdService.csSrvc.hideLoader()
         if(this._snackBar.valError(result)) return []
         return result.payload
     }
@@ -833,7 +833,7 @@ export class seleccionDocumentosLios implements OnInit {
             return
         }
 
-        this.pdService.comunicacionesService.showLoader()
+        this.pdService.csSrvc.showLoader()
         let obj = {
             documentos: this.listaDocumentoLios,
             totalCaja: this.valueCajas,
@@ -846,7 +846,7 @@ export class seleccionDocumentosLios implements OnInit {
         }
         
         let result = await this.pdService.post('gestionarLios',obj)
-        this.pdService.comunicacionesService.hideLoader()
+        this.pdService.csSrvc.hideLoader()
         if(this._snackBar.valError(result)) return []
         this._snackBar.open('Se creo correctamente')
         return result.payload

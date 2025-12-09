@@ -3,6 +3,7 @@ import { Router } from "@angular/router";
 import { Location } from '@angular/common';
 import Tabla from '../../../../helpers_g/tabla';
 import Form from '../../../../helpers_g/form';
+import Texto from '../../../../helpers_g/texto';
 import  { NgDialogAnimationService }  from '../../../../services/dialog.service';
 import { SnackBarService } from '../../../../services/snackBar/snack-bar.service';
 import { FacturacionDespachosService } from '../../../../services/FacturacionDespachos/facturacion-despachos/facturacion-despachos.service';
@@ -18,9 +19,10 @@ export class FacturarDespachosComponent implements OnInit {
 
     cliente:any = {};
     pedidos:Array<any> = [];
-    documentos:Array<any> = [];
+    documentos:Array<any> = this.texto.prefijosFat[this.srvc.emp.empresa_id];
+    tiposPago:Array<any> = this.texto.tiposPago;
     docs:any = {};
-    tipoPagoFactura:string = '';
+    tipoPagoFactura:any = null;
     documento:any = '';
     filtroBusqueda:string = '';
     columnas:any = {...this.tabla.columnas};
@@ -31,6 +33,7 @@ export class FacturarDespachosComponent implements OnInit {
         private srvc: FacturacionDespachosService,
         public dialog: NgDialogAnimationService,
         public tabla: Tabla,
+        public texto: Texto,
         public form: Form,
         private router: Router,
         private location: Location,
@@ -39,9 +42,6 @@ export class FacturarDespachosComponent implements OnInit {
 
     ngOnInit(): void {
         const state:any = this.location.getState();
-        let documentos = JSON.parse(this.srvc.modulo.variables.find(el => el.nombre == 'Documentos Facturación')?.valor || '{}');
-        if(this.srvc.emp.empresa_id && documentos[this.srvc.emp.empresa_id])
-            this.documentos = documentos[this.srvc.emp.empresa_id];
         if(state?.cliente){
             this.cliente = state.cliente;
             this.pedidos = state.pedidos;
@@ -81,15 +81,13 @@ export class FacturarDespachosComponent implements OnInit {
     }
 
     async generarFactura(agrupada:boolean, despacho:any = null){
-        this.tipoPagoFactura = '3';
-        this.documento = this.documentos[0];
-        if(!this.documento?.documentoId || !this.tipoPagoFactura)
+        if(!this.documento?.id || !this.tipoPagoFactura?.id)
             this._snackBar.open('El tipo de pago y docuemnto de facturación son requeridos', 'w')
         else if(agrupada && Object.keys(this.docs).length < 2)
             this._snackBar.open('Debe seleccionar mas de un despacho', 'w')
         else{
             const dialogRef = this.dialog.open(DialogConfirmarComponent, {
-                data: {title: `Generar factura ${agrupada ? 'agrupada' : 'individual'}`, mensaje: `Confirma que realizara la facturacion , con el prefijo ${this.documento.prefijo} ?
+                data: {title: `Generar factura ${agrupada ? 'agrupada' : 'individual'}`, mensaje: `Confirma que realizara la facturacion , con el prefijo ${this.documento.descripcion} ?
                             ${agrupada ? `Para los despachos ${Object.values(this.docs).map(el => Object.keys(el).join(', ')).join(', ')}?` : `` }`}, height: 'auto', width: '40%',});
             dialogRef.afterClosed().subscribe(async result => {
                 if(result == true) await this.generacionFactura(agrupada, despacho);
@@ -119,18 +117,20 @@ export class FacturarDespachosComponent implements OnInit {
         } else
             Object.values(this.docs).forEach((el:any) => { documentos = [...documentos, ...Object.values(el)]})
         if(!documentos.length) return false;
+        this.srvc.csSrvc.showLoader();
         let response = await this.srvc.post(agrupada  ? 'generarFacturaAgrupada' : 'generarFacturaIndividual', {
             terminoBusqueda: this.filtroBusqueda,
             empresa: this.srvc.emp.empresa_id,
             pagina: this.page.number,
             tipoIdTercero: this.cliente.tipo_id_tercero,
             terceroId: this.cliente.tercero_id,
-            tipoPago: this.tipoPagoFactura,
+            tipoPago: this.tipoPagoFactura.id,
             pedido: despacho,
             documentos,
-            documentoId: this.documento.documentoId,
+            documentoId: this.documento.id,
             facturacionCosmitet: 0,
         });
+        this.srvc.csSrvc.hideLoader();
         if(this._snackBar.valError(response)) return;
         response = response. payload;
         this._snackBar.open('Se ha generado correctamente la factura')

@@ -1229,7 +1229,9 @@ class DocumentosBodegasQuery {
 
 
     async consultar_detalle_documento(parametros, transaccion: any = null) {
-        console.log("PARAMETRO DETALLES DE DOCUMENTOS---------------------------", parametros)
+        console.log("PARAMETRO DETALLES DE DOCUMENTOS---------------------------",parametros)
+
+        var empresa = parametros.empresaId || parametros.empresa_id;
         var sql = `select
             "a"."codigo_producto",
             "a"."lote",
@@ -1243,6 +1245,7 @@ class DocumentosBodegasQuery {
             "a"."valor_unitario",
             "a"."observacion_cambio",
             "a"."porcentaje_gravamen",
+            "a".valor_unitario * (("a".porcentaje_gravamen/100)+1) * "a".cantidad as valor_total_producto,
             "ip"."descripcion",
             "clas"."descripcion" as laboratorio,
             (coalesce(ip.contenido_unidad_venta, '') || ' ' || coalesce(uni.descripcion, '') || ' | ' || coalesce(ipre.descripcion, '') || ' X ' || coalesce(ip.cantidad, '')) as presentacion,
@@ -1274,7 +1277,7 @@ class DocumentosBodegasQuery {
             (subcla.grupo_id = clas.grupo_id)
             and (subcla.clase_id = clas.clase_id)
         where
-            "a"."empresa_id" = '${parametros.empresaId}'
+            "a"."empresa_id" = '${empresa}'
             and "a"."prefijo" = '${parametros.prefijo}'
             and "a"."numero" = '${parametros.numero}'
         group by
@@ -1289,6 +1292,7 @@ class DocumentosBodegasQuery {
             9,
             10,
             11,
+            valor_total_producto,
             ip.descripcion,
             ip.contenido_unidad_venta,
             uni.descripcion,
@@ -1298,11 +1302,11 @@ class DocumentosBodegasQuery {
         order by
             torre asc`;
 
-        const query = knex.raw(sql, { 1: parametros.empresa_id, 2: parametros.prefijo, 3: parametros.numero });
+        const query = knex.raw(sql, {});
 
         if (transaccion)
             query.transacting(transaccion);
-        console.log("consulta en consultar_detalle_documento >>> ", query.toString());
+        console.log("consulta en consultar_detalle_documento >>>  -----------------", query.toString());
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al obtener el detalle del documento.', null, null, transaccion);
 
@@ -3750,7 +3754,7 @@ class DocumentosBodegasQuery {
     }
 
     ////SE LE PUEDE PASAR EL ARRAY DE PRODUCTOS A INSERTAR CON SUS CAMPOS
-    async ingresarBodegaMovimientoTmpProductosAutomatico(productosInsert, transaccion) {
+    async ingresarBodegaMovimientoTmpProductosAutomatico(productosInsert, transaccion= null) {
         var query = knex("inv_bodegas_movimiento_tmp_d").insert(productosInsert);
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
@@ -4136,6 +4140,43 @@ class DocumentosBodegasQuery {
         console.log("ingresarBodegaMovimientoTmpProducto ----------------------------- ", query.toString());
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al insertar detalle temporal', null, null, transaccion);
+    }
+
+    async complementosPdfI015 (obj, transaccion = null)
+    {
+
+        console.log("obj >>>>>>>>> ", obj);
+
+        var columnas = [
+            "a.codigo_producto",
+            "a.lote",
+            // knex.raw("\"a\".\"cantidad\"::integer"),
+            // knex.raw("to_char(\"a\".\"fecha_vencimiento\", 'dd-mm-yyyy') as fecha_vencimiento"),
+            // knex.raw("fc_descripcion_producto(\"b\".\"codigo_producto\") as nombre")
+            knex.raw(`"a"."cantidad"::integer`),
+            knex.raw(`to_char("a"."fecha_vencimiento", 'dd-mm-yyyy') as fecha_vencimiento`),
+            knex.raw(`fc_descripcion_producto("b"."codigo_producto") as nombre`),
+            // "c.descripcion ",
+            knex.raw(`"c"."descripcion" as bodega_descripcion`),
+
+        ];
+
+        var query = knex.select(columnas)
+                .from('inv_bodegas_movimiento_d  AS a')
+                .innerJoin("inventarios_productos  AS b ", "a.codigo_producto", "b.codigo_producto")
+                .innerJoin("bodegas as c", function () {
+                    this.on("c.empresa_id", "a.empresa_id")
+                            .on("c.centro_utilidad", "a.centro_utilidad")
+                            .on("c.bodega", "a.bodega");
+                })
+                .where('a.empresa_id', obj.empresaId)
+                .andWhere("a.prefijo", obj.prefijoDocumento)
+                .andWhere("a.numero", obj.numeracionDocumento)
+
+        if (transaccion) query.transacting(transaccion);
+        console.log("\n\nQuery de actualizarEstadoTraslado ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'error al obtener el complemento del traslado farmacia.', null, null, transaccion);
     }
 
 }

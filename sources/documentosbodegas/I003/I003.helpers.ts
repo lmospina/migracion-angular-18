@@ -17,7 +17,7 @@ class I003Helper {
 
     async newDocTemporal(obj) {
         // console.log("ENTRA A NEWDOCTEMPORAL")
-        let trx = await this.I003Query.knex.transaction();
+        let trx = await this.Glb.crearTrx();
 
         try {
             obj.bodegasDocId = obj.bodegas_doc_id;
@@ -42,7 +42,7 @@ class I003Helper {
     }
 
     async agregarItem(obj) {
-        let trx = await this.I003Query.knex.transaction();
+        let trx = await await this.Glb.crearTrx();
         try {
 
             let existenciaEnBodegaDestino = await this.docBodHelpers.dsbsQry.isExistenciaEnBodegaDestino({ ...obj, codProducto: obj.codigo_producto });
@@ -79,7 +79,7 @@ class I003Helper {
     async verificarAutorizacion(obj) {
         console.log("OBJD DE verificarAutorizacion --->> ", obj)
 
-        // let trx = await this.I003Query.knex.transaction();
+        // let trx = await await this.Glb.crearTrx();
         try {
             // let autorizacionesDoc = await this.I003Query.verificarAutorizacion(obj, trx);
             let autorizacionesDoc = await this.I003Query.verificarAutorizacion(obj);
@@ -93,7 +93,7 @@ class I003Helper {
     }
 
     async eliminarAutorizacionCI(obj) {
-        // let trx = await this.I003Query.knex.transaction();
+        // let trx = await await this.Glb.crearTrx();
         try {
             // await this.I003Query.eliminarAutorizacionCI(obj, trx);
             await this.I003Query.eliminarAutorizacionCI(obj);
@@ -109,7 +109,7 @@ class I003Helper {
     }
 
     async getDocumentoAjuste(parametros){
-        // let trx = await this.I003Query.knex.transaction();
+        // let trx = await await this.Glb.crearTrx();
         try {
             await this.I003Query.getDocumentoAjuste(parametros);
             // trx.commit()
@@ -121,7 +121,7 @@ class I003Helper {
     }
 
     async crearDocumentoAjuste(parametros){
-        // let trx = await this.I003Query.knex.transaction();
+        // let trx = await await this.Glb.crearTrx();
         try {
             await this.I003Query.crearDocumentoAjuste(parametros);
             // trx.commit()
@@ -133,7 +133,7 @@ class I003Helper {
     }
 
     async crearDocumento(obj) {
-        let trx = await this.I003Query.knex.transaction();
+        let trx = await this.Glb.crearTrx();
         try {
             var parametros = {};
             // console.log("DATOS QUE LLEGAN AL HELPER DE CREAR DOCUMENTO _______________________", obj)

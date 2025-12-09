@@ -9,9 +9,9 @@ import { BaseApiService } from '../base-api.service';
 export class planillasDespachoService extends BaseApiService {
 
     constructor(
-        public override comunicacionesService: ComunicacionesService
+        public override csSrvc: ComunicacionesService
     ) {
-        super(comunicacionesService, 'planillasDespacho');
+        super(csSrvc, 'planillasDespacho');
     }
 
 }

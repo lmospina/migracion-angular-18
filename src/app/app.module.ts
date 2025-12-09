@@ -265,7 +265,12 @@ import { ConvertirJsonComponent } from './component_modules/reportes/convertir-j
 import { ListarDiagnosticosComponent } from './component_modules/formulacionExterna/nueva-formula-externa/diagnostico/listarDiagnosticos.component';
 import { AñadirMedicamentosComponent } from './component_modules/formulacionExterna/nueva-formula-externa/medicamentos/añadirMedicamentos.component';
 import { CronogramaDespachoComponent } from './component_modules/planillasdespacho/gestionar-planillas/cronograma-despacho/cronograma-despacho.component';
+import { DftButtonToggleGroupComponent } from './component_utilities/dft-button-toggle-group/dft-button-toggle-group.component';
+import { DialogFacturacionGrupalComponent } from './component_modules/FacturacionDespachos/despacho/dialog-facturacion-grupal/dialog-facturacion-grupal.component';
 import { VentanaDispensacionComponent } from './component_modules/dispensacionHc/ventana-dispensacion/ventana-dispensacion.component';
+import { FirmaPacienteComponent } from './component_modules/firmaPaciente/firma-paciente/firma-paciente.component';
+import { NovedadesComponent } from './component_modules/firmaPaciente/novedades/novedades.component';
+import { I015Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i015/i015.component';
 
 @NgModule({
   declarations: [
@@ -505,10 +510,16 @@ import { VentanaDispensacionComponent } from './component_modules/dispensacionHc
     NovedadesEntrega,
     CreacionContratoClientesComponent,
     ConvertirJsonComponent,
+    CronogramaDespachoComponent,
+    DftButtonToggleGroupComponent,
+    DialogFacturacionGrupalComponent,
     ListarDiagnosticosComponent,
     AñadirMedicamentosComponent,
     CronogramaDespachoComponent,
-    VentanaDispensacionComponent
+    VentanaDispensacionComponent,
+    FirmaPacienteComponent,
+    NovedadesComponent,
+    I015Component
   ],
   imports: [
     HttpClientModule,

@@ -441,7 +441,7 @@ class Query {
         let result = await this.Glb.builderSelectResponse(query);
         // console.log('result >>>>>>>>>>>>>>>', result);
 
-        return this.Glb.checkQueryAll(result, 'Error al listar', null, null);
+        return this.Glb.checkQueryAll(result, 'Tercero no encontrado.', null, null);
     }
 
     async verificarEstado(obj) {

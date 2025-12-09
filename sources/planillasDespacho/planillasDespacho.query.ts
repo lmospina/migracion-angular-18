@@ -1645,6 +1645,7 @@ class PlanillasDespachoQuery {
                 respuesta_servicio: obj.respuesta_servicio,
                 mensaje_enviado: obj.mensaje
             });    
+        // console.log("insertarLogSMS Query ---------------------------------- ", this.Glb.sql(query));
     
         let result = await this.Glb.builderSelectResponse(query, true);
         return this.Glb.checkQueryAll(result);

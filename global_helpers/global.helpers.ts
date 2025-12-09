@@ -240,6 +240,13 @@ class Global {
     async mergeBase64PDFs (b64Pdf1, b64Pdf2) {
         try {
           // 1. Decodificar las cadenas base64 a buffers de bytes
+
+            if (b64Pdf1 == null || b64Pdf1 == 'null') {
+                return b64Pdf2;
+            } else if (b64Pdf2 == null || b64Pdf2 == 'null') {
+                return b64Pdf1;
+            }
+
           const pdfBytes1 = Buffer.from(b64Pdf1, 'base64');
           const pdfBytes2 = Buffer.from(b64Pdf2, 'base64');
 
@@ -264,7 +271,7 @@ class Global {
 
           // 6. Guardar el resultado
           // OPCIÓN A: Guardar el PDF unido en un archivo
-          const pdfUnidoBytes = await pdfDocUnido.save();
+        //   const pdfUnidoBytes = await pdfDocUnido.save();
         //   fs.writeFileSync('pdf-unido.pdf', pdfUnidoBytes);
         //   console.log('¡PDF unido y guardado como "pdf-unido.pdf" exitosamente!');
 
@@ -791,6 +798,63 @@ class Global {
         this.setSValue('trx', trx);
     }
 
+    validarDetencionTrx(){
+        let trx = this.getSValue('trx');
+        // console.log('trx ::::::::::::::...', trx);
+        if(trx){
+            console.log('vamos biennnnnnnn ----------------------------------------------', trx.isCompleted());
+            console.log('vamos biennnnnnnn ----------------------------------------------', trx.isCompleted());
+            console.log('vamos biennnnnnnn ----------------------------------------------', trx.isCompleted());
+            console.log('vamos biennnnnnnn ----------------------------------------------', trx.isCompleted());
+            if(!trx.isCompleted())
+                trx.rollback();
+        }
+    }
+
+    validacionErrorLog(obj){ 
+        if(!obj.err.msg)
+            this.registrarLog({data:obj.err?.payload || obj.err, req: obj.req , archivo: obj.wrap.file , tipo:'e' });
+    }
+
+    getResponse(obj){ 
+        return {error: true, status: obj.status, msg: obj.err?.msg ? obj.err.msg : (obj.err?.mssg ? obj.err.mssg : 'Se ha presentado un error.')};
+    }
+
+
+    /**
+        * Descripcion: Raliza las validaciones respectivas del precio regulado
+        * @param {any} obj : {precio_regulado: 21, valor_unitario: 23.5, sw_regulado: '0'}
+        * @returns {boolean}
+    */
+    validacionRegulado(obj){ 
+        console.log('obj.codigo_producto ::::::::::::::::::::::::::::', obj.codigo_producto);
+        console.log('obj.precio_regulado ::::::::::::::::::::::::::::', obj.precio_regulado);
+        console.log('obj.valor_unitario ::::::::::::::::::::::::::::', obj.valor_unitario);
+        console.log('obj.sw_regulado ::::::::::::::::::::::::::::', obj.sw_regulado);
+        obj.precio_regulado = parseFloat(obj.precio_regulado);
+        obj.valor_unitario = parseFloat(obj.valor_unitario);
+        return (obj.sw_regulado == '1' && obj.precio_regulado <= 1) || (obj.sw_regulado == '0' && obj.precio_regulado > 0) || (obj.precio_regulado > 0 && obj.valor_unitario > obj.precio_regulado);
+    }
+
+    validacionesError(obj){
+        this.validacionErrorLog(obj);
+        // if(glob.trx && !glob.trx.isCompleted()){
+        //     console.log('Tiene transacción ----------------------------------------------');
+        //     glob.trx.rollback();
+        // }
+        this.validarDetencionTrx();
+        console.log('err ----------------------------------------------', obj.err.msg);
+        console.log(obj.err);
+        console.log('err ----------------------------------------------', !obj.err.msg);
+        // let status = req.status ? req.status : 500;
+        let status = obj.err.status ? obj.err.status : 500;
+        let response:any = this.getResponse({err: obj.err, status});
+        if(obj.err && obj.err?.payload) response.payload = obj.err.payload;
+        return response;
+    }
+
+    
+
 
 
 
@@ -930,16 +994,44 @@ class Global {
                 if (!Array.isArray(data[item.op]) || !data[item.op].length)
                     resp = text;
             }
+            if (item.numerico == true) {
+                if (!this.esNumero(data[item.op]))
+                    resp = `El campo '${item.txt}' debe ser numerico`;
+            }
+            
             //Como ultima opcion ha dos casos 1. que se desee validar un valor dentro de un objeto (dentro del objeto ppal) en el cual se debe enviar el obj en campo parent
             // 2. el caso normal en que sea un campo dentro del objeto en el cual solo se debe enviar el nombre en el campo opc
             if (item.op && !(item.obj == true)) {
                 let value = item.parent ? (data[item.parent] ? data[item.parent][item.op] : null) : data[item.op];
-                if ('strict' in item ? this.isEmpty(value, item.strict) : this.isEmpty(value))
+                let str = 'strict' in item ? this.isEmpty(value, item.strict) : this.isEmpty(value);
+                if (str)
                     resp = text;
+                if(item.min){
+                    if((data[item.op] + '').length < item.min && str)
+                        resp = `El campo '${item.txt}' debe tener al menos ${item.min}`;
+                }
             }
+
+            
 
         });
         return resp;
+    }
+
+
+    esNumero(inputString) {
+        const value = parseFloat(inputString);
+        if (typeof value !== 'number') {
+            return false;
+        } if (!isFinite(value)) {
+            return false;
+        } if (isNaN(value)) {
+            return false;
+        }
+        // if (value <= 0) {
+        //     return false;
+        // }
+        return true;
     }
 
 
@@ -1282,6 +1374,172 @@ class Global {
             });
         }
         return estadoAnteriorPeds;
+    }
+
+
+    generarArrayNumerico(arraySize, startNumber=1){
+        if (arraySize <= 0) {
+            return [];
+        }
+        return Array.from({ length: arraySize }, (_, i) => {
+            return startNumber + i;
+        });
+    }
+
+
+    //FACTURACION
+
+    validacionDatosDian(dato: string, maxLength = 20){
+        if (dato.length > maxLength)
+            throw {msg: `tamaño no permitido (${dato.length})`};
+        if (!dato)
+            throw {msg: `debe tener un valor valido (${dato.length})`};
+        // if (typeof dato === 'String')
+        //     throw {msg: `tipo valor no  permitido (${typeof dato})`};
+        return dato;
+    }
+
+    validacionNumeroFactura(dato:any, isInteger = false){
+        if (typeof dato !== 'number' || !Number.isFinite(dato) || (dato % 1 != 0 && isInteger == true))
+            throw {msg: `tipo valor no permitido (${typeof dato})`};
+        if (dato.toString().length > 20)
+            throw {msg: `Tamaño no permitido (${dato.toString().length})`};
+        if (!dato || dato < 0)
+        throw {msg: `Debe tener un valor valido (${dato.toString().length})`};
+        return dato;
+    }
+
+
+     redondeoMonetario(valor) {
+        // Asegurarse de que el valor es numérico
+        if (isNaN(valor))  throw {msg: `El valor proporcionado no es un número válido. ${valor}`};
+
+        // Convertir el valor a string y eliminar ceros no significativos
+        let valorStr = parseFloat(valor).toString();
+
+        // Determinar el número de cifras significativas a partir del valor ingresado
+        let cifrasSignificativas;
+        if (valorStr.includes('.')) {
+            cifrasSignificativas = valorStr.replace('.', '').replace(/^0+/, '').length;
+        } else {
+            cifrasSignificativas = valorStr.replace(/^0+/, '').length;
+        }
+
+        // Asegurar que cifrasSignificativas sea al menos 1 para evitar RangeError
+        cifrasSignificativas = Math.max(1, cifrasSignificativas);
+
+        // Obtener una precisión de un dígito adicional para aplicar las reglas de redondeo
+        valorStr = parseFloat(valor).toPrecision(cifrasSignificativas + 1);
+        valorStr = parseFloat(valorStr).toString(); // Elimina ceros adicionales
+
+        let partes = valorStr.split('.');
+        let enteros = partes[0];
+        let decimales = partes[1] || '';
+
+        // Índice del último dígito significativo en los decimales
+        let ultimoDigitoIndex = cifrasSignificativas - enteros.length;
+        let ultimoDigito = parseInt(decimales[ultimoDigitoIndex - 1] || '0');
+        let siguienteDigito = parseInt(decimales[ultimoDigitoIndex] || '0');
+
+        // Aplicar las reglas de redondeo
+        let resultado;
+        if (ultimoDigito < 5) {
+            resultado = parseFloat(valorStr).toPrecision(cifrasSignificativas);
+            resultado = parseFloat(resultado);
+            let resultadoStr = resultado.toString();
+            if (resultadoStr.includes('.') && resultadoStr.split('.')[1].length > 2) {
+                // Corta hasta dos decimales sin redondear
+                resultado = parseFloat(resultadoStr.slice(0, resultadoStr.indexOf('.') + 3));
+            }
+        } else if (ultimoDigito > 5) {
+            resultado = (parseFloat(valorStr) + Math.pow(10, -ultimoDigitoIndex)).toPrecision(cifrasSignificativas);
+            resultado = parseFloat(resultado);
+            if (resultado.toString().includes('.') && resultado.toString().split('.')[1].length > 2) {
+                resultado = parseFloat(resultado.toFixed(2));
+            }
+        } else {
+            // Caso especial: si siguienteDigito es exactamente 5
+            if (ultimoDigito % 2 === 0) {
+                resultado = parseFloat(valorStr).toPrecision(cifrasSignificativas);
+                resultado = parseFloat(resultado);
+                if (resultado.toString().includes('.') && resultado.toString().split('.')[1].length > 2) {
+                    resultado = parseFloat(resultado.toFixed(2));
+                }
+            } else {
+                resultado = (parseFloat(valorStr) + Math.pow(10, -ultimoDigitoIndex)).toPrecision(cifrasSignificativas);
+                resultado = parseFloat(resultado);
+                let resultadoStr = resultado.toString();
+                if (resultadoStr.includes('.') && resultadoStr.split('.')[1].length > 2) {
+                    resultado = parseFloat(resultadoStr.slice(0, resultadoStr.indexOf('.') + 3));
+                }
+            }
+        }
+        return resultado;
+    }
+
+    codigoDocumentoDian(codigoDocumentoDian) {
+        switch (codigoDocumentoDian) {
+            case 'CE':
+                return 22;
+                break;
+            case 'NIT':
+                return 31;
+                break;
+            case 'RC':
+                return 11;
+                break;
+            case 'PA':
+                return 41;
+                break;
+            case 'TI':
+                return 12;
+                break;
+            case 'CC':
+                return 13;
+                break;
+        }
+    }
+
+
+    redondeoDian(numero) {
+        numero += '';
+        var punto = numero.indexOf(".");
+        var decimales = numero.substr(punto + 1, numero.length);
+        var entero = numero.substr(0, punto);
+        var digitoSiguienteAlMenSig = parseInt(decimales.substr(3, 1));
+        var digitoMenSig = parseInt(decimales.substr(2, 1));
+        var redondeo;
+
+        if (isNaN(numero) || punto > 0 && isNaN(decimales)) {
+            return "[redondeoDian] Error! no es un numero:" + numero;
+        }
+
+        if (punto < 0) {
+            return numero;
+        }
+
+        if (decimales.length <= 2) {
+            return numero;
+        }
+
+        if (digitoMenSig >= 0 && digitoMenSig <= 4) {
+            redondeo = entero + "." + decimales.substr(0, 2);
+        }
+
+        if (digitoMenSig >= 6 && digitoMenSig <= 9) {
+            redondeo = entero + "." + (parseInt(decimales.substr(0, 2)) + 1);
+        }
+
+        if (digitoMenSig === 5) {
+            if (isNaN(digitoSiguienteAlMenSig) || digitoSiguienteAlMenSig === 0 || digitoSiguienteAlMenSig % 2 === 0) {
+                redondeo = entero + "." + decimales.substr(0, 2);
+            } else if (digitoSiguienteAlMenSig % 2 !== 0) {
+                redondeo = entero + "." + (parseInt(decimales.substr(0, 2)) + 1);
+            } else {
+                redondeo = entero + "." + decimales.substr(0, 2);
+            }
+        }
+        return redondeo;
     }
 
 }

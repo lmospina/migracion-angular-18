@@ -666,7 +666,7 @@ class documentosBodegasHelpers {
     async generarPDfDocumentoBodega(parametros) {
         console.log("parametros.tipo_doc_bodega_id >>> ", parametros);
         var formatoDocumentoPdf = null;
-
+        let valorTotalDoc = 0;
         let documento_cabecera: any = await this.getDoc(parametros);
         var documento_detalle = await this.dsbsQry.consultar_detalle_documento(parametros);
         var complementos = null;
@@ -696,6 +696,9 @@ class documentosBodegasHelpers {
             formatoDocumentoPdf = 'documentoE009.html'
         }
         else if (parametros.tipo_doc_bodega_id == 'I012') {
+            documento_detalle.forEach(item => {
+                valorTotalDoc += parseFloat(item.valor_total_producto);
+            })
             formatoDocumentoPdf = 'documentoI012.html'
             complementos = await this.complementosPdfI012({ total_costo: documento_cabecera.payload[0].total_costo, ...parametros });
         }
@@ -726,6 +729,13 @@ class documentosBodegasHelpers {
         } else if (parametros.tipo_doc_bodega_id == 'I008') {
             formatoDocumentoPdf = 'documentoI008.html'
             complementos = await this.complementosPdfI008(parametros)
+        } else if (parametros.tipo_doc_bodega_id == 'I015') {
+            formatoDocumentoPdf = 'documentoI015.html'
+            complementos = await this.complementosPdfI015(documento_detalle, parametros);
+            // console.log("complementos >>>> ", complementos);
+            documento_cabecera.payload[0]['farmaciaD'] = complementos[0]['bodega_descripcion']
+            documento_cabecera.payload[0]['numeroEtf'] = parametros.prefijo_doc_cliente + " - " + parametros.numero_doc_cliente;
+
         } else {
             throw { msg: `El documento ${parametros.tipo_doc_bodega_id} no se ecuentra parametrizado.` }
         }
@@ -746,9 +756,12 @@ class documentosBodegasHelpers {
 
         documento.cabecera.fecha_registro = this.Global.dateFrmt2(documento.cabecera.fecha_registro)
         documento.cabecera = { ...documento['cabecera'], ...complementos };
+        if(valorTotalDoc > 0){
+            documento.cabecera.valorTotal = valorTotalDoc;
+        }
 
-        console.log("complementos -->>  ", complementos);
-        console.log("el documento total es >>>> ", documento);
+        // console.log("complementos -->>  ", complementos);
+        // console.log("el documento total es >>>> ", JSON.stringify(documento));
 
         try {
             let obj = {
@@ -943,15 +956,15 @@ class documentosBodegasHelpers {
 
     async complementosPdfI012(parametros) {
 
-        var obj = {
-            esTemporal: true,
-            prefijo: parametros.prefijo,
-            factura_fiscal: parametros.numero
-        }
+        // var obj = {
+        //     esTemporal: true,
+        //     prefijo: parametros.prefijo,
+        //     factura_fiscal: parametros.numero
+        // }
 
         var resultado = {};
         let listarClienteId: any = await this.listarClienteId(parametros);
-        let factura: any = await this.i012Query().listarFacturas(obj);
+        // let factura: any = await this.i012Query().listarFacturas(obj);
 
         resultado['valorTotal'] = parseFloat(parametros.total_costo).toFixed(2);
         resultado['cliente'] = listarClienteId[0].tipo_id_tercero + " " + listarClienteId[0].tercero_id + ": " + listarClienteId[0].nombre_tercero;
@@ -1014,6 +1027,19 @@ class documentosBodegasHelpers {
 
         var resultado = { orden: orden[0], impuestos: impuestos[0] }
 
+        return resultado;
+    }
+
+
+
+    async complementosPdfI015(parametros, completemento) {
+
+        var obj = {
+            empresaId: (completemento.empresa_id) ? completemento.empresa_id : completemento.empresaId,
+            prefijoDocumento: completemento.prefijo_doc_cliente,
+            numeracionDocumento: completemento.numero_doc_cliente,
+        }
+        var resultado = await this.dsbsQry.complementosPdfI015(obj);
         return resultado;
     }
 
@@ -1304,7 +1330,7 @@ class documentosBodegasHelpers {
 
             let resultE = await this.dsbsQry.isExistenciaEnBodega(parametros)
             if (resultE.codigo_producto === '') {
-                throw { msj: "EL PRODUCTO:" + parametros.codigo_producto + " - " + dProducto + " NO EXISTE EN BODEGA: " + dBodega, status: 403 };
+                throw { msg: "EL PRODUCTO:" + parametros.codigo_producto + " - " + dProducto + " NO EXISTE EN BODEGA: " + dBodega, status: 403 };
             }
             return
         }

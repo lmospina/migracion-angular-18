@@ -187,7 +187,13 @@ export default class AuthenticationController {
     }
 
     async logout(req: Request, res: Response) {
-        const token = req.header('token');
+        // const token = req.header('token');
+        const authHeader = req.header('authorization');
+        if (!authHeader) {
+            res.status(401).send({ error: true, payload: 'Acceso Denegado.' });
+            return;
+        }
+        const [scheme, token] = authHeader.split(' ');
         //this.AuthenticationHelper.logout(token);
         try {
             const eliminarToken = await this.AuthenticationHelper.eliminarToken(token);
@@ -352,7 +358,7 @@ export default class AuthenticationController {
         //si es así, genere nuevo token y devuelvalo al usuario
         const newToken = res.getHeader("newToken");
 
-        const token = req.header('token');
+        // const token = req.header('token');
         console.log("obtenerBodegasEmpresaCentroUtilidad ------------------ ", req.query);
 
 
@@ -409,18 +415,24 @@ export default class AuthenticationController {
         let url: string = req.originalUrl;
         let base = url.split("/");
         try {
-            const token = req.header('token');
-            console.log("enviado::::::::::: ", !token, token);
+            // const token = req.header('token');
+            const authHeader = req.header('authorization');
+            if (!authHeader) {
+                res.status(401).send({ error: true, payload: 'Acceso Denegado.' });
+                return;
+            }
+            const [scheme, token] = authHeader.split(' ');
+            // console.log("enviado::::::::::: ", !token, token);
 
             //verifica que el si se haya enviado un token en la petición
             if (!token) {
-                res.status(401).send({ error: true, payload: 'Acceso Denegado' });
+                res.status(401).send({ error: true, payload: 'Acceso Denegado.' });
                 return;
             }
 
             //verifica que el token sea válido y obtiene la información de su payload (si no lo es, esto entrará en el catch)
             const verificarToken = await this.AuthenticationHelper.verificarToken(token);
-            console.log('Este es el token', verificarToken);
+            // console.log('Este es el token', verificarToken);
             //verifica que el token esté registrado en el redis y su valor sea el _id que viene en el token decodificado
             const verificarTokenCache = await this.AuthenticationHelper.verificarTokenCache(token);
             if (!(verificarTokenCache.error) && verificarToken._id == verificarTokenCache.payload) {
@@ -432,30 +444,40 @@ export default class AuthenticationController {
                 res.setHeader("newToken", tokenRefresh.payload);
                 glob.newToken = tokenRefresh.payload;
                 //console.log("el header traido desde el middleware : ",res.getHeader("newToken"));
-                console.log('Epa **************************************************************************', this.Global.getRuta(url));
+                // console.log('Epa **************************************************************************', this.Global.getRuta(url));
+                // console.log('base[1] :::::::::::::::::::::::', base[1]);
+                // console.log('Cnts.api :::::::::::::::::::::::', Cnts.api);
                 if (base[1] == Cnts.api) {
-                    let empresa = req.query.empresaId || req.body.empresaId || req.header('empresaId') || null;
-                    let param = await this.Global.getRds(`param-${verificarToken._id}`);
-                    //como viene en string  se le hace un parse y se le hace la validaciòn en caso de que no lo encuentre
-                    let parametrizacion = JSON.parse(param ? param : null);
-                    let rutaACtual = this.Global.getRuta(url);
-                    let empresaId = (parametrizacion ? parametrizacion[rutaACtual] : 0);
-                    console.log('empresaId ==================================0<', parametrizacion)
-                    console.log('empresaId ==================================0<', rutaACtual)
-                    console.log('empresaId ==================================0<', empresa)
-                    if (empresaId) {
-                        if (empresaId === empresa)
-                            next();
-                        else
-                            res.status(400).send(this.Global.r({ error: true, payload: 'la empresa no esta definida' }));
-                    } else {
-                        //QUITAR: cuando todo este terminado quitar this.Global.r para en caso de que entre a este caso se le cierre la sesion
-                        res.status(400).send(this.Global.r({ error: true, payload: 'Error al obtener la parametrizacion' }));
-                    }
-
-                } else
                     next();
+                    //11-25 Se comenta ya esto valida el rutas_api de la tabla modulos
+                    //Y creo para validar que un usuari solo tenga acceso a las rutas de sus modulos y no a todos los del sistema.
+                    // let empresa = req.query.empresaId || req.body.empresaId || req.header('empresaId') || null;
+                    // //esta informacion la saca de rutas_api de la tabla modulos
+                    // let param = await this.Global.getRds(`param-${verificarToken._id}`);
+                    // //como viene en string  se le hace un parse y se le hace la validaciòn en caso de que no lo encuentre
+                    // let parametrizacion = JSON.parse(param ? param : null);
+                    // let rutaACtual = this.Global.getRuta(url);
+                    // let empresaId = (parametrizacion ? parametrizacion[rutaACtual] : 0);
+                    // console.log('param ==================================0<', param)
+                    // console.log('parametrizacion ==================================0<', parametrizacion)
+                    // console.log('rutaACtual ==================================0<', rutaACtual)
+                    // console.log('empresa ==================================0<', empresa)
+                    // if (empresaId) {
+                    //     if (empresaId === empresa)
+                    //         next();
+                    //     else
+                    //         res.status(400).send(this.Global.r({ error: true, payload: 'la empresa no esta definida' }));
+                    // } else {
+                        
+                    //     res.status(400).send({ error: true, payload: 'Error al obtener la parametrizacion' });
+                    // }
+
+                } else if(base[1] == Cnts.authentication)
+                    next();
+                else
+                    res.status(401).send({ error: true, payload: 'Acceso Denegado.' });
             } else {
+                //PENDIENTE; EN CASO DE QUE ENTRE AQUI REGISTRARLO EN EL LOGER
                 //No se pudo verificar el token
                 res.status(400).send({ error: true, payload: 'Token Inválido' });
             };

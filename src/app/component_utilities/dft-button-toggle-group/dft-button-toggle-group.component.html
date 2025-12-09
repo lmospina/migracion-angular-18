@@ -1,0 +1,13 @@
+<span [ngStyle]="{'width': _width, 'display': 'inline-block'}">
+    <mat-button-toggle-group name="fontStyle" aria-label="Font Style" [(ngModel)]="value">
+        <mat-button-toggle [value]="{}">{{ label }}:</mat-button-toggle>
+        <mat-button-toggle *ngFor="let obj of data" 
+                        [value]="obj" 
+                        [ngClass]="value?.id === obj.id ? '_btn-' + obj.class : null">
+            <button class="buttonEstdos" 
+                    [ngClass]="'_btn-' + obj.class">
+                {{ obj.descripcion }}
+            </button>
+        </mat-button-toggle>
+    </mat-button-toggle-group>
+</span>&nbsp;&nbsp;

@@ -28,6 +28,7 @@ import actasTecnicasRoutes from '../routes/actasTecnicas.routes';
 import kardexRoutes from '../routes/kardex.routes'
 import documentosBodegasRoutes from '../routes/documentosbodegas.routes';
 import dispensacionHC from '../routes/dispensacionHc.routes';
+import firmaPaciente from '../routes/firmaPaciente.routes';
 import E008Routes from '../routes/documentosBodegas/E008.routes';
 import asignacionPedidos from '../routes/asignacionPedidos.routes';
 import separacionPedidos from '../routes/separacionPedidos.routes';
@@ -47,6 +48,7 @@ import I007Controller from '../routes/documentosBodegas/I007.routes';
 import E009Controller from '../routes/documentosBodegas/E009.routes';
 import I012Controller from '../routes/documentosBodegas/I012.routes';
 import I014Controller from '../routes/documentosBodegas/I014.routes';
+import I015Controller from '../routes/documentosBodegas/I015.routes';
 import ABC1Controller from '../routes/documentosBodegas/ABC1.routes';
 import I008Controller from '../routes/documentosBodegas/I008.routes';
 import I011Controller from '../routes/documentosBodegas/I011.routes';
@@ -180,7 +182,24 @@ export class App {
         // this.app.use(express.json());
         // // this.app.use(express.json({limit: '5mb'}));
         // // this.app.use(express.urlencoded({limit: '5mb', parameterLimit:100000, extended: false}));
+        this.app.use((req, res, next) => {
+            const originHeader = req.headers.origin;
+            const method = req.method;
+            // const requestedHeaders = req.headers['access-control-request-headers'] || 'N/A';
 
+            // console.log('----------------------------------------------------');
+            // console.log(`[CORS DEBUG] Solicitud Entrante: ${method}`);
+            // console.log(`[CORS DEBUG] Origen (Header 'Origin'): ${originHeader || 'N/A'}`);
+            // if (method === 'OPTIONS') {
+            //     console.log(`[CORS DEBUG] Cabeceras Solicitadas (Preflight): ${requestedHeaders}`);
+            // }
+            // console.log('----------------------------------------------------');
+            if (!originHeader) {
+                console.log(`[BLOQUEO] Intento de acceso sin origen (Posible N/A o Postman): ${method}`);
+                return res.status(401).send({ error: true, payload: 'Acceso Denegado.' });
+            }
+            next();
+        });
         this.app.use(express.json({ limit: '80mb' })); // Ajusta el límite según sea necesario
         this.app.use(express.urlencoded({ limit: '80mb', extended: true })); // Ajusta el límite según sea necesario
         console.log('Hosts *********',Hosts, Hosts.map(host => { return 'http://' + host + ':' + port;}));
@@ -213,6 +232,7 @@ export class App {
         this.app.use(_path+'/documentosBodegas', documentosBodegasRoutes);
         this.app.use(_path+'/planillasDespacho', planillasDespacho);
         this.app.use(_path+'/dispensacionHC', dispensacionHC);
+        this.app.use(_path+'/firmaPaciente', firmaPaciente);
         this.app.use(_path+'/documentosBodegas/E008', E008Routes);
         this.app.use(_path+'/AsignarPedidos', asignacionPedidos);
         this.app.use(_path+'/SeparacionPedidos', separacionPedidos);
@@ -229,6 +249,7 @@ export class App {
         this.app.use(_path+'/E009', E009Controller);
         this.app.use(_path+'/I012', I012Controller);
         this.app.use(_path+'/I014', I014Controller);
+        this.app.use(_path+'/I015', I015Controller);
         this.app.use(_path+'/ABC1', ABC1Controller);
         this.app.use(_path+'/I008', I008Controller);
         this.app.use(_path+'/I011', I011Controller);
@@ -257,17 +278,17 @@ var setvalidarUsuario = async function(req, res, next) {
     var base = "";
     base = url.split("/");
 
-    // if (base[1] == "apiRoutes") {
-    //     console.log("------------------- entramos en la validacion de setvalidarUsuario  -------------------");
-    //     await Authentication.validarSesion(req, res, next);
-    //     await console.log("salimos de la valicacion *************************");
-    //     // next();
-    // }
-    // else if (base[1] == "authentication") {
+    if (base[1] == "apiRoutes") {
+        console.log("------------------- entramos en la validacion de setvalidarUsuario  -------------------");
+        await Authentication.validarSesion(req, res, next);
+        await console.log("salimos de la valicacion *************************");
+        // next();
+    }
+    else if (base[1] == "authentication") {
         next();
-    // }
-    // else{
-    //     res.status(400).send( { error:true, payload: 'Token Inválido' } );
-    //     // next();
-    // }
+    }
+    else{
+        res.status(400).send( { error:true, payload: 'Token Inválido' } );
+        // next();
+    }
 }

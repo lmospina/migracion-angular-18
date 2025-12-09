@@ -13,14 +13,14 @@ export class I002Service {
 
     constructor(public comunicacionesService: ComunicacionesService) { }
 
-    async get(api, obj: any){
-        var url = ApiRoutes.bodegas[api];
+    async get(api, obj: any,modulo:any ='bodegas'){
+        var url = ApiRoutes[modulo][api];
         const get = await this.comunicacionesService.getRequest(url, obj, this.emp);
         return get;
     }
 
-    async post(api, obj: any){
-        var url = ApiRoutes.bodegas[api];
+    async post(api, obj: any, modulo:any ='bodegas'){
+        var url = ApiRoutes[modulo][api];
         const post = await this.comunicacionesService.postRequests(url, obj, this.emp);
         return post;
     }

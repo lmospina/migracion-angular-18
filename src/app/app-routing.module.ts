@@ -102,6 +102,7 @@ import { I008Component } from './component_modules/documentosbodegas/documentos-
 import { I011Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i011/i011.component';
 import { E017Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/e017/e017.component';
 import { T001Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/t001/t001.component';
+import { I015Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i015/i015.component';
 
 import { PendientesComponent } from './component_modules/pendientes/pendientes.component'
 import { FirmaPacienteComponent } from './component_modules/firmaPaciente/firma-paciente/firma-paciente.component';
@@ -212,6 +213,7 @@ const routes: Routes = [
   { path: 'documentosbodegas/I011', canActivate: [AuthGuard], component: I011Component, pathMatch: 'full' },
   { path: 'documentosbodegas/E017', canActivate: [AuthGuard], component: E017Component, pathMatch: 'full' },
   { path: 'documentosbodegas/T001', canActivate: [AuthGuard], component: T001Component, pathMatch: 'full' },
+  { path: 'documentosbodegas/I015', canActivate: [AuthGuard], component: I015Component, pathMatch: 'full' },
 
   { path: 'dispensacionHc/dispensar-formula', canActivate: [AuthGuard], component: DispensarFormulaComponent, pathMatch: 'full' },
   { path: 'dispensacionHc/dispensar-formula-detalle', canActivate: [AuthGuard], component: DispensarFormulaDetalleComponent, pathMatch: 'full' },

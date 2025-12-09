@@ -1719,11 +1719,13 @@ class dispensacionHCHelper {
 
 
         if (obj.pendientes === 1) {
+            console.log("listarMedicamentosPendientesDispensados XFXFXF1 >>>>>");            
             productosDispensados = await this.hcQuery.listarMedicamentosPendientesDispensados(parametros);
 
         } else if (obj.pendientes !== 1 && esUsuarioFarmaciaApoyo) {
             productosDispensados = await this.hcQuery.listarUltimaDispensacionFormula_Farmacia_Apoyo(parametros);
         } else {
+            console.log("listarUltimaDispensacionFormula XFXFXF1 >>>>>");            
             productosDispensados = await this.hcQuery.listarUltimaDispensacionFormula(parametros);
         }
         if (productosDispensados.length == 0) { throw { msg: 'No hay pendientes por dispensar' }; }
@@ -1744,6 +1746,8 @@ class dispensacionHCHelper {
         if (profesional.length == 0) { throw { msg: 'Consulta sin resultados' }; }
 
 
+        console.log("productosDispensados >>>>>", productosDispensados);
+        
 
         parametros['bodegasDocId'] = productosDispensados[0].bodegas_doc_id ? productosDispensados[0].bodegas_doc_id : 0;
         parametros['numeracion'] = productosDispensados[0].numeracion ? productosDispensados[0].numeracion : 0;

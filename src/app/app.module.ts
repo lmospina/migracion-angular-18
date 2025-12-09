@@ -270,6 +270,7 @@ import { DialogFacturacionGrupalComponent } from './component_modules/Facturacio
 import { VentanaDispensacionComponent } from './component_modules/dispensacionHc/ventana-dispensacion/ventana-dispensacion.component';
 import { FirmaPacienteComponent } from './component_modules/firmaPaciente/firma-paciente/firma-paciente.component';
 import { NovedadesComponent } from './component_modules/firmaPaciente/novedades/novedades.component';
+import { I015Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i015/i015.component';
 
 @NgModule({
   declarations: [
@@ -517,7 +518,8 @@ import { NovedadesComponent } from './component_modules/firmaPaciente/novedades/
     CronogramaDespachoComponent,
     VentanaDispensacionComponent,
     FirmaPacienteComponent,
-    NovedadesComponent
+    NovedadesComponent,
+    I015Component
   ],
   imports: [
     HttpClientModule,

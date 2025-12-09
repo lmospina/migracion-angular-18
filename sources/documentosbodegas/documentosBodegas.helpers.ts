@@ -724,6 +724,13 @@ class documentosBodegasHelpers {
         } else if (parametros.tipo_doc_bodega_id == 'T001') {
             formatoDocumentoPdf = 'documentoT001.html'
             complementos = await this.pdFdocumentoT001(documento_detalle, parametros);
+        } else if (parametros.tipo_doc_bodega_id == 'I015') {
+            formatoDocumentoPdf = 'documentoI015.html'
+            complementos = await this.complementosPdfI015(documento_detalle, parametros);
+            // console.log("complementos >>>> ", complementos);
+            documento_cabecera.payload[0]['farmaciaD'] = complementos[0]['bodega_descripcion']
+            documento_cabecera.payload[0]['numeroEtf'] = parametros.prefijo_doc_cliente + " - " + parametros.numero_doc_cliente;
+            
         } else {
             throw { msg: `El documento ${parametros.tipo_doc_bodega_id} no se ecuentra parametrizado.` }
         }
@@ -748,8 +755,8 @@ class documentosBodegasHelpers {
             documento.cabecera.valorTotal = valorTotalDoc;
         }
 
-        console.log("complementos -->>  ", complementos);
-        console.log("el documento total es >>>> ", documento);
+        // console.log("complementos -->>  ", complementos);
+        // console.log("el documento total es >>>> ", JSON.stringify(documento));
 
         try {
             let obj = {
@@ -991,6 +998,19 @@ class documentosBodegasHelpers {
 
         var resultado = { orden: orden[0], impuestos: impuestos[0] }
 
+        return resultado;
+    }
+
+    
+   
+    async complementosPdfI015(parametros, completemento) {
+
+        var obj = {
+            empresaId: (completemento.empresa_id) ? completemento.empresa_id : completemento.empresaId,
+            prefijoDocumento: completemento.prefijo_doc_cliente,
+            numeracionDocumento: completemento.numero_doc_cliente,
+        }
+        var resultado = await this.dsbsQry.complementosPdfI015(obj);
         return resultado;
     }
 

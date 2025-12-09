@@ -113,6 +113,10 @@ export default class AppHelper {
         "buttonEstdos _color_white _bg_primary",
     ]
 
+    /**
+    * Lista de tipos de productos disponibles en el sistema
+    * Cada tipo incluye nombre para mostrar, clase CSS y código identificador
+    */
     tiposProducto: Array<any> = [
         {name: 'Todos',class: '_bg_primary', id: '0'},
         {name: 'Normales',class: '_bg_success', id: '1', cod: 'N'},

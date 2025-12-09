@@ -240,6 +240,13 @@ class Global {
     async mergeBase64PDFs (b64Pdf1, b64Pdf2) {
         try {
           // 1. Decodificar las cadenas base64 a buffers de bytes
+
+            if (b64Pdf1 == null || b64Pdf1 == 'null') {
+                return b64Pdf2;
+            } else if (b64Pdf2 == null || b64Pdf2 == 'null') {
+                return b64Pdf1;
+            }
+
           const pdfBytes1 = Buffer.from(b64Pdf1, 'base64');
           const pdfBytes2 = Buffer.from(b64Pdf2, 'base64');
 
@@ -264,7 +271,7 @@ class Global {
 
           // 6. Guardar el resultado
           // OPCIÓN A: Guardar el PDF unido en un archivo
-          const pdfUnidoBytes = await pdfDocUnido.save();
+        //   const pdfUnidoBytes = await pdfDocUnido.save();
         //   fs.writeFileSync('pdf-unido.pdf', pdfUnidoBytes);
         //   console.log('¡PDF unido y guardado como "pdf-unido.pdf" exitosamente!');
 

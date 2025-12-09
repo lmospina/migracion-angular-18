@@ -3136,7 +3136,10 @@ class Query {
     {
 
 
-        var columnas = ["dd.codigo_producto",
+        var columnas = [
+            "d.bodegas_doc_id",
+            "d.numeracion",
+            "dd.codigo_producto",
             knex.raw("round(dd.cantidad) as numero_unidades"),
             knex.raw("TO_CHAR(dd.fecha_vencimiento,'YYYY-MM-DD') AS fecha_vencimiento"),
             "dd.lote",
@@ -3614,6 +3617,8 @@ class Query {
 
     async firmaPaciente (obj)
     {
+        console.log("obj>>>> ", obj);
+        
         var query = knex.select("dataurl")
             .from('firma_paciente')
             .where('evolucion_id', obj.evolucion_id)

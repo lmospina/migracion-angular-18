@@ -37,6 +37,7 @@ let I008 = 'I008';
 let I011 = 'I011';
 let E017 = 'E017';
 let T001 = 'T001';
+let I015 = 'I015';
 let notasProveedores = 'notasProveedores'
 let firmaPaciente = 'firmaPaciente';
 
@@ -506,6 +507,18 @@ const ApiRoutes = {
         eliminarProductoTemporal: ruta('eliminarProductoTemporal', T001),
         eliminarDocumentoTemporal: ruta('eliminarDocumentoTemporal', T001),
         crearDocumento: ruta('crearDocumento', T001),
+    },
+    I015: {
+        listarBodegas: ruta('listarBodegas', I015),
+        listarTraslados: ruta('listarTraslados', I015),
+        listarProductosTraslados: ruta('listarProductosTraslados', I015),
+        listarProductosValidados: ruta('listarProductosValidados', I015),
+        guardarNewDocTmp: ruta('guardarNewDocTmp', I015),
+        guardarProductoTmp: ruta('guardarProductoTmp', I015),
+        eliminarItem: ruta('eliminarItem', I015),
+        eliminarGetDocTemporal: ruta('eliminarGetDocTemporal', I015),
+        crearDocumento: ruta('crearDocumento', I015),
+
     },
 
     rotulos : {

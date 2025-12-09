@@ -16,7 +16,7 @@ const tcWrapper = function(f, wrap,req:any, res:any) {
                 glob.trx.rollback();
             }
             let trx = global.getSValue('trx');
-            console.log('trx ::::::::::::::...', trx);
+            // console.log('trx ::::::::::::::...', trx);
             if(trx){
                 console.log('vamos biennnnnnnn ----------------------------------------------', trx.isCompleted());
                 console.log('vamos biennnnnnnn ----------------------------------------------', trx.isCompleted());

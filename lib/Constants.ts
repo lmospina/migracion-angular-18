@@ -2,14 +2,10 @@ import Settings  from './Settings';
 const PREFIJO_FACT_1 = 'FCD';
 const PREFIJO_FACT_2 = 'FED';
 const PREFIJO_FACT_BQ = 'FBD';
-import Decimal from 'decimal.js';
 const Cnts = {
     db : {
         LIKE:"ilike",
         limit: 25
-    },
-    doubleFactConfig: {
-        rounding: Decimal.ROUND_HALF_EVEN
     },
     api : 'apiRoutes',
     authentication : 'authentication',
@@ -18,7 +14,11 @@ const Cnts = {
     rutaUploadFiles: Settings.prod ? '/home/duanaltda/aplicaciones/imagenes_seguridad/validacionDespachos/' : '/home/duanaltda/aplicaciones/imagenes_seguridad/validacionDespachosPrb/', //Produccion - //Pruebas
     rutaUploadFilesBackup: Settings.prod ? '/home/duanaltda/aplicaciones/prod/dusoft-nuevo-prod/src/assets/documents_uploaded/validacionDespachos/' : '/home/duanaltda/aplicaciones/dev/dusoft-nuevo-dev/src/assets/documents_uploaded/validacionDespachos/', //Produccion - //Pruebas
     rutaCopiaArchivos: Settings.prod ? '/home/duanaltda/aplicaciones/prod/dusoft-nuevo-prod/src/assets/documents_uploaded/validacionDespachos/' : '/home/desarrollo/projects/angular/dusoft-nuevo',
-    IDENTIFICADOR_DIAN:{
+    DIAN:{
+        COD_IVA: '01',
+        COD_RTIVA: '05',
+        COD_RTFTE: '06',
+        COD_RTICA: '07',
         REGISTRAR: Settings.prod,
         CODIGO_TIPO_DOCUMENTO: Settings.prod ? '01' : '01',
         CORREO_FACTURADOR: (Settings.prod) ? "factelecduana@duanaltda.net":"desarrollo1@duanaltda.com",

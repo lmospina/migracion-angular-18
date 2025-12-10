@@ -1357,6 +1357,24 @@ export default class FacturacionDespachosQry {
     }
 
 
+    async insertarLogFacturaDian(obj){
+        const parametros = {
+            empresa_id: obj.empresa_id, // obj.parametros.parametros.direccion_ip.replace("::ffff:", ""),
+            prefijo: obj.prefijo,
+            factura_fiscal: obj.factura_fiscal,
+            sw_factura_dian: (obj.sincronizado) ? '1' : '0',
+            fecha_registro: 'now()',
+            json_envio: obj.json_envio,
+            respuesta_ws: obj.respuesta_ws
+        };
+        var query = knex('facturas_dian').insert(parametros);
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.query({result, cero: 'Se ha presentado un error al insertar pc factura.'});
+    }
+
+
+
+
     async listarFacturasGeneradas(filtro){
 
         let campos = [

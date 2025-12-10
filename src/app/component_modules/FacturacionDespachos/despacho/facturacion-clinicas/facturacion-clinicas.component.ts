@@ -265,7 +265,7 @@ export class FacturacionClinicasComponent implements OnInit {
 
 
     async verProductos(row){
-        let campos = {grupoId: row.grupo_id, pagina: this.page.number};
+        let campos = {grupoId: row.grupo_id, pagina: 1};
         let productos = await this.listarProductosConsumo(campos);
         let cols:any = [
             {name: 'Codigo', prop: 'codigo_producto', width: 50},
@@ -337,11 +337,11 @@ export class FacturacionClinicasComponent implements OnInit {
                 if(this._snackBar.valError(response)) return false;
                 if(data.facturacionIndcividual === false){
                     if(response?.payload.grupalId){
-                        this._snackBar.open('Productos cargados correctamente. Facturando ...');
-                        await this.procesoFactura({
-                            tercero_id: data.farmacia.tercero_id,
-                            tipo_id_tercero: data.farmacia.tipo_id_tercero
-                        }, response?.payload.grupalId);
+                        // this._snackBar.open('Productos cargados correctamente. Facturando ...');
+                        // await this.procesoFactura({
+                        //     tercero_id: data.farmacia.tercero_id,
+                        //     tipo_id_tercero: data.farmacia.tipo_id_tercero
+                        // }, response?.payload.grupalId);
                     } 
                 } else {
                     this._snackBar.open('Productos cargados correctamente.');

@@ -57,3 +57,4 @@ logs/*.log
 # Files generated and uploaded
 src/assets/documents_generated/*
 src/assets/documents_uploaded/*
+src/assets/facturas/*

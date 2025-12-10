@@ -6,9 +6,11 @@ import GlobalQry from './../global/global.query';
 import UrlsExternas  from '../../lib/UrlsExternas';
 import { VENDEDOR_FACT_FCIAS } from '../../lib/Constants';
 import Global from '../../global_helpers/global.helpers';
+import { MathHlp } from '../../global_helpers/math.helper';
 import SOAP from '../../global_helpers/soap.helpers';
-import Decimal from 'decimal.js';
-
+import Cnts from '../../lib/Constants'
+import Settings from '../../lib/Settings'
+import _ from 'lodash';
 
 
 import axios from 'axios';
@@ -330,10 +332,10 @@ export default  class FacturacionDespachosHlp {
                 }
             } else errores.push({data: _prod, msg: 'no existe en inventario o su costo en inventario no es mayor a 0'});
             if(errores.length){
-                if(invalidos[producto.codigo_producto])
-                    invalidos[producto.codigo_producto] = [...invalidos[producto.codigo_producto], ...errores]
+                if(invalidos[_prod.codigo])
+                    invalidos[_prod.codigo] = [...invalidos[_prod.codigo], ...errores]
                 else
-                    invalidos[producto.codigo_producto] = errores;
+                    invalidos[_prod.codigo] = errores;
             }
         });
         if(Object.keys(invalidos).length) throw {msg: 'Errores Validacion Plano', payload: {invalidos}}
@@ -1012,6 +1014,46 @@ export default  class FacturacionDespachosHlp {
     }
 
 
+    async fetchConsultaAutorizacion(paramFact){
+        const body = {
+            "grant_type": paramFact.grant_type,
+            "scope": paramFact.scope_id,
+            "client_id": paramFact.client_id,
+            "client_secret": paramFact.client_secret
+        };
+
+        const options = {
+            method: 'POST',
+            body: JSON.stringify(body), // ⬅️ Enviando JSON
+            headers: {
+                // Se debe declarar el Content-Type como JSON
+                'Content-Type': 'application/json; charset=utf-8' 
+            }
+        };
+        return await this.Glb.fetch(paramFact.url_auth, {options});
+    }
+
+
+    async prodcesoFetchFacturacion(obj){
+        await this.Glb.writeFile(`${Settings.rutaAssets}/facturas/FACTURA_${obj.prefijo}_${obj.factura}_${this.Glb.dateFrmt1(new Date())}.txt`, obj.data);
+        return await this.FetchFacturacion(obj);
+        
+    }
+
+    async FetchFacturacion(obj){
+        const options = {
+            method: 'POST',
+            body: obj.data,
+            headers: {
+                'Content-Type': 'application/json; charset=utf-8',
+                'Authorization': `Bearer ${obj.tokenBearer}`
+            }
+        };
+
+        return await this.Glb.fetch(obj.paramFact.url_nueva_factura, {options, estadosPermitidos: [400]});
+    }
+
+
 
 
 
@@ -1074,11 +1116,16 @@ export default  class FacturacionDespachosHlp {
 
     async __generarSincronizacionDian(obj){
         let gblQry:GlobalQry = this.gblQry();
-        let subTotal = 0;
-        let totalIva = 0;
-        let retencionIca = 0;
-        let retencionIva = 0;
-        let retencionFuente = 0;
+        let subTotal = MathHlp.init(0); 
+        let totalIva = MathHlp.init(0);
+        let retencionIca = MathHlp.init(0);
+        let retencionIva = MathHlp.init(0);
+        let retencionFuente = MathHlp.init(0);
+        // let subTotal = 0; //NUEVOCALCULO
+        // let totalIva = 0; //NUEVOCALCULO
+        // let retencionIca = 0; //NUEVOCALCULO
+        // let retencionIva = 0; //NUEVOCALCULO
+        // let retencionFuente = 0; //NUEVOCALCULO
         obj.archivoHtml = 'facturaGeneradaDetallePDF.html';
         obj.parametros = {};
 
@@ -1124,7 +1171,7 @@ export default  class FacturacionDespachosHlp {
         console.log('obj.detalle :::::::::::::::::::::::::::::::::::::::::::', obj.detalle);
         obj.detalle = JSON.parse(JSON.stringify(obj.detalle));
         obj = this.quitarRetenciones(obj);
-        const valorArreglarDecimales = 1000000;
+        // const valorArreglarDecimales = 1000000;
         obj.detalle.forEach(row => {
             row.subtotal = parseFloat(row.subtotal);
             row.cantidad = parseFloat(row.cantidad);
@@ -1132,17 +1179,21 @@ export default  class FacturacionDespachosHlp {
             row.iva_total = parseFloat(row.iva_total);
             row.valor_unitario = parseFloat(row.valor_unitario);
             row.subtotal_factura = parseFloat(row.subtotal_factura);
-            row.total_pdf = (parseFloat(row.subtotal + row.iva_total) * valorArreglarDecimales) / valorArreglarDecimales;
-            subTotal += row.subtotal  * valorArreglarDecimales;
-            totalIva += row.iva_total * valorArreglarDecimales;
+            // row.total_pdf = (parseFloat(row.subtotal + row.iva_total) * valorArreglarDecimales) / valorArreglarDecimales; //NUEVOCALCULO
+            row.total_pdf = MathHlp.add(row.subtotal, row.iva_total).toNumber();
+            // subTotal += row.subtotal  * valorArreglarDecimales; //NUEVOCALCULO
+            // totalIva += row.iva_total * valorArreglarDecimales; //NUEVOCALCULO
+            subTotal =  MathHlp.add(subTotal,row.subtotal);
+            totalIva =  MathHlp.add(totalIva,row.iva_total);
             //NUEVO3.1 NO SE USA PERO COMO SE QUITO DE SE HACE EL CALCULO AQUI
             // row.ica_total = ((row.valor_unitario * ((obj.cabecera.porcentaje_ica/100)+0)) * row.cantidad);
             // row.rtf_total = ((row.valor_unitario * ((obj.cabecera.porcentaje_rtf/100)+0)) * row.cantidad);
             // row.rtiva_total = (   (((row.valor_unitario * ((parseInt(row.porc_iva)/100)+0)) * row.cantidad) * ((obj.cabecera.porcentaje_reteiva/100)+0))  );
         });
-        subTotal = subTotal / valorArreglarDecimales;
-        totalIva = totalIva / valorArreglarDecimales;
-        obj.productosPdf = JSON.parse(JSON.stringify(obj.detalle));
+        // subTotal = subTotal / valorArreglarDecimales; //NUEVOCALCULO
+        // totalIva = totalIva / valorArreglarDecimales; //NUEVOCALCULO
+        // obj.productosPdf = JSON.parse(JSON.stringify(obj.detalle));
+        obj.productosPdf = _.cloneDeep(obj.detalle);
         obj.productosPdf.forEach(producto => {
             producto.subtotal = this.Glb.money(producto.subtotal);
             producto.porc_iva = this.Glb.money(producto.porc_iva);
@@ -1162,14 +1213,17 @@ export default  class FacturacionDespachosHlp {
         obj.parametrosRetencion = await gblQry.consultarParametrosRetencion(obj);
 
         if (subTotal >= obj.parametrosRetencion.base_rtf) {
-            retencionFuente = (subTotal * (parseFloat(obj.cabecera.porcentaje_rtf) / 100));
+            // retencionFuente = (subTotal * (parseFloat(obj.cabecera.porcentaje_rtf) / 100)); //NUEVOCALCULO
+            retencionFuente = MathHlp.multiply(subTotal, MathHlp.divide(obj.cabecera.porcentaje_rtf, 100));
         }
 
         if (subTotal >= obj.parametrosRetencion.base_ica) {
-            retencionIca = (subTotal) * (parseFloat(obj.cabecera.porcentaje_ica) / 1000);
+            // retencionIca = (subTotal) * (parseFloat(obj.cabecera.porcentaje_ica) / 1000);  //NUEVOCALCULO
+            retencionIca = MathHlp.multiply(subTotal, MathHlp.divide(obj.cabecera.porcentaje_ica, 1000));
         }
         if (subTotal >= obj.parametrosRetencion.base_reteiva) {
-            retencionIva = totalIva * (parseFloat(obj.cabecera.porcentaje_reteiva) / 100);
+            // retencionIva = totalIva * (parseFloat(obj.cabecera.porcentaje_reteiva) / 100); //NUEVOCALCULO
+            retencionIva = MathHlp.multiply(totalIva , MathHlp.divide(obj.cabecera.porcentaje_reteiva, 100));
         }
         /* se comenta porque se debe quitar las retefuentes de la factura */
         obj.valores = {};
@@ -1181,7 +1235,7 @@ export default  class FacturacionDespachosHlp {
         obj.valores.baseRetencionIca = obj.parametrosRetencion.base_ica;
 
         //AÑADIDO EN CONTROLLER ADICIONAR RETEFUENTE Y RETEICA A LA FACTURA Y LA DIAN
-        obj.valores.retencionFuenteSf = retencionFuente//0;
+        obj.valores.retencionFuenteSf = retencionFuente //0;
         obj.valores.retencionIcaSf = retencionIca//0;
 
 
@@ -1190,11 +1244,11 @@ export default  class FacturacionDespachosHlp {
 
 
         //AÑADIDO EN CONTROLLER ADICIONAR RETEFUENTE Y RETEICA A LA FACTURA Y LA DIAN
-        retencionFuente = retencionFuente// 0;
-        retencionIca = retencionIca//0;
+        // retencionFuente = retencionFuente// 0;
+        // retencionIca = retencionIca//0;
 
         //MODIFICAR ACÁ EL VALOR TOTAL DE LA FACTURA
-        const totalFactura = totalIva + subTotal;
+        const totalFactura = MathHlp.add(totalIva, subTotal);
 
         obj.valores.retencionFuente = retencionFuente;
         obj.valores.retencionIca = retencionIca;
@@ -1204,27 +1258,29 @@ export default  class FacturacionDespachosHlp {
         obj.valores.subTotal = subTotal;
 
         // Formateo de obj para el reporte pdf
-        let parametrosReporte = JSON.parse(JSON.stringify(obj));
+        // let parametrosReporte = JSON.parse(JSON.stringify(obj));
+        let parametrosReporte = _.cloneDeep(obj);
         //el 2 no resta las retenciones
-        const totalFactura2 = this.Glb.decimals(parametrosReporte.valores.totalFactura);
+        // const totalFactura2 = this.Glb.decimals(parametrosReporte.valores.totalFactura);
         //el 3 las resta, pero toca mirar si evalua si las debe aplicar o no
-        const totalFactura3 = this.Glb.decimals(
-            (
-            (parseFloat(parametrosReporte.valores.totalFactura) * 100000000000000000000000000000000000)
-             - ((retencionIca * 100000000000000000000000000000000000) + (retencionFuente * 100000000000000000000000000000000000) + (retencionIva * 100000000000000000000000000000000000))
-        ) / 100000000000000000000000000000000000
-        );
+        // const totalFactura3 = this.Glb.decimals(
+        //     (
+        //     (parseFloat(parametrosReporte.valores.totalFactura) * 100000000000000000000000000000000000)
+        //      - ((retencionIca * 100000000000000000000000000000000000) + (retencionFuente * 100000000000000000000000000000000000) + (retencionIva * 100000000000000000000000000000000000))
+        // ) / 100000000000000000000000000000000000
+        // ); //NUEVOCALCULO
+        const totalFactura3 = MathHlp.chain( '+' , [totalFactura, retencionIca, retencionFuente, retencionIva]);
 
-        parametrosReporte.valores.porcentajeRtf  =  this.Glb.money(parametrosReporte.valores.porcentajeRtf);
-        parametrosReporte.valores.porcentajeRica =  this.Glb.money(parametrosReporte.valores.porcentajeRica);
-        parametrosReporte.valores.porcentajeRiva =  this.Glb.money(parametrosReporte.valores.porcentajeRiva);
-        parametrosReporte.valores.Iva =             this.Glb.money(parametrosReporte.valores.Iva);
-        parametrosReporte.valores.retencionFuente = this.Glb.money(parametrosReporte.valores.retencionFuente);
-        parametrosReporte.valores.retencionIca =    this.Glb.money(parametrosReporte.valores.retencionIca);
-        parametrosReporte.valores.retencionIva =    this.Glb.money(parametrosReporte.valores.retencionIva);
-        parametrosReporte.valores.ivaTotal =        this.Glb.money(parametrosReporte.valores.ivaTotal);
-        parametrosReporte.valores.subTotal =        this.Glb.money(parametrosReporte.valores.subTotal);
-        parametrosReporte.valores.totalFactura =    this.Glb.money(totalFactura3);
+        parametrosReporte.valores.porcentajeRtf  = '$' + MathHlp.money(parametrosReporte.valores.porcentajeRtf);
+        parametrosReporte.valores.porcentajeRica =  MathHlp.money(parametrosReporte.valores.porcentajeRica);
+        parametrosReporte.valores.porcentajeRiva =  MathHlp.money(parametrosReporte.valores.porcentajeRiva);
+        parametrosReporte.valores.Iva =             MathHlp.money(parametrosReporte.valores.Iva);
+        parametrosReporte.valores.retencionFuente = MathHlp.money(parametrosReporte.valores.retencionFuente);
+        parametrosReporte.valores.retencionIca =    MathHlp.money(parametrosReporte.valores.retencionIca);
+        parametrosReporte.valores.retencionIva =    MathHlp.money(parametrosReporte.valores.retencionIva);
+        parametrosReporte.valores.ivaTotal =        MathHlp.money(parametrosReporte.valores.ivaTotal);
+        parametrosReporte.valores.subTotal =        MathHlp.money(parametrosReporte.valores.subTotal);
+        parametrosReporte.valores.totalFactura =    MathHlp.money(totalFactura3);
         parametrosReporte.valores.totalFacturaLetra = this.Glb.numeroLetra(totalFactura3).charAt(0).toUpperCase() + this.Glb.numeroLetra(totalFactura3).slice(1);
         parametrosReporte.imprimir = (obj.imprimir == true);
         parametrosReporte.tituloFactura = (obj.imprimir)?'DOCUMENTO':'FACTURA ELECTRÓNICA DE VENTA';
@@ -1233,7 +1289,7 @@ export default  class FacturacionDespachosHlp {
             parametrosReporte.cabecera.texto3 = 'DOCUMENTO NO VÁLIDO COMO FACTURA!';
         }
         parametrosReporte.cabecera.direccion_empresa = obj.direccionFisica;
-        console.log('parametrosReporte.valores :::::::::::::::::::::::::::', parametrosReporte.valores);
+        console.log('parametrosReporte :::::::::::::::::::::::::::', parametrosReporte);
         let pdf = await this.__generarPdf(parametrosReporte);
         console.log('parametrosReporte.pdf :::::::::::::::::::::::::::', pdf);
         
@@ -1366,12 +1422,11 @@ export default  class FacturacionDespachosHlp {
     async generarSincronizacionDian(obj){
         let gblQry:GlobalQry = this.gblQry();
         console.log('obj :::::::::::::', obj);
-        const Cnts = this.fndsQry.Cnts;
         //Esta linea antes se hacia pero ya no se considera necesario ya que __generarSincronizacionDian lo obtiene
         // obj.terceroFactura = await this.fndsQry.buscarTerceroFactura(obj);
         const prefijoResolucion = (this.fndsQry.Stns.prod) ? obj.prefijo : 'SETT';
         const prefijo = obj.prefijo;
-        obj.direccionFisica = (prefijo === Cnts.PREFIJO_FACT_1) ? 'Calle 9A No. 42 - 115' : Cnts.IDENTIFICADOR_DIAN.DIRECCION_FISICA
+        obj.direccionFisica = (prefijo === Cnts.PREFIJO_FACT_1) ? 'Calle 9A No. 42 - 115' : Cnts.DIAN.DIRECCION_FISICA
         obj.facturaServicio = (obj.facturaServicio || false);
         obj.isSincronizacionDIan = true;
 
@@ -1381,6 +1436,11 @@ export default  class FacturacionDespachosHlp {
         console.log('obj.parametrosFacturacion :::::::::', obj.parametrosFacturacion);
         //se crea esta cosnulta ya que las facturas deben ir con la empresa Duana independiente de la sucursal
         obj.facturador = await this.fndsQry.listarEmpresa({empresaId: '03'});
+
+        //pendiente: si el token dura una hora, se puede guarda en redis 
+        let auth:any = await this.fetchConsultaAutorizacion(obj.parametrosFacturacion)
+        console.log('auth ::::::::::::::::::::::::::', auth);
+        
 
 
         //INFO TERCERO
@@ -1397,18 +1457,21 @@ export default  class FacturacionDespachosHlp {
         console.log('respuesta :::::', respuesta.parametrosFacturacion);
         respuesta.facturaServicio = obj.facturaServicio;
         console.log('respuesta ==========================', respuesta);
+        // throw {msg: 'ahi'}
         
         
 
         let productosAdjuntos = this.__productosAdjunto(respuesta);
+        console.log('productosAdjuntos ::::::::::::', productosAdjuntos);
+
         if(!productosAdjuntos.listaProductos.length) throw {msg: 'El detalle de la factura se encuentra vacio'};
         // throw {msg: 'ahi'}
 
          // console.log("salio de producto adjunto, este es resultado", resultado);
          console.log("salio de producto adjunto, este es productos = ", productosAdjuntos);
         // throw {msg: 'HAsa ahiiiiiiiiiiiii'}
-         const subtotal = (obj.facturaServicio) ? parseFloat(respuesta.impuesto.valorSubtotal) : parseFloat(respuesta.valores.subTotal);
-         const total = (obj.facturaServicio) ? parseFloat(respuesta.impuesto.totalGeneral) : parseFloat(respuesta.valores.totalFactura);//quitar ese totalGeneral y ponerle el totalFactura
+         const subtotal = (obj.facturaServicio) ? respuesta.impuesto.valorSubtotal : respuesta.valores.subTotal;
+         const total = (obj.facturaServicio) ? respuesta.impuesto.totalGeneral : respuesta.valores.totalFactura;//quitar ese totalGeneral y ponerle el totalFactura
          let idTipoPago;
 
          console.log("subtotal = ",subtotal," total = ",total);
@@ -1420,22 +1483,22 @@ export default  class FacturacionDespachosHlp {
             respuesta.facturador.telefono_empresa = respuesta.facturador.telefonos;
             respuesta.cabecera.razon_social = respuesta.facturador.razon_social;
         } else {
-            const totalProductos = parseFloat(respuesta.cabecera.valor_total.toString());
+            const totalProductos = MathHlp.init(respuesta.cabecera.valor_total);
             console.log('totalProductos :::::::::::::::::::::', totalProductos);
             console.log('total :::::::::::::::::::::', total);
-            console.log('total - totalProductos :::::::::::::::::::::', total - totalProductos);
-            const totalesCoinciden = (total - totalProductos) >= -2 && (total - totalProductos) <= 2;
+            console.log('total - totalProductos :::::::::::::::::::::', MathHlp.subtract(total, totalProductos).toNumber());
+            const totalesCoinciden = (MathHlp.subtract(total, totalProductos).toNumber()) >= -2 && (MathHlp.subtract(total, totalProductos).toNumber()) <= 2;
             if (!totalesCoinciden) throw {msg: 'Total factura y total productos no coinciden!!!' }
         }
-        let factDian:any = {listaProductos: productosAdjuntos.listaProductos, listaImpuestos: productosAdjuntos.listaImpuestos};
-        if(!factDian.listaImpuestos.length){
+        // , listaCargosDescuentos: []
+        let factDian:any = {listaProductos: productosAdjuntos.listaProductos, gruposImpuestos: productosAdjuntos.listaImpuestos};
+        if(!factDian.gruposImpuestos.length){
             factDian.totalBaseImponible = 0;
         } else {
-            factDian.totalBaseImponible = this.Glb.validacionDatosDian(this.Glb.redondeoDian(productosAdjuntos.baseGravable));
+            factDian.totalBaseImponible = this.Glb.validacionDatosDian(this.Glb.dRedondeoMonetario(productosAdjuntos.baseGravable));
         }
         console.log('productosAdjuntos.baseGravable ::::::::::::::::.', productosAdjuntos.baseGravable);
 
-        throw {msg: factDian.totalBaseImponible};
         let baseImponible = 0;
         if (prefijo === Cnts.PREFIJO_FACT_BQ) {
             factDian.claveTecnica = obj.parametrosFacturacion.clave_tecnica_bq;
@@ -1448,20 +1511,20 @@ export default  class FacturacionDespachosHlp {
         factDian.cvcc = this.Glb.validacionDatosDian('CVCC#ÁÉÍÓÚÜÑ&áéíóúúñ@¿¡!', 30);
         factDian.formato = this.Glb.validacionDatosDian('JSON', 10);
         factDian.codigoMoneda = 'COP';
-        factDian.registrar = Cnts.IDENTIFICADOR_DIAN.REGISTRAR; //False para pruebas ; True para produccion
-        factDian.codigoTipoDocumento = this.Glb.validacionDatosDian(Cnts.IDENTIFICADOR_DIAN.CODIGO_TIPO_DOCUMENTO);
+        factDian.registrar = Cnts.DIAN.REGISTRAR; //False para pruebas ; True para produccion
+        factDian.codigoTipoDocumento = this.Glb.validacionDatosDian(Cnts.DIAN.CODIGO_TIPO_DOCUMENTO);
         factDian.tipoOperacion = this.Glb.validacionDatosDian('10');
         factDian.prefijoDocumento = this.Glb.validacionDatosDian(prefijoResolucion);
         factDian.numeroDocumento = this.Glb.validacionNumeroFactura(obj.facturaFiscal, true);
         let esMesActual = this.Glb.format_date(new Date(), 'yyyy-MM') == this.Glb.format_date(new Date(respuesta.cabecera.fecha_registro), 'yyyy-MM');
         console.log('esMesActual', esMesActual, this.Glb.format_date(new Date(), 'yyyy-MM') , this.Glb.format_date(new Date(respuesta.cabecera.fecha_registro), 'yyyy-MM'));
-        factDian.fechaEmision =  this.Glb.dateFrmt4(esMesActual ? new Date() : new Date(respuesta.cabecera.fecha_registro));
-        factDian.horaEmision = this.Glb.dateFrmt4(esMesActual ? new Date() : new Date(respuesta.cabecera.fecha_registro));
+        factDian.fechaEmision =  this.Glb.dateFrmt5(esMesActual ? new Date() : new Date(respuesta.cabecera.fecha_registro));
+        factDian.horaEmision = this.Glb.dateFrmt6(esMesActual ? new Date() : new Date(respuesta.cabecera.fecha_registro));
         factDian.numeroLineas = this.Glb.validacionDatosDian(respuesta.detalle.length);
-        factDian.subtotal = this.Glb.validacionDatosDian(this.Glb.redondeoMonetario(productosAdjuntos.subTotalProductosSumados));
-
+        factDian.subtotal = this.Glb.validacionDatosDian(this.Glb.dRedondeoMonetario(productosAdjuntos.subTotalProductosSumados));
+        
         // factDian.listaDocumentosReferenciados =  (this.fndsQry.Stns.prod) ? [] : [];
-        factDian.subtotalMasTributos = this.Glb.validacionDatosDian(this.Glb.redondeoMonetario(productosAdjuntos.subTotalProductosSumados+productosAdjuntos.totalivaProductos));
+        factDian.subtotalMasTributos = this.Glb.validacionDatosDian(this.Glb.dRedondeoMonetario(MathHlp.add(productosAdjuntos.subTotalProductosSumados, productosAdjuntos.totalivaProductos)));
 
         if (respuesta.parametros.booleanComfenalco) {
             factDian.totalDescuentos = this.Glb.validacionDatosDian(this.Glb.redondeoMonetario(parseInt(respuesta.parametros.totalDescuento)));
@@ -1471,12 +1534,13 @@ export default  class FacturacionDespachosHlp {
 
         factDian.totalCargos = 0;
         factDian.totalAnticipos = 0;
+        factDian.redondeo = 0;
 
 
         if (respuesta.parametros.booleanComfenalco) {
-            factDian.total = this.Glb.validacionDatosDian(this.Glb.redondeoMonetario(productosAdjuntos.totalivaProductos-   parseInt(respuesta.parametros.totalDescuento)));
+            factDian.total = this.Glb.validacionDatosDian(this.Glb.dRedondeoMonetario(MathHlp.subtract(productosAdjuntos.totalivaProductos, respuesta.parametros.totalDescuento)));
         }else{
-            factDian.total = this.Glb.validacionDatosDian(this.Glb.redondeoMonetario(productosAdjuntos.subTotalProductosSumados+productosAdjuntos.totalivaProductos));
+            factDian.total = this.Glb.validacionDatosDian(this.Glb.dRedondeoMonetario(MathHlp.add(productosAdjuntos.subTotalProductosSumados, productosAdjuntos.totalivaProductos)));
         }
 
 
@@ -1498,13 +1562,13 @@ export default  class FacturacionDespachosHlp {
             factDian.pago = {
                 id: 1, // 1 Contado, 2 Credito
                 codigoMedioPago: '47', // 47 Transferencia Bancaria tener en cuanta el tipo de pagp *************************************************
-                setFechaVencimiento: fechaVencimientoQ,
+                fechaVencimiento: fechaVencimientoQ,
             }
         } else if (idTipoPago == 2) {
             factDian.pago = {
                 id: 1,
                 codigoMedioPago: '20',
-                setFechaVencimiento: fechaVencimientoQ,
+                fechaVencimiento: fechaVencimientoQ,
             }
         } else if (idTipoPago == 3) {
             factDian.pago = {
@@ -1521,12 +1585,12 @@ export default  class FacturacionDespachosHlp {
             codigoPais: 'CO',
             nombrePais: 'Colombia', 
             codigoLenguajePais: 'es', 
-            codigoDepartamento: Cnts.IDENTIFICADOR_DIAN.CODIGO_DEPARTAMENTO,
-            nombreDepartamento: Cnts.IDENTIFICADOR_DIAN.NOMBRE_DEPARTAMENTO,
-            codigoCiudad: Cnts.IDENTIFICADOR_DIAN.CODIGO_CIUDAD,
-            nombreCiudad: Cnts.IDENTIFICADOR_DIAN.NOMBRE_CIUDAD,
+            codigoDepartamento: Cnts.DIAN.CODIGO_DEPARTAMENTO,
+            nombreDepartamento: Cnts.DIAN.NOMBRE_DEPARTAMENTO,
+            codigoCiudad: Cnts.DIAN.CODIGO_CIUDAD,
+            nombreCiudad: Cnts.DIAN.NOMBRE_CIUDAD,
             direccionFisica: obj.direccionFisica,
-            codigoPostal: Cnts.IDENTIFICADOR_DIAN.CODIGO_POSTAL,
+            codigoPostal: Cnts.DIAN.CODIGO_POSTAL,
         };
         factDian.facturador = {
             razonSocial: respuesta.facturador.razon_social,
@@ -1537,22 +1601,22 @@ export default  class FacturacionDespachosHlp {
             naturaleza: '1',
             telefono: respuesta.facturador.telefono_empresa,
             codigoImpuesto: '01',
-            email: prefijo == Cnts.PREFIJO_FACT_BQ ? Cnts.IDENTIFICADOR_DIAN.CORREO_FACTURADOR_BQ : Cnts.IDENTIFICADOR_DIAN.CORREO_FACTURADOR,
+            email: prefijo == Cnts.PREFIJO_FACT_BQ ? Cnts.DIAN.CORREO_FACTURADOR_BQ : Cnts.DIAN.CORREO_FACTURADOR,
             nombreImpuesto: 'IVA',
-            codigoRegimen: Cnts.IDENTIFICADOR_DIAN.CODIGO_REGIMEN,
-            responsabilidadFiscal: Cnts.IDENTIFICADOR_DIAN.RESPDES_FISCALES,
-            listaResponsabilidadesTributarias: Cnts.IDENTIFICADOR_DIAN.RESPDES_TRIBUTARIAS,
+            codigoRegimen: Cnts.DIAN.CODIGO_REGIMEN,
+            responsabilidadFiscal: Cnts.DIAN.RESPDES_FISCALES,
+            listaResponsabilidadesTributarias: Cnts.DIAN.RESPDES_TRIBUTARIAS,
             /*-----Clase Direccion------*/
             direccion: direccion,
             direccionFiscal: direccion,
             sucursal:{
-                id: (prefijo == Cnts.PREFIJO_FACT_BQ) ? Cnts.IDENTIFICADOR_DIAN.SUCURSALID_BQ : Cnts.IDENTIFICADOR_DIAN.SUCURSALID,
-                numeroMatricula:  (prefijo == Cnts.PREFIJO_FACT_BQ) ? Cnts.IDENTIFICADOR_DIAN.MATRICULA_BQ : Cnts.IDENTIFICADOR_DIAN.MATRICULA,
+                id: (prefijo == Cnts.PREFIJO_FACT_BQ) ? Cnts.DIAN.SUCURSALID_BQ : Cnts.DIAN.SUCURSALID,
+                numeroMatricula:  (prefijo == Cnts.PREFIJO_FACT_BQ) ? Cnts.DIAN.MATRICULA_BQ : Cnts.DIAN.MATRICULA,
                 razonSocial: respuesta.facturador.razon_social,
-                direccion: (prefijo === Cnts.PREFIJO_FACT_2) ? Cnts.IDENTIFICADOR_DIAN.DIRECCION_FISICA : ((prefijo === Cnts.PREFIJO_FACT_1) ? 'Calle 9A No. 42 - 115' : Cnts.IDENTIFICADOR_DIAN.DIRECCION_FISICA_BQ),
-                prefijoFacturacion: (prefijo === Cnts.PREFIJO_FACT_1) ? Cnts.IDENTIFICADOR_DIAN.PREFIJO : ((prefijo === Cnts.PREFIJO_FACT_2) ? Cnts.IDENTIFICADOR_DIAN.PREFIJO_SECUNDARIO : Cnts.IDENTIFICADOR_DIAN.PREFIJO_BQ),
-                telefono: (prefijo == Cnts.PREFIJO_FACT_BQ) ? Cnts.IDENTIFICADOR_DIAN.TELEFONO_BQ : Cnts.IDENTIFICADOR_DIAN.TELEFONO_BQ,
-                email: (prefijo == Cnts.PREFIJO_FACT_BQ) ? Cnts.IDENTIFICADOR_DIAN.CORREO_FACTURADOR_BQ : Cnts.IDENTIFICADOR_DIAN.CORREO_FACTURADOR,
+                direccion: (prefijo === Cnts.PREFIJO_FACT_2) ? Cnts.DIAN.DIRECCION_FISICA : ((prefijo === Cnts.PREFIJO_FACT_1) ? 'Calle 9A No. 42 - 115' : Cnts.DIAN.DIRECCION_FISICA_BQ),
+                prefijoFacturacion: (prefijo === Cnts.PREFIJO_FACT_1) ? Cnts.DIAN.PREFIJO : ((prefijo === Cnts.PREFIJO_FACT_2) ? Cnts.DIAN.PREFIJO_SECUNDARIO : Cnts.DIAN.PREFIJO_BQ),
+                telefono: (prefijo == Cnts.PREFIJO_FACT_BQ) ? Cnts.DIAN.TELEFONO_BQ : Cnts.DIAN.TELEFONO_BQ,
+                email: (prefijo == Cnts.PREFIJO_FACT_BQ) ? Cnts.DIAN.CORREO_FACTURADOR_BQ : Cnts.DIAN.CORREO_FACTURADOR,
             }
         }
 
@@ -1560,15 +1624,17 @@ export default  class FacturacionDespachosHlp {
         factDian.adquiriente = {
             razonSocial: respuesta.cabecera.nombre_tercero,
             nombreRegistrado: respuesta.cabecera.nombre_tercero,
-            tipoIdentificacion: respuesta.cabecera.tipo_id_tercero,
+            tipoIdentificacion: this.Glb.codigoDocumentoDian(respuesta.cabecera.tipo_id_tercero),
             identificacion: respuesta.cabecera.tercero_id,
-            digitoVerificacion: respuesta.cabecera.dv,
+            digitoVerificacion:parseInt(respuesta.cabecera.dv),
             naturaleza: respuesta.cabecera.sw_persona_juridica === '0' ? '2' : '1',
             telefono: respuesta.cabecera.telefono,
             codigoImpuesto: '01',
             email: respuesta.cabecera.email,
             nombreImpuesto: 'IVA',
             codigoRegimen: respuesta.cabecera.regimen_comun,
+            //QURMADO
+            responsabilidadFiscal: "O-23",
             //PENDIENTE
             // responsabilidadFiscal: responsabilidadesFiscales,
             // listaResponsabilidadesTributarias: responsabilidadesTributarias,
@@ -1582,16 +1648,42 @@ export default  class FacturacionDespachosHlp {
                 codigoCiudad: respuesta.cabecera.tipo_dpto_id + respuesta.cabecera.tipo_mpio_id,
                 nombreCiudad: respuesta.cabecera.municipio,
                 direccionFisica: respuesta.cabecera.direccion,
-                codigoPostal: respuesta.cabecera.codigo_postal,
             },
             /*----------------------------*/
+            //QUEMADO
+            listaResponsabilidadesTributarias:[
+                {
+                    "codigo":"01",
+                    "nombre":"IVA",
+                    "descripcion":"N/A"
+                },
+                {
+                    "codigo":"05",
+                    "nombre":"ReteIVA",
+                    "descripcion":"N/A"
+                },
+                {
+                    "codigo":"06",
+                    "nombre":"ReteFuente",
+                    "descripcion":"N/A"
+                },
+                {
+                    "codigo":"07",
+                    "nombre":"ReteICA",
+                    "descripcion":"N/A"
+                }
+            ]
         };
+        if(respuesta.cabecera.codigo_postal){
+            factDian.adquiriente.direccion.codigoPostal = respuesta.cabecera.codigo_postal;
+        }
         factDian.base64 = respuesta.base64;
         factDian.posicionXCufe = 120;
         factDian.posicionYCufe = 670;
         factDian.posicionXQr = 464;
         factDian.posicionYQr = 680;
-        factDian.rotacionCufe = 7;
+        factDian.rotacionCufe = 0;
+        factDian.fuenteCufe = 7;
         factDian.proveedorTecnologico = {
             'texto': 'PROVEEDOR',
             'posicionX': 8,
@@ -1607,26 +1699,26 @@ export default  class FacturacionDespachosHlp {
         let fechaInicio = '';
         let fechaFin = '';
         if(prefijo === Cnts.PREFIJO_FACT_1){
-            fechaInicio = Cnts.IDENTIFICADOR_DIAN.FECHA_DESDE;
-            fechaFin = Cnts.IDENTIFICADOR_DIAN.FECHA_HASTA;
+            fechaInicio = Cnts.DIAN.FECHA_DESDE;
+            fechaFin = Cnts.DIAN.FECHA_HASTA;
             factDian.resolucion = {
-                numero: Cnts.IDENTIFICADOR_DIAN.IDENTIFICADOR_RESOLUCION,
+                numero: Cnts.DIAN.IDENTIFICADOR_RESOLUCION,
                 fechaInicio,
                 fechaFin,
                 numeracion: {
-                    desde: Cnts.IDENTIFICADOR_DIAN.DESDE,
-                    hasta: Cnts.IDENTIFICADOR_DIAN.HASTA,
+                    desde: Cnts.DIAN.DESDE,
+                    hasta: Cnts.DIAN.HASTA,
                     fechaInicio,
                     fechaFin,
                 }
             }
             
         } else if(prefijo ===  Cnts.PREFIJO_FACT_BQ){
-            // nummeroResol = G.constants.IDENTIFICADOR_DIAN().IDENTIFICADOR_RESOLUCION_BQ;
-            // fechanInicioResol = G.constants.IDENTIFICADOR_DIAN().FECHA_DESDE_BQ;
-            // fechanFinResol = G.constants.IDENTIFICADOR_DIAN().FECHA_HASTA_BQ;
-            // numeroDesdeResol = G.constants.IDENTIFICADOR_DIAN().DESDE_BQ;
-            // numeroHastaResol = G.constants.IDENTIFICADOR_DIAN().HASTA_BQ;
+            // nummeroResol = G.constants.DIAN().IDENTIFICADOR_RESOLUCION_BQ;
+            // fechanInicioResol = G.constants.DIAN().FECHA_DESDE_BQ;
+            // fechanFinResol = G.constants.DIAN().FECHA_HASTA_BQ;
+            // numeroDesdeResol = G.constants.DIAN().DESDE_BQ;
+            // numeroHastaResol = G.constants.DIAN().HASTA_BQ;
             fechaInicio = obj.parametrosFacturacion.fecha_inicio_bq;
             fechaFin = obj.parametrosFacturacion.fecha_fin_bq;
             factDian.resolucion = {
@@ -1641,17 +1733,17 @@ export default  class FacturacionDespachosHlp {
                 }
             }
             //pruebas para facturar BQ
-            // nummeroResol = G.constants.IDENTIFICADOR_DIAN().IDENTIFICADOR_RESOLUCION;
-            // fechanInicioResol = G.constants.IDENTIFICADOR_DIAN().FECHA_DESDE;
-            // fechanFinResol = G.constants.IDENTIFICADOR_DIAN().FECHA_HASTA;
-            // numeroDesdeResol = G.constants.IDENTIFICADOR_DIAN().DESDE;
-            // numeroHastaResol = G.constants.IDENTIFICADOR_DIAN().HASTA;
+            // nummeroResol = G.constants.DIAN().IDENTIFICADOR_RESOLUCION;
+            // fechanInicioResol = G.constants.DIAN().FECHA_DESDE;
+            // fechanFinResol = G.constants.DIAN().FECHA_HASTA;
+            // numeroDesdeResol = G.constants.DIAN().DESDE;
+            // numeroHastaResol = G.constants.DIAN().HASTA;
         } else if(prefijo === Cnts.PREFIJO_FACT_2){
-            // nummeroResol = G.constants.IDENTIFICADOR_DIAN().IDENTIFICADOR_SECUNDARIO_RESOLUCION;
-            // fechanInicioResol = G.constants.IDENTIFICADOR_DIAN().FECHA_DESDE_SECUNDARIO;
-            // fechanFinResol = G.constants.IDENTIFICADOR_DIAN().FECHA_HASTA_SECUNDARIO;
-            // numeroDesdeResol = G.constants.IDENTIFICADOR_DIAN().DESDE_SECUNDARIO;
-            // numeroHastaResol = G.constants.IDENTIFICADOR_DIAN().HASTA_SECUNDARIO;
+            // nummeroResol = G.constants.DIAN().IDENTIFICADOR_SECUNDARIO_RESOLUCION;
+            // fechanInicioResol = G.constants.DIAN().FECHA_DESDE_SECUNDARIO;
+            // fechanFinResol = G.constants.DIAN().FECHA_HASTA_SECUNDARIO;
+            // numeroDesdeResol = G.constants.DIAN().DESDE_SECUNDARIO;
+            // numeroHastaResol = G.constants.DIAN().HASTA_SECUNDARIO;
             fechaInicio = obj.parametrosFacturacion.fecha_inicio;
             fechaFin = obj.parametrosFacturacion.fecha_fin;
             factDian.resolucion = {
@@ -1688,47 +1780,69 @@ export default  class FacturacionDespachosHlp {
         // se llama pero no usa        
         // let documentoAnexo = this.documentosAnexos(respuesta.cabecera.pedido_array);
         /*-------------------*/
-
-
-
-        
-
-
-        
-
-        
-        
-        
-
-        
     
 
-        /*-----BLOQUE P2------*/
+        /*-----BLOQUE P3------*/
         if (obj.facturaServicio) {
 
-            // __gruposImpuestosFacturaServicio(grupoImpuestos, resultado, Factura, (err, resul) => {
-            //     if (!err) {
-            //         Factura.set_Totalbaseimponible(resultado.parametros.totalGravamen);
-            //         if (resultado.parametros.totalGravamen > 0) {
-            //             Factura.set_Gruposimpuestos([resul.grupoImpuestos]);
-            //             resolve(resul);
+            // __gruposDeducciones(grupoImpuestos, resultado, Factura, (err, resul) => {
+            //             console.log("__gruposDeducciones ::::::::::::::::::", ret);
+            //             if (!err) {
+            //                  //antes tenìa esta validaciòn if (resultado.valores.Iva > 0) 
+            //                 // se comenta porque el iva no se va a deducir va es en grupoDeducciones const contiene_IVA = resultado.valores.Iva > 0
+            //                 const contiene_RETEFUENTE = resultado.valores.retencionFuente > 0;
+            //                 const contiene_RETEICA = resultado.valores.retencionIca > 0;
 
-            //         } else {
-            //             Factura.set_Gruposimpuestos([]);
-            //             resolve(resul);
-            //         }
+            //                 //AÑADIDO RETEIVA
+            //                 const contiene_RETEIVA = resultado.valores.retencionIva > 0;
 
-            //     } else {
+            //                 if(contiene_RETEFUENTE || contiene_RETEICA || contiene_RETEIVA){ 
 
-            //         Factura.set_Totalbaseimponible(0);
-            //         Factura.set_Gruposimpuestos([]);
-            //         resolve(resul);
-            //     }
-            // });
+            //                     //esta funciòn admite un valor de cualquier tipo, ingresar array result grup imp
+            //                     Factura.set_Listacargosdescuentos(resul.grupoDeducciones);
+
+            //                     //CUADRANDO TOTAL DESCUENTOS
+            //                     totalDescuentosArray = 0;
+            //                     Factura.listaCargosDescuentos.map( item => {
+            //                         totalDescuentosArray += item.valor;
+            //                     })
+
+            //                     const _nuevoTotal = (
+            //                         (Factura.subtotalMasTributos * 100000000000000000000000000000000000) - (totalDescuentosArray * 100000000000000000000000000000000000)
+            //                     ) / 100000000000000000000000000000000000;
+            //                     const _nuevoTotalDescuentos = totalDescuentosArray;
+            //                     //const _nuevaBaseImponible = Factura.subtotal; //no aplica una nueva base imponible, porque el reteICA y reteFuente no cuentan como impuestos. La base imponible será la de los productos con IVA. Ya en grupoImpuestos está tenida en cuenta
+
+
+            //                     Factura.set_TotalDescuentos(redondeoMonetario(_nuevoTotalDescuentos));
+            //                     Factura.set_Total(redondeoMonetario(_nuevoTotal));
+
+
+            //                     //esto es un valor a nivel de la fatura
+            //                     //baseImponible = redondeoDian(String(resul.baseGravable));
+            //                     //Factura.set_Totalbaseimponible(baseImponible); no aplica el cambio acá
+
+            //                     resolve(resul);
+    
+            //                 } else {
+            //                     Factura.set_Listacargosdescuentos([]);
+            //                     baseImponible = 0;
+            //                     //Factura.set_Totalbaseimponible(baseImponible); no aplica el cambio acá
+            //                     resolve(resul);
+            //                 }
+    
+            //             } else {
+    
+            //                 //Factura.set_Totalbaseimponible(0); no aplica el cambio acá
+            //                 Factura.set_Listacargosdescuentos([]);
+            //                 resolve(resul);
+            //             }
+
+            //         });
         } else {
             //aqui llama a __gruposImpuestos, pero para mi lo que hace es un reproseso ya que saca los impuestos del resultado de la funcion __productosAdjunto,
             //por lo tanto se modifica la funcion __productosAdjunto, para que devuelva tambien gruposImpuestos
-            // let resul = this. (respuesta, factDian);
+            // let resul = this.__gruposImpuestos(respuesta, factDian);
             // if (no esta vacio) {
             //     //antes tenìa esta validaciòn if (resultado.valores.Iva > 0) 
             //     const contiene_IVA = resultado.valores.Iva > 0
@@ -1754,12 +1868,191 @@ export default  class FacturacionDespachosHlp {
             //AÑADIDO EN CONTROLLER ADICIONAR RETEFUENTE Y RETEICA A LA FACTURA Y LA DIAN finaliza
         }
         /*-------------------*/
+        
+
+        /*-----BLOQUE P3------*/
+        if (obj.facturaServicio) {
+
+        } else {
+            //NUEVO - SE PASA TAL CUAL, pero se comenta ya que no usa y no se ha probado
+            // let listaCargosDescuentos = this.__gruposDeducciones(respuesta, productosAdjuntos)
+            // //antes tenìa esta validaciòn if (resultado.valores.Iva > 0) 
+            // // se comenta porque el iva no se va a deducir va es en grupoDeducciones const contiene_IVA = resultado.valores.Iva > 0
+            // const contiene_RETEFUENTE = respuesta.valores.retencionFuente > 0;
+            // const contiene_RETEICA = respuesta.valores.retencionIca > 0;
+            // //AÑADIDO RETEIVA
+            // const contiene_RETEIVA = respuesta.valores.retencionIva > 0;
+
+            // if(contiene_RETEFUENTE || contiene_RETEICA || contiene_RETEIVA){ 
+
+            //     //esta funciòn admite un valor de cualquier tipo, ingresar array result grup imp
+            //     factDian.listaCargosDescuentos = listaCargosDescuentos;
+
+            //     //CUADRANDO TOTAL DESCUENTOS
+            //     let totalDescuentosArray = MathHlp.init(0);
+            //     factDian.listaCargosDescuentos.map( item => {
+            //         totalDescuentosArray = MathHlp.add(totalDescuentosArray, item.valor)  ;
+            //     })
+
+            //     const _nuevoTotal = MathHlp.subtract(factDian.subtotalMasTributos, totalDescuentosArray);
+            //     // const _nuevoTotal = (
+            //     //     (Factura.subtotalMasTributos * 100000000000000000000000000000000000) - (totalDescuentosArray * 100000000000000000000000000000000000)
+            //     // ) / 100000000000000000000000000000000000;
+            //     const _nuevoTotalDescuentos = totalDescuentosArray;
+            //     //const _nuevaBaseImponible = Factura.subtotal; //no aplica una nueva base imponible, porque el reteICA y reteFuente no cuentan como impuestos. La base imponible será la de los productos con IVA. Ya en grupoImpuestos está tenida en cuenta
+                
+            //     factDian.total = this.Glb.dRedondeoMonetario(_nuevoTotal);
+            //     factDian.totalDescuentos = this.Glb.dRedondeoMonetario(_nuevoTotalDescuentos);
+                
+
+
+            //     //esto es un valor a nivel de la fatura
+            //     //baseImponible = redondeoDian(String(resul.baseGravable));
+            //     //Factura.set_Totalbaseimponible(baseImponible); no aplica el cambio acá
+
+            // }
+        }
+        /*-------------------*/
 
 
 
         // console.log('factDian :::::::::::::::::::::', factDian);
 
-        throw {msg: factDian.subtotal};
+        let FacturaJson = JSON.stringify(factDian);
+        console.log('FacturaJson :::::::::::::::::::::', FacturaJson);
+        console.log('FacturaJson :::::::::::::::::::::');
+        console.log('FacturaJson :::::::::::::::::::::');
+        console.log('FacturaJson :::::::::::::::::::::');
+        console.log('FacturaJson :::::::::::::::::::::');
+        console.log('FacturaJson :::::::::::::::::::::');
+        console.log('FacturaJson :::::::::::::::::::::');
+        // FacturaJson = G.JSONDIANNumberPrecision(JSON.parse(FacturaJson)); // esto se quito ya que generaba conflicto con los totales
+        FacturaJson = JSON.parse(FacturaJson);
+        FacturaJson = JSON.stringify(FacturaJson);
+
+        //prefijoResolucion
+        //obj.facturaFiscal
+        let envio: any = await this.prodcesoFetchFacturacion({
+            prefijo: prefijoResolucion,
+            factura: obj.facturaFiscal,
+            tokenBearer: auth.access_token,
+            paramFact: obj.parametrosFacturacion,
+            data: FacturaJson
+        });
+
+        if(envio.error)
+                throw {msg: `[BlueData]: ${envio.error}`};
+        envio = envio.response;
+        const errorCerticamara = (envio.listaErrores && Array.isArray(envio.listaErrores) && envio.listaErrores.length > 0);
+        // const errorDian = (envio.respuestaDian);
+        const errorDian = (envio.codigoEstado !== 'VO');
+        envio.sincronizado = (errorCerticamara && envio.listaErrores.length === 1 && envio.listaErrores[0].codigo === 'EP:16101') || (!errorCerticamara && !errorDian);
+        envio.sw_factura_dian = (errorCerticamara || errorDian);    
+        if (envio.sincronizado || !errorDian) {
+            this.fndsQry.insertarLogFacturaDian({
+                empresa_id: obj.empresaId,
+                prefijo: prefijoResolucion,
+                factura_fiscal: obj.facturaFiscal,
+                sincronizado: envio.sincronizado,
+                respuesta_ws: JSON.stringify(envio),
+                json_envio: FacturaJson
+            });
+        } else {
+            envio.respuestas = '';
+            for (const error of envio.listaErrores) {
+                envio.respuestas += error + '\n';
+            }
+            if(envio.respuestas)
+                throw {msg: envio.respuestas};
+        }
+        console.log('errorDian :::::::::::', errorDian);
+        console.log('errorCerticamara :::::::::::', errorCerticamara);
+        console.log('envio :::::::::::', envio);
+        return {msg: `Documento [${prefijoResolucion}-${obj.facturaFiscal}] sincronizado correctamente`};
+    }
+
+
+    __gruposDeducciones(respuesta, productosAdjuntos){
+        let listaDeducciones = [];
+        const arrayDeduccionesVerificar = [
+            {nombreImpuesto:"ReteFuente", codigo: Cnts.DIAN.COD_RTFTE, propiedad: "retencionFuente", contiene: productosAdjuntos.totalRtFteProductos.toNumber() > 0, porcentaje: respuesta.valores.porcentajeRica},
+            {nombreImpuesto:"ReteICA", codigo: Cnts.DIAN.COD_RTICA, propiedad:"retencionIca", contiene: productosAdjuntos.totalRtFteProductos.toNumber() > 0, porcentaje: respuesta.valores.porcentajeRica},
+            //AÑADIDO RETEIVA
+            //el reteiva va como deducción aparte
+            {nombreImpuesto:"ReteIVA", codigo: Cnts.DIAN.COD_RTFTE, propiedad:"retencionIva", contiene: productosAdjuntos.totalRtFteProductos.toNumber() > 0, porcentaje: respuesta.valores.porcentajeRiva}
+        ];
+        var _total = MathHlp.init(0);
+        var _porcentaje = MathHlp.init(0);
+        var _base = MathHlp.init(respuesta.cabecera.subtotal);
+        arrayDeduccionesVerificar.filter(item => {return item.contiene == true}).forEach(deduccion => {
+            if(deduccion.nombreImpuesto != 'ReteIVA'){
+                _porcentaje = MathHlp.add(_porcentaje, deduccion.porcentaje)
+                console.log("productos.valores[deduccion.propiedad] ========== ", respuesta.valores[deduccion.propiedad])
+                _total = MathHlp.add(_total, respuesta.valores[deduccion.propiedad]);
+            }
+            let itemGrupoDeducciones = {
+                id:"01",
+                esCargo:"false",
+                nombreDelImpuesto:deduccion.nombreImpuesto,
+                codigo:"00",
+                razon:"Impuestos Asumidos",
+                base:"acaDebeIrLaSumaDeLasBasesGravables",
+                porcentaje:"definirAcaPorcentaje",
+                total: respuesta.valores[deduccion.propiedad],
+                //codigo : deduccion.codigo,
+                //total : productos.valores[deduccion.propiedad],
+                listaDeducciones : []
+            }
+            //debe devolver la base gravable y la lista de impuestos del impuesto actual
+            //listaImpuestos del impuesto actual
+            //itera en los productos y luego filtra en lista impuestos y obtiene sólo el impuesto actual de cada uno de éllos.
+            //Luego los mete todos en la variable listaImpuestos para su retorno
+            productosAdjuntos.listaProductos.map(producto => {
+                if(producto.listaDeducciones && producto.listaDeducciones.length > 0){
+                    console.log("DEDUCCION ACTUAL EN __listaDeduccionesFacturaProductos = ",deduccion);
+                    console.log("producto.listaDeducciones de producto actual = ",producto.listaDeducciones);
+                    var listaDeduccionesDeduccionActual = producto.listaDeducciones.filter(itemListaDeducciones => {return itemListaDeducciones.codigo == deduccion.codigo})
+                    itemGrupoDeducciones.listaDeducciones = itemGrupoDeducciones.listaDeducciones.concat(listaDeduccionesDeduccionActual);
+                    console.log("listaDeducciones desde __listaDeduccionesFacturaProductos = ",itemGrupoDeducciones.listaDeducciones);
+                }
+            })
+            listaDeducciones.push(itemGrupoDeducciones);
+        })
+
+        //EN ESTE PUNTO YA ESTÄ EL ARRAY LISTA DEDUCCIONES. AHORA SE PROCEDE A UNIFICAR EN UN SOLO OBJETO SUS ELEMENTOS
+        let listaCargosDescuentos = [];
+        if(listaDeducciones.length > 0){
+            let porcentajeString = _porcentaje.toNumber().toString();
+            let porcentajeIndexPunto = porcentajeString.indexOf(".");
+            let objCargosDescuentos = {
+               "id":"01",
+               "esCargo":"false",
+               "codigo":"00",
+               "razon":"Impuestos Asumidos",
+               "base": _base.toNumber(),//suma de las bases
+               "porcentaje":Number(porcentajeString.substring(0,(porcentajeIndexPunto + 3))),
+               "valor":_total.toNumber()//suma de los totales de cada deducción              
+            }
+            //AÑADIDO RETEIVA INICIA ---------------------------------------------------------------------
+            let tieneReteIVA = listaDeducciones.filter( item => { return item.nombreDelImpuesto == 'ReteIVA'});
+            let objCargosDescuentosReteIVA = JSON.parse(JSON.stringify(objCargosDescuentos));
+            if(tieneReteIVA.length > 0){
+
+                let porcentajeString = (respuesta.valores.porcentajeRiva).toString();
+                let porcentajeIndexPunto = porcentajeString.indexOf(".");
+
+                objCargosDescuentosReteIVA.base = respuesta.valores.ivaTotal;
+                objCargosDescuentosReteIVA.porcentaje = Number(porcentajeString.substring(0,(porcentajeIndexPunto + 3)));
+                objCargosDescuentosReteIVA.valor = tieneReteIVA[0].total;
+                listaCargosDescuentos.push(objCargosDescuentosReteIVA);
+            }
+
+            //AÑADIDO RETEIVA FINALIZA ---------------------------------------------------------------------
+
+
+            listaCargosDescuentos.push(objCargosDescuentos);
+        }
+        return listaCargosDescuentos;
     }
 
 
@@ -1813,6 +2106,7 @@ export default  class FacturacionDespachosHlp {
 
                 // A. Si el valor es "vacío", lo retornamos
                 if (this.esCampoVacio(valor) && !ignorados.includes(key)) {
+                    console.log('validarCamposVacios ::::::::::::', key, actual);
                     return key; 
                 } 
                 // B. Si es un objeto/array NO vacío, lo añadimos a la pila para revisar sus hijos
@@ -1940,38 +2234,37 @@ export default  class FacturacionDespachosHlp {
     //     //si tienen reteiva o retenfuente, es el valor de la factura
     // }
 
-
-    
-
     __productosAdjunto(factura){
         let permiteRetenciones: boolean = false;
-        let baseGravable = 0;
         let codigoUnidad = '94';
-        let codigoIva = '01';
-        let codigoRtIva = '05';
-        let codigoRtFte = '06';
-        let codigoRtICA = '07';
         let listaImpuestos = {
-            [codigoIva]:{codigo: codigoIva, total: 0, listaImpuestos: []},
-            // [codigoRtIva]:{codigo: codigoRtIva, total: 0, listaImpuestos: []},
-            // [codigoRtFte]:{codigo: codigoRtFte, total: 0, listaImpuestos: []},
-            // [codigoRtICA]:{codigo: codigoRtICA, total: 0, listaImpuestos: []}
+            [Cnts.DIAN.COD_IVA]:{codigo: Cnts.DIAN.COD_IVA, total: 0, listaImpuestos: []},
+            [Cnts.DIAN.COD_RTIVA]:{codigo: Cnts.DIAN.COD_RTIVA, total: 0, listaImpuestos: []},
+            [Cnts.DIAN.COD_RTFTE]:{codigo: Cnts.DIAN.COD_RTFTE, total: 0, listaImpuestos: []},
+            [Cnts.DIAN.COD_RTICA]:{codigo: Cnts.DIAN.COD_RTICA, total: 0, listaImpuestos: []}
         };
-        let subtotalFactura = 0;
+        // let baseGravable = 0;
+        // let subtotalFactura = 0;
+        // let baseReteFuente = 0;
+        // let baseReteIca = 0;
+        // let baseReteIva = 0;
+        let nbaseGravable = 0;
+        let baseGravable = MathHlp.init(0);
+        let subtotalFactura;
         let baseReteFuente = 0;
         let baseReteIca = 0;
         let baseReteIva = 0;
         if(!factura.facturaServicio){
             //Va a ser null si es una factura de servicio
             console.log("entra en !that.facturaServicio")
-            subtotalFactura = parseFloat(factura.cabecera.subtotal);
+            subtotalFactura = MathHlp.init(factura.cabecera.subtotal);
             baseReteFuente = parseInt(factura.valores.baseRetencionFuente);
             baseReteIca = parseInt(factura.valores.baseRetencionIca);
             //AÑADIDO RETEIVA
             baseReteIva = parseInt(factura.valores.baseRetencionIva);
         }else{
             console.log("entra en el else de that.facturaServicio")
-            subtotalFactura = parseFloat(factura.impuesto.valorSubtotal);
+            subtotalFactura = MathHlp.init(factura.cabecera.subtotal);
             baseReteFuente = parseInt(factura.impuesto.base_rtf);
             baseReteIca = parseInt(factura.impuesto.base_ica);
             //AÑADIDO RETEIVA
@@ -1979,21 +2272,28 @@ export default  class FacturacionDespachosHlp {
         }
 
 
-        let subTotalProductosSumados = 0;
-        let totalivaProductos = 0;
+        let subTotalProductosSumados = MathHlp.init(0);
+        let totalivaProductos = MathHlp.init(0);
+        let totalRtIcaProductos = MathHlp.init(0);
+        let totalRtIvaProductos = MathHlp.init(0);
+        let totalRtFteProductos = MathHlp.init(0);
         let listaProductos =  ((factura.facturaServicio) ? factura.conceptosDetalle : factura.detalle).map((producto, idx) => {
             console.log('producto :::::::::::::::::::::::', producto);
-            let valor = 0;
+            let valor = MathHlp.init(0);
+            let valorTotal;
             let impuesto:any = {};
             let aplicarIVA = (factura.facturaServicio) ? (producto.valor_gravamen) > 0 : producto.iva_total_2 > 0;
-            let prodDian:any = {listaImpuestos: [], listaDeducciones: []};
+            //, listaDeducciones: []
+            let prodDian:any = {};
             prodDian.numeroLinea = idx + 1;
-            prodDian.cantidad = parseFloat(producto.cantidad);
-            prodDian.valorTotal = parseFloat((producto.facturaServicio) ? parseFloat(producto.precio) * parseFloat(producto.cantidad) : producto.subtotal)
-            subTotalProductosSumados += prodDian.valorTotal;
+            prodDian.cantidad = producto.cantidad;
+            valorTotal = (producto.facturaServicio) ? MathHlp.multiply(producto.precio, producto.cantidad) : MathHlp.init(producto.subtotal);
+            prodDian.valorTotal = valorTotal.toNumber();
+            subTotalProductosSumados = MathHlp.add(subTotalProductosSumados, valorTotal);
             prodDian.idProducto = (factura.facturaServicio) ? '85140000-2' : producto.codigo_producto;
             prodDian.codigoPrecio = '01';
-            prodDian.valorUnitario = (factura.facturaServicio) ? parseFloat(producto.precio) - parseFloat(producto.totalGravamen) : producto.valor_unitario;
+            let valorUnitario = (factura.facturaServicio) ? MathHlp.subtract(producto.precio, producto.totalGravamen) : MathHlp.init(producto.valor_unitario)
+            prodDian.valorUnitario = this.Glb.dRedondeoMonetario(valorUnitario);
             prodDian.cantidadReal = parseFloat(producto.cantidad);
             prodDian.codigoUnidad = codigoUnidad;
             prodDian.esMuestraComercial = false;
@@ -2001,25 +2301,29 @@ export default  class FacturacionDespachosHlp {
                 codigoArticuloVendedor: (factura.facturaServicio) ? '00000000001' : producto.codigo_producto,
                 codigoEstandar: (factura.facturaServicio) ? '001' : '999',
                 nombreEstandar: 'Estándar de adopción del contribuyente',
-                descripcion: (factura.facturaServicio) ? producto.descripcion : producto.descripcion + ", codigo_invima: " + producto.codigo_invima + ", Fecha Vencimiento: " + producto.fecha_vencimiento + ", lote: " + producto.lote
+                descripcion: (factura.facturaServicio) ? producto.descripcion : producto.descripcion + ", codigo_invima: " + producto.codigo_invima + ", Fecha Vencimiento: " + producto.fecha_vencimiento + ", lote: " + producto.lote,
+                cantidadPaquete: 0
             }
-
+            prodDian.listaImpuestos = [];
             if (aplicarIVA) {
-                valor = parseFloat((factura.facturaServicio) ? producto.totalGravamen : producto.iva_total_2);
-                totalivaProductos += valor;
+                valor = (factura.facturaServicio) ? MathHlp.init(producto.totalGravamen) : MathHlp.init(producto.iva_total_2);
+                
+                let baseG = (factura.facturaServicio) ? MathHlp.subtract(producto.precio, producto.totalGravamen) : MathHlp.init(producto.subtotal);
                 impuesto = {
-                    codigo: codigoIva,
+                    codigo: Cnts.DIAN.COD_IVA,
                     nombre: 'IVA',
-                    baseGravable: parseFloat((factura.facturaServicio) ? (parseFloat(producto.precio) - parseFloat(producto.totalGravamen)) : producto.subtotal),
-                    porcentaje: (factura.facturaServicio) ?  this.Glb.money(producto.porcentaje_gravamen) : producto.porc_iva,
-                    valor,
+                    baseGravable: this.Glb.dRedondeoMonetario(baseG),
+                    porcentaje: parseInt((factura.facturaServicio) ?  this.Glb.money(producto.porcentaje_gravamen) : producto.porc_iva),
+                    valor: valor.toNumber(),
                     codigoUnidad,
                 };
                 prodDian.listaImpuestos.push(impuesto);
-                listaImpuestos[codigoIva].listaImpuestos.push(impuesto);
-                listaImpuestos[codigoIva].total += valor;
-                baseGravable = (
-                    (baseGravable * 100000000000000000000000000000000000) + (impuesto.baseGravable * 100000000000000000000000000000000000)
+                listaImpuestos[Cnts.DIAN.COD_IVA].listaImpuestos.push(impuesto);
+                // listaImpuestos[codigoIva].total = MathHlp.add(listaImpuestos[codigoIva].total, valor);
+                totalivaProductos = MathHlp.add(totalivaProductos, valor);
+                baseGravable = MathHlp.add(baseGravable, impuesto.baseGravable)
+                nbaseGravable = (
+                    (nbaseGravable * 100000000000000000000000000000000000) + (impuesto.baseGravable * 100000000000000000000000000000000000)
                 ) / 100000000000000000000000000000000000;
             }
 
@@ -2032,65 +2336,239 @@ export default  class FacturacionDespachosHlp {
                 }
 
                 if (parseInt(producto.ica_total) > 0 && subtotalFactura >= baseReteIca) {
-                    valor = parseFloat(((factura.facturaServicio) ? ((parseFloat(producto.precio)-parseFloat(producto.porcentaje_gravamen)) * parseFloat(factura.impuesto.porcentajeIca)) / 1000 : (producto.ica_total * 100) / 1000) + '');
+                    valor = (factura.facturaServicio) ? MathHlp.divide( MathHlp.multiply(  MathHlp.subtract(producto.precio, producto.porcentaje_gravamen)  , factura.impuesto.porcentajeIca),  1000) : MathHlp.divide(  MathHlp.multiply(producto.ica_total, 100)  , 1000);
+                    let baseG = (factura.facturaServicio) ? MathHlp.subtract(producto.precio, producto.totalGravamen) : MathHlp.init(producto.subtotal);
                     impuesto = {
-                        codigo: codigoRtICA,
+                        codigo: Cnts.DIAN.COD_RTICA,
                         nombre: 'reteICA',
-                        baseGravable: parseFloat((factura.facturaServicio) ? (parseFloat(producto.precio) - parseFloat(producto.totalGravamen)) : producto.subtotal),
-                        porcentaje: (factura.facturaServicio) ?  factura.impuesto.porcentajeIca : producto.porcentaje_ica,
-                        valor,
+                        baseGravable: this.Glb.dRedondeoMonetario(baseG),
+                        porcentaje: parseInt((factura.facturaServicio) ?  factura.impuesto.porcentajeIca : producto.porcentaje_ica),
+                        valor: valor.toNumber(),
                         codigoUnidad,
                     };
                     prodDian.listaDeducciones.push(impuesto);
-                    listaImpuestos[codigoRtICA].listaImpuestos.push(impuesto);
-                    listaImpuestos[codigoRtICA].total += valor
+                    listaImpuestos[Cnts.DIAN.COD_RTICA].listaImpuestos.push(impuesto);
+                    totalRtIcaProductos = MathHlp.add(totalRtIcaProductos, valor);
+                    // listaImpuestos[Cnts.DIAN.COD_RTICA].total = MathHlp.add(listaImpuestos[Cnts.DIAN.COD_RTICA].total, valor);
                 }
 
                 if ((parseInt(producto.rtf_total) > 0) && (subtotalFactura >= baseReteFuente)) {
-                    valor = parseFloat((factura.facturaServicio) ? ((parseFloat(producto.precio)-parseFloat(producto.porcentaje_gravamen)) * parseFloat(factura.impuesto.porcentajeRtf)) / 100 : producto.rtf_total);
+                    valor = (factura.facturaServicio) ? MathHlp.divide( MathHlp.multiply(  MathHlp.subtract(producto.precio, producto.porcentaje_gravamen)  , factura.impuesto.porcentajeRtf),  100) : MathHlp.init(producto.rtf_total);
+                    let baseG = (factura.facturaServicio) ? MathHlp.subtract(producto.precio, producto.totalGravamen) : MathHlp.init(producto.subtotal);
                     impuesto = {
-                        codigo: codigoRtFte,
+                        codigo: Cnts.DIAN.COD_RTFTE,
                         nombre: 'ReteFuente',
-                        baseGravable: parseFloat((factura.facturaServicio) ? (parseFloat(producto.precio) - parseFloat(producto.totalGravamen)) : producto.subtotal),
-                        porcentaje: parseFloat((factura.facturaServicio) ? factura.impuesto.porcentajeRtf: producto.porcentaje_rtf),
-                        valor,
+                        baseGravable: this.Glb.dRedondeoMonetario(baseG),
+                        porcentaje: parseInt((factura.facturaServicio) ? factura.impuesto.porcentajeRtf: producto.porcentaje_rtf),
+                        valor: valor.toNumber(),
                         codigoUnidad: '94',
                     };
                     prodDian.listaDeducciones.push(impuesto);
-                    listaImpuestos[codigoRtFte].listaImpuestos.push(impuesto);
-                    listaImpuestos[codigoRtFte].total += valor;
+                    listaImpuestos[Cnts.DIAN.COD_RTFTE].listaImpuestos.push(impuesto);
+                    // listaImpuestos[Cnts.DIAN.COD_RTFTE].total = MathHlp.add(listaImpuestos[Cnts.DIAN.COD_RTFTE].total, valor);
+                    totalRtFteProductos = MathHlp.add(totalRtFteProductos, valor);    
                 }
                 //AÑADIDO RETEIVA
                 if ((parseInt(producto.rtiva_total) > 0) && (subtotalFactura >= baseReteIva)) {
-                    valor = parseFloat((factura.facturaServicio) ? (parseFloat(producto.porcentaje_gravamen) * parseFloat(factura.impuesto.porcentajeReteiva)) / 100 : producto.rtiva_total);
+                    valor = (factura.facturaServicio) ? MathHlp.divide( MathHlp.multiply(producto.porcentaje_gravamen, factura.impuesto.porcentajeReteiva) , 100) : MathHlp.init(producto.rtiva_total);
+                    let baseG = (factura.facturaServicio) ? MathHlp.init(producto.porcentaje_gravamen) : MathHlp.init(producto.iva_total);
                     impuesto = {
-                        codigo: codigoRtIva,
+                        codigo: Cnts.DIAN.COD_RTIVA,
                         nombre: 'ReteIVA',
-                        baseGravable: parseFloat((factura.facturaServicio) ? producto.porcentaje_gravamen : producto.iva_total),
-                        porcentaje: parseFloat((factura.facturaServicio) ? factura.impuesto.porcentajeReteiva : producto.porcentaje_reteiva),
-                        valor,
+                        baseGravable: this.Glb.dRedondeoMonetario(baseG),
+                        porcentaje: parseInt((factura.facturaServicio) ? factura.impuesto.porcentajeReteiva : producto.porcentaje_reteiva),
+                        valor: valor.toNumber(),
                         codigoUnidad,
                     };
                     prodDian.listaDeducciones.push(impuesto);
-                    listaImpuestos[codigoRtIva].listaImpuestos.push(impuesto);
-                    listaImpuestos[codigoRtIva].total += valor;
+                    listaImpuestos[Cnts.DIAN.COD_RTIVA].listaImpuestos.push(impuesto);
+                    // listaImpuestos[Cnts.DIAN.COD_RTIVA].total = MathHlp.add(listaImpuestos[Cnts.DIAN.COD_RTIVA].total, valor);
+                    totalRtIvaProductos = MathHlp.add(totalRtIvaProductos, valor);
                 }
             }
             console.log('prodDian.listaImpuestos :::::::::::::::::', prodDian.listaImpuestos);
+            if(!prodDian.listaImpuestos.length) delete prodDian.listaImpuestos;
             console.log('prodDian.listaDeducciones :::::::::::::::::', prodDian.listaDeducciones);
 
              return prodDian;
         });
 
-        console.log('baseGravable :::::::::::::::::', baseGravable);
+
+        //Como los totales de las retencines se calcularon en el campo total ahora se le hace el redonde momentario y se saca el decimal
+        listaImpuestos[Cnts.DIAN.COD_IVA].total = this.Glb.dRedondeoMonetario(totalivaProductos);
+        listaImpuestos[Cnts.DIAN.COD_RTIVA].total = this.Glb.dRedondeoMonetario(totalRtIvaProductos);
+        listaImpuestos[Cnts.DIAN.COD_RTFTE].total = this.Glb.dRedondeoMonetario(totalRtFteProductos);
+        listaImpuestos[Cnts.DIAN.COD_RTICA].total = this.Glb.dRedondeoMonetario(totalRtIcaProductos);
+
         
 
-        return {subTotalProductosSumados, totalivaProductos, listaProductos, baseGravable, listaImpuestos: Object.entries(listaImpuestos).flatMap(([key, value]) => {
-            if(value.listaImpuestos.length) {
-                return [value];
-            } return [];
-        })};
+        return {
+            prueba: baseGravable.toNumber(),
+            nbaseGravable,
+            totalRtIvaProductos,
+            totalRtFteProductos,
+            totalRtIcaProductos,
+            subTotalProductosSumados,
+            totalivaProductos,
+            listaProductos,
+            baseGravable,
+            listaImpuestos: Object.entries(listaImpuestos).flatMap(([key, value]) => {
+                if(value.listaImpuestos.length) {
+                    return [value];
+                } return [];
+            })
+        };
     }
+    
+    //NUEVO: ESTA FUNCIONAL PERO SE VA A IMPLEMENTA CON DECIMAL.JS
+    // __productosAdjunto(factura){
+    //     let permiteRetenciones: boolean = false;
+    //     let baseGravable = 0;
+    //     let codigoUnidad = '94';
+    //     let codigoIva = '01';
+    //     let codigoRtIva = '05';
+    //     let codigoRtFte = '06';
+    //     let codigoRtICA = '07';
+    //     let listaImpuestos = {
+    //         [codigoIva]:{codigo: codigoIva, total: 0, listaImpuestos: []},
+    //         // [codigoRtIva]:{codigo: codigoRtIva, total: 0, listaImpuestos: []},
+    //         // [codigoRtFte]:{codigo: codigoRtFte, total: 0, listaImpuestos: []},
+    //         // [codigoRtICA]:{codigo: codigoRtICA, total: 0, listaImpuestos: []}
+    //     };
+    //     let subtotalFactura = 0;
+    //     let baseReteFuente = 0;
+    //     let baseReteIca = 0;
+    //     let baseReteIva = 0;
+    //     if(!factura.facturaServicio){
+    //         //Va a ser null si es una factura de servicio
+    //         console.log("entra en !that.facturaServicio")
+    //         subtotalFactura = parseFloat(factura.cabecera.subtotal);
+    //         baseReteFuente = parseInt(factura.valores.baseRetencionFuente);
+    //         baseReteIca = parseInt(factura.valores.baseRetencionIca);
+    //         //AÑADIDO RETEIVA
+    //         baseReteIva = parseInt(factura.valores.baseRetencionIva);
+    //     }else{
+    //         console.log("entra en el else de that.facturaServicio")
+    //         subtotalFactura = parseFloat(factura.impuesto.valorSubtotal);
+    //         baseReteFuente = parseInt(factura.impuesto.base_rtf);
+    //         baseReteIca = parseInt(factura.impuesto.base_ica);
+    //         //AÑADIDO RETEIVA
+    //         baseReteIva = parseInt(factura.impuesto.base_reteiva);
+    //     }
+
+
+    //     let subTotalProductosSumados = 0;
+    //     let totalivaProductos = 0;
+    //     let listaProductos =  ((factura.facturaServicio) ? factura.conceptosDetalle : factura.detalle).map((producto, idx) => {
+    //         console.log('producto :::::::::::::::::::::::', producto);
+    //         let valor = 0;
+    //         let impuesto:any = {};
+    //         let aplicarIVA = (factura.facturaServicio) ? (producto.valor_gravamen) > 0 : producto.iva_total_2 > 0;
+    //         let prodDian:any = {listaImpuestos: [], listaDeducciones: []};
+    //         prodDian.numeroLinea = idx + 1;
+    //         prodDian.cantidad = parseFloat(producto.cantidad);
+    //         prodDian.valorTotal = parseFloat((producto.facturaServicio) ? parseFloat(producto.precio) * parseFloat(producto.cantidad) : producto.subtotal)
+    //         subTotalProductosSumados += prodDian.valorTotal;
+    //         prodDian.idProducto = (factura.facturaServicio) ? '85140000-2' : producto.codigo_producto;
+    //         prodDian.codigoPrecio = '01';
+    //         prodDian.valorUnitario = (factura.facturaServicio) ? parseFloat(producto.precio) - parseFloat(producto.totalGravamen) : producto.valor_unitario;
+    //         prodDian.cantidadReal = parseFloat(producto.cantidad);
+    //         prodDian.codigoUnidad = codigoUnidad;
+    //         prodDian.esMuestraComercial = false;
+    //         prodDian.item = {
+    //             codigoArticuloVendedor: (factura.facturaServicio) ? '00000000001' : producto.codigo_producto,
+    //             codigoEstandar: (factura.facturaServicio) ? '001' : '999',
+    //             nombreEstandar: 'Estándar de adopción del contribuyente',
+    //             descripcion: (factura.facturaServicio) ? producto.descripcion : producto.descripcion + ", codigo_invima: " + producto.codigo_invima + ", Fecha Vencimiento: " + producto.fecha_vencimiento + ", lote: " + producto.lote
+    //         }
+
+    //         if (aplicarIVA) {
+    //             valor = parseFloat((factura.facturaServicio) ? producto.totalGravamen : producto.iva_total_2);
+    //             totalivaProductos += valor;
+    //             impuesto = {
+    //                 codigo: codigoIva,
+    //                 nombre: 'IVA',
+    //                 baseGravable: parseFloat((factura.facturaServicio) ? (parseFloat(producto.precio) - parseFloat(producto.totalGravamen)) : producto.subtotal),
+    //                 porcentaje: (factura.facturaServicio) ?  this.Glb.money(producto.porcentaje_gravamen) : producto.porc_iva,
+    //                 valor,
+    //                 codigoUnidad,
+    //             };
+    //             prodDian.listaImpuestos.push(impuesto);
+    //             listaImpuestos[codigoIva].listaImpuestos.push(impuesto);
+    //             listaImpuestos[codigoIva].total += valor;
+    //             baseGravable = (
+    //                 (baseGravable * 100000000000000000000000000000000000) + (impuesto.baseGravable * 100000000000000000000000000000000000)
+    //             ) / 100000000000000000000000000000000000;
+    //         }
+
+    //         //AÑADE EL IVA A LISTA IMPUESTOS, SÓLO DEBE AÑADIR EL IVA; NO RETEICA O RETEFUENTE
+    //         if(permiteRetenciones && (parseInt(producto.porcentaje_ica) > 0 || parseInt(producto.porcentaje_rtf) > 0 || parseInt(producto.porcentaje_reteiva) > 0)){
+    //             if(factura.facturaServicio){
+    //                 producto.ica_total = factura.impuesto.retencionIca;
+    //                 producto.rtf_total = factura.impuesto.retencionFuente;
+    //                 producto.rtiva_total = factura.impuesto.retencionIva;
+    //             }
+
+    //             if (parseInt(producto.ica_total) > 0 && subtotalFactura >= baseReteIca) {
+    //                 valor = parseFloat(((factura.facturaServicio) ? ((parseFloat(producto.precio)-parseFloat(producto.porcentaje_gravamen)) * parseFloat(factura.impuesto.porcentajeIca)) / 1000 : (producto.ica_total * 100) / 1000) + '');
+    //                 impuesto = {
+    //                     codigo: codigoRtICA,
+    //                     nombre: 'reteICA',
+    //                     baseGravable: parseFloat((factura.facturaServicio) ? (parseFloat(producto.precio) - parseFloat(producto.totalGravamen)) : producto.subtotal),
+    //                     porcentaje: (factura.facturaServicio) ?  factura.impuesto.porcentajeIca : producto.porcentaje_ica,
+    //                     valor,
+    //                     codigoUnidad,
+    //                 };
+    //                 prodDian.listaDeducciones.push(impuesto);
+    //                 listaImpuestos[codigoRtICA].listaImpuestos.push(impuesto);
+    //                 listaImpuestos[codigoRtICA].total += valor
+    //             }
+
+    //             if ((parseInt(producto.rtf_total) > 0) && (subtotalFactura >= baseReteFuente)) {
+    //                 valor = parseFloat((factura.facturaServicio) ? ((parseFloat(producto.precio)-parseFloat(producto.porcentaje_gravamen)) * parseFloat(factura.impuesto.porcentajeRtf)) / 100 : producto.rtf_total);
+    //                 impuesto = {
+    //                     codigo: codigoRtFte,
+    //                     nombre: 'ReteFuente',
+    //                     baseGravable: parseFloat((factura.facturaServicio) ? (parseFloat(producto.precio) - parseFloat(producto.totalGravamen)) : producto.subtotal),
+    //                     porcentaje: parseFloat((factura.facturaServicio) ? factura.impuesto.porcentajeRtf: producto.porcentaje_rtf),
+    //                     valor,
+    //                     codigoUnidad: '94',
+    //                 };
+    //                 prodDian.listaDeducciones.push(impuesto);
+    //                 listaImpuestos[codigoRtFte].listaImpuestos.push(impuesto);
+    //                 listaImpuestos[codigoRtFte].total += valor;
+    //             }
+    //             //AÑADIDO RETEIVA
+    //             if ((parseInt(producto.rtiva_total) > 0) && (subtotalFactura >= baseReteIva)) {
+    //                 valor = parseFloat((factura.facturaServicio) ? (parseFloat(producto.porcentaje_gravamen) * parseFloat(factura.impuesto.porcentajeReteiva)) / 100 : producto.rtiva_total);
+    //                 impuesto = {
+    //                     codigo: codigoRtIva,
+    //                     nombre: 'ReteIVA',
+    //                     baseGravable: parseFloat((factura.facturaServicio) ? producto.porcentaje_gravamen : producto.iva_total),
+    //                     porcentaje: parseFloat((factura.facturaServicio) ? factura.impuesto.porcentajeReteiva : producto.porcentaje_reteiva),
+    //                     valor,
+    //                     codigoUnidad,
+    //                 };
+    //                 prodDian.listaDeducciones.push(impuesto);
+    //                 listaImpuestos[codigoRtIva].listaImpuestos.push(impuesto);
+    //                 listaImpuestos[codigoRtIva].total += valor;
+    //             }
+    //         }
+    //         console.log('prodDian.listaImpuestos :::::::::::::::::', prodDian.listaImpuestos);
+    //         console.log('prodDian.listaDeducciones :::::::::::::::::', prodDian.listaDeducciones);
+
+    //          return prodDian;
+    //     });
+
+    //     console.log('baseGravable :::::::::::::::::', baseGravable);
+        
+
+    //     return {subTotalProductosSumados, totalivaProductos, listaProductos, baseGravable, listaImpuestos: Object.entries(listaImpuestos).flatMap(([key, value]) => {
+    //         if(value.listaImpuestos.length) {
+    //             return [value];
+    //         } return [];
+    //     })};
+    // }
 
 
 }

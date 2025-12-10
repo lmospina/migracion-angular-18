@@ -22,6 +22,7 @@ import fetch from 'node-fetch';
 import crypto from 'crypto';
 import dotenv from 'dotenv';
 import { PDFDocument } from 'pdf-lib';
+import Decimal from 'decimal.js';
 
 dotenv.config(); // Cargar variables de entorno
 const SECRET_KEY = process.env.SECRET_KEY || '3b6f9e8a1c2d4f5a7e9b0c1d2e3f4a5b'; // 32 caracteres
@@ -47,6 +48,7 @@ class Global {
     format3: string = 'dd-MM-yyyy';
     format4: string = 'yyyy-MM-dd HH:mm:ss';
     format5: string = 'yyyy-MM-dd';
+    format6: string = 'HH:mm:ss';
     hd: Holidays;
     format_date = format_date;
 
@@ -127,6 +129,16 @@ class Global {
         t = t.replace("  ", " ");
 
         return t;
+    }
+
+
+    async writeFile(ruta, datos) {
+        try {
+            await fs.promises.writeFile(ruta, datos);
+            console.log('name :::::::::::::::::', ruta);
+        } catch (err) {
+            throw { msg: `Error al generar pdf ${ruta}`, errorOriginal: err };
+        }
     }
 
     numeroDecimalLetra(n) {
@@ -1126,6 +1138,42 @@ class Global {
         return result;
     }
 
+
+    /**
+     * Funcion nativa fetch
+     * @param {string} url : url de la petición
+     * @param {string} obj.options: json de la peticion
+     * @param {string} obj.options: Estados permitidos para cuando no entre en el ok no de error ej: [400]
+    */
+    async fetch(url, obj){
+        try {
+            const response = await fetch(url, obj.options);
+            //--------------------------------------
+            // ES para que en caso de que no entre  al  response.ok (200 .. 2009 ), se le envie en caso de que estado no haga el throw
+            //--------------------------------------
+            const esEstadoPermitido = obj.estadosPermitidos && obj.estadosPermitidos.includes(response.status);
+            // console.log('response ::::::::::::::::::', response);
+            // console.log('obj.estadosPermitidos ::::::::::::::::::', obj.estadosPermitidos);
+            // console.log('response.status ::::::::::::::::::', response.status);
+            // console.log('esEstadoPermitido ::::::::::::::::::', esEstadoPermitido);
+            // console.log('!response.ok ::::::::::::::::::', !response.ok);
+            // console.log('!esEstadoPermitido ::::::::::::::::::', !esEstadoPermitido);
+            if (!response.ok && !esEstadoPermitido) {
+                const errorData = await response.text(); 
+                // console.log('errorData ::::::::::::::::::');
+                throw {data: {error: `[fetch] Error ${response.status}: ${errorData}`, url, obj}};
+            }
+            const textData = await response.text();
+            // console.log('textData ::::::::::::::::::', textData);
+            const data = JSON.parse(textData);
+            return data;
+            
+        } catch (error) {
+            console.log('error ::::::::::::::::::', error);
+            throw {mssg: 'Error al hacer la petición', data: {error, fetch: `[catch-fetch]`, url, obj}};
+        }
+    }
+
     /**
         * Descripcion: valida si dentro de un array o un array hay valores repetidos lo cual es determinado mediante la variable que se pas
         * @param {array} data : array el cual se va a evaluar
@@ -1235,6 +1283,10 @@ class Global {
 
     public dateFrmt5(date: any) {
         return fnsFormat(date, this.format5)
+    }
+
+    public dateFrmt6(date: any) {
+        return fnsFormat(date, this.format6)
     }
 
 
@@ -1389,14 +1441,15 @@ class Global {
 
     //FACTURACION
 
-    validacionDatosDian(dato: string, maxLength = 20){
+    validacionDatosDian(valor: string | number, maxLength = 20){
+        let dato = valor + '';
         if (dato.length > maxLength)
             throw {msg: `tamaño no permitido (${dato.length})`};
         if (!dato)
             throw {msg: `debe tener un valor valido (${dato.length})`};
         // if (typeof dato === 'String')
         //     throw {msg: `tipo valor no  permitido (${typeof dato})`};
-        return dato;
+        return valor;
     }
 
     validacionNumeroFactura(dato:any, isInteger = false){
@@ -1409,72 +1462,83 @@ class Global {
         return dato;
     }
 
+    //NUEVO se va a ussar ya que se encontro deciaml.js
+    //  redondeoMonetario(valor) {
+    //     // Asegurarse de que el valor es numérico
+    //     if (isNaN(valor))  throw {msg: `El valor proporcionado no es un número válido. ${valor}`};
 
-     redondeoMonetario(valor) {
-        // Asegurarse de que el valor es numérico
-        if (isNaN(valor))  throw {msg: `El valor proporcionado no es un número válido. ${valor}`};
+    //     // Convertir el valor a string y eliminar ceros no significativos
+    //     let valorStr = parseFloat(valor).toString();
 
-        // Convertir el valor a string y eliminar ceros no significativos
-        let valorStr = parseFloat(valor).toString();
+    //     // Determinar el número de cifras significativas a partir del valor ingresado
+    //     let cifrasSignificativas;
+    //     if (valorStr.includes('.')) {
+    //         cifrasSignificativas = valorStr.replace('.', '').replace(/^0+/, '').length;
+    //     } else {
+    //         cifrasSignificativas = valorStr.replace(/^0+/, '').length;
+    //     }
 
-        // Determinar el número de cifras significativas a partir del valor ingresado
-        let cifrasSignificativas;
-        if (valorStr.includes('.')) {
-            cifrasSignificativas = valorStr.replace('.', '').replace(/^0+/, '').length;
-        } else {
-            cifrasSignificativas = valorStr.replace(/^0+/, '').length;
+    //     // Asegurar que cifrasSignificativas sea al menos 1 para evitar RangeError
+    //     cifrasSignificativas = Math.max(1, cifrasSignificativas);
+
+    //     // Obtener una precisión de un dígito adicional para aplicar las reglas de redondeo
+    //     valorStr = parseFloat(valor).toPrecision(cifrasSignificativas + 1);
+    //     valorStr = parseFloat(valorStr).toString(); // Elimina ceros adicionales
+
+    //     let partes = valorStr.split('.');
+    //     let enteros = partes[0];
+    //     let decimales = partes[1] || '';
+
+    //     // Índice del último dígito significativo en los decimales
+    //     let ultimoDigitoIndex = cifrasSignificativas - enteros.length;
+    //     let ultimoDigito = parseInt(decimales[ultimoDigitoIndex - 1] || '0');
+    //     let siguienteDigito = parseInt(decimales[ultimoDigitoIndex] || '0');
+
+    //     // Aplicar las reglas de redondeo
+    //     let resultado;
+    //     if (ultimoDigito < 5) {
+    //         resultado = parseFloat(valorStr).toPrecision(cifrasSignificativas);
+    //         resultado = parseFloat(resultado);
+    //         let resultadoStr = resultado.toString();
+    //         if (resultadoStr.includes('.') && resultadoStr.split('.')[1].length > 2) {
+    //             // Corta hasta dos decimales sin redondear
+    //             resultado = parseFloat(resultadoStr.slice(0, resultadoStr.indexOf('.') + 3));
+    //         }
+    //     } else if (ultimoDigito > 5) {
+    //         resultado = (parseFloat(valorStr) + Math.pow(10, -ultimoDigitoIndex)).toPrecision(cifrasSignificativas);
+    //         resultado = parseFloat(resultado);
+    //         if (resultado.toString().includes('.') && resultado.toString().split('.')[1].length > 2) {
+    //             resultado = parseFloat(resultado.toFixed(2));
+    //         }
+    //     } else {
+    //         // Caso especial: si siguienteDigito es exactamente 5
+    //         if (ultimoDigito % 2 === 0) {
+    //             resultado = parseFloat(valorStr).toPrecision(cifrasSignificativas);
+    //             resultado = parseFloat(resultado);
+    //             if (resultado.toString().includes('.') && resultado.toString().split('.')[1].length > 2) {
+    //                 resultado = parseFloat(resultado.toFixed(2));
+    //             }
+    //         } else {
+    //             resultado = (parseFloat(valorStr) + Math.pow(10, -ultimoDigitoIndex)).toPrecision(cifrasSignificativas);
+    //             resultado = parseFloat(resultado);
+    //             let resultadoStr = resultado.toString();
+    //             if (resultadoStr.includes('.') && resultadoStr.split('.')[1].length > 2) {
+    //                 resultado = parseFloat(resultadoStr.slice(0, resultadoStr.indexOf('.') + 3));
+    //             }
+    //         }
+    //     }
+    //     return resultado;
+    // }
+
+    redondeoMonetario(valor: number | string): number {
+        if (valor === null || valor === undefined || (typeof valor === 'number' && isNaN(valor))) {
+            throw {msg: `El valor proporcionado no es un número válido: ${valor}`};
         }
+        return this.dRedondeoMonetario(new Decimal(valor));
+    }
 
-        // Asegurar que cifrasSignificativas sea al menos 1 para evitar RangeError
-        cifrasSignificativas = Math.max(1, cifrasSignificativas);
-
-        // Obtener una precisión de un dígito adicional para aplicar las reglas de redondeo
-        valorStr = parseFloat(valor).toPrecision(cifrasSignificativas + 1);
-        valorStr = parseFloat(valorStr).toString(); // Elimina ceros adicionales
-
-        let partes = valorStr.split('.');
-        let enteros = partes[0];
-        let decimales = partes[1] || '';
-
-        // Índice del último dígito significativo en los decimales
-        let ultimoDigitoIndex = cifrasSignificativas - enteros.length;
-        let ultimoDigito = parseInt(decimales[ultimoDigitoIndex - 1] || '0');
-        let siguienteDigito = parseInt(decimales[ultimoDigitoIndex] || '0');
-
-        // Aplicar las reglas de redondeo
-        let resultado;
-        if (ultimoDigito < 5) {
-            resultado = parseFloat(valorStr).toPrecision(cifrasSignificativas);
-            resultado = parseFloat(resultado);
-            let resultadoStr = resultado.toString();
-            if (resultadoStr.includes('.') && resultadoStr.split('.')[1].length > 2) {
-                // Corta hasta dos decimales sin redondear
-                resultado = parseFloat(resultadoStr.slice(0, resultadoStr.indexOf('.') + 3));
-            }
-        } else if (ultimoDigito > 5) {
-            resultado = (parseFloat(valorStr) + Math.pow(10, -ultimoDigitoIndex)).toPrecision(cifrasSignificativas);
-            resultado = parseFloat(resultado);
-            if (resultado.toString().includes('.') && resultado.toString().split('.')[1].length > 2) {
-                resultado = parseFloat(resultado.toFixed(2));
-            }
-        } else {
-            // Caso especial: si siguienteDigito es exactamente 5
-            if (ultimoDigito % 2 === 0) {
-                resultado = parseFloat(valorStr).toPrecision(cifrasSignificativas);
-                resultado = parseFloat(resultado);
-                if (resultado.toString().includes('.') && resultado.toString().split('.')[1].length > 2) {
-                    resultado = parseFloat(resultado.toFixed(2));
-                }
-            } else {
-                resultado = (parseFloat(valorStr) + Math.pow(10, -ultimoDigitoIndex)).toPrecision(cifrasSignificativas);
-                resultado = parseFloat(resultado);
-                let resultadoStr = resultado.toString();
-                if (resultadoStr.includes('.') && resultadoStr.split('.')[1].length > 2) {
-                    resultado = parseFloat(resultadoStr.slice(0, resultadoStr.indexOf('.') + 3));
-                }
-            }
-        }
-        return resultado;
+    dRedondeoMonetario(valor: Decimal): number {
+        return valor.toDecimalPlaces(2).toNumber()
     }
 
     codigoDocumentoDian(codigoDocumentoDian) {
@@ -1500,7 +1564,11 @@ class Global {
         }
     }
 
-
+    // redondeoDian(valorDecimal) {
+    //     // 2 decimales, usando redondeo bancario (el default de muchos sistemas financieros)
+    //     // Decimal.ROUND_HALF_EVEN es lo que intentaba hacer tu código con el % 2
+    //     return valorDecimal.toDecimalPlaces(2).toFixed(2);
+    // }
     redondeoDian(numero) {
         numero += '';
         var punto = numero.indexOf(".");

@@ -12,6 +12,7 @@ import { glob } from '../global_helpers/glob';
 //import { Command } from 'commander';
 //import {ErrorHandler} from '../global_helpers/middlewares/errorHandler';
 //import asyncHandler  from '../global_helpers/middlewares/errorHandler';
+import Decimal from 'decimal.js';
 
 import { createRequire } from "module";
 const require = createRequire(import.meta.url);
@@ -80,6 +81,7 @@ export class App {
         this.settings();
         this.middlewares();
         this.setAuthentication();
+        this.configurarDecimal();
         this.routes();
 
         //estructura lib/Hosts
@@ -175,6 +177,13 @@ export class App {
 
 
     }
+
+    configurarDecimal(){
+        Decimal.set({
+            precision: 20,
+            rounding: Decimal.ROUND_HALF_EVEN
+        });
+    };
 
     private middlewares() {
         let port = Settings.frontendPort;

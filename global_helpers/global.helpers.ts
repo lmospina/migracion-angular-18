@@ -23,6 +23,7 @@ import crypto from 'crypto';
 import dotenv from 'dotenv';
 import { PDFDocument } from 'pdf-lib';
 import Decimal from 'decimal.js';
+import puppeteer from 'puppeteer';
 
 dotenv.config(); // Cargar variables de entorno
 const SECRET_KEY = process.env.SECRET_KEY || '3b6f9e8a1c2d4f5a7e9b0c1d2e3f4a5b'; // 32 caracteres
@@ -399,6 +400,235 @@ class Global {
     //         throw err;
     //     });
     // }
+
+
+    async generatePdfNew(obj: any, options: any = {}) {
+
+        let browser = null;
+
+        let htmlSuccess = false;
+
+        let pdfSuccess = false;
+
+        let pdfBuffer: Buffer | null = null;
+
+
+
+        try {
+
+            const data = obj.data.info;
+
+            const htmlUrl = obj.html;
+
+            const namePdf = obj.name;
+
+            const helpers = obj.helpers;
+
+
+
+            // 1. Renderizar el HTML con JSRender (igual que antes)
+
+            // Nota: Asegúrate de que las rutas a imágenes en el HTML sean absolutas o base64
+
+            // para que Puppeteer las cargue bien.
+
+            const htmlContent = this.jsrender.templates(htmlUrl).render(data, helpers);
+
+
+
+            // 2. Tarea 1: Guardar HTML en disco (si makeHtml es true)
+
+            const saveHtmlTask = async () => {
+
+                if (!obj.makeHtml) return;
+
+                const pathHtml = `${Settings.rutaAssets}/documents_generated/generals/${namePdf}.html`;
+
+                await fs.promises.writeFile(pathHtml, htmlContent);
+
+                htmlSuccess = true;
+
+            };
+
+
+
+            // 3. Tarea 2: Generar PDF con Puppeteer
+
+            const generatePdfTask = async () => {
+
+                // Lanzamos el navegador
+
+                browser = await puppeteer.launch({
+
+                    headless: true, // o 'new' dependiendo de la versión de puppeteer
+
+                    args: ['--no-sandbox', '--disable-setuid-sandbox'] // Necesario para entornos server/docker
+
+                });
+
+
+
+                const page = await browser.newPage();
+
+
+
+                // Setear el contenido HTML
+
+                // waitUntil: 'networkidle0' espera a que carguen imágenes y fuentes
+
+                await page.setContent(htmlContent, { waitUntil: 'networkidle0' });
+
+
+
+                // Mapeo de estilos y opciones para Puppeteer
+
+                // html-pdf usaba opciones diferentes a puppeteer. Aquí adaptamos las básicas.
+
+                const puppeteerOptions: any = {
+
+                    format: 'A4', // O 'Letter'
+
+                    printBackground: true, // Para que salgan los colores de fondo
+
+                    margin: {
+
+                        top: obj.margin || '10px',
+
+                        bottom: obj.margin || '10px',
+
+                        left: obj.margin || '10px',
+
+                        right: obj.margin || '10px',
+
+                    }
+
+                };
+
+
+
+                // Manejo de Header y Footer
+
+                // Puppeteer es estricto: el header/footer NO hereda el CSS del body.
+
+                // Debes inyectar estilos inline dentro del template del footer si quieres diseño.
+
+                if (obj.header || obj.footer) {
+
+                    puppeteerOptions.displayHeaderFooter = true;
+
+                    
+
+                    // Mapeo del footer de html-pdf a puppeteer
+
+                    if (obj.footer && obj.footer.contents && obj.footer.contents.default) {
+
+                        // Puppeteer usa clases especiales para inyectar números de página:
+
+                        // <span class="pageNumber"></span>
+
+                        // <span class="totalPages"></span>
+
+                        // Tu código original usaba {{page}}/{{pages}}, hay que reemplazarlo
+
+                        let footerTpl = obj.footer.contents.default
+
+                            .replace('{{page}}', '<span class="pageNumber"></span>')
+
+                            .replace('{{pages}}', '<span class="totalPages"></span>');
+
+                        
+
+                        puppeteerOptions.footerTemplate = footerTpl;
+
+                    } else {
+
+                        puppeteerOptions.footerTemplate = '<div></div>';
+
+                    }
+
+                    
+
+                    // Header template (si existe)
+
+                    puppeteerOptions.headerTemplate = '<div></div>'; 
+
+                }
+
+
+
+                // Generar el Buffer
+
+                const buffer = await page.pdf(puppeteerOptions);
+
+                pdfBuffer = Buffer.from(buffer);
+
+                pdfSuccess = true;
+
+
+
+                // Guardar en disco
+
+                const pathPdf = `${Settings.rutaAssets}/documents_generated/generals/${namePdf}.pdf`;
+
+                await fs.promises.writeFile(pathPdf, pdfBuffer);
+
+            };
+
+
+
+            // Ejecutamos ambas tareas (Guardar HTML y Generar PDF)
+
+            // Usamos Promise.allSettled para que si falla el HTML no detenga el PDF y viceversa
+
+            await Promise.allSettled([saveHtmlTask(), generatePdfTask()]);
+
+
+
+            if (htmlSuccess || pdfSuccess) {
+
+                const pdfBase64 = pdfBuffer ? pdfBuffer.toString('base64') : null;
+
+                return {
+
+                    error: false,
+
+                    payload: {
+
+                        namePdf: obj.name + '.pdf',
+
+                        base64: pdfBase64,
+
+                    },
+
+                };
+
+            } else {
+
+                throw {msg:'Error generando tanto el HTML como el PDF'};
+
+            }
+
+
+
+        } catch (error) {
+
+            logger.error(`Error en generatePdf: ${error}`);
+
+            throw error;
+
+        } finally {
+
+            // MUY IMPORTANTE: Cerrar el navegador para no dejar procesos zombies
+
+            if (browser) {
+
+                await browser.close();
+
+            }
+
+        }
+
+    } 
 
     async generatePdf(obj: any, options = null) {
         // Establecer opciones por defecto

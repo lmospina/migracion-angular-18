@@ -53,11 +53,32 @@ export default class Texto {
     }
 
 
+    prefijosFaturacion = Object.values(this.prefijosFat)
+    .flatMap(arr => 
+        (arr as any).map(item => item.descripcion)
+    );
+
+
     tiposPago:Array<any> = [
         {id: 1, descripcion:"Efectivo", class: 'success'},
         {id: 2, descripcion:"Cheque", class: 'warning'},
         {id: 3, descripcion:"Credito", class: 'danger'},
     ];
+
+
+    /**
+        * +Descripcion: Funcion que veridica si el event.wich es 1=nobutton o 13 enter
+        * @param {number} which : recibe en event.which
+        * @returns {boolean} en caso de ser los wich validados true de resto false
+    */
+    //IMPORTANTE::::::
+    //IMPORTANTE::::::
+    // En caso de cambio esta funcion tambien esta declarada en Texto y Form
+    //IMPORTANTE::::::
+    //IMPORTANTE::::::
+    public enterOrNoButton(which: number) {
+        return which === 13 || which === 1;
+    };
 
 
     public capitalize (text) {

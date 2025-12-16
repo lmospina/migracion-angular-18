@@ -16,13 +16,12 @@ import winston from 'winston';
 import fs from 'fs';
 import logger from './logger';
 
-import { subDays, format as format_date, isWeekend } from 'date-fns';
+import { subDays, format as format_date, isWeekend, differenceInMinutes } from 'date-fns';
 import Holidays from "date-holidays";
 import fetch from 'node-fetch';
 import crypto from 'crypto';
 import dotenv from 'dotenv';
 import { PDFDocument } from 'pdf-lib';
-import Decimal from 'decimal.js';
 import puppeteer from 'puppeteer';
 
 dotenv.config(); // Cargar variables de entorno
@@ -297,7 +296,45 @@ class Global {
         } catch (error) {
           console.error('Error al unir los PDFs:', error);
         }
-      }
+    }
+
+
+    async obtenerAutorizacionFact(paramFact){
+        let tokenData = await this.getRds('bdata-token');
+        if(tokenData){
+            let token = JSON.parse(tokenData);
+            const fechaToken = parseISO(token.createdAt);
+            if (differenceInMinutes(new Date(), fechaToken) < 55) {
+                console.log('✅ Usando token de caché (Redis)');
+                return token;
+            }
+        }
+        console.log('✅ Me voy por consulta papa');
+        return await this.fetchConsultaAutorizacionFact(paramFact);
+    }
+
+
+    async fetchConsultaAutorizacionFact(paramFact){
+        const body = {
+            "grant_type": paramFact.grant_type,
+            "scope": paramFact.scope_id,
+            "client_id": paramFact.client_id,
+            "client_secret": paramFact.client_secret
+        };
+
+        const options = {
+            method: 'POST',
+            body: JSON.stringify(body), // ⬅️ Enviando JSON
+            headers: {
+                // Se debe declarar el Content-Type como JSON
+                'Content-Type': 'application/json; charset=utf-8' 
+            }
+        };
+        let data = await this.fetch(paramFact.url_auth, {options});
+        data.createdAt = new Date().toISOString();
+        await this.setRds('bdata-token', JSON.stringify(data));
+        return data;
+    }
 
     /**
      *
@@ -1600,7 +1637,7 @@ class Global {
     base64ToPDF(base64String, namePdf) {
         // Decodifica la cadena Base64 a datos binarios
         const pdfBuffer = Buffer.from(base64String, 'base64');
-        let name = `${namePdf}_${this.ramdom(5)}_${this.dateFrmt1(new Date())}.pdf`
+        let name = `${namePdf}_${this.ramdom(5)}_${this.dateFrmt1(new Date())}_DIAN.pdf`
         // Escribe los datos binarios en un archivo PDF
         fs.writeFile(`${Settings.rutaAssets}/documents_generated/generals/${name}`, pdfBuffer, (err) => {
             console.log('name', name);
@@ -1759,17 +1796,6 @@ class Global {
     //     }
     //     return resultado;
     // }
-
-    redondeoMonetario(valor: number | string): number {
-        if (valor === null || valor === undefined || (typeof valor === 'number' && isNaN(valor))) {
-            throw {msg: `El valor proporcionado no es un número válido: ${valor}`};
-        }
-        return this.dRedondeoMonetario(new Decimal(valor));
-    }
-
-    dRedondeoMonetario(valor: Decimal): number {
-        return valor.toDecimalPlaces(2).toNumber()
-    }
 
     codigoDocumentoDian(codigoDocumentoDian) {
         switch (codigoDocumentoDian) {

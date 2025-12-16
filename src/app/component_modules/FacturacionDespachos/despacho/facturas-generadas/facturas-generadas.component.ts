@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { Router } from "@angular/router";
 import { Location } from '@angular/common';
 import Tabla from '../../../../helpers_g/tabla';
-import Form from '../../../../helpers_g/form';
+import Texto from '../../../../helpers_g/texto';
 import  { NgDialogAnimationService }  from '../../../../services/dialog.service';
 import { SnackBarService } from '../../../../services/snackBar/snack-bar.service';
 import { FacturacionDespachosService } from '../../../../services/FacturacionDespachos/facturacion-despachos/facturacion-despachos.service';
@@ -16,11 +16,10 @@ import { T } from '@angular/cdk/keycodes';
 })
 export class FacturasGeneradasComponent implements OnInit {
 
-
     pedidoClienteId:string = '';
     tipoIdTercero:any = {};
     tiposIdTercero:Array<any> = [{ text: "Todos", tipo:'Todos', divide:true},];
-    terceroId:string = '';
+    terceroId:string = '860011153';
     prefijosFactura:Array<any> = [];
     prefijoFactura:any = {};
     facturaFiscal:any = '';
@@ -35,7 +34,7 @@ export class FacturasGeneradasComponent implements OnInit {
         private srvc: FacturacionDespachosService,
         public dialog: NgDialogAnimationService,
         public tabla: Tabla,
-        public form: Form,
+        public texto: Texto,
         private location: Location,
         private _snackBar: SnackBarService,
         private stepService: StepService
@@ -84,9 +83,9 @@ export class FacturasGeneradasComponent implements OnInit {
             {name: 'F.Factura', prop: 'fecha_registro', width: 100},
             {name: 'Valor', prop: 'valor_total', width: 100},
             {name: 'Saldo', prop: 'saldo', width: 100},
-            {name: 'Estado FI',prop: 'descripcion_estado', width: 50},
             {name: 'inhabil. despacho', width: 50},
             {name: 'Opc', width: 40},
+            {name: 'FI', width: 50},
             {name: 'Dian', width: 50},
         ];
         this.columnas.cols = columns;
@@ -130,9 +129,16 @@ export class FacturasGeneradasComponent implements OnInit {
       * @param {event} event : el evento para poder identificar si es which que se requiere y obtener el valor
       * @returns {void}
     */
-     async buscadorFacturas(event: any) {
-        if (this.form.enterOrNoButton(event.which)) await this.listarFacturas();
+    async buscadorFacturas(event: any) {
+        if (this.texto.enterOrNoButton(event.which)) await this.listarFacturas();
     }
+
+
+    async validaionSincDIAN(event: any) {
+        return 
+    }
+
+
 
 
     // async consultarDocumentosPorTipo() {
@@ -180,11 +186,14 @@ export class FacturasGeneradasComponent implements OnInit {
     }
 
     async generarSincronizacionDian(row){
-        this.srvc.csSrvc.showLoader();
-        let reporte = await this.srvc.post('generarSincronizacionDian', {facturaFiscal: row.factura_fiscal, prefijo: row.prefijo});
-        this.srvc.csSrvc.hideLoader();
-        console.log('reporte.payload', reporte.payload);
-        if(this._snackBar.valError(reporte)) return;
+        if(!this.texto.prefijosFaturacion.includes(row.prefijo)){
+            this._snackBar.open(`El prefijo ${row.prefijo} no esta disponible para sinconizar con la DIAN`)
+        } else { 
+            let reporte = await this.srvc.post('generarSincronizacionDian', {facturaFiscal: row.factura_fiscal, prefijo: row.prefijo}, {loader: true});
+            console.log('reporte.payload', reporte.payload);
+            if(this._snackBar.valError(reporte)) return;
+            this._snackBar.open(reporte.payload.msg)
+        }
     }
 
 

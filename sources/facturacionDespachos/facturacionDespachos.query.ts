@@ -1352,9 +1352,6 @@ export default class FacturacionDespachosQry {
     }
 
 
-    async preListarFacturasGeneradas(filtro){
-
-    }
 
 
     async insertarLogFacturaDian(obj){
@@ -1385,9 +1382,8 @@ export default class FacturacionDespachosQry {
             // knex.raw(`(SELECT case when estado='0' then 'Sincronizado' else 'NO sincronizado' end as descripcion_estado FROM logs_facturacion_clientes_ws_fi WHERE prefijo = a.prefijo and factura_fiscal = a.factura_fiscal ORDER BY estado, fecha_registro DESC limit 1) as descripcion_estado`),
             // knex.raw(`(SELECT mensaje FROM logs_facturacion_clientes_ws_fi WHERE prefijo = a.prefijo and factura_fiscal = a.factura_fiscal ORDER BY estado, fecha_registro DESC limit 1) as mensaje`),
             "dian.*",
-            "fi.estado",
-            "fi.mensaje", 
-            knex.raw(`(case when fi.estado='0' then 'Sincronizado' else 'NO sincronizado' end ) as descripcion_estado`),
+            "fi.mensaje",
+            knex.raw(`(case when fi.estado_fi='0' then true else false end ) as estado_fi`),
             knex.raw("TO_CHAR(a.fecha_registro,'yyyy-mm-dd hh:mm:ss') AS fecha_registro"),
             knex.raw("TO_CHAR(a.fecha_vencimiento_factura,'YYYY-MM-DD') AS fecha_vencimiento_factura"),
             knex.raw("TO_CHAR(a.fecha_registro,'YYYY') as anio_factura"),
@@ -1603,7 +1599,7 @@ export default class FacturacionDespachosQry {
         })//ESTA PARTE SE PUEDE HACER POR LEFT NORMAL PERO SE HACER POR LATERAL PARA METERLE LIMIT
         .crossJoin(knex.raw(`
             LATERAL (
-                SELECT count(*) as sincronizacion
+                SELECT count(*) as estado_dian
                 FROM facturas_dian x
                 WHERE x.factura_fiscal = "a".factura_fiscal 
                     AND x.prefijo = "a".prefijo 
@@ -1611,7 +1607,7 @@ export default class FacturacionDespachosQry {
             ) as dian
         `)).leftJoin(knex.raw(`
             LATERAL (
-                SELECT estado, mensaje
+                SELECT estado as estado_fi, mensaje
                 FROM logs_facturacion_clientes_ws_fi x
                 WHERE x.prefijo = "a".prefijo 
                 AND x.factura_fiscal = "a".factura_fiscal

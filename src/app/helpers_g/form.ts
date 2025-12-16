@@ -11,6 +11,11 @@ export default class Form {
         * @param {number} which : recibe en event.which
         * @returns {boolean} en caso de ser los wich validados true de resto false
     */
+    //IMPORTANTE::::::
+    //IMPORTANTE::::::
+    // En caso de cambio esta funcion tambien esta declarada en Texto y Tabla
+    //IMPORTANTE::::::
+    //IMPORTANTE::::::
     public enterOrNoButton(which: number) {
         return which === 13 || which === 1;
     };

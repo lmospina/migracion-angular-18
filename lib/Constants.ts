@@ -3,6 +3,7 @@ const PREFIJO_FACT_1 = 'FCD';
 const PREFIJO_FACT_2 = 'FED';
 const PREFIJO_FACT_BQ = 'FBD';
 const Cnts = {
+    prod: Settings.prod,
     db : {
         LIKE:"ilike",
         limit: 25

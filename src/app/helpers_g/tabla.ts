@@ -190,6 +190,21 @@ export default class AppHelper {
     }
 
 
+    /**
+        * +Descripcion: Funcion que veridica si el event.wich es 1=nobutton o 13 enter
+        * @param {number} which : recibe en event.which
+        * @returns {boolean} en caso de ser los wich validados true de resto false
+    */
+    //IMPORTANTE::::::
+    //IMPORTANTE::::::
+    // En caso de cambio esta funcion tambien esta declarada en Texto y Form
+    //IMPORTANTE::::::
+    //IMPORTANTE::::::
+    public enterOrNoButton(which: number) {
+        return which === 13 || which === 1;
+    };
+
+
     public obtenerClaesesEstadoPedido() {
         return this.texto.estadosPedidoGeneral.map((item) => `${this.estilosBoton} ${item.class}`);
     }

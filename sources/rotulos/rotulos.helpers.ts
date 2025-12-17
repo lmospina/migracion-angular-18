@@ -78,7 +78,7 @@ class RotulosHelper {
             name: "rotulo_" + this.rsQry.Glb.ramdom(10)+"_"+this.rsQry.Glb.dateFrmt1(new Date()),
             htmlUrl: './sources/rotulos/reports/rotulos.html',
             helpers: {formatMoney: this.rsQry.Glb.formatMoney},
-            fechaActual: this.rsQry.Glb.dateFrmt3(new Date()),
+            fechaActual: this.rsQry.Glb.dateFrmt1(new Date()),
             makeHtml: true,
             nombreUsuario: nombreUsuario,
             serverUrl: serverUrl,

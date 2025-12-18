@@ -60,6 +60,9 @@
                 </button>
             </div>
             <div class="div_center" *ngIf="(col.name == 'Dian')">
+                <!-- <button mat-button *ngIf="(row.mes_actual == 1 || row.estado_dian != '0')"  [class]="row.estado_dian != '0' ? '_bg_success _color_white dft_mr_right_5' : '_bg_primary _color_white dft_mr_right_5'" (click)="(row.mes_actual == 1 || row.estado_dian != '0') ? null : generarSincronizacionDian(row)">
+                    {{row.estado_dian != '0' ? 'Sincronizado' : 'Sincronizar DIAN'}}
+                </button> -->
                 <button mat-button *ngIf="(row.mes_actual == 1 || row.estado_dian != '0')"  [class]="row.estado_dian != '0' ? '_bg_success _color_white dft_mr_right_5' : '_bg_primary _color_white dft_mr_right_5'" (click)="generarSincronizacionDian(row)">
                     {{row.estado_dian != '0' ? 'Sincronizado' : 'Sincronizar DIAN'}}
                 </button>

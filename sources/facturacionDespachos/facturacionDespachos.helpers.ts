@@ -12,6 +12,7 @@ import Cnts from '../../lib/Constants'
 import Settings from '../../lib/Settings'
 import _ from 'lodash';
 import fs from 'fs';
+import logger from '../../global_helpers/logger';
 
 
 import axios from 'axios';
@@ -262,6 +263,7 @@ export default  class FacturacionDespachosHlp {
         let productosInsert = [];
         obj.grupal = true;
         if(!obj?.productos.length) throw {msg: 'La lista de productos no puede estar vacia'};
+        logger.info(`[Factu] entro validarProductosArchivo`);
         let validacion:any = await this.validarProductosArchivo({
             grupal: obj.grupal,
             empresaId: obj.empresaId,
@@ -298,10 +300,14 @@ export default  class FacturacionDespachosHlp {
         let invalidos = {}
         // let productosDiferenciaPrecio = [];
         // let productosIncumplenRegulado = [];
+        logger.info(`[Factu] resultado produtosValidacion`);
         let produtosValidacion = await this.pscsCtr().pscsHlp.psCtl().psHlp.psQry.validarProductoInventariosProductosConCosto(obj.empresaId, obj.productos.map(el => `${el.codigo}`))
+        logger.info(JSON.stringify(produtosValidacion))
         obj.productos.forEach((_prod) => {
             let errores = [];
+            logger.info(`[Factu] entro ${_prod.codigo}`);
             let producto = produtosValidacion.find((el) => el.codigo_producto == _prod.codigo);
+            logger.info(JSON.stringify(producto));
             if(producto){
                 _prod.lote = _prod.lote.toString();
                 _prod.fecha_vencimiento = new Date((_prod.fecha_vencimiento - (25567 + 1)) * 86400 * 1000);
@@ -995,7 +1001,6 @@ export default  class FacturacionDespachosHlp {
     }
 
     async fetchConsultaDocumentos(obj){
-        //mondongo
         obj.parametrosFacturacion =  await this.gblQry().obtenerParametrosFacturacion({prod: this.fndsQry.Stns.prod})
         let auth:any = await this.Glb.obtenerAutorizacionFact(obj.parametrosFacturacion)
         let documento:any = await this.__fetchConsultaDocumentos({
@@ -1122,43 +1127,16 @@ export default  class FacturacionDespachosHlp {
 
         
 
-        //INFO FACT
-        obj.cabecera = await this.fndsQry.listarFacturasGeneradas({
-            empresaId: obj.empresaId,
-            facturaFiscal: obj.facturaFiscal,
-            prefijoFactura: obj.prefijo,
-            obtenerUna: true, 
-            infoAdicional: true,
-        })
         
-        obj.cabecera.isSincronizacionDIan = obj.isSincronizacionDIan == true;
-        console.log('obj.cabecera :::::::::::::::', obj.cabecera);
-        obj.cabecera.pedido_array = [];
-        if (obj.cabecera.factura_agrupada === '1') {
-            obj.cabecera.pedido_array = await this.fndsQry.consultarPedidosFacturaAgrupada(obj);
-            obj.cabecera.pedido_cliente_id = obj.cabecera.pedido_array.map(el => el.pedido).join(',');
-        } else {
-            obj.cabecera.pedido_array.push({pedido: obj.cabecera.pedido_cliente_id,fecha: this.Glb.dateFrmt5(new Date(obj.cabecera.fecha_registro))            });
-        }
 
 
         console.log('cabecera.FirmaCartera != null', obj.cabecera.FirmaCartera != null);
         console.log('obj.cabecera.isSincronizacionDIan == false', obj.cabecera.isSincronizacionDIan == false);
         console.log('cabecera.FirmaCartera', obj.cabecera.FirmaCartera);
 
-        console.log('obj.nombreUsuario', obj.nombreUsuario);
         
-        //NUEVO: Como siempre viene el usuario se omite la cosulta
-        if(obj.nombreUsuario){
+        
 
-            obj.usuario = {nombre: obj.nombreUsuario};
-        } else {
-            obj.usuario = await gblQry.obtenerUsuarioPorId(obj.usuarioId);
-        }
-        console.log('obj.usuario :::::::::::::::', obj.usuario);
-        
-        //NUEVO3.1se quitaron las retenciones que obtenia en el detalle ya que se puede calcualar aca
-        obj.detalle = await this.consultaDetalleFacturaGenerada({...obj, terceroId: obj.cabecera.tercero_id})
         console.log('obj.detalle :::::::::::::::::::::::::::::::::::::::::::', obj.detalle);
         obj.detalle = JSON.parse(JSON.stringify(obj.detalle));
         obj = this.quitarRetenciones(obj);
@@ -1200,8 +1178,6 @@ export default  class FacturacionDespachosHlp {
         });
         obj.productos = JSON.parse(JSON.stringify(obj.productosPdf));
 
-        
-        obj.parametrosRetencion = await gblQry.consultarParametrosRetencion(obj);
 
         if (subTotal >= obj.parametrosRetencion.base_rtf) {
             // retencionFuente = (subTotal * (parseFloat(obj.cabecera.porcentaje_rtf) / 100)); //NUEVOCALCULO
@@ -1382,8 +1358,8 @@ export default  class FacturacionDespachosHlp {
     }
 
     async SOAPObternerTercero(data) {
-        //quitar UrlsExternas.WS.FINANCIERO_DUANA.TERCEROS
-        let respuestaWS:any = await this.Soap.SOAPCall('https://fi.duanaltda.com/SinergiasFinanciero3-ejb/getTercerosClienteWS/getTercerosClienteWS?wsdl', 'terceroClienteAdquiriente', {
+        console.log('Esta es la URL :::::::::::::', UrlsExternas.WS.FINANCIERO_DUANA.TERCEROS);
+        let respuestaWS:any = await this.Soap.SOAPCall(UrlsExternas.WS.FINANCIERO_DUANA.TERCEROS, 'terceroClienteAdquiriente', {
             empresa_id: '1',
             numeroidentificacion: parseFloat(data.terceroId),
         });
@@ -1413,45 +1389,171 @@ export default  class FacturacionDespachosHlp {
     //     });
     // }
 
-    async generarSincronizacionDian(obj){
+
+    async obtemerDatosGeneralesSincronizacionDian(data){
         let gblQry:GlobalQry = this.gblQry();
-        console.log('obj :::::::::::::', obj);
+        let obj:any = {};
+        obj.prefijoResolucion = (this.fndsQry.Stns.prod) ? obj.prefijo : 'SETT';
+
+
         //Esta linea antes se hacia pero ya no se considera necesario ya que __generarSincronizacionDian lo obtiene
         // obj.terceroFactura = await this.fndsQry.buscarTerceroFactura(obj);
-        const prefijoResolucion = (this.fndsQry.Stns.prod) ? obj.prefijo : 'SETT';
-        const prefijo = obj.prefijo;
-        obj.direccionFisica = (prefijo === Cnts.PREFIJO_FACT_1) ? 'Calle 9A No. 42 - 115' : Cnts.DIAN.DIRECCION_FISICA
+
+        obj.direccionFisica = (data.prefijo === Cnts.PREFIJO_FACT_1) ? 'Calle 9A No. 42 - 115' : Cnts.DIAN.DIRECCION_FISICA
         obj.facturaServicio = (obj.facturaServicio || false);
         obj.isSincronizacionDIan = true;
-
-
-        //INFO GEN
         obj.parametrosFacturacion =  await gblQry.obtenerParametrosFacturacion({prod: this.fndsQry.Stns.prod})
+        obj.auth = await this.Glb.obtenerAutorizacionFact(obj.parametrosFacturacion)
+        console.log('auth ::::::::::::::::::::::::::', obj.auth);
+        console.log('obj.parametrosFacturacion.url_nueva_factura ::::::::::::::::::::::::::', obj.parametrosFacturacion.url_nueva_factura);
+        throw {msg : 'asasas'}
         console.log('obj.parametrosFacturacion :::::::::', obj.parametrosFacturacion);
         //se crea esta cosnulta ya que las facturas deben ir con la empresa Duana independiente de la sucursal
         obj.facturador = await this.fndsQry.listarEmpresa({empresaId: '03'});
+        console.log('obj.nombreUsuario', data.nombreUsuario);
+        
+        //NUEVO: Como siempre viene el usuario se omite la cosulta
+        if(data.nombreUsuario){
+            obj.usuario = {nombre: data.nombreUsuario};
+        } else {
+            obj.usuario = await gblQry.obtenerUsuarioPorId(data.usuarioId);
+        }
+        console.log('obj.usuario :::::::::::::::', obj.usuario);
+        obj.parametrosRetencion = await gblQry.consultarParametrosRetencion(data);
+        return obj;
+    }
 
-        //pendiente: si el token dura una hora, se puede guarda en redis 
-        let auth:any = await this.Glb.obtenerAutorizacionFact(obj.parametrosFacturacion)
-        console.log('auth ::::::::::::::::::::::::::', auth);
+    async generarSincronizacionDian(obj){ 
+        // console.log('obj :::::::::::::', obj);
+        // {
+        //     facturaFiscal: 21924,
+        //     prefijo: 'FED',
+        //     tipoIdTercero: 'NIT',
+        //     terceroId: '901601000',
+        //     empresaId: '03',
+        //     centroUtilidadId: '1 ',
+        //     bodegaId: '03',
+        //     usuarioId: '1350',
+        //     nombreUsuario: 'SISTEMAS DUANA',
+        //     serverUrl: 'http://10.90.0.25:4600/'
+        // }
+        //QUITAR
+
+        let respsTeceros = {};
 
 
+        //mondongo
+        obj.facturas = [
+            {prefijo: obj.prefijo, facturaFiscal: obj.facturaFiscal, tipoIdTercero:obj.tipoIdTercero, terceroId:obj.terceroId},
+            // {prefijo: 'FED', facturaFiscal: 27827, tipoIdTercero: 'NIT', terceroId: '860011153'},
+            // {prefijo: 'FED', facturaFiscal: 27825, tipoIdTercero: 'NIT', terceroId: '860011153'},
+        ]
+        let terceros;
+        if(obj.facturas.length == 1) {
+            terceros = obj.facturas[0];
+        } else {
+            const unicosMap = new Map();
+            obj.facturas.forEach(obj => {
+                if (!unicosMap.has(`${obj.tipoIdTercero}|${obj.terceroId}`))
+                    unicosMap.set(`${obj.tipoIdTercero}|${obj.terceroId}`, {  tipoIdTercero: obj.tipoIdTercero, terceroId: obj.terceroId });
+            });
+            terceros = [...unicosMap.values()];
+        }
+        console.log('facturas_________', terceros);
+        
+        throw {msg: 'eaaaaaaaaaaaa'};
+
+        console.log('obj.terceroId :::::::::::::', obj.terceroId);
+        obj.responsabilidades = await this.obternerResponsabilidadesTercero({terceroId: obj.terceroId});
+        console.log('responsabilidades ::::::::::::::::::::::::::::', obj.terceroId, obj.responsabilidades);
+    
+        //INFO GEN
+        let datosGen:any = await this.obtemerDatosGeneralesSincronizacionDian(obj);
+        obj = {...obj, ...datosGen};
         //INFO TERCERO
         //Se quita por que se hace siempre que sincronizan una factura con la Dian enotnces va a quedar que al sincronizar las obtiene de financiero y  las envia, y se crea un boton para actualizar las responsabilidadess;
         // await this.actualizarResponsabilidadesAdquiriente({empresaId: obj.empresaId, tipoIdTercero: respuesta.cabecera.tipo_id_tercero,terceroId: respuesta.cabecera.tercero_id})
         // let responsabilidadesTributarias = await this.fndsQry.responsabilidadesTributarias({tipoIdTercero: respuesta.cabecera.tipo_id_tercero,terceroId: respuesta.cabecera.tercero_id})
         // let responsabilidadesFiscales = await this.fndsQry.responsabilidadesFiscales({tipoIdTercero: respuesta.cabecera.tipo_id_tercero,terceroId: respuesta.cabecera.tercero_id})
 
-        //PENDIENTE por que no conecta con FI
-        // let responsabilidades = await this.obternerResponsabilidadesTercero({terceroId: respuesta.cabecera.tercero_id});
-        // console.log('responsabilidades ::::::::::::::::::::::::::::', responsabilidades);
+        //INFO FACT
+        obj.cabecera = await this.fndsQry.listarFacturasGeneradas({
+            empresaId: obj.empresaId,
+            facturaFiscal: obj.facturaFiscal,
+            prefijoFactura: obj.prefijo,
+            obtenerUna: true, 
+            infoAdicional: true,
+        })
         
+        obj.cabecera.isSincronizacionDIan = obj.isSincronizacionDIan == true;
+        console.log('obj.cabecera :::::::::::::::', obj.cabecera);
+        obj.cabecera.pedido_array = [];
+        if (obj.cabecera.factura_agrupada === '1') {
+            obj.cabecera.pedido_array = await this.fndsQry.consultarPedidosFacturaAgrupada(obj);
+            obj.cabecera.pedido_cliente_id = obj.cabecera.pedido_array.map(el => el.pedido).join(',');
+        } else {
+            obj.cabecera.pedido_array.push({pedido: obj.cabecera.pedido_cliente_id,fecha: this.Glb.dateFrmt5(new Date(obj.cabecera.fecha_registro))            });
+        }
+        //NUEVO3.1se quitaron las retenciones que obtenia en el detalle ya que se puede calcualar aca
+        obj.detalle = await this.consultaDetalleFacturaGenerada({...obj, terceroId: obj.cabecera.tercero_id})
+        //INFO FACT
+        return await this.generarDatosYEnvioSincronizacionDian(obj);
+    }
+
+
+
+    // async generarSincronizacionDian(obj){ 
+    //     console.log('obj :::::::::::::', obj);
+    //     console.log('obj.terceroId :::::::::::::', obj.terceroId);
+    //     obj.responsabilidades = await this.obternerResponsabilidadesTercero({terceroId: obj.terceroId});
+    //     console.log('responsabilidades ::::::::::::::::::::::::::::', obj.terceroId, obj.responsabilidades);
+    
+    //     //INFO GEN
+    //     let datosGen:any = await this.obtemerDatosGeneralesSincronizacionDian(obj);
+    //     obj = {...obj, ...datosGen};
+    //     //INFO TERCERO
+    //     //Se quita por que se hace siempre que sincronizan una factura con la Dian enotnces va a quedar que al sincronizar las obtiene de financiero y  las envia, y se crea un boton para actualizar las responsabilidadess;
+    //     // await this.actualizarResponsabilidadesAdquiriente({empresaId: obj.empresaId, tipoIdTercero: respuesta.cabecera.tipo_id_tercero,terceroId: respuesta.cabecera.tercero_id})
+    //     // let responsabilidadesTributarias = await this.fndsQry.responsabilidadesTributarias({tipoIdTercero: respuesta.cabecera.tipo_id_tercero,terceroId: respuesta.cabecera.tercero_id})
+    //     // let responsabilidadesFiscales = await this.fndsQry.responsabilidadesFiscales({tipoIdTercero: respuesta.cabecera.tipo_id_tercero,terceroId: respuesta.cabecera.tercero_id})
+
+    //     //INFO FACT
+    //     obj.cabecera = await this.fndsQry.listarFacturasGeneradas({
+    //         empresaId: obj.empresaId,
+    //         facturaFiscal: obj.facturaFiscal,
+    //         prefijoFactura: obj.prefijo,
+    //         obtenerUna: true, 
+    //         infoAdicional: true,
+    //     })
+        
+    //     obj.cabecera.isSincronizacionDIan = obj.isSincronizacionDIan == true;
+    //     console.log('obj.cabecera :::::::::::::::', obj.cabecera);
+    //     obj.cabecera.pedido_array = [];
+    //     if (obj.cabecera.factura_agrupada === '1') {
+    //         obj.cabecera.pedido_array = await this.fndsQry.consultarPedidosFacturaAgrupada(obj);
+    //         obj.cabecera.pedido_cliente_id = obj.cabecera.pedido_array.map(el => el.pedido).join(',');
+    //     } else {
+    //         obj.cabecera.pedido_array.push({pedido: obj.cabecera.pedido_cliente_id,fecha: this.Glb.dateFrmt5(new Date(obj.cabecera.fecha_registro))            });
+    //     }
+    //     //NUEVO3.1se quitaron las retenciones que obtenia en el detalle ya que se puede calcualar aca
+    //     obj.detalle = await this.consultaDetalleFacturaGenerada({...obj, terceroId: obj.cabecera.tercero_id})
+    //     //INFO FACT
+    //     return await this.generarDatosYEnvioSincronizacionDian(obj);
+    // }
+
+
+    
+
+    
+    async generarDatosYEnvioSincronizacionDian(obj){
+        const prefijoResolucion = obj.prefijoResolucion;
+        const prefijo = obj.prefijo;
+
         let respuesta = await this.__generarSincronizacionDian(obj);
         console.log('respuesta :::::', respuesta.parametrosFacturacion);
         respuesta.facturaServicio = obj.facturaServicio;
         console.log('respuesta ==========================', respuesta);
         // throw {msg: 'ahi'}
-        
         
 
         let productosAdjuntos = this.__productosAdjunto(respuesta);
@@ -1489,7 +1591,7 @@ export default  class FacturacionDespachosHlp {
             factDian.totalBaseImponible = 0;
         } else {
             factDian.gruposImpuestos = productosAdjuntos.listaImpuestos;
-            factDian.totalBaseImponible = this.Glb.validacionDatosDian(productosAdjuntos.baseGravable.redondeoMonetario());
+            factDian.totalBaseImponible = this.Glb.validacionDatosDian(productosAdjuntos.baseGravable.redondeoMonetario() + '');
         }
         console.log('productosAdjuntos.baseGravable ::::::::::::::::.', productosAdjuntos.baseGravable);
 
@@ -1623,11 +1725,8 @@ export default  class FacturacionDespachosHlp {
             email: Cnts.prod ? respuesta.cabecera.email : 'desarrollo2@duanaltda.com',
             nombreImpuesto: 'IVA',
             codigoRegimen: respuesta.cabecera.regimen_comun,
-            //QURMADO
-            responsabilidadFiscal: "O-23",
-            //PENDIENTE
-            // responsabilidadFiscal: responsabilidadesFiscales,
-            // listaResponsabilidadesTributarias: responsabilidadesTributarias,
+            responsabilidadFiscal: obj.responsabilidades.responsabilidadesFiscales,
+            listaResponsabilidadesTributarias: obj.responsabilidades.responsabilidadesTributarias,
             /*-----Clase DireccionAdquiriente------*/
             direccion: {
                 codigoPais: 'CO',
@@ -1641,35 +1740,35 @@ export default  class FacturacionDespachosHlp {
             },
             /*----------------------------*/
             //QUEMADO
-            listaResponsabilidadesTributarias:[
-                {
-                    "codigo":"01",
-                    "nombre":"IVA",
-                    "descripcion":"N/A"
-                },
-                {
-                    "codigo":"05",
-                    "nombre":"ReteIVA",
-                    "descripcion":"N/A"
-                },
-                {
-                    "codigo":"06",
-                    "nombre":"ReteFuente",
-                    "descripcion":"N/A"
-                },
-                {
-                    "codigo":"07",
-                    "nombre":"ReteICA",
-                    "descripcion":"N/A"
-                }
-            ]
+            // listaResponsabilidadesTributarias:[
+            //     {
+            //         "codigo":"01",
+            //         "nombre":"IVA",
+            //         "descripcion":"N/A"
+            //     },
+            //     {
+            //         "codigo":"05",
+            //         "nombre":"ReteIVA",
+            //         "descripcion":"N/A"
+            //     },
+            //     {
+            //         "codigo":"06",
+            //         "nombre":"ReteFuente",
+            //         "descripcion":"N/A"
+            //     },
+            //     {
+            //         "codigo":"07",
+            //         "nombre":"ReteICA",
+            //         "descripcion":"N/A"
+            //     }
+            // ]
         };
         if(respuesta.cabecera.codigo_postal){
             factDian.adquiriente.direccion.codigoPostal = respuesta.cabecera.codigo_postal;
         }
         factDian.base64 = respuesta.base64;
         factDian.posicionXCufe = 120;
-        factDian.posicionYCufe = 720;
+        factDian.posicionYCufe = 400;
         factDian.posicionXQr = 464;
         factDian.posicionYQr = 680;
         factDian.rotacionCufe = 0;
@@ -1925,7 +2024,7 @@ export default  class FacturacionDespachosHlp {
         let envio: any = await this.prodcesoFetchFacturacion({
             prefijo: prefijoResolucion,
             factura: obj.facturaFiscal,
-            tokenBearer: auth.access_token,
+            tokenBearer: obj.auth.access_token,
             paramFact: obj.parametrosFacturacion,
             data: FacturaJson
         });
@@ -1940,6 +2039,13 @@ export default  class FacturacionDespachosHlp {
         const errorDian = (envio.codigoEstado !== 'VO');
         envio.sincronizado = (errorCerticamara && envio.listaErrores.length === 1 && envio.listaErrores[0].codigo === 'EP:16101') || (!errorCerticamara && !errorDian);
         envio.sw_factura_dian = envio.sincronizado;    
+
+        console.log('envio :::::::::::', envio);
+        console.log('errorDian :::::::::::', errorDian);
+        console.log('errorCerticamara :::::::::::', errorCerticamara);
+        console.log('val 1 ::::::::::::::::::', (errorCerticamara && envio.listaErrores.length === 1 && envio.listaErrores[0].codigo === 'EP:16101'));
+        console.log('val 2 ::::::::::::::::::', (!errorCerticamara && !errorDian));
+        console.log('envio.sincronizado', envio.sincronizado);  
         if (envio.sincronizado || !errorDian) {
             this.fndsQry.insertarLogFacturaDian({
                 empresa_id: obj.empresaId,
@@ -1956,15 +2062,10 @@ export default  class FacturacionDespachosHlp {
             }
             if(envio.respuestas)
                 throw {msg: envio.respuestas};
-            // else
-            //     throw {msg: 'Documetno Rechazado por la DIAN'}; 
+            else
+                throw {msg: 'Documetno Rechazado por la DIAN'}; 
         }
-        console.log('envio :::::::::::', envio);
-        console.log('errorDian :::::::::::', errorDian);
-        console.log('errorCerticamara :::::::::::', errorCerticamara);
-        console.log('val 1 ::::::::::::::::::', (errorCerticamara && envio.listaErrores.length === 1 && envio.listaErrores[0].codigo === 'EP:16101'));
-        console.log('val 2 ::::::::::::::::::', (!errorCerticamara && !errorDian));
-        console.log('envio.sincronizado', envio.sincronizado);
+        
         
         return {msg: `Documento [${prefijoResolucion}-${obj.facturaFiscal}] sincronizado correctamente`};
     }

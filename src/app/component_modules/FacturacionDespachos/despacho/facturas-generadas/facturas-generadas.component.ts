@@ -189,7 +189,7 @@ export class FacturasGeneradasComponent implements OnInit {
         if(!this.texto.prefijosFaturacion.includes(row.prefijo)){
             this._snackBar.open(`El prefijo ${row.prefijo} no esta disponible para sinconizar con la DIAN`)
         } else { 
-            let reporte = await this.srvc.post('generarSincronizacionDian', {facturaFiscal: row.factura_fiscal, prefijo: row.prefijo}, {loader: true});
+            let reporte = await this.srvc.post('generarSincronizacionDian', {facturaFiscal: row.factura_fiscal, prefijo: row.prefijo, tipoIdTercero: row.tipo_id_tercero, terceroId: row.tercero_id}, {loader: true});
             console.log('reporte.payload', reporte.payload);
             if(this._snackBar.valError(reporte)) return;
             this._snackBar.open(reporte.payload.msg)

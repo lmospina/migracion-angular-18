@@ -490,7 +490,7 @@ export default class FacturacionDespachosController {
     */
      async generarSincronizacionDian(req:Request, res:Response){
         let data = req.body;
-        this.fncsHlp.fndsQry.Glb.validacionCampos(data, [{op: 'empresaId', txt: 'empresa'}, {op: 'facturaFiscal', txt: 'factura fiscal'}, {op: 'prefijo', txt: 'prefijo'}]);
+        this.fncsHlp.fndsQry.Glb.validacionCampos(data, [{op: 'empresaId', txt: 'empresa'}, {op: 'facturaFiscal', txt: 'factura fiscal'}, {op: 'prefijo', txt: 'prefijo'}, {op: 'tipoIdTercero', txt: 'tipo tercero'}, {op: 'terceroId', txt: 'tercero'}]);
         data.serverUrl = this.fncsHlp.fndsQry.Glb.getReqReferer(req);
         let payload = await this.fncsHlp.generarSincronizacionDian(data);
         res.send(this.fncsHlp.fndsQry.Glb.r({payload}));

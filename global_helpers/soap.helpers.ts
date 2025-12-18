@@ -134,6 +134,7 @@ class Soap {
         return new Promise((resolve, reject) => {
             soap.createClient(url, {}, function (err, client) {
                 if (err) {
+                    console.log('err [SOAPCall] ::::::::::::::::::::::::', err);
                     reject({ msg: `Error al crear el cliente SOAP [${metodo}]` });
                 } else {
                     try {

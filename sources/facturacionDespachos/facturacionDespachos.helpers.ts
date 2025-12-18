@@ -12,7 +12,6 @@ import Cnts from '../../lib/Constants'
 import Settings from '../../lib/Settings'
 import _ from 'lodash';
 import fs from 'fs';
-import logger from '../../global_helpers/logger';
 
 
 import axios from 'axios';
@@ -263,7 +262,6 @@ export default  class FacturacionDespachosHlp {
         let productosInsert = [];
         obj.grupal = true;
         if(!obj?.productos.length) throw {msg: 'La lista de productos no puede estar vacia'};
-        logger.info(`[Factu] entro validarProductosArchivo`);
         let validacion:any = await this.validarProductosArchivo({
             grupal: obj.grupal,
             empresaId: obj.empresaId,
@@ -300,14 +298,10 @@ export default  class FacturacionDespachosHlp {
         let invalidos = {}
         // let productosDiferenciaPrecio = [];
         // let productosIncumplenRegulado = [];
-        logger.info(`[Factu] resultado produtosValidacion`);
         let produtosValidacion = await this.pscsCtr().pscsHlp.psCtl().psHlp.psQry.validarProductoInventariosProductosConCosto(obj.empresaId, obj.productos.map(el => `${el.codigo}`))
-        logger.info(JSON.stringify(produtosValidacion))
         obj.productos.forEach((_prod) => {
             let errores = [];
-            logger.info(`[Factu] entro ${_prod.codigo}`);
             let producto = produtosValidacion.find((el) => el.codigo_producto == _prod.codigo);
-            logger.info(JSON.stringify(producto));
             if(producto){
                 _prod.lote = _prod.lote.toString();
                 _prod.fecha_vencimiento = new Date((_prod.fecha_vencimiento - (25567 + 1)) * 86400 * 1000);
@@ -1440,13 +1434,11 @@ export default  class FacturacionDespachosHlp {
         //QUITAR
 
         let respsTeceros = {};
-
-
         //mondongo
         obj.facturas = [
             {prefijo: obj.prefijo, facturaFiscal: obj.facturaFiscal, tipoIdTercero:obj.tipoIdTercero, terceroId:obj.terceroId},
-            // {prefijo: 'FED', facturaFiscal: 27827, tipoIdTercero: 'NIT', terceroId: '860011153'},
-            // {prefijo: 'FED', facturaFiscal: 27825, tipoIdTercero: 'NIT', terceroId: '860011153'},
+            {prefijo: 'FED', facturaFiscal: 27827, tipoIdTercero: 'NIT', terceroId: '860011153'},
+            {prefijo: 'FED', facturaFiscal: 27825, tipoIdTercero: 'NIT', terceroId: '860011153'},
         ]
         let terceros;
         if(obj.facturas.length == 1) {

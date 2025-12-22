@@ -43,6 +43,7 @@ import autorizacionesAjustes from '../routes/autorizacionesAjuste.routes';
 import facturacionDespachos from '../routes/facturacionDespachos.routes';
 import notasProveedores from '../routes/notasProveedores.routes';
 import trazabilidadPendientesRoutes from '../routes/trazabilidadPendientes.routes'
+import temperaturas from '../routes/temperaturas.routes';
 
 import formulacionExterna from '../routes/formulacionExterna.routes';
 import I007Controller from '../routes/documentosBodegas/I007.routes';
@@ -267,6 +268,7 @@ export class App {
         this.app.use(_path+'/I003', IOO3Controller);
         this.app.use(_path+'/T001', T001Controller);
         this.app.use(_path+'/sincronizacionDocumentos', sincronizacionDocumentos);
+        this.app.use(_path + '/temperaturas', temperaturas);
 
         //     let filename = file.replace('.ts','')
         //     let name = file.replace('.routes.ts','')
@@ -290,7 +292,7 @@ var setvalidarUsuario = async function(req, res, next) {
     if (base[1] == "apiRoutes") {
         console.log("------------------- entramos en la validacion de setvalidarUsuario  -------------------");
         await Authentication.validarSesion(req, res, next);
-        await console.log("salimos de la valicacion *************************");
+        // await console.log("salimos de la valicacion *************************");
         // next();
     }
     else if (base[1] == "authentication") {

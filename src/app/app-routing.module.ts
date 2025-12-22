@@ -106,6 +106,7 @@ import { I015Component } from './component_modules/documentosbodegas/documentos-
 
 import { PendientesComponent } from './component_modules/pendientes/pendientes.component'
 import { FirmaPacienteComponent } from './component_modules/firmaPaciente/firma-paciente/firma-paciente.component';
+import { RegistrarTemperaturaComponent } from './component_modules/temperaturas/registrar-temperatura/registrar-temperatura.component';
 
 
 //DialogOverviewExampleDialog
@@ -198,6 +199,12 @@ const routes: Routes = [
     { path: 'pedidos/SepararcionFarmacias', canActivate: [AuthGuard], component: SepararPedidosComponent, pathMatch: 'full', data: {tipo: 2}},
 
     { path: 'pedidos/RotulosDespachos', canActivate: [AuthGuard], component: RotulosComponent, pathMatch: 'full' },
+  {
+        path: 'temperaturas/listar',
+        canActivate: [AuthGuard],
+        component: RegistrarTemperaturaComponent,
+        pathMatch: 'full',
+  },
 
   { path: 'documentosbodegas/E007', canActivate: [AuthGuard], component: E007Component, pathMatch: 'full' },
   { path: 'documentosbodegas/E003', canActivate: [AuthGuard], component: E003Component, pathMatch: 'full' },

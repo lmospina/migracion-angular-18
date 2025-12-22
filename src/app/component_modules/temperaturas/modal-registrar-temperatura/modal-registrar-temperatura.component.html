@@ -1,0 +1,52 @@
+<h2 mat-dialog-title>Registrar Temperatura y Humedad</h2>
+
+<div mat-dialog-content class="modal-grid">
+    <!-- Seleccionar nevera -->
+    <mat-form-field appearance="outline">
+        <mat-label>Nevera</mat-label>
+        <mat-select [(ngModel)]="id_nevera">
+            <mat-option *ngFor="let n of neveras" [value]="n.id_nevera">
+                {{ n.codigo_nevera }} - {{ n.descripcion }}
+            </mat-option>
+        </mat-select>
+    </mat-form-field>
+
+    <!-- Temperatura -->
+    <mat-form-field appearance="outline">
+        <mat-label>Temperatura (°C)</mat-label>
+        <input matInput type="number" [(ngModel)]="temperatura" />
+    </mat-form-field>
+
+    <!-- Humedad -->
+    <mat-form-field appearance="outline">
+        <mat-label>Humedad (%)</mat-label>
+        <input matInput type="number" [(ngModel)]="humedad" />
+    </mat-form-field>
+
+    <!-- Fecha y hora (misma altura que los otros) -->
+    <mat-form-field appearance="outline">
+        <mat-label>Fecha y Hora</mat-label>
+        <input matInput type="datetime-local" [(ngModel)]="fecha_hora" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="col-span-2">
+        <mat-label>Observaciones</mat-label>
+        <textarea
+            matInput
+            rows="3"
+            [(ngModel)]="observaciones"
+            (input)="
+                observaciones = ($any($event.target).value || '').toUpperCase()
+            "
+            placeholder="INGRESE OBSERVACIONES"
+        >
+        </textarea>
+    </mat-form-field>
+
+    <div mat-dialog-actions align="end">
+        <button mat-button mat-dialog-close>Cerrar</button>
+        <button mat-flat-button color="primary" (click)="guardar()">
+            Guardar
+        </button>
+    </div>
+</div>

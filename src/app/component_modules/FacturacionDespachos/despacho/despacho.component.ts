@@ -9,7 +9,7 @@ import { StepService } from '../../../services/step-service.service';
 })
 export class DespachoComponent implements OnInit {
 
-    step: number = 1;
+    step: number = 4;
 
     constructor(private location: Location, private stepService: StepService) { }
 

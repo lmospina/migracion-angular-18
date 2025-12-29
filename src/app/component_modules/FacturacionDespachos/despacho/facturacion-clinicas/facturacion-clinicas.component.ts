@@ -75,7 +75,9 @@ export class FacturacionClinicasComponent implements OnInit {
             {name: 'observaciones', prop: 'observacion', width: 400},
             {name: 'F. Registro', prop: 'fecha_registro', width: 30},
             {name: 'Opc', width: 5},
-            {name: 'Estado facturacion', width: 100},
+            {name: 'Estado facturacion', width: 80},
+            {name: 'Dian', width: 5},
+            {name: 'FI', width: 5},
         ];
         this.columnas.cols = columns;
         this.columnas.allColumns = columns;
@@ -124,7 +126,25 @@ export class FacturacionClinicasComponent implements OnInit {
     }
 
 
-     async procesar(row, grupalId = null) {
+    async SincronizarDIANGrupo(row){
+        const dialogRef = this.dialog.open(DialogConfirmarComponent, {
+            data: {title: `Generar Sincronización DIAN Grupal`, mensaje: `Confirma que realizara la sincronización grupal de las facturas´?`}, height: 'auto', width: '40%',});
+        const result = await firstValueFrom(dialogRef.afterClosed());
+        if(result){
+            let response = await this.srvc.post('generarSincronizacionDianGrupoConsumo', {grupalId: row.grupal_id}, {loader: true})
+            if(this._snackBar.valError(response)) return;
+            let dataParaDialogo:any = this.convetirDataDialog(response.payload);
+            dataParaDialogo.proceso = 'Sincronización';
+            dataParaDialogo.descripcion = 'Factura';
+            if(dataParaDialogo.totalValidos > 0){
+                dataParaDialogo.resultado = `Facturas Sinronizadas: ${dataParaDialogo.validosKeys.join(',')}`
+            }
+            const dialogRef = this.dialog.open(DialogFacturacionGrupalComponent, {data: dataParaDialogo, height: 'auto', width: '40%',});
+        }
+    }
+
+
+    async procesar(row, grupalId = null) {
         console.log('row :::::::', row);
         console.log('empiezo :::::::');
         let validacion = await this.valifacionesFacturacion();
@@ -166,40 +186,48 @@ export class FacturacionClinicasComponent implements OnInit {
         if(!grupalId){
             const dialogRef = this.dialog.open(DialogFacturaComponent, {data: response, height: 'auto', width: '40%',});
             dialogRef.afterClosed().subscribe(async result => {
-                this.stepService.data = {step: 1, prefijo: response.prefijo,  facturaFiscal: response.facturaFiscal};
+                this.IrAListar(response);
             })
         } else {
             let dataParaDialogo:any = this.convetirDataDialog(response);
             dataParaDialogo.proceso = 'Facturación';
             dataParaDialogo.descripcion = 'Grupo';
-            const dialogRef = this.dialog.open(DialogFacturacionGrupalComponent, {data: dataParaDialogo, height: 'auto', width: '40%',});
+            // Si hay facturas, calcula el rango para el mensaje final
+            let validos = response.validos;
+            if (dataParaDialogo.totalValidos > 0) {
+                const facturasFiscales = dataParaDialogo.validosKeys
+                    .map(key => validos[key].facturaFiscal)
+                    .sort((a, b) => a - b);                    
+                dataParaDialogo.prefijo = validos[dataParaDialogo.validosKeys[0]].prefijo;
+                dataParaDialogo.rangoInicio = facturasFiscales[0];
+                dataParaDialogo.rangoFin = facturasFiscales[facturasFiscales.length - 1];
+                dataParaDialogo.resultado = `Total de ${dataParaDialogo.totalValidos} facturas generadas (de ${dataParaDialogo.prefijo}-${dataParaDialogo.rangoInicio} a ${dataParaDialogo.prefijo}-${dataParaDialogo.rangoFin}).`;
+                
+            }
+            this.dialog.open(DialogFacturacionGrupalComponent, {data: dataParaDialogo, height: 'auto', width: '40%',});
         }
         await this.listarTemporales();
     }
 
+    IrAListar(row){
+        if(row.facturaFiscal || row.factura_fiscal)
+            this.stepService.data = {step: 1, prefijo: row.prefijo,  facturaFiscal: row.facturaFiscal || row.factura_fiscal};
+    }
+    
+
     convetirDataDialog(response:any) {
         let responseData = response;
-        responseData.facturados = responseData.facturados ?? {};
-        const facturadosKeys = Object.keys(responseData.facturados);
-        const totalFacturados = facturadosKeys.length;
+        responseData.validos = responseData.validos ?? {};
+        const validosKeys = Object.keys(responseData.validos);
+        const totalValidos = validosKeys.length;
         const totalInvalidos = Object.keys(responseData.invalidos).length;
 
         let dataParaDialogo: any = {
             ...responseData,
-            totalFacturados: totalFacturados,
+            validosKeys,
+            totalValidos: totalValidos,
             totalInvalidos: totalInvalidos,
         };
-
-        // Si hay facturas, calcula el rango para el mensaje final
-        if (totalFacturados > 0) {
-            const facturasFiscales = facturadosKeys
-                .map(key => responseData.facturados[key].facturaFiscal)
-                .sort((a, b) => a - b);
-                
-            dataParaDialogo.prefijo = responseData.facturados[facturadosKeys[0]].prefijo;
-            dataParaDialogo.rangoInicio = facturasFiscales[0];
-            dataParaDialogo.rangoFin = facturasFiscales[facturasFiscales.length - 1];
-        }
         return dataParaDialogo;
     }
 
@@ -330,7 +358,7 @@ export class FacturacionClinicasComponent implements OnInit {
                 let dataParaDialogo:any = this.convetirDataDialog(response.payload);
                 dataParaDialogo.proceso = 'Cargue Plano';
                 dataParaDialogo.descripcion = 'Codigo';
-                dataParaDialogo.esFactutacion = false;
+                dataParaDialogo.mostrarValidos = false;
                 const dialogRef = this.dialog.open(DialogFacturacionGrupalComponent, {data: dataParaDialogo, height: 'auto', width: '50%',});
                 return false;
             } else {

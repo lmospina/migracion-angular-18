@@ -314,6 +314,15 @@ class Global {
     }
 
 
+    obtenerNombreMes(mesInput) {
+        const meses = [
+            "ENERO", "FEBRERO", "MARZO", "ABRIL", "MAYO", "JUNIO", 
+            "JULIO", "AGOSTO", "SEPTIEMBRE", "OCTUBRE", "NOVIEMBRE", "DICIEMBRE"
+        ];
+        return meses[mesInput-1] || "";
+    }
+
+
     async fetchConsultaAutorizacionFact(paramFact){
         const body = {
             "grant_type": paramFact.grant_type,

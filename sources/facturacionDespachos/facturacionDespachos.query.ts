@@ -1461,6 +1461,13 @@ export default class FacturacionDespachosQry {
                 "f.municipio",
                 knex.raw("h.pais||'-'||g.departamento ||'-'||f.municipio as ubicacion"),
                 "g.departamento",
+                "l.numero_resolucion",
+                knex.raw("TO_CHAR(l.fecha_inicio,'yyyy-mm-dd') as fecha_inicio"),
+                knex.raw("TO_CHAR(l.fecha_fin,'yyyy-mm-dd') as fecha_fin"),
+                "l.numeracion_desde",
+                "l.numeracion_hasta",
+                "l.clave_tecnica",
+                "l.texto",
                 //NUEVO: por el momento se comenta ya que no se usa
                 // knex.raw("l.pais as pais_empresa"),
                 // knex.raw("k.departamento as departamento_empresa"),
@@ -1677,6 +1684,10 @@ export default class FacturacionDespachosQry {
             }).join('vnts_vendedores as k', function () {
                 this.on("a.tipo_id_vendedor", "k.tipo_id_vendedor")
                     .on("a.vendedor_id", "k.vendedor_id");
+            }).leftJoin('resolucion_parametros as l', function () {
+                this.on("a.prefijo", "l.prefijo")
+                    .on(knex.raw(`l.numeracion_desde <= a.factura_fiscal `))
+                    .on(knex.raw(`l.numeracion_hasta >= a.factura_fiscal `));
             })
             //NUEVO: por el momento se comenta ya que no se usa y cuando se va a hacer sincrnozación DIAN usa litarEmpresas para traer esta info de la empresa
             // .join('tipo_mpios as j', function () {

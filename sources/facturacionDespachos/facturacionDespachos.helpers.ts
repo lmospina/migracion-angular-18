@@ -9,7 +9,7 @@ import Global from '../../global_helpers/global.helpers';
 import { SafeNum } from '../../global_helpers/math.helper';
 import SOAP from '../../global_helpers/soap.helpers';
 import Cnts from '../../lib/Constants'
-import Settings from '../../lib/Settings'
+import Stns from '../../lib/Settings'
 import _ from 'lodash';
 import fs from 'fs';
 
@@ -1008,7 +1008,7 @@ export default  class FacturacionDespachosHlp {
     }
 
     async fetchConsultaDocumentos(obj){
-        obj.parametrosFacturacion =  await this.gblQry().obtenerParametrosFacturacion({prod: this.fndsQry.Stns.prod})
+        obj.parametrosFacturacion =  await this.gblQry().obtenerParametrosFacturacion({prod: Stns.prod})
         let auth:any = await this.Glb.obtenerAutorizacionFact(obj.parametrosFacturacion)
         let documento:any = await this.__fetchConsultaDocumentos({
             ...obj,
@@ -1039,7 +1039,7 @@ export default  class FacturacionDespachosHlp {
 
 
     async prodcesoFetchFacturacion(obj){
-        await this.Glb.writeFile(`${Settings.rutaAssets}/facturas/FACTURA_${obj.prefijo}_${obj.factura}_${this.Glb.dateFrmt1(new Date())}.txt`, obj.data);
+        await this.Glb.writeFile(`${Stns.rutaAssets}/facturas/FACTURA_${obj.prefijo}_${obj.factura}_${this.Glb.dateFrmt1(new Date())}.txt`, obj.data);
         return await this.FetchFacturacion(obj);
         
     }
@@ -1262,7 +1262,8 @@ export default  class FacturacionDespachosHlp {
         if(parametrosReporte.imprimir){
             parametrosReporte.cabecera.texto1 = '';
             parametrosReporte.cabecera.texto3 = 'DOCUMENTO NO VÁLIDO COMO FACTURA!';
-        }
+        } else 
+            parametrosReporte.cabecera.texto1 = `${parametrosReporte.cabecera.texto}<br>` + parametrosReporte.cabecera.texto1;
         parametrosReporte.cabecera.direccion_empresa = obj.direccionFisica;
         console.log('parametrosReporte :::::::::::::::::::::::::::', parametrosReporte);
         //temp
@@ -1399,7 +1400,7 @@ export default  class FacturacionDespachosHlp {
     async obtemerDatosGeneralesSincronizacionDian(data){
         let gblQry:GlobalQry = this.gblQry();
         let obj:any = {};
-        obj.prefijoResolucion = (this.fndsQry.Stns.prod) ? obj.prefijo : 'SETT';
+        obj.prefijoResolucion = (Stns.prod) ? obj.prefijo : 'SETT';
 
 
         //Esta linea antes se hacia pero ya no se considera necesario ya que __generarSincronizacionDian lo obtiene
@@ -1408,7 +1409,11 @@ export default  class FacturacionDespachosHlp {
         obj.direccionFisica = (data.prefijo === Cnts.PREFIJO_FACT_1) ? 'Calle 9A No. 42 - 115' : Cnts.DIAN.DIRECCION_FISICA
         obj.facturaServicio = (obj.facturaServicio || false);
         // obj.isSincronizacionDIan = true;
-        obj.parametrosFacturacion =  await gblQry.obtenerParametrosFacturacion({prod: this.fndsQry.Stns.prod})
+        obj.parametrosFacturacion =  await gblQry.obtenerParametrosFacturacion({prod: Stns.prod});
+        console.log('obj.parametrosFacturacion :::::::::::::::', obj.parametrosFacturacion);
+
+        //quitar
+        // if(false){
         if(data.isSincronizacionDIan){
             obj.auth = await this.Glb.obtenerAutorizacionFact(obj.parametrosFacturacion)
         }
@@ -1448,34 +1453,6 @@ export default  class FacturacionDespachosHlp {
         let validos = {};
         
         //mondongo
-        return {
-            validos: {
-                'FED-28880': { msg: 'Documento Documetno  sincronizado correctamente' },
-                
-            
-                }    ,
-            invalidos: {
-                'FED-28880': [ { msg: 'Documetno SETT-28880 Rechazado por la DIAN' } ],
-                'FED-28898': [ { msg: 'Documetno SETT-28898 Rechazado por la DIAN' } ],
-                'FED-28897': [ { msg: 'Documetno SETT-28897 Rechazado por la DIAN' } ],
-                'FED-28896': [ { msg: 'Documetno SETT-28896 Rechazado por la DIAN' } ],
-                'FED-28895': [ { msg: 'Documetno SETT-28895 Rechazado por la DIAN' } ],
-                'FED-28894': [ { msg: 'Documetno SETT-28894 Rechazado por la DIAN' } ],
-                'FED-28893': [ { msg: 'Documetno SETT-28893 Rechazado por la DIAN' } ],
-                'FED-28892': [ { msg: 'Documetno SETT-28892 Rechazado por la DIAN' } ],
-                'FED-28891': [ { msg: 'Documetno SETT-28891 Rechazado por la DIAN' } ],
-                'FED-28890': [ { msg: 'Documetno SETT-28890 Rechazado por la DIAN' } ],
-                'FED-28889': [ { msg: 'Documetno SETT-28889 Rechazado por la DIAN' } ],
-                'FED-28888': [ { msg: 'Documetno SETT-28888 Rechazado por la DIAN' } ],
-                'FED-28887': [ { msg: 'Documetno SETT-28887 Rechazado por la DIAN' } ],
-                'FED-28886': [ { msg: 'Documetno SETT-28886 Rechazado por la DIAN' } ],
-                'FED-28885': [ { msg: 'Documetno SETT-28885 Rechazado por la DIAN' } ],
-                'FED-28884': [ { msg: 'Documetno SETT-28884 Rechazado por la DIAN' } ],
-                'FED-28883': [ { msg: 'Documetno SETT-28883 Rechazado por la DIAN' } ],
-                'FED-28882': [ { msg: 'Documetno SETT-28882 Rechazado por la DIAN' } ],
-                'FED-28881': [ { msg: 'Documetno SETT-28881 Rechazado por la DIAN' } ]
-            }
-        }
         
         if(obj.facturas.length <= 1) throw {msg: 'Envio masivo solo de dos facturas en adelante.'};
 
@@ -1567,17 +1544,8 @@ export default  class FacturacionDespachosHlp {
                 invalidos[`${item.prefijo}-${item.facturaFiscal}`] = [{msg: resp.msg}]
             }
         });
-
-        console.log('invalidas ::::::::::::::.', invalidos);
-
-
         
-
-
-
-        console.log('obj.cabecera ::::::::::::', obj.cabecera)
-        
-        throw { msg: 'ePAA' };
+        return { invalidos,  validos};
     }
 
 
@@ -1621,7 +1589,7 @@ export default  class FacturacionDespachosHlp {
             infoAdicional: true,
         })
         
-        console.log('obj.cabecera :::::::::::::::', obj.cabecera);
+        console.log('obj.cabecera :::::::::::::::', data.cabecera);
         //NUEVO:Es para el bloeque documentosAnexos, pero no esta en uso documentosAnexos
         // obj.cabecera.pedido_array = [];
         // if (obj.cabecera.factura_agrupada === '1') {
@@ -1650,10 +1618,6 @@ export default  class FacturacionDespachosHlp {
         respuesta.facturaServicio = obj.facturaServicio;
         console.log('respuesta ==========================', respuesta);
 
-
-
-        throw {msg: `Documetno ${prefijoResolucion}-${obj.facturaFiscal} Rechazado por la DIAN`}; 
-        return {msg: `Documento [${prefijoResolucion}-${obj.facturaFiscal}] sincronizado correctamente`};
         
 
         let productosAdjuntos = this.__productosAdjunto(respuesta);
@@ -1690,11 +1654,6 @@ export default  class FacturacionDespachosHlp {
         console.log('productosAdjuntos.baseGravable ::::::::::::::::.', productosAdjuntos.baseGravable);
 
         let baseImponible = 0;
-        if (prefijo === Cnts.PREFIJO_FACT_BQ) {
-            factDian.claveTecnica = obj.parametrosFacturacion.clave_tecnica_bq;
-        }else{
-            factDian.claveTecnica =  obj.parametrosFacturacion.clave_tecnica;
-        }   
         factDian.tipoDocumento = this.Glb.validacionDatosDian('FE');
         factDian.versionDocumento = this.Glb.validacionDatosDian('1.0');
         factDian.control = this.Glb.validacionDatosDian('CCFV5201905');
@@ -1884,69 +1843,83 @@ export default  class FacturacionDespachosHlp {
         console.log('prefijo :::::::::', Cnts.PREFIJO_FACT_1);
         console.log('prefijo :::::::::', Cnts.PREFIJO_FACT_BQ);
         console.log('prefijo :::::::::', Cnts.PREFIJO_FACT_2);
-        let fechaInicio = '';
-        let fechaFin = '';
-        if(prefijo === Cnts.PREFIJO_FACT_1){
-            fechaInicio = Cnts.DIAN.FECHA_DESDE;
-            fechaFin = Cnts.DIAN.FECHA_HASTA;
-            factDian.resolucion = {
-                numero: Cnts.DIAN.IDENTIFICADOR_RESOLUCION,
-                fechaInicio,
-                fechaFin,
-                numeracion: {
-                    desde: Cnts.DIAN.DESDE,
-                    hasta: Cnts.DIAN.HASTA,
-                    fechaInicio,
-                    fechaFin,
-                }
+        factDian.claveTecnica = Stns.prod ? respuesta.cabecera.clave_tecnica : Cnts.DIAN.CLAVE_TECNICA;
+        factDian.resolucion = {
+            numero: Stns.prod ? respuesta.cabecera.numero_resolucion : Cnts.DIAN.IDENTIFICADOR_RESOLUCION,
+            fechaInicio: Stns.prod ? respuesta.cabecera.fecha_inicio : Cnts.DIAN.FECHA_DESDE,
+            fechaFin: Stns.prod ? respuesta.cabecera.fecha_fin : Cnts.DIAN.FECHA_HASTA,
+            numeracion: {
+                desde: Stns.prod ? respuesta.cabecera.numeracion_desde : Cnts.DIAN.DESDE,
+                hasta: Stns.prod ? respuesta.cabecera.numeracion_hasta : Cnts.DIAN.HASTA,
+                fechaInicio: Stns.prod ? respuesta.cabecera.fecha_inicio : Cnts.DIAN.FECHA_DESDE,
+                fechaFin: Stns.prod ? respuesta.cabecera.fecha_fin : Cnts.DIAN.FECHA_HASTA,
             }
+        }
+        //NUEVO YA QUE OBTIENE LA INFORMACION DE LA RESOLUCION SEGUN EL PREFIJO SE COMENTA ESTO
+        // let fechaInicio = '';
+        // let fechaFin = '';
+        // if(prefijo === Cnts.PREFIJO_FACT_1){
+        //     fechaInicio = Cnts.DIAN.FECHA_DESDE;
+        //     fechaFin = Cnts.DIAN.FECHA_HASTA;
+            // factDian.resolucion = {
+            //     numero: Cnts.DIAN.IDENTIFICADOR_RESOLUCION,
+            //     fechaInicio,
+            //     fechaFin,
+            //     numeracion: {
+            //         desde: Cnts.DIAN.DESDE,
+            //         hasta: Cnts.DIAN.HASTA,
+            //         fechaInicio,
+            //         fechaFin,
+            //     }
+            // }
             
-        } else if(prefijo ===  Cnts.PREFIJO_FACT_BQ){
-            // nummeroResol = G.constants.DIAN().IDENTIFICADOR_RESOLUCION_BQ;
-            // fechanInicioResol = G.constants.DIAN().FECHA_DESDE_BQ;
-            // fechanFinResol = G.constants.DIAN().FECHA_HASTA_BQ;
-            // numeroDesdeResol = G.constants.DIAN().DESDE_BQ;
-            // numeroHastaResol = G.constants.DIAN().HASTA_BQ;
-            fechaInicio = obj.parametrosFacturacion.fecha_inicio_bq;
-            fechaFin = obj.parametrosFacturacion.fecha_fin_bq;
-            factDian.resolucion = {
-                numero: obj.parametrosFacturacion.numero_resolucion_bq,
-                fechaInicio,
-                fechaFin,
-                numeracion: {
-                    desde: obj.parametrosFacturacion.numeracion_desde_bq,
-                    hasta: obj.parametrosFacturacion.numeracion_hasta_bq,
-                    fechaInicio,
-                    fechaFin,
-                }
-            }
-            //pruebas para facturar BQ
-            // nummeroResol = G.constants.DIAN().IDENTIFICADOR_RESOLUCION;
-            // fechanInicioResol = G.constants.DIAN().FECHA_DESDE;
-            // fechanFinResol = G.constants.DIAN().FECHA_HASTA;
-            // numeroDesdeResol = G.constants.DIAN().DESDE;
-            // numeroHastaResol = G.constants.DIAN().HASTA;
-        } else if(prefijo === Cnts.PREFIJO_FACT_2){
-            // nummeroResol = G.constants.DIAN().IDENTIFICADOR_SECUNDARIO_RESOLUCION;
-            // fechanInicioResol = G.constants.DIAN().FECHA_DESDE_SECUNDARIO;
-            // fechanFinResol = G.constants.DIAN().FECHA_HASTA_SECUNDARIO;
-            // numeroDesdeResol = G.constants.DIAN().DESDE_SECUNDARIO;
-            // numeroHastaResol = G.constants.DIAN().HASTA_SECUNDARIO;
-            fechaInicio = obj.parametrosFacturacion.fecha_inicio;
-            fechaFin = obj.parametrosFacturacion.fecha_fin;
-            factDian.resolucion = {
-                numero: obj.parametrosFacturacion.numero_resolucion,
-                fechaInicio,
-                fechaFin,
-                numeracion: {
-                    desde: obj.parametrosFacturacion.numeracion_desde,
-                    hasta: obj.parametrosFacturacion.numeracion_hasta,
-                    fechaInicio,
-                    fechaFin,
-                }
-            }
-        } else
-            throw {msg: 'No se ha identificado el identificador de la resolución.'};
+        // } else if(prefijo ===  Cnts.PREFIJO_FACT_BQ){
+        //     // nummeroResol = G.constants.DIAN().IDENTIFICADOR_RESOLUCION_BQ;
+        //     // fechanInicioResol = G.constants.DIAN().FECHA_DESDE_BQ;
+        //     // fechanFinResol = G.constants.DIAN().FECHA_HASTA_BQ;
+        //     // numeroDesdeResol = G.constants.DIAN().DESDE_BQ;
+        //     // numeroHastaResol = G.constants.DIAN().HASTA_BQ;
+        //     fechaInicio = obj.parametrosFacturacion.fecha_inicio_bq;
+        //     fechaFin = obj.parametrosFacturacion.fecha_fin_bq;
+        //     factDian.resolucion = {
+        //         numero: obj.parametrosFacturacion.numero_resolucion_bq,
+        //         fechaInicio,
+        //         fechaFin,
+        //         numeracion: {
+        //             desde: obj.parametrosFacturacion.numeracion_desde_bq,
+        //             hasta: obj.parametrosFacturacion.numeracion_hasta_bq,
+        //             fechaInicio,
+        //             fechaFin,
+        //         }
+        //     }
+        //     //pruebas para facturar BQ
+        //     // nummeroResol = G.constants.DIAN().IDENTIFICADOR_RESOLUCION;
+        //     // fechanInicioResol = G.constants.DIAN().FECHA_DESDE;
+        //     // fechanFinResol = G.constants.DIAN().FECHA_HASTA;
+        //     // numeroDesdeResol = G.constants.DIAN().DESDE;
+        //     // numeroHastaResol = G.constants.DIAN().HASTA;
+        // } else if(prefijo === Cnts.PREFIJO_FACT_2){
+        //     // nummeroResol = G.constants.DIAN().IDENTIFICADOR_SECUNDARIO_RESOLUCION;
+        //     // fechanInicioResol = G.constants.DIAN().FECHA_DESDE_SECUNDARIO;
+        //     // fechanFinResol = G.constants.DIAN().FECHA_HASTA_SECUNDARIO;
+        //     // numeroDesdeResol = G.constants.DIAN().DESDE_SECUNDARIO;
+        //     // numeroHastaResol = G.constants.DIAN().HASTA_SECUNDARIO;
+        //     fechaInicio = obj.parametrosFacturacion.fecha_inicio;
+        //     fechaFin = obj.parametrosFacturacion.fecha_fin;
+        //     factDian.resolucion = {
+        //         numero: obj.parametrosFacturacion.numero_resolucion,
+        //         fechaInicio,
+        //         fechaFin,
+        //         numeracion: {
+        //             desde: obj.parametrosFacturacion.numeracion_desde,
+        //             hasta: obj.parametrosFacturacion.numeracion_hasta,
+        //             fechaInicio,
+        //             fechaFin,
+        //         }
+        //     }
+        // } else
+        //     throw {msg: 'No se ha identificado el identificador de la resolución.'};
+
 
         factDian.resolucion.numeracion.prefijo = prefijoResolucion;
 

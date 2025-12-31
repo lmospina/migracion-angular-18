@@ -33,7 +33,7 @@
         <div *ngFor="let item of info.invalidos | keyvalue" style="margin-bottom: 15px; border: 1px solid #ff704333; padding: 10px; border-radius: 4px;">
             
             <h4 style="margin: 0; padding-bottom: 5px;">
-                <span class="_color_danger">{{ info.descripcion }} {{ item.key }}</span> ({{ $any(item.value).length }} {{(info.mostrarValidos  !== false) ? 'sproducto(s) con fallo' : 'fallo(s)'}})
+                <span class="_color_danger">{{ info.descripcion }} {{ item.key }}</span> ({{ $any(item.value).length }} {{(info.mostrarValidos  !== false) ? 'fallo(s)' : 'sproducto(s) con fallo'}})
             </h4>
             <mat-divider></mat-divider>
 

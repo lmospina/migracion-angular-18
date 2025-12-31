@@ -799,7 +799,23 @@ const ApiRoutes = {
         sincronizarDispensacionAnterior: ruta('sincronizarDispensacionAnterior', formulacionExterna),
         updateAutorizacionPorMedicamento: ruta('updateAutorizacionPorMedicamento', formulacionExterna),
         validaTodoPendiente: ruta('validaTodoPendiente', formulacionExterna),
-        verificarLoteEstaInsertado: ruta('verificarLoteEstaInsertado', formulacionExterna)
+        verificarLoteEstaInsertado: ruta('verificarLoteEstaInsertado', formulacionExterna),
+        obtenerPlanes: ruta('obtenerPlanes', formulacionExterna),
+        obtenerPaciente: ruta('obtenerPaciente', formulacionExterna),
+        obtenerGeneros: ruta('obtenerGeneros', formulacionExterna),
+        obtenerZonasResidencia: ruta('obtenerZonasResidencia', formulacionExterna),
+        obtenerEstratos: ruta('obtenerEstratos', formulacionExterna),
+        obtenerEstadosCiviles: ruta('obtenerEstadosCiviles', formulacionExterna),
+        crearProfesional: ruta('crearProfesional', formulacionExterna),
+        obtenerTiposAfiliado: ruta('obtenerTiposAfiliado', formulacionExterna),
+        obtenerBodegas: ruta('obtenerBodegas', formulacionExterna),
+        obtenerDepartamentos: ruta('obtenerDepartamentos', formulacionExterna),
+        listarMunicipiosPorDepartamento: ruta('listarMunicipiosPorDepartamento', formulacionExterna),
+        insertarPaciente: ruta('insertarPaciente', formulacionExterna),
+        actualizarPaciente: ruta('actualizarPaciente', formulacionExterna),
+        obtenerSubplanes: ruta('obtenerSubplanes', formulacionExterna),
+        obtenerTiposProfesionales: ruta('obtenerTiposProfesionales', formulacionExterna),
+        obtenerEspecialidadesProfesional: ruta('obtenerEspecialidadesProfesional', formulacionExterna)
     },
 
 
@@ -825,7 +841,7 @@ const ApiRoutes = {
         traerMunicipioFarmacia: ruta('traerMunicipioFarmacia', firmaPaciente),
         ingresarNovedadEntrega: ruta('ingresarNovedadEntrega', firmaPaciente),
         guardarFirma: ruta('guardarFirma', firmaPaciente),
-        
+
     }
 
 

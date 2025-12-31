@@ -7,8 +7,10 @@ import { ListarDiagnosticosComponent } from './diagnostico/listarDiagnosticos.co
 import { AñadirMedicamentosComponent } from './medicamentos/añadirMedicamentos.component';
 import { LotesMedicamentosFormuladosExternaComponent } from '../lotes-medicamentos-formulados-externa/lotes-medicamentos-formulados-externa.component';
 import { DispensacionRealizarEntregaExternaComponent } from '../dispensacion-realizar-entrega-externa/dispensacion-realizar-entrega-externa.component';
+import { NuevoPacienteComponent } from '../nuevo-paciente/nuevo-paciente.component';
 import { Router } from "@angular/router";
 import { global } from '../../../helpers_g/global';
+import { NuevoProfesionalComponent } from '../nuevoProfesional/nuevo-profesional.component';
 
 @Component({
     selector: 'app-nueva-formula-externa',
@@ -81,6 +83,7 @@ export class NuevaFormulaExternaComponent implements OnInit {
     buscarProfesionales = (term: string) => this.busqueda(term, 'profesionales');
     buscarMunicipios = (term: string) => this.busqueda(term, 'municipios');
     buscarFormulasHc = (term: string) => this.busqueda(term, 'formulasHc');
+    private readonly OPT_CREAR_PROFESIONAL_ID = '__CREAR_PROFESIONAL__'
 
 
     constructor(
@@ -110,6 +113,15 @@ export class NuevaFormulaExternaComponent implements OnInit {
         this.swContingencia = !this.swContingencia;
     };
 
+    async onProfesionalChange(item: any) {
+        if (item?.id === this.OPT_CREAR_PROFESIONAL_ID || item?.__isCreate) {
+            await this.nuevoProfesional(item.termino);
+            return;
+        }
+
+        this.asignar('profesionalSeleccionado', item);
+    }
+
     actualizarCuotaModeradora(rangoSeleccionado: any) {
         this.cuotaModeradora = rangoSeleccionado.valor_cuota_moderadora;
         console.log('Cuota moderadora actualizada:', this.cuotaModeradora);
@@ -117,6 +129,16 @@ export class NuevaFormulaExternaComponent implements OnInit {
 
     habilitarXpaciente() {
         return (this.afiliado.length == 0) ? true : false;
+    }
+
+    buildCrearProfesionalOption(term) {
+        const t = (term || '').trim().toUpperCase();
+        return {
+            id: this.OPT_CREAR_PROFESIONAL_ID,
+            descripcion: `Crear profesional "${t}"`,
+            termino: t,
+            __isCreate: true
+        };
     }
 
     async listarTipoDocumento() {
@@ -439,12 +461,21 @@ export class NuevaFormulaExternaComponent implements OnInit {
         var obj = {}
 
         if (tipoBusqueda == "profesionales") {
+            const term = (terminoBusqueda || '').trim();
             obj = {
                 termino_busqueda: terminoBusqueda.toUpperCase()
             }
 
             let listaProfesionales = await this.service.get('obtenerProfesionales', obj);
-            this.listaProfesionales = listaProfesionales.payload
+            let lista = listaProfesionales.payload
+
+            const minLen = 3;
+            if (term.length >= minLen && lista.length === 0) {
+                this.listaProfesionales = [this.buildCrearProfesionalOption(term)];
+            } else {
+                this.listaProfesionales = lista;
+            }
+
             return this.listaProfesionales;
         } else if (tipoBusqueda == "municipios") {
             obj = {
@@ -695,6 +726,33 @@ export class NuevaFormulaExternaComponent implements OnInit {
             }
         })
 
+    }
+
+    nuevoPaciente() {
+        const dialogRef = this.dialog.open(NuevoPacienteComponent, {
+            maxWidth: 'none !important',
+            width: '35%',
+            disableClose: true,
+        });
+
+    }
+
+    nuevoProfesional(termino) {
+        const dialogRef = this.dialog.open(NuevoProfesionalComponent, {
+            data: { termino: termino },
+            maxWidth: 'none !important',
+            width: '35%',
+            disableClose: true,
+        });
+
+        dialogRef.afterClosed().subscribe(async result => {
+            console.log(result)
+            this.profesionalSeleccionado = {
+                tipo_id_tercero: result.tipoId || null,
+                id: result.numeroDocumento || null,
+                descripcion: `${result.nombreCompleto} - ${result.tipoProfesionalDescripcion}` || null
+            }
+        })
     }
 
     volver() {

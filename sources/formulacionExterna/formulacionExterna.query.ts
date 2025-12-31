@@ -118,7 +118,7 @@ class Query {
                     END AS valor_cuota_moderadora`),
             knex.raw("COALESCE(df.direccion_domicilio, b.residencia_direccion) as direccion"), knex.raw("COALESCE(df.telefono_domicilio, b.celular_telefono) as telefono"), knex.raw("b.residencia_telefono as telefono2"), knex.raw("df.observacion as observacion_domicilio"), knex.raw("df.franja_horaria_entrega as franjaHoraria"), knex.raw("df.dias_entrega as dia"), knex.raw("df.barrio_domicilio as barrio"), knex.raw("case when df.id is not null then true else false end as sw_domicilio"), "b.tipo_dpto_id", "b.tipo_mpio_id", "a.sw_sincronizacion_dispensacion", "b.empresa", "b.bodega", "a.rango",
             knex.raw(
-               `(select
+                `(select
                     COUNT(*)
                 from
                     esm_dispensacion_medicamentos_tmp edmt
@@ -2020,6 +2020,7 @@ class Query {
     }
 
     async obtenerAfiliado(obj, transaccion = null) {
+
         var columnas = [
             "p.paciente_id",
             "p.tipo_id_paciente",
@@ -3062,5 +3063,562 @@ class Query {
         let result = await this.Glb.builderSelectResponse(query, true);
         return this.Glb.checkQueryAll(result, 'Error al actualizar el estado actualizarEstadoPendienteSms');
     }
+
+    async obtenerPlanes(transaccion = null) {
+        const columnas = [
+            'ep.plan_id',
+            'ep.nombre_tbl',
+            'ep.descripcion'
+        ];
+
+        const query = knex
+            .select(columnas)
+            .from('estructura_planes as ep')
+            .orderBy('ep.descripcion');
+
+        const result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({ result, transaccion });
+    }
+
+    async obtenerPaciente(obj, transaccion = null) {
+        const columnas = [
+            'ipf.afiliado_tipo_id',
+            'ipf.afiliado_id',
+            'ipf.primer_apellido',
+            'ipf.segundo_apellido',
+            'ipf.primer_nombre',
+            'ipf.segundo_nombre',
+            knex.raw("TO_CHAR(ipf.fecha_nacimiento,'DD/MM/YYYY') AS fecha_nacimiento"),
+            'ipf.sexo_id',
+            'ipf.tipo_pais_id',
+            'ipf.tipo_dpto_id',
+            'ipf.tipo_mpio_id',
+            'ipf.zona_residencia',
+            'ipf.direccion_residencia',
+            'ipf.telefono_residencia',
+            'ipf.telefono_movil',
+            'ipf.tipo_estrato_id',
+            'ipf.tipo_estado_civil_id',
+            'ipf.tipo_afiliado_id',
+            'ipf.rango'
+        ];
+
+        const tabla = `interfaces_planes.${obj.tipo_plan}`;
+
+        const query = knex
+            .select(columnas)
+            .from({ ipf: tabla })
+            .where('ipf.afiliado_tipo_id', obj.tipo_id_paciente)
+            .andWhere('ipf.afiliado_id', obj.documento)
+            .groupBy([
+                'ipf.afiliado_tipo_id',
+                'ipf.afiliado_id',
+                'ipf.primer_apellido',
+                'ipf.segundo_apellido',
+                'ipf.primer_nombre',
+                'ipf.segundo_nombre',
+                'ipf.fecha_nacimiento',
+                'ipf.sexo_id',
+                'ipf.tipo_pais_id',
+                'ipf.tipo_dpto_id',
+                'ipf.tipo_mpio_id',
+                'ipf.zona_residencia',
+                'ipf.direccion_residencia',
+                'ipf.telefono_residencia',
+                'ipf.telefono_movil',
+                'ipf.tipo_estrato_id',
+                'ipf.tipo_estado_civil_id',
+                'ipf.tipo_afiliado_id',
+                'ipf.rango'
+            ]);
+        if (transaccion) query.transacting(transaccion);
+        console.log("Query de obtenerPaciente", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({ result, transaccion });
+
+    }
+
+    async obtenerGeneros(transaccion = null) {
+        const columnas = [
+            'ts.sexo_id',
+            'ts.descripcion'
+        ];
+
+        const query = knex
+            .select(columnas)
+            .from('tipo_sexo as ts')
+            .whereNot('ts.sexo_id', '0');
+
+        if (transaccion) query.transacting(transaccion);
+
+        const result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({ result, transaccion });
+    }
+
+    async obtenerZonasResidencia(transaccion = null) {
+        const columnas = [
+            'zr.zona_residencia',
+            'zr.descripcion'
+        ];
+
+        const query = knex
+            .select(columnas)
+            .from('zonas_residencia as zr')
+
+        if (transaccion) query.transacting(transaccion);
+
+        const result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({ result, transaccion });
+    }
+
+    async obtenerEstratos(transaccion = null) {
+        const columnas = [
+            'e.tipo_estrato_id',
+            'e.descripcion'
+        ];
+
+        const query = knex
+            .select(columnas)
+            .from('tipos_estratos as e')
+            .orderBy('e.descripcion');
+
+        if (transaccion) query.transacting(transaccion);
+
+        const result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({ result, transaccion });
+    }
+
+    async obtenerEstadosCiviles(transaccion = null) {
+        const columnas = [
+            'ec.tipo_estado_civil_id',
+            'ec.descripcion'
+        ];
+
+        const query = knex
+            .select(columnas)
+            .from('tipo_estado_civil as ec')
+            .orderBy('ec.descripcion');
+
+        if (transaccion) query.transacting(transaccion);
+
+        const result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({ result, transaccion });
+    }
+
+    async obtenerTiposAfiliado(transaccion = null) {
+        const columnas = [
+            'ta.tipo_afiliado_id',
+            'ta.tipo_afiliado_nombre'
+        ];
+
+        const query = knex
+            .select(columnas)
+            .from('tipos_afiliado as ta')
+            .orderBy('ta.tipo_afiliado_nombre');
+
+        if (transaccion) query.transacting(transaccion);
+
+        const result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({ result, transaccion });
+    }
+
+    async obtenerBodegas(transaccion = null) {
+
+        const columnas = [
+            'b.centro_utilidad',
+            'b.descripcion'
+        ];
+
+        const query = knex
+            .select(columnas)
+            .from('bodegas as b')
+            .whereIn('b.empresa_id', ['FD', 'FC'])
+            .andWhere('b.estado', '1')
+            .orderBy('b.descripcion');
+
+        if (transaccion) query.transacting(transaccion);
+
+        const result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({ result, transaccion });
+    }
+
+    async obtenerDepartamentos(transaccion = null) {
+        const columnas = [
+            'a.*'
+        ];
+
+        const query = knex
+            .select(columnas)
+            .from('tipo_dptos as a')
+            .where('a.tipo_pais_id', 'CO')
+            .orderBy('a.departamento');
+
+        if (transaccion) query.transacting(transaccion);
+
+        const result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({ result, transaccion });
+    }
+
+    async listarMunicipiosPorDepartamento(obj, transaccion = null) {
+        const columnas = [
+            'a.*'
+        ];
+
+        const query = knex
+            .select(columnas)
+            .from('tipo_mpios as a')
+            .where('a.tipo_pais_id', 'CO')
+            .andWhere('a.tipo_dpto_id', obj.departamento);
+
+        if (transaccion) query.transacting(transaccion);
+
+        const result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({ result, transaccion });
+    }
+
+    async obtenerSubplanes(obj, transaccion = null) {
+        const columnas = [
+            'ifs.subplan'
+        ];
+
+        const query = knex
+            .select(columnas)
+            .from('interfaces_planes.subplanes_convenios as ifs')
+            .join('public.estructura_planes as ep', 'ifs.convenio', 'ep.nombre_tbl')
+            .where('ifs.convenio', obj.tipo_plan?.trim())
+            .orderBy('ifs.subplan');
+
+        if (transaccion) query.transacting(transaccion);
+
+        const result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({ result, transaccion });
+    }
+
+    async actualizarPacienteEnPlan(obj, transaccion = null) {
+
+        const tabla = `interfaces_planes.${obj.planAtencion}`;
+
+        const query = knex(tabla)
+            .update({
+                primer_apellido: obj.primerApellido,
+                segundo_apellido: obj.segundoApellido,
+                primer_nombre: obj.primerNombre,
+                segundo_nombre: obj.segundoNombre,
+                fecha_nacimiento: obj.fechaNacimiento,
+                sexo_id: obj.sexo,
+                tipo_pais_id: 'CO',
+                tipo_dpto_id: obj.departamentoId,
+                tipo_mpio_id: obj.municipioId,
+                zona_residencia: obj.zonaResidencia,
+                direccion_residencia: obj.direccionResidencia,
+                telefono_residencia: obj.telefonoResidencia,
+                telefono_movil: obj.celular,
+                tipo_estrato_id: obj.estrato,
+                tipo_estado_civil_id: obj.estadoCivil,
+                rango: obj.rangoId,
+                tipo_afiliado_id: obj.tipoAfiliado
+            })
+            .where('afiliado_tipo_id', obj.tipoId)
+            .andWhere('afiliado_id', obj.numeroDocumento);
+
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true);
+        return this.Glb.checkQueryAll(result, 'Error al actualizar el paciente en la tabla de planes.');
+    }
+
+    async actualizarPacienteLocal(obj, transaccion = null) {
+
+        const query = knex('pacientes')
+            .update({
+                primer_apellido: obj.primerApellido,
+                segundo_apellido: obj.segundoApellido,
+                primer_nombre: obj.primerNombre,
+                segundo_nombre: obj.segundoNombre,
+                fecha_nacimiento: obj.fechaNacimiento,
+                fecha_nacimiento_es_calculada: 0,
+                residencia_direccion: obj.direccionResidencia,
+                residencia_telefono: obj.telefonoResidencia,
+                zona_residencia: obj.zonaResidencia,
+                sexo_id: obj.sexo,
+                tipo_estado_civil_id: obj.estadoCivil,
+                tipo_pais_id: 'CO',
+                tipo_dpto_id: obj.departamentoId,
+                tipo_mpio_id: obj.municipioId,
+                tipo_comuna_id: null,
+                tipo_estrato_id: obj.estrato,
+                celular_telefono: obj.celular,
+                empresa: 'FD',
+                centro_utilidad: obj.bodegaId,
+                bodega: obj.bodegaId
+            })
+            .where('tipo_id_paciente', obj.tipoId)
+            .andWhere('paciente_id', obj.numeroDocumento);
+
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true);
+        return this.Glb.checkQueryAll(result, 'Error al actualizar el paciente.');
+    }
+
+    async insertarPacienteEnPlan(obj, transaccion = null) {
+
+        const tabla = `interfaces_planes.${obj.planAtencion}`;
+
+        const payload: any = {
+            afiliado_tipo_id: obj.tipoId,
+            afiliado_id: obj.numeroDocumento,
+            primer_apellido: obj.primerApellido.toUpperCase(),
+            segundo_apellido: (obj.segundoApellido || '').toUpperCase(),
+            primer_nombre: obj.primerNombre.toUpperCase(),
+            segundo_nombre: (obj.segundoNombre || '').toUpperCase(),
+            fecha_nacimiento: obj.fechaNacimiento,
+            sexo_id: obj.sexo,
+            tipo_pais_id: 'CO',
+            tipo_dpto_id: obj.departamentoId,
+            tipo_mpio_id: obj.municipioId,
+            zona_residencia: obj.zonaResidencia,
+            direccion_residencia: obj.direccionResidencia,
+            telefono_residencia: obj.telefonoResidencia,
+            telefono_movil: obj.celular,
+            tipo_estrato_id: obj.estrato,
+            tipo_estado_civil_id: obj.estadoCivil,
+            rango: obj.rangoId,
+            tipo_afiliado_id: obj.tipoAfiliado
+        };
+
+        // Campo especial solo para este plan
+        if (obj.planAtencion === 'hosp_ablanque') {
+            payload.planes_convenio = obj.subplan;
+        }
+
+        const query = knex(tabla).insert(payload);
+
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true);
+        return this.Glb.checkQueryAll(result, 'Error al insertar el paciente en plan.');
+    }
+
+    async insertarPacienteLocal(obj, transaccion = null) {
+
+        const payload = {
+            paciente_id: obj.numeroDocumento,
+            tipo_id_paciente: obj.tipoId,
+            primer_apellido: obj.primerApellido.toUpperCase(),
+            segundo_apellido: (obj.segundoApellido || '').toUpperCase(),
+            primer_nombre: obj.primerNombre.toUpperCase(),
+            segundo_nombre: (obj.segundoNombre || '').toUpperCase(),
+            fecha_nacimiento: obj.fechaNacimiento,
+            fecha_nacimiento_es_calculada: 0,
+            residencia_direccion: obj.direccionResidencia,
+            residencia_telefono: obj.telefonoResidencia,
+            zona_residencia: obj.zonaResidencia,
+            ocupacion_id: obj.ocupacionId || null,
+            fecha_registro: knex.raw('CURRENT_DATE'),
+            sexo_id: obj.sexo,
+            tipo_estado_civil_id: obj.estadoCivil || null,
+            foto: 'N/A',
+            tipo_pais_id: 'CO',
+            tipo_dpto_id: obj.departamentoId,
+            tipo_mpio_id: obj.municipioId,
+            paciente_fallecido: 0,
+            usuario_id: obj.usuarioId,
+            nombre_madre: null,
+            observaciones: null,
+            tipo_comuna_id: null,
+            tipo_barrio_id: null,
+            tipo_estrato_id: obj.estrato,
+            lugar_expedicion_documento: null,
+            sw_ficha: 0,
+            celular_telefono: obj.celular,
+            email: obj.email || null,
+            tipo_bloqueo_id: 1,
+            empresa: 'FD',
+            centro_utilidad: obj.bodegaId,
+            bodega: obj.bodegaId
+        };
+
+        const query = knex('pacientes').insert(payload);
+
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true);
+        return this.Glb.checkQueryAll(result, 'Error al insertar el paciente.');
+    }
+
+    async obtenerTiposProfesionales(transaccion = null) {
+        const query = knex
+            .select(['tp.tipo_profesional', 'tp.descripcion'])
+            .from('tipos_profesionales as tp')
+            .orderBy('tp.tipo_profesional');
+
+        if (transaccion) query.transacting(transaccion);
+
+        const result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({ result, transaccion });
+    }
+
+    async insertarProfesional(obj, transaccion = null) {
+
+        const payload = {
+            tipo_id_tercero: obj.tipoId,
+            tercero_id: obj.numeroDocumento,
+            nombre: obj.nombreCompleto,
+            tipo_profesional: obj.tipoProfesional,
+            estado: obj.estado,
+            sexo_id: obj.sexo,
+            fecha_registro: knex.raw('CURRENT_DATE'),
+            usuario_id: obj.usuarioId
+        }
+
+        const query = knex('profesionales').insert(payload);
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true);
+        return this.Glb.checkQueryAll(result, 'Error al insertar el profesional.');
+    }
+
+    async insertarTercero(obj, transaccion = null) {
+        const payload = {
+            tipo_id_tercero: obj.tipoId,
+            tercero_id: obj.numeroDocumento,
+            nombre_tercero: obj.nombreCompleto,
+            tipo_pais_id: 'CO',
+            tipo_dpto_id: obj.departamentoId,
+            tipo_mpio_id: obj.municipioId,
+            email: obj.correo,
+            celular: obj.celular,
+            sw_persona_juridica: '0',
+            usuario_id: obj.usuarioId,
+            direccion: 'N/A'
+        }
+
+        const query = knex('terceros').insert(payload);
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true);
+        return this.Glb.checkQueryAll(result, 'Error al insertar el terceros.');
+
+    }
+
+    async existeProfesionalPorDocumento(obj, transaccion = null) {
+
+        const columnas = [
+            'p.tercero_id'
+        ];
+
+        const query = knex
+            .select(columnas)
+            .from('profesionales as p')
+            .where('p.tipo_id_tercero', obj.tipoId)
+            .andWhere('p.tercero_id', obj.numeroDocumento)
+            .limit(1);
+
+        if (transaccion) query.transacting(transaccion);
+
+        const result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({ result, transaccion });
+    }
+
+    async existeTerceroPorDocumento(obj, transaccion = null) {
+
+        const columnas = [
+            't.tercero_id'
+        ];
+
+        const query = knex
+            .select(columnas)
+            .from('terceros as t')
+            .where('t.tipo_id_tercero', obj.tipoId)
+            .andWhere('t.tercero_id', obj.numeroDocumento)
+            .limit(1);
+
+        if (transaccion) query.transacting(transaccion);
+
+        const result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({ result, transaccion });
+    }
+
+    async insertarProfesionalEmpresa(obj, transaccion = null) {
+
+        const payload = {
+            tipo_id_tercero: obj.tipoId,
+            tercero_id: obj.numeroDocumento,
+            empresa_id: obj.empresaId
+        };
+
+        const query = knex('profesionales_empresas').insert(payload);
+
+        if (transaccion) query.transacting(transaccion);
+
+        const result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al asociar el profesional a la empresa.');
+    }
+
+    async existeProfesionalEmpresa(obj, transaccion = null) {
+
+        const columnas = [
+            'pe.tercero_id'
+        ];
+
+        const query = knex
+            .select(columnas)
+            .from('profesionales_empresas as pe')
+            .where('pe.tipo_id_tercero', obj.tipoId)
+            .andWhere('pe.tercero_id', obj.numeroDocumento)
+            .andWhere('pe.empresa_id', obj.empresaId);
+
+        if (transaccion) query.transacting(transaccion);
+
+        const result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({ result, transaccion });
+    }
+
+    async existeProfesionalEspecialidad(obj, transaccion = null) {
+
+        const columnas = [
+            'e.tercero_id'
+        ];
+
+        const query = knex
+            .select(columnas)
+            .from('profesionales_especialidades as e')
+            .where('e.tipo_id_tercero', obj.tipoId)
+            .andWhere('e.tercero_id', obj.numeroDocumento)
+            .andWhere('e.especialidad', obj.especialidad);
+
+        if (transaccion) query.transacting(transaccion);
+
+        const result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({ result, transaccion });
+    }
+
+    async obtenerEspecialidadesProfesional(transaccion = null) {
+
+        const columnas = [
+            'e.descripcion',
+            'e.especialidad'
+        ];
+
+        const query = knex
+            .select(columnas)
+            .from('especialidades as e')
+
+        if (transaccion) query.transacting(transaccion);
+
+        const result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({ result, transaccion });
+    }
+
+    async insertarEspecialidadProfesional(obj, transaccion = null){
+        const payload = {
+            tipo_id_tercero: obj.tipoId,
+            tercero_id: obj.numeroDocumento,
+            especialidad: obj.especialidad
+        };
+
+        const query = knex('profesionales_especialidades').insert(payload);
+
+        if (transaccion) query.transacting(transaccion);
+
+        const result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al asociar el profesional a la empresa.');
+    }
+
 }
 export default Query;

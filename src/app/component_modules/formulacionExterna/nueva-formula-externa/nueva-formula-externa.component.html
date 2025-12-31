@@ -54,6 +54,9 @@
         <button type="button" class="button" (click)="buscarAfiliado()">
             <i class="bi bi-search"></i> Buscar
         </button>
+        <button type="button" class="button" (click)="nuevoPaciente()">
+            <i class="bi bi-person-plus"></i> Nuevo Paciente
+        </button>
 
         <!-- <button type="button" class="button" (click)="obtenerAfiliado()">
             <i class="bi bi-plus"></i> Añadir Paciente
@@ -157,7 +160,7 @@
 
         <app-dft-select-srch-ngx [metodo]="buscarProfesionales" [config]="config" [data]="listaProfesionales"
             [value]="profesionalSeleccionado" [placeholder]="ProfesionalInicial || 'Profesional'"
-            (valueChange)="asignar('profesionalSeleccionado', $event)">
+            (valueChange)="onProfesionalChange( $event)">
         </app-dft-select-srch-ngx>
 
         <app-dft-select-srch-ngx [metodo]="buscarMunicipios" [config]="config" [data]="listaMunicipios"

@@ -660,5 +660,159 @@ export default class formulacionExternaController {
         res.send(this.Glb.r({ error: false, payload: response }));
     }
 
+    async obtenerPlanes(req: Request, res: Response) {
 
+        let response = await this.FeHelper.FeQuery.obtenerPlanes();
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
+
+    async obtenerPaciente(req: Request, res: Response) {
+        let data: any = req.query;
+        let campos = [
+            { op: 'tipo_id_paciente', txt: 'tipo de identificacion' },
+            { op: 'documento', txt: 'identificacion' },
+            { op: 'tipo_plan', txt: 'tipo plan' },
+        ];
+
+        let validacion = this.Glb.validarCampos(data, campos);
+        if (validacion) throw { msg: validacion };
+        let response = await this.FeHelper.FeQuery.obtenerPaciente(data);
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
+
+    async obtenerGeneros(req: Request, res: Response) {
+        let response = await this.FeHelper.FeQuery.obtenerGeneros();
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
+
+    async obtenerEstratos(req: Request, res: Response) {
+        let response = await this.FeHelper.FeQuery.obtenerEstratos();
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
+
+    async obtenerZonasResidencia(req: Request, res: Response) {
+        let response = await this.FeHelper.FeQuery.obtenerZonasResidencia();
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
+
+    async obtenerEstadosCiviles(req: Request, res: Response) {
+        let response = await this.FeHelper.FeQuery.obtenerEstadosCiviles();
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
+
+    async obtenerTiposProfesionales(req: Request, res: Response) {
+        let response = await this.FeHelper.FeQuery.obtenerTiposProfesionales();
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
+
+    async obtenerEspecialidadesProfesional(req: Request, res: Response) {
+        let response = await this.FeHelper.FeQuery.obtenerEspecialidadesProfesional();
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
+
+    async obtenerTiposAfiliado(req: Request, res: Response) {
+        let response = await this.FeHelper.FeQuery.obtenerTiposAfiliado();
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
+
+    async obtenerBodegas(req: Request, res: Response) {
+        let response = await this.FeHelper.FeQuery.obtenerBodegas();
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
+
+    async obtenerDepartamentos(req: Request, res: Response) {
+        let response = await this.FeHelper.FeQuery.obtenerDepartamentos();
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
+
+    async obtenerSubplanes(req: Request, res: Response) {
+        let data: any = req.query;
+        let campos = [
+            { op: 'tipo_plan', txt: 'tipo plan' },
+        ];
+
+        let validacion = this.Glb.validarCampos(data, campos);
+        if (validacion) throw { msg: validacion };
+        let response = await this.FeHelper.FeQuery.obtenerSubplanes(data);
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
+
+    async listarMunicipiosPorDepartamento(req: Request, res: Response) {
+        let data: any = req.query;
+        let campos = [
+            { op: 'departamento', txt: 'departamento' }
+        ];
+
+        let validacion = this.Glb.validarCampos(data, campos);
+        if (validacion) throw { msg: validacion };
+        let response = await this.FeHelper.FeQuery.listarMunicipiosPorDepartamento(data);
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
+
+    async insertarPaciente(req: Request, res: Response) {
+        let data: any = req.body;
+        let campos = [
+            { op: 'tipoId', txt: 'Tipo de identificación' },
+            { op: 'numeroDocumento', txt: 'Número de documento' },
+            { op: 'planAtencion', txt: 'Plan de afiliación' },
+            { op: 'fechaNacimiento', txt: 'Fecha de nacimiento' },
+            { op: 'primerNombre', txt: 'Primer nombre' },
+            { op: 'primerApellido', txt: 'Primer apellido' },
+            { op: 'sexo', txt: 'Sexo' },
+            { op: 'direccionResidencia', txt: 'Dirección de residencia' },
+            { op: 'telefonoResidencia', txt: 'Teléfono de residencia' },
+            { op: 'rangoId', txt: 'Rango' },
+            { op: 'bodegaId', txt: 'Bodega' },
+            { op: 'departamentoId', txt: 'Departamento' },
+            { op: 'municipioId', txt: 'Municipio' }
+        ];
+
+        let validacion = this.Glb.validarCampos(data, campos);
+        if (validacion) throw { msg: validacion };
+        let response = await this.FeHelper.insertarPaciente(data);
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
+
+    async crearProfesional(req: Request, res: Response) {
+        let data: any = req.body;
+        let campos = [
+            { op: 'tipoId', txt: 'Tipo de identificación' },
+            { op: 'numeroDocumento', txt: 'Número de documento' },
+            { op: 'nombreCompleto', txt: 'Nombre' },
+            { op: 'tipoProfesional', txt: 'Tipo profesional'},
+            { op: 'sexo', txt: 'Sexo' },
+            { op: 'estado', txt: 'Estado' },
+        ];
+
+
+        let validacion = this.Glb.validarCampos(data, campos);
+        if (validacion) throw { msg: validacion };
+        let response = await this.FeHelper.crearProfesional(data);
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
+
+    async actualizarPaciente(req: Request, res: Response) {
+        let data: any = req.body;
+        let campos = [
+            { op: 'tipoId', txt: 'Tipo de identificación' },
+            { op: 'numeroDocumento', txt: 'Número de documento' },
+            { op: 'planAtencion', txt: 'Plan de afiliación' },
+            { op: 'fechaNacimiento', txt: 'Fecha de nacimiento' },
+            { op: 'primerNombre', txt: 'Primer nombre' },
+            { op: 'primerApellido', txt: 'Primer apellido' },
+            { op: 'sexo', txt: 'Sexo' },
+            { op: 'direccionResidencia', txt: 'Dirección de residencia' },
+            { op: 'telefonoResidencia', txt: 'Teléfono de residencia' },
+            { op: 'rangoId', txt: 'Rango' },
+            { op: 'bodegaId', txt: 'Bodega' },
+            { op: 'departamentoId', txt: 'Departamento' },
+            { op: 'municipioId', txt: 'Municipio' }
+        ];
+
+        let validacion = this.Glb.validarCampos(data, campos);
+        if (validacion) throw { msg: validacion };
+        let response = await this.FeHelper.actualizarPaciente(data);
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
 }
+

@@ -167,8 +167,58 @@ router.route('/buscarDispensacionesRealizadas')
 router.route('/sincronizarDispensacionAnterior')
     .post((req: any, res: any) => tcWrapper(formulacionExterna.sincronizarDispensacionAnterior, wrap, req, res)());
 
+router.route('/obtenerPlanes')
+    .get((req: any, res: any) => tcWrapper(formulacionExterna.obtenerPlanes, wrap, req, res)());
+
+router.route('/obtenerGeneros')
+    .get((req: any, res: any) => tcWrapper(formulacionExterna.obtenerGeneros, wrap, req, res)());
+
+router.route('/obtenerEstratos')
+    .get((req: any, res: any) => tcWrapper(formulacionExterna.obtenerEstratos, wrap, req, res)());
+
+router.route('/obtenerZonasResidencia')
+    .get((req: any, res: any) => tcWrapper(formulacionExterna.obtenerZonasResidencia, wrap, req, res)());
+
+router.route('/obtenerEstadosCiviles')
+    .get((req: any, res: any) => tcWrapper(formulacionExterna.obtenerEstadosCiviles, wrap, req, res)());
+
+router.route('/obtenerTiposProfesionales')
+    .get((req: any, res: any) => tcWrapper(formulacionExterna.obtenerTiposProfesionales, wrap, req, res)());
+
+router.route('/obtenerEspecialidadesProfesional')
+    .get((req: any, res: any) => tcWrapper(formulacionExterna.obtenerEspecialidadesProfesional, wrap, req, res)());
+
+router.route('/obtenerTiposAfiliado')
+    .get((req: any, res: any) => tcWrapper(formulacionExterna.obtenerTiposAfiliado, wrap, req, res)());
+
+router.route('/obtenerBodegas')
+    .get((req: any, res: any) => tcWrapper(formulacionExterna.obtenerBodegas, wrap, req, res)());
+
+router.route('/obtenerDepartamentos')
+    .get((req: any, res: any) => tcWrapper(formulacionExterna.obtenerDepartamentos, wrap, req, res)());
+
+router.route('/listarMunicipiosPorDepartamento')
+    .get((req: any, res: any) => tcWrapper(formulacionExterna.listarMunicipiosPorDepartamento, wrap, req, res)());
+
+router.route('/obtenerPaciente')
+    .get((req: any, res: any) => tcWrapper(formulacionExterna.obtenerPaciente, wrap, req, res)());
+
+router.route('/obtenerSubplanes')
+    .get((req: any, res: any) => tcWrapper(formulacionExterna.obtenerSubplanes, wrap, req, res)());
+
+router.route('/insertarPaciente')
+    .post((req: any, res: any) => tcWrapper(formulacionExterna.insertarPaciente, wrap, req, res)());
+
+router.route('/crearProfesional')
+    .post((req: any, res: any) => tcWrapper(formulacionExterna.crearProfesional, wrap, req, res)());
+
+router.route('/actualizarPaciente')
+    .post((req: any, res: any) => tcWrapper(formulacionExterna.actualizarPaciente, wrap, req, res)());
+
 router.route('*')
     .get((req: any, res: any) => res.send('Ruta inexistente'));
+
+
 
 // module.exports = router;
 export default router;

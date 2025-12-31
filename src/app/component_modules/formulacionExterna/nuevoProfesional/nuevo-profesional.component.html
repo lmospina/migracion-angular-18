@@ -1,0 +1,131 @@
+<!-- <p>dispensacion-realizar-entrega-externa works!</p> -->
+<div style="width: 100%;">
+    <div class="dft_flex_nowrap dft_justify_center dft_align_center">
+        <div style="width: 100%;">
+            <div class="dft_flex_nowrap dft_justify_center dft_align_center dft_mr_bottom_10">
+                <mat-toolbar style="height: 45px;">
+                    <span style="margin-inline: auto;">Nuevo Profesional</span>
+                </mat-toolbar>
+            </div>
+        </div>
+    </div>
+
+    <div style="max-height: 70vh; overflow-y: auto; padding: 8px;">
+
+        <div style="width:100%;display:flex;justify-content:center;">
+            <div style="width:90%;display:grid;grid-template-columns:repeat(2,1fr);gap:20px;" class="solo-inputs">
+
+                <!-- TIPO ID * -->
+                <mat-form-field appearance="outline">
+                    <mat-label>Tipo ID *</mat-label>
+                    <mat-select [(ngModel)]="profesional.tipoId">
+                        <mat-option *ngFor="let tipo of tiposId" [value]="tipo.id">
+                            {{ tipo.descripcion }}
+                        </mat-option>
+                    </mat-select>
+                </mat-form-field>
+
+                <!-- NUMERO DOCUMENTO * -->
+                <mat-form-field appearance="outline">
+                    <mat-label>Número Documento *</mat-label>
+                    <input matInput [(ngModel)]="profesional.numeroDocumento"
+                        (keypress)="_global.bloquearTeclaDiferenteDeNum($event)">
+                </mat-form-field>
+
+                <!-- NOMBRE * -->
+                <mat-form-field appearance="outline">
+                    <mat-label>Nombre Completo *</mat-label>
+                    <input matInput [(ngModel)]="profesional.nombreCompleto"  appForceUppercase>
+                </mat-form-field>
+
+                <!-- DEPARTAMENTO * -->
+                <mat-form-field appearance="outline">
+                    <mat-label>Departamento *</mat-label>
+                    <mat-select [(ngModel)]="profesional.departamentoId"
+                        (selectionChange)="onChangeDepartamento($event.value)" >
+                        <mat-option *ngFor="let d of departamentos" [value]="d.tipo_dpto_id">
+                            {{ d.departamento }}
+                        </mat-option>
+                    </mat-select>
+                </mat-form-field>
+
+                <!-- MUNICIPIO * -->
+                <mat-form-field appearance="outline">
+                    <mat-label>Municipio *</mat-label>
+                    <mat-select [(ngModel)]="profesional.municipioId" >
+                        <mat-option *ngFor="let m of municipios" [value]="m.tipo_mpio_id">
+                            {{ m.municipio }}
+                        </mat-option>
+                    </mat-select>
+                </mat-form-field>
+
+                <!-- CELULAR -->
+                <mat-form-field appearance="outline">
+                    <mat-label>Celular</mat-label>
+                    <input matInput [(ngModel)]="profesional.celular"
+                        (keypress)="_global.bloquearTeclaDiferenteDeNum($event)" >
+                </mat-form-field>
+
+                <!-- E maail * -->
+                <mat-form-field appearance="outline">
+                    <mat-label>E-mail</mat-label>
+                    <input matInput [(ngModel)]="profesional.correo"  appForceUppercase>
+                </mat-form-field>
+
+                <!-- TIPO PROFESIONAL * -->
+                <mat-form-field appearance="outline">
+                    <mat-label>Tipo Profesional *</mat-label>
+                    <mat-select [(ngModel)]="profesional.tipoProfesional"  >
+                        <mat-option *ngFor="let p of tiposProfesionales" [value]="p.tipo_profesional">
+                            {{ p.descripcion }}
+                        </mat-option>
+                    </mat-select>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" *ngIf="profesional.tipoProfesional == '1'">
+                    <mat-label>Especialidad *</mat-label>
+                    <mat-select [(ngModel)]="profesional.especialidad"  >
+                        <mat-option *ngFor="let p of tiposEspecialidades" [value]="p.especialidad">
+                            {{ p.descripcion }}
+                        </mat-option>
+                    </mat-select>
+                </mat-form-field>
+
+                <!-- SEXO * -->
+                <mat-form-field appearance="outline">
+                    <mat-label>Sexo *</mat-label>
+                    <mat-select [(ngModel)]="profesional.sexo" >
+                        <mat-option *ngFor="let s of sexos" [value]="s.sexo_id">
+                            {{ s.descripcion }}
+                        </mat-option>
+                    </mat-select>
+                </mat-form-field>
+
+                <!-- ESTADO * -->
+                <mat-form-field appearance="outline">
+                    <mat-label>Estado *</mat-label>
+                    <mat-select [(ngModel)]="profesional.estado" >
+                        <mat-option *ngFor="let e of estados" [value]="e.id">
+                            {{ e.descripcion }}
+                        </mat-option>
+                    </mat-select>
+                </mat-form-field>
+
+            </div>
+        </div>
+        <br>
+    </div>
+
+    <br>
+
+    <!-- BOTONES -->
+    <div class="dft_row" style="text-align:right; display:flex; justify-content:flex-end; gap:12px;">
+        <button class="_bg_primary _color_white mat-button"  (click)="guardarProfesional()">
+            GUARDAR
+        </button>
+
+        <button class="_bg_primary _color_white mat-button" (click)="onClose({})">
+            CANCELAR
+        </button>
+    </div>
+</div>

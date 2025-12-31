@@ -215,6 +215,8 @@ import { LotesMedicamentosFormuladosExternaComponent } from './component_modules
 import { DetalleDispensacionComponent } from './component_modules/formulacionExterna/detalle-dispensacion/detalle-dispensacion.component'
 import { DispensarAutorizaDispensacionExternaComponent } from './component_modules/formulacionExterna/dispensar-autoriza-dispensacion-externa/dispensar-autoriza-dispensacion-externa.component';
 import { CambiarMedicamentoComponent } from './component_modules/formulacionExterna/cambiar-medicamento/cambiar-medicamento.component';
+import { NuevoPacienteComponent } from './component_modules/formulacionExterna/nuevo-paciente/nuevo-paciente.component';
+import { NuevoProfesionalComponent } from './component_modules/formulacionExterna/nuevoProfesional/nuevo-profesional.component';
 import { DispensacionRealizarEntregaExternaComponent } from './component_modules/formulacionExterna/dispensacion-realizar-entrega-externa/dispensacion-realizar-entrega-externa.component';
 import { CambioCantidadPendienteComponent } from './component_modules/formulacionExterna/cambio-cantidad-pendiente/cambio-cantidad-pendiente.component';
 import { RegistroLlamadasComponent } from './component_modules/formulacionExterna/registro-llamadas/registro-llamadas.component';
@@ -462,6 +464,8 @@ import { I015Component } from './component_modules/documentosbodegas/documentos-
     CambiarMedicamentoComponent,
     DetalleDispensacionComponent,
     DispensacionRealizarEntregaExternaComponent,
+    NuevoPacienteComponent,
+    NuevoProfesionalComponent,
     FormulacionExternaPendientesComponent,
     DispensarAutorizaDispensacionExternaComponent,
     CambiarMedicamentoComponent,

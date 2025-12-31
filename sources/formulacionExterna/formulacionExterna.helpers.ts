@@ -407,7 +407,7 @@ class formulacionExternaHelper {
                 });
                 tmp.firma.documentoFirmado = (firma.length > 0) ? true : tmp.firma.documentoFirmado;
                 tmp.firma.dataurl = (firma.length > 0) ? firma[0].dataurl : tmp.firma.dataurl;
-            }else if(tmp.tieneMedicamentosPendientesDispensados == true) {
+            } else if (tmp.tieneMedicamentosPendientesDispensados == true) {
                 const firma = await this.FeQuery.firmaPaciente({
                     formula_id: args.formula_id,
                     bodegasDocId: tmp.pendientesDispensados[0].bodegas_doc_id,
@@ -1250,7 +1250,7 @@ class formulacionExternaHelper {
     }
 
     async insertarFormulaTmp(obj: any, transaccion = null) {
-        transaccion = await this.Glb.crearTrx(transaccion); // Iniciar transacción si no se recibe una
+        transaccion = await this.Glb.crearTrx(transaccion);
 
         try {
             let usuario_id = obj.usuarioId;
@@ -1375,8 +1375,8 @@ class formulacionExternaHelper {
             const resultadoCabecera = await this.FeQuery.obtenerCabeceraFormula(args.formula_id);
             const formula = resultadoCabecera[0];
 
-            console.log("-------------------------------------------------------->",obj)
-            if(!obj.pagaCuotaModeradora){
+            console.log("-------------------------------------------------------->", obj)
+            if (!obj.pagaCuotaModeradora) {
                 console.log("ENTRA EN EL IF")
                 formula.valor_cuota_moderadora = 0
             }
@@ -1696,27 +1696,87 @@ class formulacionExternaHelper {
     }
 
 
-    // async __obtenerAfiliadosExternos(obj, transaccion = null) {
-    // var sql = ``;
-    // var rowCount = 0;
-    // var plan_final = false;
+    async insertarPaciente(obj, transaccion = null) {
+        transaccion = await this.Glb.crearTrx(transaccion);
+        try {
 
-    // for (const plan of planes ) {
-    //     rowCount++;
-    //     console.log("rowCount >>>> ", rowCount);
-    //     console.log("planes.length >>>> ", planes.length);
+            await this.FeQuery.insertarPacienteEnPlan(obj, transaccion)
+            await this.FeQuery.insertarPacienteLocal(obj, transaccion)
 
-    //     plan_final= (rowCount==planes.length)?true:plan_final;
-    //     console.log("plan_final >>>>> ", plan_final);
+            transaccion.commit();
+            return { msg: 'Paciente insertado correctamente.' };
+        } catch (error: any) {
+            transaccion.rollback();
+            const msg = 'msg' in error ? error.msg : 'Error al insertar el paciente.';
+            const status = 'status' in error ? error.status : 404;
+            throw { msg: msg, status, error };
+        }
+    }
 
-    //     sql = await this.FeQuery.obtenerAfiliadosExternos(plan, obj, transaccion);
-    // }
+    async actualizarPaciente(obj, transaccion = null) {
+        transaccion = await this.Glb.crearTrx(transaccion);
+        try {
 
-    // var afiliadosExternos = await this.FeQuery.obtenerAfiliadosExternos(obj, transaccion);
+            await this.FeQuery.actualizarPacienteEnPlan(obj, transaccion)
+            await this.FeQuery.actualizarPacienteLocal(obj, transaccion)
 
-    // return afiliadosExternos;
+            return { msg: 'Paciente actualizado correctamente.' };
+        } catch (error: any) {
+            transaccion.rollback();
+            const msg = 'msg' in error ? error.msg : 'Error al insertar el paciente.';
+            const status = 'status' in error ? error.status : 404;
+            throw { msg: msg, status, error };
+        }
+    }
 
-    // }
+    async crearProfesional(obj, transaccion = null) {
+        transaccion = await this.Glb.crearTrx(transaccion)
+        try {
+
+            const existeTerc = await this.FeQuery.existeTerceroPorDocumento(obj, transaccion);
+            const yaExisteTerc = existeTerc?.length > 0;
+
+            if (!yaExisteTerc) {
+                await this.FeQuery.insertarTercero(obj, transaccion);
+            }
+
+            const existeProf = await this.FeQuery.existeProfesionalPorDocumento(obj, transaccion);
+            const yaExisteProf = existeProf?.length > 0;
+
+            if (yaExisteProf) {
+                throw { msg: 'Ya existe un profesional con ese tipo y número de documento.' };
+            }
+
+            await this.FeQuery.insertarProfesional(obj, transaccion);
+
+            const existeEsp = await this.FeQuery.existeProfesionalEspecialidad(obj, transaccion);
+            const yaExisteEsp = existeEsp?.length > 0;
+
+            if (yaExisteEsp) {
+                throw { msg: 'Ya existe una especialidad para este profesional.' };
+            }
+
+            await this.FeQuery.insertarEspecialidadProfesional(obj, transaccion)
+
+            const existePE = await this.FeQuery.existeProfesionalEmpresa(obj, transaccion);
+            const yaExistePE = existePE?.length > 0;
+
+            if (!yaExistePE) {
+                await this.FeQuery.insertarProfesionalEmpresa(obj, transaccion);
+            }
+
+
+
+            transaccion.commit();
+            return { msg: 'Profesional insertado correctamente.' };
+
+        } catch (error: any) {
+            transaccion.rollback();
+            const msg = 'msg' in error ? error.msg : 'Error al insertar el profesional.';
+            const status = 'status' in error ? error.status : 404;
+            throw { msg: msg, status, error };
+        }
+    }
 
 }
 

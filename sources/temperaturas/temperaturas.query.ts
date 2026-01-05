@@ -48,12 +48,18 @@ class TemperaturasQuery {
 
     async registrarTemperatura(obj: any) {
         // 3. Insertar el registro
-        const sq = `
-        INSERT INTO registros_temperatura_humedad
-        (id_nevera, temperatura, humedad, observaciones, usuario_id, fuera_rango_temperatura, fuera_rango_humedad)
-        VALUES (${obj.id_nevera}, ${obj.temperatura}, ${obj.humedad}, '${obj.observaciones}', 1, ${obj.fueraRangoTemp}, ${obj.fueraRangoHum})
-        RETURNING *`;
-        const query = knex.raw(sq);
+        const query = knex('registros_temperatura_humedad')
+        .insert({
+            id_nevera: obj.id_nevera,
+            temperatura: obj.temperatura,
+            humedad: obj.humedad,
+            observaciones: obj.observaciones, // Knex escapa esto automáticamente (Seguro)
+            usuario_id: 1,
+            fuera_rango_temperatura: obj.fueraRangoTemp,
+            fuera_rango_humedad: obj.fueraRangoHum,
+            fecha_registro: obj.fecha_hora // <--- Aquí agregas tu fecha
+        })
+        .returning('*');
         const result = await this.Glb.builderSelectResponse(query, true);
         return this.Glb.checkQueryAll(result, 'Error al insertar temperatura' , true);
     }

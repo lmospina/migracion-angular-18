@@ -5,10 +5,10 @@
 </div>
 
 <div mat-dialog-content>
-    <mat-list *ngIf="(info.esFactutacion  !== false)">
+    <mat-list *ngIf="(info.mostrarValidos  !== false)">
         <mat-list-item>
             <span matListItemTitle>✅ Facturas Procesadas con Éxito:</span>
-            <span matListItemLine><b>{{ info.totalFacturados }}</b></span> 
+            <span matListItemLine><b>{{ info.totalValidos }}</b></span> 
         </mat-list-item>
         <mat-list-item>
             <span matListItemTitle>❌ Facturas con Errores:</span>
@@ -33,7 +33,7 @@
         <div *ngFor="let item of info.invalidos | keyvalue" style="margin-bottom: 15px; border: 1px solid #ff704333; padding: 10px; border-radius: 4px;">
             
             <h4 style="margin: 0; padding-bottom: 5px;">
-                <span class="_color_danger">Grupo {{ item.key }}</span> ({{ $any(item.value).length }} producto(s) con fallo)
+                <span class="_color_danger">{{ info.descripcion }} {{ item.key }}</span> ({{ $any(item.value).length }} {{(info.mostrarValidos  !== false) ? 'fallo(s)' : 'sproducto(s) con fallo'}})
             </h4>
             <mat-divider></mat-divider>
 
@@ -45,10 +45,10 @@
         </div>
     </ng-container>
     
-    <ng-container *ngIf="info.totalFacturados > 0 && info.esFactutacion  !== false" >
-        <h3 style="margin-top: 15px;">Facturas Generadas:</h3>
+    <ng-container *ngIf="info.totalValidos > 0 && info.mostrarValidos  !== false" >
+        <h3 style="margin-top: 15px;">Resultado Proceso:</h3>
         <p>
-            Total de <b>{{ info.totalFacturados }}</b> facturas generadas (de {{info.prefijo}}-{{info.rangoInicio}} a {{info.prefijo}}-{{info.rangoFin}}).
+            {{ info.resultado }}
         </p>
     </ng-container>
 

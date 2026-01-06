@@ -314,6 +314,15 @@ class Global {
     }
 
 
+    obtenerNombreMes(mesInput) {
+        const meses = [
+            "ENERO", "FEBRERO", "MARZO", "ABRIL", "MAYO", "JUNIO", 
+            "JULIO", "AGOSTO", "SEPTIEMBRE", "OCTUBRE", "NOVIEMBRE", "DICIEMBRE"
+        ];
+        return meses[mesInput-1] || "";
+    }
+
+
     async fetchConsultaAutorizacionFact(paramFact){
         const body = {
             "grant_type": paramFact.grant_type,
@@ -438,10 +447,18 @@ class Global {
     //     });
     // }
 
+    async generateBrowser(){
+        const browser = await puppeteer.launch({
+            headless: true,
+            args: ['--no-sandbox', '--disable-setuid-sandbox']
+        });
+        return browser;
+    }
 
-    async generatePdfNew(obj: any, options: any = {}) {
 
-        let browser = null;
+    async generatePdfNew(obj: any, options: any = {}, browserExterno = null) {
+
+        let browser = browserExterno;
 
         let htmlSuccess = false;
 
@@ -494,14 +511,19 @@ class Global {
             const generatePdfTask = async () => {
 
                 // Lanzamos el navegador
+                if (!browser) {
+                    browser = await puppeteer.launch({
 
-                browser = await puppeteer.launch({
+                        headless: true, // o 'new' dependiendo de la versión de puppeteer
 
-                    headless: true, // o 'new' dependiendo de la versión de puppeteer
+                        args: ['--no-sandbox', '--disable-setuid-sandbox'] // Necesario para entornos server/docker
 
-                    args: ['--no-sandbox', '--disable-setuid-sandbox'] // Necesario para entornos server/docker
-
-                });
+                    });
+                    console.log('SI IINICIOOOO BROWAWE::::::::::::::::::::::::::::::::::::::::::::::');
+                } else {
+                    console.log('NO IINICIOOOO BROWAWE::::::::::::::::::::::::::::::::::::::::::::::');
+                    
+                }
 
 
 
@@ -623,7 +645,7 @@ class Global {
 
             if (htmlSuccess || pdfSuccess) {
 
-                const pdfBase64 = pdfBuffer ? pdfBuffer.toString('base64') : null;
+                const pdfBase64 = pdfBuffer ? await pdfBuffer.toString('base64') : null;
 
                 return {
 
@@ -657,8 +679,8 @@ class Global {
 
             // MUY IMPORTANTE: Cerrar el navegador para no dejar procesos zombies
 
-            if (browser) {
-
+            if (!browserExterno) {
+                console.log('cierrooo :::::::::::::::::::::::::::.');
                 await browser.close();
 
             }

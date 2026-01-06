@@ -54,11 +54,17 @@
                     <button mat-menu-item  (click)="procesar(row, row.grupal_id)" *ngIf="(row.grupal_id && row.sw_facturacion === '0')">
                         <span>Facturar Grupo </span>
                     </button>
+                    <button mat-menu-item  (click)="SincronizarDIANGrupo(row)" *ngIf="(row.grupal_id && row.sw_facturacion === '1' && !(row.estado_dian != '0'))">
+                        <span>Sinc DIAN Grupo </span>
+                    </button>
                     <button mat-menu-item  (click)="eliminarTemporal(row)" *ngIf="(row.sw_facturacion === '0')">
                         <span>Eliminar</span>
                     </button>
                     <button mat-menu-item  (click)="verProductos(row)">
                         <span>Ver</span>
+                    </button>
+                    <button mat-menu-item  (click)="IrAListar(row)" *ngIf="(row.sw_facturacion === '1')">
+                        <span>Ir a Listar</span>
                     </button>
                     <button mat-menu-item  (click)="imprimirCsv(row)" *ngIf="(row.sw_facturacion === '0')">
                         <span>Descargar CSV</span>
@@ -66,15 +72,25 @@
                 </mat-menu>
             </div>
             <div *ngIf="(col.name == 'Estado facturacion')" class="div_center">
-                
-                <button mat-flat-button  style="width: 80%; line-height: 27px;"  class=" _color_white" [ngClass]="{'_bg_primary' : row.sw_facturacion == '0', '_bg_success' :  row.sw_facturacion == '1', '_bg_warning' :  row.sw_facturacion == '2', '_bg_danger' :  row.sw_facturacion == '3' }">
+                <button mat-flat-button  style="width: 90%; line-height: 27px;"  class=" _color_white" [ngClass]="{'_bg_primary' : row.sw_facturacion == '0', '_bg_success' :  row.sw_facturacion == '1', '_bg_warning' :  row.sw_facturacion == '2', '_bg_danger' :  row.sw_facturacion == '3' }">
                     {{ row.descripcion_estado_facturacion }}
                     <mat-icon *ngIf="(row.sw_facturacion == '0')">border_color</mat-icon>
                     <mat-icon *ngIf="(row.sw_facturacion == '1')">check_circle</mat-icon>
                     <mat-icon *ngIf="(row.sw_facturacion == '2')">av_timer</mat-icon>
                     <mat-icon *ngIf="(row.sw_facturacion == '3')">av_timer</mat-icon>
                 </button>
-                    
+            </div>
+            <div *ngIf="(col.name == 'Dian')" class="div_center">
+                <button mat-button  [class]="row.estado_dian != '0' ? '_bg_success _color_white dft_mr_right_5' : '_bg_danger _color_white dft_mr_right_5'">
+                    <mat-icon *ngIf="(row.estado_dian != '0')">check_circle</mat-icon>
+                    <mat-icon *ngIf="!(row.estado_dian != '0')">cancel</mat-icon>
+                </button>
+            </div>
+            <div *ngIf="(col.name == 'FI')" class="div_center">
+                <button mat-button  [class]="row.estado_fi ? '_bg_success _color_white dft_mr_right_5' : '_bg_danger _color_white dft_mr_right_5'">
+                    <mat-icon *ngIf="(row.estado_fi)">check_circle</mat-icon>
+                    <mat-icon *ngIf="!(row.estado_fi)">cancel</mat-icon>
+                </button>
             </div>
             <span>  {{ col.val ? col.val(row) : row[col.prop] }}  </span>
         </ng-template>

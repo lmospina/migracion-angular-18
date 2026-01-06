@@ -19,10 +19,10 @@ export class FacturasGeneradasComponent implements OnInit {
     pedidoClienteId:string = '';
     tipoIdTercero:any = {};
     tiposIdTercero:Array<any> = [{ text: "Todos", tipo:'Todos', divide:true},];
-    terceroId:string = '860011153';
+    terceroId:string = '';
     prefijosFactura:Array<any> = [];
     prefijoFactura:any = {};
-    facturaFiscal:any = '';
+    facturaFiscal:any = '25188';
     nombreTercero:string = '';
     page = {limit: this.tabla.limit, count: this.tabla.limit*2, offset: 0, pageSize: this.tabla.limit, number: 1}
     columnas:any = {...this.tabla.columnas};
@@ -185,11 +185,11 @@ export class FacturasGeneradasComponent implements OnInit {
         window.open(namePdf, '_blank')
     }
 
-    async generarSincronizacionDian(row){
+    async generarSincronizacionDianIndividual(row){
         if(!this.texto.prefijosFaturacion.includes(row.prefijo)){
             this._snackBar.open(`El prefijo ${row.prefijo} no esta disponible para sinconizar con la DIAN`)
         } else { 
-            let reporte = await this.srvc.post('generarSincronizacionDian', {facturaFiscal: row.factura_fiscal, prefijo: row.prefijo, tipoIdTercero: row.tipo_id_tercero, terceroId: row.tercero_id}, {loader: true});
+            let reporte = await this.srvc.post('generarSincronizacionDianIndividual', {facturaFiscal: row.factura_fiscal, prefijo: row.prefijo, tipoIdTercero: row.tipo_id_tercero, terceroId: row.tercero_id}, {loader: true});
             console.log('reporte.payload', reporte.payload);
             if(this._snackBar.valError(reporte)) return;
             this._snackBar.open(reporte.payload.msg)

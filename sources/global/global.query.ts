@@ -222,20 +222,20 @@ export default class GlobalQry {
     async obtenerParametrosFacturacion(obj) {
         var sql = `
             select
-                pd.*,
-                pr.numero_resolucion,
-                TO_CHAR(pr.fecha_inicio,'yyyy-mm-dd') as fecha_inicio,
-                TO_CHAR(pr.fecha_fin,'yyyy-mm-dd') as fecha_fin,
-                pr.numeracion_desde,
-                pr.numeracion_hasta,
-                pr.numero_resolucion_bq,
-                TO_CHAR(pr.fecha_inicio_bq,'yyyy-mm-dd') as fecha_inicio_bq,
-                TO_CHAR(pr.fecha_fin_bq,'yyyy-mm-dd') as fecha_fin_bq,
-                pr.numeracion_desde_bq,
-                pr.numeracion_hasta_bq 
+                --pr.numero_resolucion,
+                --TO_CHAR(pr.fecha_inicio,'yyyy-mm-dd') as fecha_inicio,
+                --TO_CHAR(pr.fecha_fin,'yyyy-mm-dd') as fecha_fin,
+                --pr.numeracion_desde,
+                --pr.numeracion_hasta,
+                --pr.numero_resolucion_bq,
+                --TO_CHAR(pr.fecha_inicio_bq,'yyyy-mm-dd') as fecha_inicio_bq,
+                --TO_CHAR(pr.fecha_fin_bq,'yyyy-mm-dd') as fecha_fin_bq,
+                --pr.numeracion_desde_bq,
+                --pr.numeracion_hasta_bq ,
+                pd.*
             from
-                parametros_dian as pd,
-                parametros_resolucion as pr
+                parametros_dian as pd
+                --,parametros_resolucion as pr
             where
                 pd.prod = :1`;
         const query = knex.raw(sql, {1: obj.prod});

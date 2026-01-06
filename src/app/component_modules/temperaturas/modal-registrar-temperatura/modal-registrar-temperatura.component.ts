@@ -2,6 +2,7 @@ import { Component, Inject, OnInit } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { TemperaturasService } from '../../../services/temperaturas/temperaturas.service';
 import { SnackBarService } from '../../../services/snackBar/snack-bar.service';
+import { format } from 'date-fns';
 // import { firstValueFrom } from 'rxjs';
 import { ChangeDetectorRef } from '@angular/core';
 
@@ -17,7 +18,7 @@ export class ModalRegistrarTemperaturaComponent implements OnInit {
     id_nevera!: number;
     temperatura!: number;
     humedad!: number;
-    fecha_hora: any = new Date().toISOString().slice(0, 16); // YYYY-MM-DDTHH:mm
+    fecha_hora:any =  format(new Date(), "yyyy-MM-dd'T'HH:mm");
     observaciones: string = '';
 
     constructor(
@@ -57,6 +58,7 @@ export class ModalRegistrarTemperaturaComponent implements OnInit {
             temperatura: this.temperatura,
             humedad: this.humedad,
             observaciones: this.observaciones || '',
+            fecha_hora: this.fecha_hora
         };
 
         console.log('📤 Payload a enviar al backend:', payload);

@@ -46,7 +46,7 @@ export default class Texto {
 
     prefijosFat:any = {
         '03': [
-            {id: 624, descripcion:"FCD", class: 'success'},
+            // {id: 624, descripcion:"FCD", class: 'success'},
             {id: 792, descripcion:"FED", class: 'primary'},
         ],
         'BQ' : []

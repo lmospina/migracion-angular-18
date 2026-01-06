@@ -814,5 +814,19 @@ export default class formulacionExternaController {
         let response = await this.FeHelper.actualizarPaciente(data);
         res.send(this.Glb.r({ error: false, payload: response }));
     }
+
+    async obtenerPdfAutorizacion(req: Request, res: Response) {
+        let data: any = req.query;
+        let campos = [
+            { op: 'tipo_id_paciente', txt: 'tipo de identificacion' },
+            { op: 'paciente_id', txt: 'identificacion' },
+            { op: 'formula_id', txt: 'formula id' },
+        ];
+
+        let validacion = this.Glb.validarCampos(data, campos);
+        if (validacion) throw { msg: validacion };
+        let response = await this.FeHelper.FeQuery.obtenerPaciente(data);
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
 }
 

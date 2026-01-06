@@ -203,6 +203,9 @@ router.route('/listarMunicipiosPorDepartamento')
 router.route('/obtenerPaciente')
     .get((req: any, res: any) => tcWrapper(formulacionExterna.obtenerPaciente, wrap, req, res)());
 
+router.route('/obtenerPdfAutorizacion')
+    .get((req: any, res: any) => tcWrapper(formulacionExterna.obtenerPdfAutorizacion, wrap, req, res)());
+
 router.route('/obtenerSubplanes')
     .get((req: any, res: any) => tcWrapper(formulacionExterna.obtenerSubplanes, wrap, req, res)());
 

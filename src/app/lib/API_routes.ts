@@ -815,7 +815,8 @@ const ApiRoutes = {
         actualizarPaciente: ruta('actualizarPaciente', formulacionExterna),
         obtenerSubplanes: ruta('obtenerSubplanes', formulacionExterna),
         obtenerTiposProfesionales: ruta('obtenerTiposProfesionales', formulacionExterna),
-        obtenerEspecialidadesProfesional: ruta('obtenerEspecialidadesProfesional', formulacionExterna)
+        obtenerEspecialidadesProfesional: ruta('obtenerEspecialidadesProfesional', formulacionExterna),
+        obtenerPdfAutorizacion: ruta('obtenerPdfAutorizacion', formulacionExterna)
     },
 
 

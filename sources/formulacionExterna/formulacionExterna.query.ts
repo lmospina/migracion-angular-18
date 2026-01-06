@@ -3605,7 +3605,7 @@ class Query {
         return this.Glb.query({ result, transaccion });
     }
 
-    async insertarEspecialidadProfesional(obj, transaccion = null){
+    async insertarEspecialidadProfesional(obj, transaccion = null) {
         const payload = {
             tipo_id_tercero: obj.tipoId,
             tercero_id: obj.numeroDocumento,
@@ -3619,6 +3619,26 @@ class Query {
         const result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al asociar el profesional a la empresa.');
     }
+
+    async obtenerPdfAutorizacion(obj, transaccion = null) {
+
+        const columnas = [
+            'fp.pdf_autorizacion'
+        ];
+
+        const query = knex
+            .select(columnas)
+            .from('esm_firma_paciente as fp')
+            .where('fp.formula_id', obj.formula_id)
+            .andWhere('fp.tipo_id_paciente', obj.tipo_id_paciente)
+            .andWhere('fp.paciente_id', obj.paciente_id);
+
+        if (transaccion) query.transacting(transaccion);
+
+        const result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({ result, transaccion });
+    }
+
 
 }
 export default Query;

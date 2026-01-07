@@ -3621,7 +3621,7 @@ class Query {
     }
 
     async obtenerPdfAutorizacion(obj, transaccion = null) {
-
+        console.log(obj)
         const columnas = [
             'fp.pdf_autorizacion'
         ];

@@ -825,7 +825,7 @@ export default class formulacionExternaController {
 
         let validacion = this.Glb.validarCampos(data, campos);
         if (validacion) throw { msg: validacion };
-        let response = await this.FeHelper.FeQuery.obtenerPaciente(data);
+        let response = await this.FeHelper.FeQuery.obtenerPdfAutorizacion(data);
         res.send(this.Glb.r({ error: false, payload: response }));
     }
 }

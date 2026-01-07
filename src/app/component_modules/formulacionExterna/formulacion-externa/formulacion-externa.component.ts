@@ -247,9 +247,24 @@ export class FormulacionExternaComponent implements OnInit {
 
 
     async imprimirPdf(row = null, tipoPdf) {
-        let respuestaPdf = (await this.service.post(tipoPdf, {...row, valida_sms: false})).payload
+        let respuestaPdf = (await this.service.post(tipoPdf, { ...row, valida_sms: false })).payload
         if (this._snackBar.valError(respuestaPdf)) return;
-        respuestaPdf.pdf? global.visualizarBASE64(respuestaPdf.pdf) : global.visualizarBASE64(respuestaPdf)
+        respuestaPdf.pdf ? global.visualizarBASE64(respuestaPdf.pdf) : global.visualizarBASE64(respuestaPdf)
+
+        if (tipoPdf = 'imprimirTodoDispensado') {
+            let pdfAutorizaciones = (await this.service.get('obtenerPdfAutorizacion', { ...row })).payload
+            if (this._snackBar.valError(respuestaPdf)) return;
+
+            if (Array.isArray(pdfAutorizaciones)) {
+                pdfAutorizaciones.forEach((item: any) => {
+                    const pdf = item?.pdf_autorizacion ?? item;
+                    if (pdf) global.visualizarBASE64(pdf);
+                });
+            } else {
+                const pdf = pdfAutorizaciones?.pdf_autorizacion ?? pdfAutorizaciones;
+                if (pdf) global.visualizarBASE64(pdf);
+            }
+        }
     }
 
     async ngOnInit(): Promise<void> {

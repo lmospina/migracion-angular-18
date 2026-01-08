@@ -97,6 +97,7 @@ export class RegistrarTemperaturaComponent implements OnInit {
                 ? this.fechaFinal.toISOString().split('T')[0]
                 : null,
             pagina: this.page.number,
+            filtro: this.filtro.toLowerCase()
         };
 
         const resp = await this.srvc.get('listarNeverasDashboard', params);
@@ -122,17 +123,18 @@ export class RegistrarTemperaturaComponent implements OnInit {
     }
 
     buscarNeveras() {
-        if (!this.filtro) return this.listarNeverasDashboard();
+        return this.listarNeverasDashboard();
+        // if (!this.filtro) return this.listarNeverasDashboard();
 
-        this.neveras = this.neveras.filter(
-            (n) =>
-                n.descripcion
-                    .toLowerCase()
-                    .includes(this.filtro.toLowerCase()) ||
-                n.codigo_nevera
-                    .toLowerCase()
-                    .includes(this.filtro.toLowerCase())
-        );
+        // this.neveras = this.neveras.filter(
+        //     (n) =>
+        //         n.descripcion
+        //             .toLowerCase()
+        //             .includes(this.filtro.toLowerCase()) ||
+        //         n.codigo_nevera
+        //             .toLowerCase()
+        //             .includes(this.filtro.toLowerCase())
+        // );
     }
 
     abrirModalTemperatura(row: any) {

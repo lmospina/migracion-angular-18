@@ -222,11 +222,13 @@ class TemperaturasQuery {
 
         // ✅ AGREGAR FILTRO POR FECHA SI EXISTE
         if (fechaInicial && fechaFinal) {
-            whereConditions += ` AND DATE(r.fecha_registro) BETWEEN '${fechaInicial}' AND '${fechaFinal}'`;
+            whereConditions += ` AND DATE(r.fecha_registro) BETWEEN '${fechaInicial} 00:00:00' AND '${fechaFinal} 23:59:59'`;
         } else if (fechaInicial) {
-            whereConditions += ` AND DATE(r.fecha_registro) >= '${fechaInicial}'`;
+            whereConditions += ` AND DATE(r.fecha_registro) >= '${fechaInicial} 00:00:00'`;
         } else if (fechaFinal) {
-            whereConditions += ` AND DATE(r.fecha_registro) <= '${fechaFinal}'`;
+            whereConditions += ` AND DATE(r.fecha_registro) <= '${fechaFinal}  23:59:59'`;
+        } else if(params.filtro){
+            whereConditions += ` AND (n.descripcion ILIKE '%${params.filtro}%' OR n.codigo_nevera ILIKE '%${params.filtro}%')`;
         }
 
         let sql = `
@@ -259,6 +261,8 @@ class TemperaturasQuery {
 
         const query = knex.raw(sql);
         const result = await this.Glb.builderSelectResponse(query, true);
+        console.log('enviarAlertasPorCorreo ::::::::::::::', query.toString());
+        
         return this.Glb.checkQueryAll(result, params.validar ? 'No se enconraron Nceveras': null);
     }
 }

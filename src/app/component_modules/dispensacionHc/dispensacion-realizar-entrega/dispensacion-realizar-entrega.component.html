@@ -11,8 +11,8 @@
             <mat-divider></mat-divider>
         </div>
     </div>
-    <div style="height: 88%;"><div>
-        <div style=" border: 1px solid #2a4fc6;">
+    <div style="height: 88%;">
+        <div style=" border: 1px solid #2a4fc6;" *ngIf="!disableVentanaDomicilio();">
 
             <div class="dft_flex_nowrap dft_justify_center dft_align_center dft_mr_bottom_10 "
                 style="background-color: #2a4fc6; color: #FFFFFF; padding-top: 8px; padding-bottom: 8px;">
@@ -20,9 +20,9 @@
             </div>
             <div class="container" style="text-align: center; height: auto; padding-bottom: 8px;">
                 <div style="width: 50%;">
-                <input type="checkbox" id="check" [(ngModel)]="sw_domicilio" style="display: none;"(click)="onChangeDomicilio()"   [disabled]="prodBloqueados" >
+                <input type="checkbox" id="check" [(ngModel)]="sw_domicilio" style="display: none;"(click)="onChangeDomicilio()"   [disabled]="(prodBloqueados || disableVentanaDomicilio())" >
                 <span [ngStyle]="{
-                              'background': (prodBloqueados)? '#777' : ((sw_domicilio) ? '#ff8100' : '#45a92c'),
+                              'background': (prodBloqueados || disableVentanaDomicilio())? '#777' : ((sw_domicilio) ? '#ff8100' : '#45a92c'),
                               'border': '1px solid #999999',
                               'transitionDuration': '0.5s',
                               'position': 'relative',
@@ -152,7 +152,7 @@
             </div>
 
 
-            </div>
+        </div>
 
 
 
@@ -164,12 +164,12 @@
             <div class="container"  style="height: 100%;" class="dft_flex_nowrap dft_justify_center dft_align_center dft_mr_bottom_10 ">
                 <div style="height:30% ;">
                     <app-dft-select-srch-ngx class="dft_mr_right_10" _width="calc(100% - 5px)" [data]="listaTipoFormula" placeholder="Tipo Formula"
-                        class="dft_mr_right_10" [value]="listaTipoFormula" (valueChange)="asignar('tipoFormula', $event)">
+                        class="dft_mr_right_10" [value]="listaTipoFormula" (valueChange)="asignar('tipoFormula', $event); numeroRecetario= undefined;">
                     </app-dft-select-srch-ngx>
 
                 </div>
                 <div style="height:30% ;">
-                    <input matInput [(ngModel)]='numeroReceratio' type="number" placeholder="numero recetatio"
+                    <input matInput [(ngModel)]='numeroRecetario' type="number" placeholder="numero recetatio"
                         [disabled]="!(tipoFormula.id == 11)" [required]="(tipoFormula.id == 11)">
                     <mat-divider></mat-divider>
                 </div>
@@ -217,4 +217,3 @@
 
     </div>
     </div>
-</div>

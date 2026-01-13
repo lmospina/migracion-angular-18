@@ -288,8 +288,6 @@ export default class dispensacionHCController {
         ];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-
-        console.log("dispensacionNormal - data XD>>>XD>>>XD>>>XD>>>XD>>>XD>>>XD>>>XD>>> ", data);
         
         let response = await this.hcHelper.dispensacionNormal(data);
         res.send(this.Glb.r({error: false, payload:response}));

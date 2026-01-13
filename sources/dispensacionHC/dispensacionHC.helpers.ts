@@ -826,13 +826,13 @@ class dispensacionHCHelper {
 
     async __VerificarEstadoDomicilioPaciente(obj, transaccion = null) {
         // transaccion = transaccion!=null? transaccion: await this.hcQuery.knex.transaction();
-        var validacionDomicilio = await this.hcQuery.VerificarEstadoDomicilioPaciente(obj.evolucion_id).then(async validacion => {
+        var validacionDomicilio = await this.hcQuery.VerificarEstadoDomicilioPaciente(obj.evolucion_id)/*.then(async validacion => {
             if (validacion.length > 0) {
                 return await this.hcQuery.ActualizarEstadoDomicilioPaciente(obj.evolucion_id, transaccion);
             } else {
                 return false;
             }
-        });
+        });*/
         return validacionDomicilio;
     }
 
@@ -1575,35 +1575,63 @@ class dispensacionHCHelper {
 
         var ultimnaEntrega = await this.hcQuery.consultarUltimaEntregaFormula({ evolucion_id: obj.evolucion_id, numeroEntregaActual: 1 });
 
-        if ((obj.numero_entrega < ultimnaEntrega.numeroentrega) || (obj.numero_entrega > ultimnaEntrega.numero_total_entregas)) {
+        if ((obj.numero_entrega < ultimnaEntrega[0].numeroentrega) || (obj.numero_entrega >= ultimnaEntrega[0].numero_total_entregas)) {
             throw { msg: 'El numero de entrega no debe ser menor al actual y no debe ser superior al total de entregas de la formula' };
         }
 
         if (parametrizacion == false) {
             throw { msg: 'El usuario no tiene permisos para modificar' };
         }
+        // var ultimnaEntrega = await this.hcQuery.estadoParametrizacionReformular({ variable: 'fecha_entrega_formula_hc' });
+        var diasHabiles = await this.__calcularMaximaFechaEntregaFormula({fecha_base: fechaEntrega, dias_vigencia: 15 });
 
         console.log("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
 
         //!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-        var fechaMaxima = "2024-02-22";
+        // var fechaMaxima = "2024-02-22";
         //!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
         var parametros = {
             fechaEntrega: fechaEntrega,
             fechaMinima: fechaMinima,
-            fechaMaxima: fechaMaxima,
+            fechaMaxima: format(diasHabiles, formato),
             numero_entrega: obj.numero_entrega,
             evolucion_id: obj.evolucion_id
         };
 
-
+        // throw { msg: 'ALV!!!!!!!!!!!!!!.' };
         var ultimnaEntrega =  await this.hcQuery.actualizarFechaMinimaMaxima(parametros);
 
         // trx.commit();
         // trx.rollback();
         return 'Se realiza el ajuste satisfactoriamente';
 
+    }
+
+    async __calcularMaximaFechaEntregaFormula (parametros)
+    {
+
+        var datos = {
+            fecha_base: parametros.fecha_base,
+            dias_vigencia: parametros.dias_vigencia
+        }
+
+        var url = UrlsExternas.DISPENSACION_HC.FECHA_MAXIMA
+
+        var estadoParametrizacionReformular = await this.hcQuery.estadoParametrizacionReformular({ tipoVariable: 0, variable: 'fecha_entrega_formula_hc' });
+
+        if (estadoParametrizacionReformular.length > 0 && estadoParametrizacionReformular[0].valor != '') {
+            throw { msg: 'Contigencia activa en el momento, no se permite dispensar.' };
+
+        }
+        var diasHabiles = this.Glb.sumarDiasHabiles(new Date(parametros.fecha_base), parametros.dias_vigencia);
+
+
+        // let respuestaWS: any = await this.soap.SOAPCall(url, `SumarDiasHabiles`, datos, ws_dispensation);
+
+        console.log("estadoParametrizacionReformular >>>>>>>>>>>> ", estadoParametrizacionReformular);
+
+        return diasHabiles;
     }
 
     async generarPDfPendientes(obj) {
@@ -1618,8 +1646,8 @@ class dispensacionHCHelper {
             pendieteReal: true
         };
 
-        var medicamentosPendientesPorDispensar = await this.hcQuery.listarMedicamentosPendientesPorDispensar(parametros);
-        if (medicamentosPendientesPorDispensar.length == 0) { throw { msg: 'No hay pendientes por dispensar' }; }
+        var medicamentosPendientesPorDispensar = await this.hcQuery.listarMedicamentosPendientesPorDispensar({...parametros, ultimoRegistro: true});
+        if (medicamentosPendientesPorDispensar.length == 0) { throw { msg: 'No hay pendientes por dispensar para mostrar por PDF' }; }
 
         productosPendientes = medicamentosPendientesPorDispensar;
 

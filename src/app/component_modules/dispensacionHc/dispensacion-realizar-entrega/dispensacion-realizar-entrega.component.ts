@@ -20,7 +20,7 @@ export class DispensacionRealizarEntregaComponent implements OnInit {
   tipoEstadoFormula: string = "";
   tienePedientes: boolean = false;
   sw_domicilio: boolean = false;
-  numeroReceratio: number;
+  numeroRecetario: number;
   observacion: string = "";
   prodBloqueados: boolean = false;
   medicamentosTemporales: any = [];
@@ -80,7 +80,7 @@ export class DispensacionRealizarEntregaComponent implements OnInit {
     if (isDomicilioBarrio && event.nivel_de_riesgo == 'Alto') 
     {
       this.listaBarrios = [];
-      this._snackBar.open('No se permite el envio de domicio a este barrio', 'w');
+      this._snackBar.open('No se permite el envio de domicilio a este barrio', 'w');
       this.onChangeDomicilio();
     }
     else{
@@ -117,8 +117,8 @@ export class DispensacionRealizarEntregaComponent implements OnInit {
 
   async realizarEntregaFormula()
   {
-    console.log("numeroReceratio >>>>>>>>>>>>>> ",this.numeroReceratio);
-    console.log("observacion >>>>>>>>>>>>>> ",this.observacion);
+    // console.log("numeroRecetario >>>>>>>>>>>>>> ",this.numeroRecetario);
+    // console.log("observacion >>>>>>>>>>>>>> ",this.observacion);
     this.service.comunicacionesService.showLoader();
 
     var obj = {
@@ -131,10 +131,11 @@ export class DispensacionRealizarEntregaComponent implements OnInit {
       + " "+ this.data.apellidos,
       tipoFormula: this.tipoFormula,
       sw_domicilio: this.sw_domicilio,
-      numero_recetario: this.numeroReceratio || null,
+      numero_recetario: this.numeroRecetario || null,
       formulaId: this.data.numero_formula,
       todoPendiente:0,
       tipoEstadoFormula: this.tipoEstadoFormula,
+      entregaConPendiente: this.tienePedientes,
 
       tipoIdPaciente: this.data.tipo_id_paciente,
       pacienteId: this.data.paciente_id,
@@ -225,18 +226,36 @@ export class DispensacionRealizarEntregaComponent implements OnInit {
 
  }
 
+ /**
+  * funcion encargada de validar si en caso de ser domicilio los campos correspondientes esten diligenciados
+  * @returns boolean
+  */
  disableDomicilio (){
 
   var disable = false;
    if (this.sw_domicilio &&
-    (this.celular== null || this.celular== '' ||
-    this.direccion_domicilio == null || this.direccion_domicilio == ''||
-    this.observacion_domicilio == null || this.observacion_domicilio == ''||
-    this.barrio.length ==0
-      )) {
-        disable = true;
+     (this.celular == null || this.celular == '' ||
+       this.direccion_domicilio == null || this.direccion_domicilio == '' ||
+       // this.observacion_domicilio == null || this.observacion_domicilio == ''||
+       this.barrio.length == 0
+     )) {
+     disable = true;
+   } 
+   
+   if (this.tipoFormula.id == 11 && (this.numeroRecetario < 1 || this.numeroRecetario == undefined)) {
+     disable = true;
    }
    return disable;
+ }
+
+ disableVentanaDomicilio ()
+ {
+   
+   if (this.todoPendiente != 2 && this.tienePedientes == false) {
+    this.sw_domicilio = false;
+    return true
+   }
+   return false;
  }
 
   onClose(tipo = 0, dispensacion=null) {

@@ -1300,7 +1300,8 @@ class DocumentosBodegasQuery {
             ip.cantidad,
             clas.descripcion
         order by
-            torre asc`;
+           7, torre asc
+            `;
 
         const query = knex.raw(sql, {});
 

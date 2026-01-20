@@ -54,7 +54,7 @@ class TemperaturasQuery {
             temperatura: obj.temperatura,
             humedad: obj.humedad,
             observaciones: obj.observaciones, // Knex escapa esto automáticamente (Seguro)
-            usuario_id: 1,
+            usuario_id: obj.usuarioId,
             fuera_rango_temperatura: obj.fueraRangoTemp,
             fuera_rango_humedad: obj.fueraRangoHum,
             fecha_registro: obj.fecha_hora // <--- Aquí agregas tu fecha

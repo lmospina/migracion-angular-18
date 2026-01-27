@@ -2441,7 +2441,7 @@ class Query {
             knex.raw("CASE WHEN (exis.existencia - COALESCE(x.total,0)) > 0 THEN (exis.existencia - COALESCE(x.total,0)) ELSE '0' END as existencia"),
             "invp.sw_requiereautorizacion_despachospedidos",
             knex.raw("fc_descripcion_producto_molecula(exis.codigo_producto) as molecula"),
-            knex.raw("fc_descripcion_producto_alterno(exis.codigo_producto) as descripcion"),
+            knex.raw("fc_descripcion_producto(exis.codigo_producto) as descripcion"),
             //"invp.descripcion",
             "med.cod_principio_activo",
             knex.raw("CASE WHEN x.codigo_medicamento IS NOT NULL THEN 'style=\"width:100%;background:#00FF40;\" ' ELSE ''END as color"),

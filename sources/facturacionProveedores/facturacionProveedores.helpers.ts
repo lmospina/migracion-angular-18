@@ -431,7 +431,7 @@ class facturacionProveedoresHelpers {
     }
 
     async __generarReporteFactura(rows) {
-
+        const browser = await this.Global.generateBrowser();
         let urlHtml = ''
 
         if (rows.esBonificado == true) {
@@ -468,11 +468,13 @@ class facturacionProveedoresHelpers {
                     }
                 },
             }
-            const browser = await this.Global.generateBrowser();
+            console.log("BROWSER", browser)
             const response = await this.Global.generatePdfNew(data, {}, browser);
+            await browser.close();
             return response;
         } catch (error) {
             console.log("algo esta mal >>> ", error);
+            await browser.close();
         }
     }
 

@@ -62,16 +62,17 @@ export class FacturasGeneradasFactProveedoresComponent implements OnInit, AfterV
 
     console.log("obj de consultarFacturaProveedor >>>>>> ", obj);
     let consultar_productos_traslados = await this.service.get('consultarFacturaProveedor', obj);
+    console.log(consultar_productos_traslados)
     this.loading = false;
     if (this._snackBar.valError(consultar_productos_traslados)) return;
     this.facturasProveedores = consultar_productos_traslados.payload
     this.inicializarTabla();
   }
-  
+
   async sincronizar(row)
   {
     console.log("row en sincronizar >>>>>>>>> ", row);
-    
+
     var obj = {};
     obj['documentos'] = [{
       codigoProveedor: row.codigo_proveedor_id,
@@ -107,7 +108,7 @@ export class FacturasGeneradasFactProveedoresComponent implements OnInit, AfterV
     console.log("reporte_factura >>>>>>>>>>> ", reporte_factura);
     var response_html = reporte_factura.payload.namePdf;
     console.log("response_html >>>>>>>>>>> ", response_html);
-    
+
     let namePdf = '../../../../assets/documents_generated/generals/'+response_html
     window.open(namePdf, '_blank')
     this.service.comunicacionesService.hideLoader()
@@ -130,7 +131,7 @@ export class FacturasGeneradasFactProveedoresComponent implements OnInit, AfterV
     this.subscribeOpenedMenu();
   }
 
-  
+
 
 
 

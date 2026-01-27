@@ -316,7 +316,7 @@ class Global {
 
     obtenerNombreMes(mesInput) {
         const meses = [
-            "ENERO", "FEBRERO", "MARZO", "ABRIL", "MAYO", "JUNIO", 
+            "ENERO", "FEBRERO", "MARZO", "ABRIL", "MAYO", "JUNIO",
             "JULIO", "AGOSTO", "SEPTIEMBRE", "OCTUBRE", "NOVIEMBRE", "DICIEMBRE"
         ];
         return meses[mesInput-1] || "";
@@ -336,7 +336,7 @@ class Global {
             body: JSON.stringify(body), // ⬅️ Enviando JSON
             headers: {
                 // Se debe declarar el Content-Type como JSON
-                'Content-Type': 'application/json; charset=utf-8' 
+                'Content-Type': 'application/json; charset=utf-8'
             }
         };
         let data = await this.fetch(paramFact.url_auth, {options});
@@ -459,6 +459,7 @@ class Global {
     async generatePdfNew(obj: any, options: any = {}, browserExterno = null) {
 
         let browser = browserExterno;
+        console.log("BROWSER", browser)
 
         let htmlSuccess = false;
 
@@ -522,7 +523,7 @@ class Global {
                     console.log('SI IINICIOOOO BROWAWE::::::::::::::::::::::::::::::::::::::::::::::');
                 } else {
                     console.log('NO IINICIOOOO BROWAWE::::::::::::::::::::::::::::::::::::::::::::::');
-                    
+
                 }
 
 
@@ -575,7 +576,7 @@ class Global {
 
                     puppeteerOptions.displayHeaderFooter = true;
 
-                    
+
 
                     // Mapeo del footer de html-pdf a puppeteer
 
@@ -595,7 +596,7 @@ class Global {
 
                             .replace('{{pages}}', '<span class="totalPages"></span>');
 
-                        
+
 
                         puppeteerOptions.footerTemplate = footerTpl;
 
@@ -605,11 +606,11 @@ class Global {
 
                     }
 
-                    
+
 
                     // Header template (si existe)
 
-                    puppeteerOptions.headerTemplate = '<div></div>'; 
+                    puppeteerOptions.headerTemplate = '<div></div>';
 
                 }
 
@@ -687,7 +688,7 @@ class Global {
 
         }
 
-    } 
+    }
 
     async generatePdf(obj: any, options = null) {
         // Establecer opciones por defecto
@@ -1112,12 +1113,12 @@ class Global {
         }
     }
 
-    validacionErrorLog(obj){ 
+    validacionErrorLog(obj){
         if(!obj.err.msg)
             this.registrarLog({data:obj.err?.payload || obj.err, req: obj.req , archivo: obj.wrap.file , tipo:'e' });
     }
 
-    getResponse(obj){ 
+    getResponse(obj){
         return {error: true, status: obj.status, msg: obj.err?.msg ? obj.err.msg : (obj.err?.mssg ? obj.err.mssg : 'Se ha presentado un error.')};
     }
 
@@ -1127,7 +1128,7 @@ class Global {
         * @param {any} obj : {precio_regulado: 21, valor_unitario: 23.5, sw_regulado: '0'}
         * @returns {boolean}
     */
-    validacionRegulado(obj){ 
+    validacionRegulado(obj){
         console.log('obj.codigo_producto ::::::::::::::::::::::::::::', obj.codigo_producto);
         console.log('obj.precio_regulado ::::::::::::::::::::::::::::', obj.precio_regulado);
         console.log('obj.valor_unitario ::::::::::::::::::::::::::::', obj.valor_unitario);
@@ -1154,7 +1155,7 @@ class Global {
         return response;
     }
 
-    
+
 
 
 
@@ -1299,7 +1300,7 @@ class Global {
                 if (!this.esNumero(data[item.op]))
                     resp = `El campo '${item.txt}' debe ser numerico`;
             }
-            
+
             //Como ultima opcion ha dos casos 1. que se desee validar un valor dentro de un objeto (dentro del objeto ppal) en el cual se debe enviar el obj en campo parent
             // 2. el caso normal en que sea un campo dentro del objeto en el cual solo se debe enviar el nombre en el campo opc
             if (item.op && !(item.obj == true)) {
@@ -1313,7 +1314,7 @@ class Global {
                 }
             }
 
-            
+
 
         });
         return resp;
@@ -1448,7 +1449,7 @@ class Global {
             // console.log('!response.ok ::::::::::::::::::', !response.ok);
             // console.log('!esEstadoPermitido ::::::::::::::::::', !esEstadoPermitido);
             if (!response.ok && !esEstadoPermitido) {
-                const errorData = await response.text(); 
+                const errorData = await response.text();
                 // console.log('errorData ::::::::::::::::::');
                 throw {data: {error: `[fetch] Error ${response.status}: ${errorData}`, url, obj}};
             }
@@ -1456,7 +1457,7 @@ class Global {
             // console.log('textData ::::::::::::::::::', textData);
             const data = JSON.parse(textData);
             return data;
-            
+
         } catch (error) {
             console.log('error ::::::::::::::::::', error);
             throw {mssg: 'Error al hacer la petición', data: {error, fetch: `[catch-fetch]`, url, obj}};

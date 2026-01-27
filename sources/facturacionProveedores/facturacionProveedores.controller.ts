@@ -30,7 +30,7 @@ export default class facturacionProveedoresController {
         let error = await this.facturacionProveedoresHelpers.ingresarFactura(data);
         res.send(this.Global.r(error));
     }
-    
+
     async ingresar_factura(req: Request, res: Response) {
         let data: any = req.body
         let campos = [
@@ -46,7 +46,7 @@ export default class facturacionProveedoresController {
         let error = await this.facturacionProveedoresHelpers.ingresar_factura(data);
         res.send(this.Global.r(error));
     }
-   
+
     async listarOrdenesCompraProveedor(req: Request, res: Response) {
         let data: any = req.query;
         let campos = [
@@ -79,11 +79,11 @@ export default class facturacionProveedoresController {
         let response = await this.facturacionProveedoresHelpers.detalleRecepcionParcial(data);
         res.send(this.Global.r({error: false, payload:response}));
     }
-    
+
     async consultarFacturaProveedor(req: Request, res: Response)
     {
         let data: any = req.query;
-        
+
         let campos = [
             {op: 'terminoBusqueda', txt: 'filtro busqueda'},
             {op: 'tipoBusqueda', txt: 'tipo de busqueda'},
@@ -94,16 +94,17 @@ export default class facturacionProveedoresController {
         let validacion = this.Global.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
         let response = await this.facturacionProveedoresHelpers.consultarFacturaProveedor(data);
+        
         res.send(this.Global.r({error: false, payload:response}));
     }
-    
+
     async reporteFactura(req: Request, res: Response)
     {
-        let data: any = req.query;        
+        let data: any = req.query;
         data.serverUrl = this.Global.getReqReferer(req)
-        
+
         let error = await this.facturacionProveedoresHelpers.reporteFactura(data);
         res.send(this.Global.r(error));;
     }
-    
+
 }

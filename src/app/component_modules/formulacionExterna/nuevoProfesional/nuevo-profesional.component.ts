@@ -145,6 +145,15 @@ export class NuevoProfesionalComponent implements OnInit {
             return false;
         }
 
+        const cel = this._global.validarTelefonoCO(this.profesional.celular, 'celular');
+
+        this.profesional.celular = cel.limpio;
+
+        if (this.profesional.celular && !cel.valido) {
+            this._snackBar.valError({ error: true, msg:'Celular con formato no válido.' })
+            return false;
+        }
+
         return true;
     }
 

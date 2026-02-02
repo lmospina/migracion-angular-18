@@ -716,7 +716,8 @@ export default class formulacionExternaController {
     }
 
     async obtenerBodegas(req: Request, res: Response) {
-        let response = await this.FeHelper.FeQuery.obtenerBodegas();
+        let data: any = req.query;
+        let response = await this.FeHelper.FeQuery.obtenerBodegas(data);
         res.send(this.Glb.r({ error: false, payload: response }));
     }
 
@@ -760,7 +761,6 @@ export default class formulacionExternaController {
             { op: 'primerApellido', txt: 'Primer apellido' },
             { op: 'sexo', txt: 'Sexo' },
             { op: 'direccionResidencia', txt: 'Dirección de residencia' },
-            { op: 'telefonoResidencia', txt: 'Teléfono de residencia' },
             { op: 'rangoId', txt: 'Rango' },
             { op: 'bodegaId', txt: 'Bodega' },
             { op: 'departamentoId', txt: 'Departamento' },
@@ -779,7 +779,7 @@ export default class formulacionExternaController {
             { op: 'tipoId', txt: 'Tipo de identificación' },
             { op: 'numeroDocumento', txt: 'Número de documento' },
             { op: 'nombreCompleto', txt: 'Nombre' },
-            { op: 'tipoProfesional', txt: 'Tipo profesional'},
+            { op: 'tipoProfesional', txt: 'Tipo profesional' },
             { op: 'sexo', txt: 'Sexo' },
             { op: 'estado', txt: 'Estado' },
         ];
@@ -802,7 +802,6 @@ export default class formulacionExternaController {
             { op: 'primerApellido', txt: 'Primer apellido' },
             { op: 'sexo', txt: 'Sexo' },
             { op: 'direccionResidencia', txt: 'Dirección de residencia' },
-            { op: 'telefonoResidencia', txt: 'Teléfono de residencia' },
             { op: 'rangoId', txt: 'Rango' },
             { op: 'bodegaId', txt: 'Bodega' },
             { op: 'departamentoId', txt: 'Departamento' },
@@ -828,5 +827,36 @@ export default class formulacionExternaController {
         let response = await this.FeHelper.FeQuery.obtenerPdfAutorizacion(data);
         res.send(this.Glb.r({ error: false, payload: response }));
     }
+
+    async uploadFile(req: any, res: any) {
+        const data: any = req.body;
+
+        const campos = [
+            { op: 'tipoIdPaciente', txt: 'Tipo Id Paciente' },
+            { op: 'pacienteId', txt: 'Paciente Id' },
+            { op: 'numeroFormula', txt: 'Numero Formula' },
+        ];
+
+        const validacion = this.Glb.validarCampos(data, campos);
+        if (validacion) throw { msg: validacion };
+        const f = req.files || {};
+        console.log(data)
+        // valida obligatorios: boucher, derechos, formula
+        if (!f.formula?.length) throw { msg: 'Falta archivo FORMULA' };
+        if (!f.boucher?.length) throw { msg: 'Falta archivo BOUCHER' };
+        if (!f.derechos?.length) throw { msg: 'Falta archivo DERECHOS' };
+        data.multiple = true;
+        data.items = [];
+
+        data.items.push({ campo: 'formula', file: f.formula[0] });
+        data.items.push({ campo: 'boucher', file: f.boucher[0] });
+        data.items.push({ campo: 'derechos', file: f.derechos[0] });
+
+        if (f.otro?.length) data.items.push({ campo: 'otro', file: f.otro[0] });
+
+        const response = await this.FeHelper.uploadFile(data);
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
+
 }
 

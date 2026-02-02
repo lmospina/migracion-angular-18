@@ -1,12 +1,28 @@
 import { Router } from 'express';
 import tcWrapper from '../global_helpers/middlewares/errorHandler';
 import formulacionExternaController from '../sources/formulacionExterna/formulacionExterna.controller';
-
+import multer from 'multer';
+import cnst from '../lib/Constants'
+import path from 'path';
 
 const router = Router();
 const formulacionExterna: formulacionExternaController = new formulacionExternaController();
 const wrap: object = { ctrl: formulacionExterna, file: 'formulacionExterna' };
+const uploadFile = multer.diskStorage({
+    destination: function (req: Request, file: any, cb: any) {
+        cb(null, cnst.rutaUploadDocumentosRepositorio);
+    },
 
+    filename: function (req: Request, file: any, cb: any) {
+        cb(null, file.originalname);
+    },
+});
+const upload = multer({
+    storage: uploadFile,
+    limits: {
+        fileSize: 10 * 1024 * 1024, // 10MB real para archivos
+    },
+});
 
 router.route('/esUsuarioFarmaciaApoyo')
     .get((req: any, res: any) => tcWrapper(formulacionExterna.esUsuarioFarmaciaApoyo, wrap, req, res)());
@@ -217,6 +233,17 @@ router.route('/crearProfesional')
 
 router.route('/actualizarPaciente')
     .post((req: any, res: any) => tcWrapper(formulacionExterna.actualizarPaciente, wrap, req, res)());
+
+router.route('/uploadFile')
+    .post(
+        upload.fields([
+            { name: 'boucher', maxCount: 1 },
+            { name: 'derechos', maxCount: 1 },
+            { name: 'formula', maxCount: 1 },
+            { name: 'otro', maxCount: 1 }, 
+        ]),
+        (req: any, res: any) => tcWrapper(formulacionExterna.uploadFile, wrap, req, res)()
+    );
 
 router.route('*')
     .get((req: any, res: any) => res.send('Ruta inexistente'));

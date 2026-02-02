@@ -59,9 +59,6 @@ export class AñadirMedicamentosComponent implements OnInit {
         if (producto.cantidad == null || producto.cantidad <= 0) {
             this._snackBar.open(`La cantidad no puede ser igual menor a 0`, 'w');
             return false;
-        } else if (producto.cantidad && producto.cantidad > parseFloat(producto.existencia)) {
-            this._snackBar.open(`La cantidad no puede ser mayor a la existecia del producto`, 'w');
-            return false;
         } else if (producto.tratamiento <= 0) {
             this._snackBar.open(`Ingresa el numero de tratamientos`, 'w');
             return false;
@@ -88,6 +85,7 @@ export class AñadirMedicamentosComponent implements OnInit {
             let insertarMedicamentoTmp = await this.service.post('insertarMedicamentoTmp', obj)
             if (this._snackBar.valError(insertarMedicamentoTmp)) return;
             else {
+                producto.fe_medicamento_id = insertarMedicamentoTmp.payload[0].fe_medicamento_id
                 var data = {
                     tmp_formula_id: this.data.tmp_formula_id,
                     producto: producto,

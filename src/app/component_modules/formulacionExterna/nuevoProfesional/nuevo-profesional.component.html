@@ -62,7 +62,7 @@
                 <!-- CELULAR -->
                 <mat-form-field appearance="outline">
                     <mat-label>Celular</mat-label>
-                    <input matInput [(ngModel)]="profesional.celular"
+                    <input matInput [(ngModel)]="profesional.celular"  (ngModelChange)="profesional.celular = _global.soloNumeros($event)"
                         (keypress)="_global.bloquearTeclaDiferenteDeNum($event)" >
                 </mat-form-field>
 

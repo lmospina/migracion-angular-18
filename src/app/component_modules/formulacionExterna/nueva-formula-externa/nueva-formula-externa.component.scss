@@ -43,6 +43,7 @@ legend {
     border-radius: 5px;
     margin-bottom: 10px;
 }
+
 .informacion-paciente label {
     font-size: 14px;
     color: #333;
@@ -152,3 +153,22 @@ fieldset {
     padding-left: 5px;
     padding-right: 5px;
 }
+
+.docs-preview {
+  margin-top: 10px;
+  padding: 10px;
+  border: 1px solid #dcdcdc;
+  border-radius: 4px;
+  background-color: #fafafa;
+  font-size: 13px;
+}
+
+.doc-item {
+  margin-bottom: 5px;
+}
+
+.doc-item strong {
+  display: inline-block;
+  width: 90px;
+}
+

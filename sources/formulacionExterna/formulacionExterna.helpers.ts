@@ -5,8 +5,11 @@ import dispensacionHCQuery from '../dispensacionHC/dispensacionHC.query';
 import { subDays, format, isWeekend, differenceInDays } from 'date-fns';
 import planillasDespachoQuery from '../planillasDespacho/planillasDespacho.query'
 import { th } from 'date-fns/locale';
+import fs from 'fs';
+import path from 'path';
 import UrlsExternas from '../../lib/UrlsExternas';
 import Soap from '../../global_helpers/soap.helpers';
+import cnst from '../../lib/Constants';
 
 class formulacionExternaHelper {
 
@@ -532,13 +535,13 @@ class formulacionExternaHelper {
         // console.log("\n\n\n\n\n\n\n\n\nvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv\n");
 
         // console.log("diferenciaDeDias >>>> ", diferenciaDeDias);
-        // console.log(" obj.existenciasBodegas.autorizado >>>> ", obj.sw_autorizado);
+        // console.log(" obj.existenciasBodegas.autorizado >>>> ", obj);
         // console.log("\nvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv\n\n\n\n\n\n\n\n\n");
 
         if (
             diferenciaDeDias > 23 ||
-            obj.sw_autorizado == '1' ||
-            obj.sw_autorizado == ''
+            obj.sw_autorizado === '1' ||
+            obj.sw_autorizado === ''
         ) {
             var objLotesDeProducto = {
                 empresa_id: obj.empresaId,
@@ -1312,6 +1315,7 @@ class formulacionExternaHelper {
                     formula_papel: obj.formula_papel,
                     empresa_id: obj.empresa_id,
                     fecha_formula: obj.fecha_formula,
+                    fecha_registro_autorizacion: obj.fecha_registro_autorizacion,
                     tipo_formula: obj.tipo_formula,
                     tipo_id_tercero: obj.tipo_id_tercero,
                     tercero_id: obj.tercero_id,
@@ -1716,10 +1720,33 @@ class formulacionExternaHelper {
     async actualizarPaciente(obj, transaccion = null) {
         transaccion = await this.Glb.crearTrx(transaccion);
         try {
+            if (obj.planAtencion != obj.planAtencionInicial || obj.tipoId != obj.tipoIdInicial) {
+                let objConsulta = {
+                    tipo_id_paciente: obj.tipoId,
+                    documento: obj.numeroDocumento,
+                    tipo_plan: obj.planAtencion
+                }
+                console.log('OBJ QUE SE ENVIA A LA CONSULTA', objConsulta)
+                let existePacienteEnPlan = await this.FeQuery.obtenerPaciente(objConsulta, transaccion)
+                if (existePacienteEnPlan.length > 0) {
+                    await this.FeQuery.actualizarPacienteEnPlan(obj, transaccion)
+                } else {
+                    await this.FeQuery.insertarPacienteEnPlan(obj, transaccion)
+                }
 
-            await this.FeQuery.actualizarPacienteEnPlan(obj, transaccion)
-            await this.FeQuery.actualizarPacienteLocal(obj, transaccion)
+                let existePacienteEnLocal = await this.FeQuery.obtenerPacienteEnLocal(objConsulta, transaccion)
+                if (existePacienteEnLocal.length > 0) {
+                    await this.FeQuery.actualizarPacienteLocal(obj, transaccion)
+                }else{
+                    await this.FeQuery.insertarPacienteLocal(obj, transaccion)
+                }
 
+            } else {
+                await this.FeQuery.actualizarPacienteEnPlan(obj, transaccion)
+                await this.FeQuery.actualizarPacienteLocal(obj, transaccion)
+            }
+
+            transaccion.commit();
             return { msg: 'Paciente actualizado correctamente.' };
         } catch (error: any) {
             transaccion.rollback();
@@ -1749,14 +1776,16 @@ class formulacionExternaHelper {
 
             await this.FeQuery.insertarProfesional(obj, transaccion);
 
-            const existeEsp = await this.FeQuery.existeProfesionalEspecialidad(obj, transaccion);
-            const yaExisteEsp = existeEsp?.length > 0;
+            if (obj.tipoProfesional == '1') {
+                const existeEsp = await this.FeQuery.existeProfesionalEspecialidad(obj, transaccion);
+                const yaExisteEsp = existeEsp?.length > 0;
 
-            if (yaExisteEsp) {
-                throw { msg: 'Ya existe una especialidad para este profesional.' };
+                if (yaExisteEsp) {
+                    throw { msg: 'Ya existe una especialidad para este profesional.' };
+                }
+
+                await this.FeQuery.insertarEspecialidadProfesional(obj, transaccion)
             }
-
-            await this.FeQuery.insertarEspecialidadProfesional(obj, transaccion)
 
             const existePE = await this.FeQuery.existeProfesionalEmpresa(obj, transaccion);
             const yaExistePE = existePE?.length > 0;
@@ -1775,6 +1804,124 @@ class formulacionExternaHelper {
             const msg = 'msg' in error ? error.msg : 'Error al insertar el profesional.';
             const status = 'status' in error ? error.status : 404;
             throw { msg: msg, status, error };
+        }
+    }
+
+    async uploadFile(obj: any) {
+        let array: any[] = [];
+
+        const MAP_PREFIJO: any = {
+            boucher: 'BOUCHER',
+            derechos: 'DERECHOS',
+            formula: 'FORMULA',
+            otro: 'OTROS',
+        };
+
+        const MAP_TIPO_INFORME: any = {
+            boucher: 19,
+            derechos: 20,
+            formula: 21,
+            otro: 22,
+        };
+
+        const safeDoc = (doc: any) =>
+            String(doc).trim().replace(/\s+/g, '').replace(/[^a-zA-Z0-9_-]/g, '');
+
+        obj.items.forEach((it: any) => {
+            const campo = it.campo;
+            const file = it.file;
+
+            const prefijo = MAP_PREFIJO[campo];
+            const tipoInforme = MAP_TIPO_INFORME[campo];
+
+            const ext = (path.extname(file.originalname) || '.pdf').toLowerCase();
+            const nombreFinal = `${prefijo}_${safeDoc(obj.pacienteId)}_${obj.numeroFormula}${ext}`;
+
+            const rutaVieja = path.join(cnst.rutaUploadDocumentosRepositorio, file.originalname);
+            const rutaNueva = path.join(cnst.rutaUploadDocumentosRepositorio, nombreFinal);
+
+            array.push({
+                campo,
+                tipoInforme,
+                file,
+                nombreFinal,
+                rutaVieja,
+                rutaNueva,
+                renombrado: false,
+            });
+        });
+
+        const trx = await this.Glb.crearTrx();
+
+        try {
+            for (const item of array) {
+                const origen =
+                    fs.existsSync(item.rutaVieja)
+                        ? item.rutaVieja
+                        : (item.file?.path && fs.existsSync(item.file.path) ? item.file.path : null);
+
+                if (!origen) throw { msg: `No se encontró el archivo para renombrar (${item.campo})` };
+
+                fs.renameSync(origen, item.rutaNueva);
+                item.rutaViejaReal = origen;
+                item.renombrado = true;
+            }
+
+            const payloadsDB = array.map((item) => ({
+                nombreArchivo: item.nombreFinal,
+                sizeArchivoBytes: item.file.size,
+                formatoArchivo: item.file.mimetype || 'application/pdf',
+                empresaId: obj.empresaId,
+                centroUtilidadId: obj.centroUtilidadId,
+                bodegaId: obj.bodegaId,
+                tipoPacienteId: obj.tipoIdPaciente,
+                pacienteId: obj.pacienteId,
+                numeroFormula: obj.numeroFormula,
+                fechaEntrega: obj.fechaEntrega || null,
+                observacion: obj.observacion || null,
+                usuarioId: obj.usuarioId,
+                tipoInforme: item.tipoInforme,
+            }));
+
+            let resultAll: any[] = [];
+            for (const p of payloadsDB) {
+                const r = await this.FeQuery.subirDocumentosRepositorio(p, trx);
+                resultAll.push(r);
+            }
+
+            await trx.commit();
+
+            return {
+                archivos: payloadsDB.map((p) => ({
+                    nombre_archivo: p.nombreArchivo,
+                    tipo_informe: p.tipoInforme,
+                    size: p.sizeArchivoBytes,
+                    formato: p.formatoArchivo,
+                })),
+                db: resultAll,
+            };
+        } catch (err) {
+            try {
+                await trx.rollback();
+            } catch (e) { }
+
+            for (const item of array) {
+                if (!item.renombrado) continue;
+
+                const destinoRollback = item.rutaViejaReal || item.rutaVieja;
+
+                try {
+                    if (fs.existsSync(item.rutaNueva)) {
+                        if (fs.existsSync(destinoRollback)) {
+                            fs.unlinkSync(item.rutaNueva);
+                        } else {
+                            fs.renameSync(item.rutaNueva, destinoRollback);
+                        }
+                    }
+                } catch (e) { }
+            }
+
+            throw err;
         }
     }
 

@@ -30,11 +30,13 @@ export class NuevoPacienteComponent implements OnInit {
         estadoCivil: null,
         rangoId: null,
         tipoAfiliado: null,
-        bodegaId: null,
+        bodega: null,
         departamentoId: null,
         municipioId: null,
         subplan: null,
         convenio: null,
+        planAtencionInicial: null,
+        tipoIdInicial: null
     };
 
     planesAtencion = [];
@@ -53,6 +55,7 @@ export class NuevoPacienteComponent implements OnInit {
     _global: any = global
     pacienteExistente: boolean = false
 
+
     dataUsuario: any = JSON.parse(localStorage.getItem("data") || '{}');
 
     private camposObligatoriosPaciente = [
@@ -64,9 +67,9 @@ export class NuevoPacienteComponent implements OnInit {
         ['primerApellido', 'Primer apellido'],
         ['sexo', 'Sexo'],
         ['direccionResidencia', 'Dirección de residencia'],
-        ['telefonoResidencia', 'Teléfono de residencia'],
+        ['celular', 'Celular'],
         ['rangoId', 'Rango'],
-        ['bodegaId', 'Bodega'],
+        ['bodega', 'Bodega'],
         ['departamentoId', 'Departamento'],
         ['municipioId', 'Municipio']
     ];
@@ -74,7 +77,7 @@ export class NuevoPacienteComponent implements OnInit {
     constructor(
         private service: FormulacionExternaService,
         private _snackBar: SnackBarService,
-         private dialogRef: MatDialogRef<NuevoPacienteComponent>,
+        private dialogRef: MatDialogRef<NuevoPacienteComponent>,
     ) { }
 
 
@@ -169,7 +172,7 @@ export class NuevoPacienteComponent implements OnInit {
     }
 
     async obtenerSubplanes() {
-        let listadoSubplanes = await this.service.get('obtenerSubplanes', { tipo_plan : this.paciente.planAtencion });
+        let listadoSubplanes = await this.service.get('obtenerSubplanes', { tipo_plan: this.paciente.planAtencion });
         if (this._snackBar.valError(listadoSubplanes)) return;
         this.subplanes = listadoSubplanes.payload;
     }
@@ -204,6 +207,8 @@ export class NuevoPacienteComponent implements OnInit {
         this.paciente.segundoApellido = resp.segundo_apellido?.trim() || null;
         this.paciente.primerNombre = resp.primer_nombre?.trim() || null;
         this.paciente.segundoNombre = resp.segundo_nombre?.trim() || null;
+        this.paciente.planAtencionInicial = this.paciente.planAtencion
+        this.paciente.tipoIdInicial = this.paciente.tipoId
 
         this.paciente.fechaNacimiento = this.formatearFechaParaInput(resp.fecha_nacimiento);
         this.paciente.sexo = resp.sexo_id || null;
@@ -228,6 +233,7 @@ export class NuevoPacienteComponent implements OnInit {
         this.paciente.estadoCivil = resp.tipo_estado_civil_id || null;
         this.paciente.tipoAfiliado = resp.tipo_afiliado_id || null;
         this.paciente.rangoId = resp.rango || null;
+        this.paciente.bodega = resp.bodega
 
         this.paciente.departamentoId = resp.tipo_dpto_id || null;
 
@@ -266,6 +272,23 @@ export class NuevoPacienteComponent implements OnInit {
             return false;
         }
 
+        const tel = this._global.validarTelefonoCO(this.paciente.telefonoResidencia, 'fijo');
+        const cel = this._global.validarTelefonoCO(this.paciente.celular, 'celular');
+
+        this.paciente.telefonoResidencia = tel.limpio;
+        this.paciente.celular = cel.limpio;
+
+        if (this.paciente.telefonoResidencia && !tel.valido) {
+            this._snackBar.valError({ error: true, msg: 'Teléfono de residencia con formato no válido.' })
+            return false;
+        }
+
+        if (this.paciente.celular && !cel.valido) {
+            this._snackBar.valError({ error: true, msg: 'Celular con formato no válido.' })
+            return false;
+        }
+
+
         return true;
     }
 
@@ -275,7 +298,7 @@ export class NuevoPacienteComponent implements OnInit {
     }
 
     ngOnInit(): void {
-        this.paciente.bodegaId = this.dataUsuario.bodega_id
+        this.paciente.bodega = this.dataUsuario.bodega_id
         this.obtenerPlanes()
         this.obtenerTiposId()
         this.obtenerGeneros()

@@ -47,6 +47,7 @@ export class LotesMedicamentosFormuladosExternaComponent implements OnInit {
     }
 
     async obtenerLotesDeProducto() {
+        console.log(this.data)
         this.loading = true
         var obj = {
             codigo_producto: this.data.producto.codigo_producto,
@@ -54,12 +55,15 @@ export class LotesMedicamentosFormuladosExternaComponent implements OnInit {
             tipo_id_paciente: this.data.tipo_id_paciente,
             paciente_id: this.data.paciente_id,
             principio_activo: this.data.producto.principio_activo,
-            sw_autorizado: this.data.producto.sw_autorizado
+            ...(this.data.producto.sw_autorizado != null && {
+                sw_autorizado: this.data.producto.sw_autorizado
+            })
         }
 
         let lotesProductos = await this.service.get('obtenerLotesDeProducto', obj);
 
         if (this._snackBar.valError(lotesProductos)) return;
+        console.log('SI ESTÁ OBTENIENDO LOS LOTES DEL PRODUCTO')
         if (lotesProductos.payload.status == 204) {
 
             if (this.permisos.autorizar_confrontado) {

@@ -816,7 +816,8 @@ const ApiRoutes = {
         obtenerSubplanes: ruta('obtenerSubplanes', formulacionExterna),
         obtenerTiposProfesionales: ruta('obtenerTiposProfesionales', formulacionExterna),
         obtenerEspecialidadesProfesional: ruta('obtenerEspecialidadesProfesional', formulacionExterna),
-        obtenerPdfAutorizacion: ruta('obtenerPdfAutorizacion', formulacionExterna)
+        obtenerPdfAutorizacion: ruta('obtenerPdfAutorizacion', formulacionExterna),
+        uploadFile: ruta('uploadFile', formulacionExterna)
     },
 
 

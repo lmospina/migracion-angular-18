@@ -571,7 +571,7 @@ class Query {
 
     async updateAutorizacionPorMedicamento(obj, transaccion = null) {
 
-        var query = knex('esm_formula_externa_medicamentos')
+        var query = knex('esm_formula_externa_medicamentos_tmp')
             .where('fe_medicamento_id', obj.fe_medicamento_id)
             .update({
                 sw_autorizado: 1,
@@ -1589,6 +1589,7 @@ class Query {
             "fe.tmp_empresa_id",
             "fe.tmp_formula_papel",
             "fe.fecha_formula",
+            "fe.fecha_registro_autorizacion",
             "fe.tipo_formula",
             "fe.tipo_id_tercero",
             "fe.tercero_id",
@@ -2174,6 +2175,7 @@ class Query {
                 tmp_empresa_id: obj.empresa_id,
                 tmp_formula_papel: obj.formula_papel,
                 fecha_formula: obj.fecha_formula,
+                fecha_registro_autorizacion: obj.fecha_registro_autorizacion || null,
                 tipo_formula: obj.tipo_formula,
                 tipo_id_tercero: obj.tipo_id_tercero,
                 tercero_id: obj.tercero_id,
@@ -2207,6 +2209,7 @@ class Query {
                 tmp_empresa_id: obj.empresa_id,
                 tmp_formula_papel: obj.formula_papel,
                 fecha_formula: obj.fecha_formula,
+                fecha_registro_autorizacion: obj.fecha_registro_autorizacion,
                 tipo_formula: obj.tipo_formula,
                 tipo_id_tercero: obj.tipo_id_tercero,
                 tercero_id: obj.tercero_id,
@@ -3081,6 +3084,7 @@ class Query {
     }
 
     async obtenerPaciente(obj, transaccion = null) {
+        console.log('OBJ QUE LLEGA', obj)
         const columnas = [
             'ipf.afiliado_tipo_id',
             'ipf.afiliado_id',
@@ -3100,7 +3104,8 @@ class Query {
             'ipf.tipo_estrato_id',
             'ipf.tipo_estado_civil_id',
             'ipf.tipo_afiliado_id',
-            'ipf.rango'
+            'ipf.rango',
+            'p.bodega'
         ];
 
         const tabla = `interfaces_planes.${obj.tipo_plan}`;
@@ -3108,6 +3113,10 @@ class Query {
         const query = knex
             .select(columnas)
             .from({ ipf: tabla })
+            .leftJoin({ p: 'pacientes' }, function () {
+                this.on('p.tipo_id_paciente', '=', 'ipf.afiliado_tipo_id')
+                    .andOn('p.paciente_id', '=', 'ipf.afiliado_id');
+            })
             .where('ipf.afiliado_tipo_id', obj.tipo_id_paciente)
             .andWhere('ipf.afiliado_id', obj.documento)
             .groupBy([
@@ -3129,13 +3138,24 @@ class Query {
                 'ipf.tipo_estrato_id',
                 'ipf.tipo_estado_civil_id',
                 'ipf.tipo_afiliado_id',
-                'ipf.rango'
+                'ipf.rango',
+                'p.bodega'
             ]);
         if (transaccion) query.transacting(transaccion);
         console.log("Query de obtenerPaciente", query.toString());
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.query({ result, transaccion });
 
+    }
+
+    async obtenerPacienteEnLocal(obj, transaccion = null) {
+        const query = knex('pacientes')
+            .where('tipo_id_paciente', obj.tipo_id_paciente)
+            .andWhere('paciente_id', obj.documento);
+        if (transaccion) query.transacting(transaccion);
+        console.log("Query de obtenerPacienteEnLocal", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({ result, transaccion });
     }
 
     async obtenerGeneros(transaccion = null) {
@@ -3222,8 +3242,7 @@ class Query {
         return this.Glb.query({ result, transaccion });
     }
 
-    async obtenerBodegas(transaccion = null) {
-
+    async obtenerBodegas(obj, transaccion = null) {
         const columnas = [
             'b.centro_utilidad',
             'b.descripcion'
@@ -3232,7 +3251,7 @@ class Query {
         const query = knex
             .select(columnas)
             .from('bodegas as b')
-            .whereIn('b.empresa_id', ['FD', 'FC'])
+            .where('b.empresa_id', obj.empresaId)
             .andWhere('b.estado', '1')
             .orderBy('b.descripcion');
 
@@ -3314,7 +3333,7 @@ class Query {
                 telefono_residencia: obj.telefonoResidencia,
                 telefono_movil: obj.celular,
                 tipo_estrato_id: obj.estrato,
-                tipo_estado_civil_id: obj.estadoCivil,
+                tipo_estado_civil_id: obj.estadoCivil || null,
                 rango: obj.rangoId,
                 tipo_afiliado_id: obj.tipoAfiliado
             })
@@ -3322,12 +3341,12 @@ class Query {
             .andWhere('afiliado_id', obj.numeroDocumento);
 
         if (transaccion) query.transacting(transaccion);
-        let result = await this.Glb.builderSelectResponse(query, true);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al actualizar el paciente en la tabla de planes.');
     }
 
     async actualizarPacienteLocal(obj, transaccion = null) {
-
+        console.log("OBJ PARA TABLA DE APCIENTES", obj)
         const query = knex('pacientes')
             .update({
                 primer_apellido: obj.primerApellido,
@@ -3348,19 +3367,19 @@ class Query {
                 tipo_estrato_id: obj.estrato,
                 celular_telefono: obj.celular,
                 empresa: 'FD',
-                centro_utilidad: obj.bodegaId,
-                bodega: obj.bodegaId
+                centro_utilidad: obj.bodega,
+                bodega: obj.bodega
             })
             .where('tipo_id_paciente', obj.tipoId)
             .andWhere('paciente_id', obj.numeroDocumento);
 
         if (transaccion) query.transacting(transaccion);
-        let result = await this.Glb.builderSelectResponse(query, true);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al actualizar el paciente.');
     }
 
     async insertarPacienteEnPlan(obj, transaccion = null) {
-
+        console.log('INSERTADOS EN PACIENTE');
         const tabla = `interfaces_planes.${obj.planAtencion}`;
 
         const payload: any = {
@@ -3380,7 +3399,7 @@ class Query {
             telefono_residencia: obj.telefonoResidencia,
             telefono_movil: obj.celular,
             tipo_estrato_id: obj.estrato,
-            tipo_estado_civil_id: obj.estadoCivil,
+            tipo_estado_civil_id: obj.estadoCivil || null,
             rango: obj.rangoId,
             tipo_afiliado_id: obj.tipoAfiliado
         };
@@ -3393,12 +3412,13 @@ class Query {
         const query = knex(tabla).insert(payload);
 
         if (transaccion) query.transacting(transaccion);
-        let result = await this.Glb.builderSelectResponse(query, true);
+        console.log("Query de insertarPaciente", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al insertar el paciente en plan.');
     }
 
     async insertarPacienteLocal(obj, transaccion = null) {
-
+        console.log(obj)
         const payload = {
             paciente_id: obj.numeroDocumento,
             tipo_id_paciente: obj.tipoId,
@@ -3432,14 +3452,14 @@ class Query {
             email: obj.email || null,
             tipo_bloqueo_id: 1,
             empresa: 'FD',
-            centro_utilidad: obj.bodegaId,
-            bodega: obj.bodegaId
+            centro_utilidad: obj.bodega,
+            bodega: obj.bodega
         };
 
         const query = knex('pacientes').insert(payload);
 
         if (transaccion) query.transacting(transaccion);
-        let result = await this.Glb.builderSelectResponse(query, true);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al insertar el paciente.');
     }
 
@@ -3470,7 +3490,7 @@ class Query {
 
         const query = knex('profesionales').insert(payload);
         if (transaccion) query.transacting(transaccion);
-        let result = await this.Glb.builderSelectResponse(query, true);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al insertar el profesional.');
     }
 
@@ -3491,7 +3511,7 @@ class Query {
 
         const query = knex('terceros').insert(payload);
         if (transaccion) query.transacting(transaccion);
-        let result = await this.Glb.builderSelectResponse(query, true);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al insertar el terceros.');
 
     }
@@ -3638,6 +3658,38 @@ class Query {
         const result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.query({ result, transaccion });
     }
+
+    async subirDocumentosRepositorio(obj, transaccion = null) {
+        const payload = {
+            documentos_repositorio_id: knex.raw('DEFAULT'),
+            tipo_archivo: 17,
+            nombre_archivo: obj.nombreArchivo,
+            size_archivo_bytes: obj.sizeArchivoBytes,
+            formato_archivo: obj.formatoArchivo,
+            empresa_doc: obj.empresaId,
+            centro_utilidad_doc: obj.centroUtilidadId,
+            bodega_doc: obj.bodegaId,
+            tipo_paciente_id: obj.tipoPacienteId,
+            paciente_id: obj.pacienteId,
+            num_formula: obj.numeroFormula,
+            fecha_entrega: knex.raw('CURRENT_DATE'),
+            observacion: obj.observacion,
+            usuario_id: obj.usuarioId,
+            tipo_informe: obj.tipoInforme,
+            fecha_registro: knex.raw('CURRENT_DATE'),
+        };
+
+        const query = knex('esm_documentos_repositorio').insert(payload);
+
+        if (transaccion) query.transacting(transaccion);
+
+        const result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(
+            result,
+            'Error al insertar el documento en el repositorio.'
+        );
+    }
+
 
 
 }

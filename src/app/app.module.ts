@@ -97,6 +97,7 @@ import { LogsComponent } from './component_modules/sistema/logs/logs.component';
 import { SistemaComponent } from './component_modules/sistema/sistema/sistema.component';
 import { MovilComponent } from './component_modules/sistema/movil/movil.component';
 import { FormulacionExternaComponent } from './component_modules/formulacionExterna/formulacion-externa/formulacion-externa.component';
+import { SubirDocumentosComponent } from './component_modules/formulacionExterna/nueva-formula-externa/subir-documentos/subir-documentos.component'
 import { SincronizarDispensacionExternaComponent } from './component_modules/formulacionExterna/sinzronizar-dispensacion/sincronizar-dispensacion.component';
 import { FormulasTemporalesExternaComponent } from './component_modules/formulacionExterna/formulas-temporales/formulas-temporales.component';
 import { NotasProveedoresComponent } from './component_modules/NotasProveedores/notas-proveedores/notas-proveedores.component';
@@ -344,6 +345,7 @@ import { I015Component } from './component_modules/documentosbodegas/documentos-
     SincronizarDispensacionExternaComponent,
     FormulasTemporalesExternaComponent,
     FormulaExternaComponent,
+    SubirDocumentosComponent,
     SincronizacionDocumentosComponent,
     NotasProveedoresComponent,
     CrearNotasProveedoresComponent,

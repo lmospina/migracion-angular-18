@@ -45,8 +45,7 @@ legend {
     background-color: #999999;
 }
 
-
---------------------------------------- .toggle-container {
+.toggle-container {
     display: flex;
     align-items: center;
 }
@@ -120,3 +119,12 @@ app-dft-select-srch-ngx ::ng-deep .mat-form-field {
     align-items: center;
     text-align: center;
 }
+
+.busqueda-row {
+    grid-column: span 2;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 20px;
+    align-items: start;
+}
+

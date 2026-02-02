@@ -29,6 +29,7 @@ export class DispensarAutorizaDispensacionExternaComponent implements OnInit {
     }
 
     async realizarEntregaFormula() {
+    console.log(this.data)
         if (this.Observacion.length <= 0) {
             this._snackBar.open("Debe seleccionar el tipo de observacion.", 'w');
             return;

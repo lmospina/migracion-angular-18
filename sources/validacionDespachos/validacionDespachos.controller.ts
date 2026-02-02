@@ -24,7 +24,7 @@ export default class validacionDespachosController {
         * +Descripcion: Lista los productos para modulo de auditoria x descripcion, molecula o codigo
         * @returns {response {error: bool, payload: any[]}}
     */
-    async listarTransportadoras(req:Request, res:Response){        
+    async listarTransportadoras(req:Request, res:Response){
         let response = await this.vdQry.listarTransportadoras(req.query);
         res.send(this.Global.r({ error: false, payload: response }));
     }
@@ -33,7 +33,7 @@ export default class validacionDespachosController {
         * +Descripcion: Lista las entradas x descripcion, molecula o codigo
         * @returns {response {error: bool, payload: any[]}}
     */
-    async listarRegistroEntrada(req:Request, res:Response){        
+    async listarRegistroEntrada(req:Request, res:Response){
         let response = await this.vdQry.listarRegistroEntrada(req.query);
         res.send(this.Global.r({ error: false, payload: response }));
     }
@@ -104,27 +104,27 @@ export default class validacionDespachosController {
     }
 
     /**
-        * +Descripcion: Consulta el detalle de las plantillas 
+        * +Descripcion: Consulta el detalle de las plantillas
         * @returns {response {error: bool, payload: any[]}}
     */
     async consultarDocumentosPlanillaDespachoDetalle(req:Request, res:Response){
        await this.vdHlp.vdsCtl().consultarDocumentosPlanillaDespachoDetalle(req, res)
     }
-    
+
     /**
         * +Descripcion: Lista las salidas x descripcion, molecula o codigo
         * @returns {response {error: bool, payload: any[]}}
     */
-    async listarRegistroSalida(req:Request, res:Response){        
+    async listarRegistroSalida(req:Request, res:Response){
         let response = await this.vdQry.listarRegistroSalida(req.query);
         res.send(this.Global.r({ error: false, payload: response }));
     }
-    
+
     /**
         * +Descripcion: Lista las salidas x descripcion, molecula o codigo
         * @returns {response {error: bool, payload: any[]}}
     */
-    async listarImagenes(req:Request, res:Response){        
+    async listarImagenes(req:Request, res:Response){
         let response = await this.vdHlp.listarImagenes(req.query);
         res.send(this.Global.r({ error: false, payload: response }));
     }
@@ -163,7 +163,7 @@ export default class validacionDespachosController {
     }
 
     /**
-        * +Descripcion: Lista los despachos aprobados 
+        * +Descripcion: Lista los despachos aprobados
         * @returns {response {error: bool, payload: any[]}}
     */
     async listarDespachosAprobados(req:Request, res:Response){
@@ -178,7 +178,7 @@ export default class validacionDespachosController {
         let response = await this.vdQry.listarDespachosAprobados(data);
         res.send(this.Global.r({ error: false, payload: response }));
     }
-    
+
     /**
         * +Descripcion: Consulta documentos x usuario
         * @returns {response {error: bool, payload: any[]}}
@@ -236,7 +236,7 @@ export default class validacionDespachosController {
         ]
         let validacion = this.Global.validarCampos(data, campos)
         if(validacion) throw {msg: validacion}
-        
+
         if (req.files.length > 1) {
             data.multiple = true
         }else{

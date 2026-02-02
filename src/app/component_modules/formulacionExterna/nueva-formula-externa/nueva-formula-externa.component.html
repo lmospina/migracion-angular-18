@@ -74,14 +74,40 @@
 
     <div class="input-group space-between" *ngIf="mostrarFormulario">
         <!-- Fecha formulacion -->
-        <app-dft-date-picker _typeFecha="A" (valueChange)="asignar('fecha', $event)"
-            placeholder="Fecha Formula"></app-dft-date-picker>
+        <mat-form-field appearance="outline">
+            <mat-label>Fecha Formula</mat-label>
+            <input matInput name="fecha" [matDatepicker]="pickerFormula" [(ngModel)]="fecha"
+                (ngModelChange)="asignar('fecha', $event)" [max]="fechaActual" readonly>
+            <mat-datepicker-toggle matSuffix [for]="pickerFormula"></mat-datepicker-toggle>
+            <mat-datepicker #pickerFormula></mat-datepicker>
+        </mat-form-field>
+
+        <!-- Fecha autorizacion de la formula -->
+        <mat-form-field appearance="outline">
+            <mat-label>Fecha Autorización</mat-label>
+            <input matInput name="fechaAutorizacion" [matDatepicker]="pickerAutorizacion"
+                [(ngModel)]="fechaAutorizacion" (ngModelChange)="asignar('fechaAutorizacion', $event)"
+                [max]="fechaActual" readonly>
+            <mat-datepicker-toggle matSuffix [for]="pickerAutorizacion"></mat-datepicker-toggle>
+            <mat-datepicker #pickerAutorizacion></mat-datepicker>
+        </mat-form-field>
+
 
         <!-- Numero formulacion -->
         <mat-form-field appearance="outline">
             <mat-label>Numero Formula</mat-label>
             <input matInput placeholder="Numero Formula" [(ngModel)]="numeroFormula" [value]="numeroFormula"
                 (keypress)="_global.bloquearTeclaDiferenteDeNum($event)">
+        </mat-form-field>
+
+        <mat-form-field appearance="legacy" class="dft_mr_right_5" style="width: 100px;">
+            <mat-label># Entrega</mat-label>
+            <mat-select [(ngModel)]="numeroEntregaSeleccionado" name="NumeroEntrega"
+                (selectionChange)="actualizarNumeroFormula($event.value)">
+                <mat-option *ngFor="let numero of numerosEntrega" [value]="numero">
+                    {{numero.id}}
+                </mat-option>
+            </mat-select>
         </mat-form-field>
 
         <app-dft-select-srch-ngx [metodo]="buscarFormulasHc" [config]="config" [data]="listaFormulasHc"
@@ -303,6 +329,30 @@
 
             </ngx-datatable-column>
         </ngx-datatable>
+
+    </div>
+    <br>
+    <div *ngIf="mostrarSubirDocumentos">
+        <legend>Adjuntar Documentos
+            <button type="button" class="button" style="padding-bottom: 5px" (click)="subirDocumentos()"
+                *ngIf="mostrarBotonEntrega">
+                <i class="fa fa-upload" style="padding-right: 5px"></i>Seleccionar Documentos
+            </button>
+        </legend>
+        <div class="docs-preview" *ngIf="archivos">
+
+            <div class="doc-item" *ngFor="let doc of documentosConfig">
+                <ng-container *ngIf="archivos[doc.key]">
+                    <button mat-icon-button style="color: red;" [matTooltip]="'Eliminar Documento'"
+                        (click)="eliminarDocumento(doc.key)">
+                        <i class="bi bi-x-square-fill" style="font-size: 18px;"></i>
+                    </button>
+                    <strong>{{ doc.label }}:</strong>
+                    <span>{{ archivos[doc.key].name }}</span>
+                </ng-container>
+            </div>
+
+        </div>
 
     </div>
     <br>

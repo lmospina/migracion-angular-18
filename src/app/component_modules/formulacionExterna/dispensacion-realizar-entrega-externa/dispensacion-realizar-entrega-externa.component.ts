@@ -62,6 +62,7 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
 
         if (this.formula.tmp_formula_id) { //Entrega
             this.generarEntrega()
+
         } else { // Entrega pendientes
             this.generarEntregaPendientes()
         }
@@ -102,13 +103,32 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
 
     }
 
+    async subirDocumentosRepositorio() {
+        const parametros = new FormData();
+
+        parametros.append('tipoIdPaciente', this.data.paciente.tipoId);
+        parametros.append('pacienteId', this.data.paciente.id);
+        parametros.append('numeroFormula', this.formula_id.formula_id);
+
+        parametros.append('boucher', this.data.archivos.boucher);
+        parametros.append('derechos', this.data.archivos.derechos);
+        parametros.append('formula', this.data.archivos.formula);
+
+        if (this.data.archivos.otro) {
+            parametros.append('otro', this.data.archivos.otro);
+        }
+
+        let respuesta = await this.service.upload('uploadFile', parametros)
+
+        return respuesta;
+    }
 
     async generarEntrega() {
         this.service.comunicacionesService.showLoader();
         const { formula, paciente, medicamentosTemporales } = this.data || { formula: {}, paciente: {}, medicamentosTemporales: [] };
         var todo_pendiente = (medicamentosTemporales.length == 0) ? '1' : '0';
 
-        var observacion = observacion + " No. Formula: " + formula.formula_papel + " Paciente " + paciente.tipoId + paciente.id + " " + paciente.nombre + " " + paciente.apellido;
+        var observacion = this.observacion + " No. Formula: " + formula.formula_papel + " Paciente " + paciente.tipoId + paciente.id + " " + paciente.nombre_paciente;
 
         if (formula.todo_pendiente == 1 || formula.plan_cosmitet) {
             formula.valor_cuota_moderadora = 0
@@ -138,11 +158,13 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
             barrio: this.barrioSeleccionado
         };
 
+
         let respuesta = await this.service.post('generarEntrega', obj)
         console.log(respuesta)
         if (respuesta && !respuesta.error) {
             this.formula_id = { formula_id: respuesta.payload.data.formula_id };
             this._snackBar.open(respuesta.payload.mensaje, 's');
+
             if (todo_pendiente == '0') {
                 await this.imprimirMedicamentosDispensados(respuesta.payload.data.formula_id, true);
             }
@@ -155,6 +177,11 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
                     this.sw_sms
                 );
             }
+
+            let docsSubidos = await this.subirDocumentosRepositorio()
+            if (docsSubidos && docsSubidos.error == true) {
+                this._snackBar.valError(docsSubidos)
+            }else this._snackBar.open("Documentos subidos correctamente.", 's')
 
             this.service.comunicacionesService.hideLoader();
             this.onClose(respuesta);
@@ -169,7 +196,8 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
 
         // this.service.comunicacionesService.showLoader();
         const { formula, paciente, medicamentosTemporales } = this.data || { formula: {}, paciente: {}, medicamentosTemporales: [] };
-        var observacion = observacion + " No. Formula: " + formula.formula_papel + " Paciente " + paciente.tipoId + paciente.id + " " + paciente.nombre + " " + paciente.apellido; let valor_cuota_moderadora = 0;
+        var observacion = this.observacion + " No. Formula: " + formula.formula_papel + " Paciente " + paciente.tipoId + paciente.id + " " + paciente.nombre_paciente;
+        let valor_cuota_moderadora = 0;
 
         // Obtener productos pendientes y determinar si son todos pendientes
         const pendientes = await this.service.get('validaTodoPendiente', { formula_id: this.formula.formula_id });
@@ -235,13 +263,12 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
         this.onClose(response);
     }
 
-
     validarCampos() {
         if (this.sw_domicilio_entrega == true) {
             if (!this.direccion_domicilio || this.direccion_domicilio == '' || !this.telefono || String(this.telefono).trim().length !== 10 || !this.observacionDomicilio || this.observacionDomicilio == '' || !this.barrioSeleccionado)
                 return true;
         } else if (this.sw_domicilio_entrega == false && this.tiene_pendientes) {
-            if (!this.telefono || String(this.telefono).trim().length !== 10 )
+            if (!this.telefono || String(this.telefono).trim().length !== 10)
                 return true;
         }
         return false;
@@ -296,9 +323,9 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
         this.tiene_pendientes = this.data.quedan_pendientes
         this.sw_domicilio_entrega = this.tiene_pendientes ? this.formula.sw_domicilio : false;
         this.sw_sms = this.tiene_pendientes ? true : false;
-        this.numero_domicilio = this.formula.telefono2? this.formula.telefono2 :  this.numero_domicilio
-        this.telefono = this.formula.telefono? this.formula.telefono : this.telefono
-        this.direccion_domicilio = this.formula.direccion? this.formula.direccion : this.direccion_domicilio
+        this.numero_domicilio = this.formula.telefono2 ? this.formula.telefono2 : this.numero_domicilio
+        this.telefono = this.formula.telefono ? this.formula.telefono : this.telefono
+        this.direccion_domicilio = this.formula.direccion ? this.formula.direccion : this.direccion_domicilio
         console.log("this.medicamentosTemporales >>> ", this.data);
 
         this.listarMedicamentosBloqueados()

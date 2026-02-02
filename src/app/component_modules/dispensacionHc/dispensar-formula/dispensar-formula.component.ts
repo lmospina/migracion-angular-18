@@ -603,14 +603,15 @@ export class DispensarFormulaComponent implements OnInit, AfterViewInit {
   /* -------------------------------- METODOS PDS --------------------------------- */
   /* ------------------------------------------------------------------------------ */
 
-  async generarPDfPendientes(row)
+  async generarPDfPendientes(row, todos_Pendientes=0)
   {
     console.log("row - generarPDfPendientes >>>>> ", row);
 
     var obj = {
       evolucion_id: row.evolucion_id,
       tipoPacienteId: row.tipo_id_paciente,
-      pacienteId: row.paciente_id
+      pacienteId: row.paciente_id,
+      todos_Pendientes
     }
     let pendietes_hc_PDF = await this.service.post('generarPDfPendientes', obj);
     if (this._snackBar.valError(pendietes_hc_PDF)) return;

@@ -111,6 +111,7 @@ export default class dispensacionHCController {
         let data:any = req.query;
         let campos = [
             {op: 'evolucion_id', txt: 'evolucion'},
+            {op: 'esPendiente', txt: 'pendiente'},
         ];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};

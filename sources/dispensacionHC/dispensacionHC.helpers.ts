@@ -194,6 +194,7 @@ class dispensacionHCHelper {
         obj.esUsuarioFarmaciaApoyo = userFarmaciaApoyo.length > 0 ? true : false;
         obj.farmacia_apoyo = (userFarmaciaApoyo.length > 0 ? userFarmaciaApoyo[0].farmacia_apoyo_id : null);
         obj.movimientoFormulaPaciente = 1;
+        obj.esPendiente = ('esPendiente'  in obj)?obj.esPendiente:0;
         obj.fechaDia = this.Glb.dateFrmt3(fechaExtTicinco);
         obj.today = this.Glb.dateFrmt3(fechaToday);
 
@@ -1645,8 +1646,9 @@ class dispensacionHCHelper {
             estadoEntrega: 1,
             pendieteReal: true
         };
+        var ultimoRegistro = ('todos_Pendientes' in obj && obj.todos_Pendientes == 1)? false: true
 
-        var medicamentosPendientesPorDispensar = await this.hcQuery.listarMedicamentosPendientesPorDispensar({...parametros, ultimoRegistro: true});
+        var medicamentosPendientesPorDispensar = await this.hcQuery.listarMedicamentosPendientesPorDispensar({...parametros, ultimoRegistro});
         if (medicamentosPendientesPorDispensar.length == 0) { throw { msg: 'No hay pendientes por dispensar para mostrar por PDF' }; }
 
         productosPendientes = medicamentosPendientesPorDispensar;
@@ -1995,6 +1997,8 @@ class dispensacionHCHelper {
             }
 
             await this.hcQuery.anularEntrega(parametros, trx);
+            // throw { msg: 'ALV!!!!!!!!!!!!!!.' };
+
 
             var documento = await this.__execCrearDocumentoAutomatico(obj, trx);
 
@@ -2032,7 +2036,10 @@ class dispensacionHCHelper {
                 prefijo: prefijo_documento,
                 numero: numeracion_documento,
                 observacion: '',
-                usuario_id: obj.usuarioId
+                usuario_id: obj.usuarioId,
+
+                // bodegas_doc_id_dispensacion: obj.bodegas_doc_id,
+                // numeracion_dispensacion: obj.numeracion,
             }
 
             var productosDispensados = await this.hcQuery.listarUltimaDispensacionFormula({ evolucion_id: obj.evolucion_id, omitirAnulados: false });

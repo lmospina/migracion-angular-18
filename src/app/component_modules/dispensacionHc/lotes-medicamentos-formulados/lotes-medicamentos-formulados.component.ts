@@ -80,7 +80,7 @@ export class LotesMedicamentosFormuladosComponent implements OnInit, AfterViewIn
     let lote = {...row};
         lote.lote = "";
         lote.fecha_vencimiento = "";
-        lote.cantidadDispensada = 0;
+        lote.cantidadDispensada = this.data.cabecera.cantidadPendiente;
         lote.loteseleccionado = false;
         let _lotes = [...this.lotes];
         _lotes.splice(index + 1, 0, lote);
@@ -131,6 +131,9 @@ export class LotesMedicamentosFormuladosComponent implements OnInit, AfterViewIn
     let existenciasBodegas = await this.service.get('existenciasBodegas', this.campos);
     this.lotes = existenciasBodegas.payload;
     this.loading = false;
+    this.lotes.forEach(row => {
+      row.cantidadDispensada = this.data.cabecera.cantidadPendiente
+    });
     this.inicializarTabla();
     await this.ngAfterViewInit();
 

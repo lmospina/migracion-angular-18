@@ -46,13 +46,31 @@ export class DispensarFormulaDetalleComponent implements OnInit {
 
   async listarMedicamentosFormulados() {
     var obj = {
-      evolucion_id: this.data.evolucion_id
+      evolucion_id: this.data.evolucion_id,
+      esPendiente: this.data.pendientes
+
     }
     let listaMedicamentosFormulados = await this.service.get('listarMedicamentosFormulados', obj);
 
     if (this._snackBar.valError(listaMedicamentosFormulados)) return;
     this.medicamentosFormulados = listaMedicamentosFormulados.payload;
     console.log("veamos que hay en el listadoTipoDocumento >>>> ", this.medicamentosFormulados);
+
+    // 1. Creamos un objeto para almacenar las sumas por código
+    const totalesPorCodigo = this.medicamentosFormulados.reduce((acc, item) => {
+      acc[item.codigo_medicamento] = parseInt((acc[item.codigo_medicamento] || 0)) + parseInt(item.cantidad_entrega);
+      return acc;
+    }, {});
+    
+    // 2. Mapeamos el array original para agregar el total sin eliminar registros
+    const resultado = this.medicamentosFormulados.map(item => ({
+      ...item,
+      totalGeneral: totalesPorCodigo[item.codigo_medicamento]
+    }));
+
+    // console.log("resultado >>>> ", resultado);
+
+    this.medicamentosFormulados = resultado;
 
     await this.inicializarTabla();
   }
@@ -69,6 +87,20 @@ export class DispensarFormulaDetalleComponent implements OnInit {
     this.medicamentosFormulados = listaMedicamentosFormuladosPendientes.payload;
     console.log("veamos que hay en el listadoTipoDocumento >>>> ", this.medicamentosFormulados);
 
+    // 1. Creamos un objeto para almacenar las sumas por código
+    const totalesPorCodigo = this.medicamentosFormulados.reduce((acc, item) => {
+      acc[item.codigo_medicamento] = parseInt((acc[item.codigo_medicamento] || 0)) + parseInt(item.cantidad_entrega);
+      return acc;
+    }, {});
+    
+    // 2. Mapeamos el array original para agregar el total sin eliminar registros
+    const resultado = this.medicamentosFormulados.map(item => ({
+      ...item,
+      totalGeneral: totalesPorCodigo[item.codigo_medicamento]
+    }));
+
+    // console.log("resultado >>>> ", resultado);
+    this.medicamentosFormulados = resultado;
     await this.inicializarTabla();
   }
 
@@ -131,7 +163,7 @@ export class DispensarFormulaDetalleComponent implements OnInit {
     console.log("this.cantidadPendiente >> ", this.cantidadPendiente);
 
 
-    row.cantidadPendiente = row.cantidad_entrega - this.cantidadPendiente;
+    row.cantidadPendiente = row.totalGeneral - this.cantidadPendiente;
     this.existenciasBodegas(row)
   }
 
@@ -145,6 +177,7 @@ export class DispensarFormulaDetalleComponent implements OnInit {
       codigoFormaFarmacologica: row.cod_forma_farmacologica,
       pacienteId: row.paciente_id,
       tipoPacienteId: row.tipo_id_paciente,
+      esPendiente: this.data.pendientes
     }
     this.service.comunicacionesService.showLoader();
 
@@ -209,8 +242,6 @@ export class DispensarFormulaDetalleComponent implements OnInit {
     var obj = {
       cabecera: {...row, evolucion_Id: this.data.evolucion_id},
       campos,
-      // lotes: existenciasBodegas.payload,
-      // lotes: existenciasBodegas,
       esFormulaFarmaciaApoyo: this.esFormulaFarmaciaApoyo
     }
     // obj.cabecera.evolucion_Id=this.evolucion;
@@ -314,7 +345,8 @@ export class DispensarFormulaDetalleComponent implements OnInit {
       pacienteId: row.pacienteId,
       validaSms: row?.validaSms,
       telefono: row?.telefono, 
-      swDomicilio: row?.swDomicilio
+      swDomicilio: row?.swDomicilio,
+      todos_Pendientes:0
     }
     let pendietes_hc_PDF = await this.service.post('generarPDfPendientes', obj);
     if (this._snackBar.valError(pendietes_hc_PDF)) return;

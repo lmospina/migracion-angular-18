@@ -1,37 +1,41 @@
-<div class="dft_flex_nowrap dft_justify_center dft_align_center dft_mr_bottom_20">
-    <mat-toolbar>
-        <span style="margin-inline: auto;">Logs Ordenes Compras</span>
-    </mat-toolbar>
-</div>
-<hr class="style-gradient">
-<div>
-    <div [ngStyle]="{'width':administrarColumnas.width_tabla}">
-        <ngx-datatable #my_table_ class="material striped" [rows]="listarLogsOrdenesCompras" [headerHeight]="50"
-            [columnMode]="ColumnMode.force" [rowHeight]="32" [footerHeight]="50" [scrollbarH]="scrollH" [messages]="'asdas'">
-            <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of logsOrdenesCompra.columns"
-            class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
-                <ng-template let-row="row" let-rowIndex="rowInd ex" let-value="value" ngx-datatable-cell-template>
-                    <span *ngIf="(col.prop !== 'funcion' && col.prop !== 'anterior' && col.prop !== 'actual')">
-                        {{row[col.prop]}}
-                    </span>
-                    <button class="buttonEstdos button_primary" *ngIf="(col.prop === 'funcion')">
-                        {{row[col.prop].descripcion}}
-                    </button>
-                    <span *ngIf="(row[col.prop] === null)">
-                        N/A
-                    </span>
-                    <span *ngIf="(col.prop === 'anterior')">
-                        {{row[col.prop]}}
-                    </span>
-                    <span *ngIf="(col.prop === 'actual')">
-                        {{row[col.prop]}}
-                    </span>
-                </ng-template>
-            </ngx-datatable-column>
-        </ngx-datatable>
+<div style="width: 100%;">
+    <div class="dft_flex_nowrap dft_justify_center dft_align_center dft_mr_bottom_20">
+        <mat-toolbar>
+            <span style="margin-inline: auto;">Logs Ordenes Comprassss</span>
+        </mat-toolbar>
     </div>
     <hr class="style-gradient">
-    <div style="direction: rtl;">
-        <button mat-button class="btn_primary" mat-dialog-close tabindex="-1">Cerrar</button>
+    <div>
+        <div [ngStyle]="{'width':administrarColumnas.width_tabla}">
+            <ngx-datatable #my_table_ class="material striped" [rows]="listarLogsOrdenesCompras" [headerHeight]="50"
+                [columnMode]="ColumnMode.force" [rowHeight]="32" [footerHeight]="50" [scrollbarH]="scrollH"
+                [limit]="16">
+                <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of logsOrdenesCompra.columns"
+                    class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
+                    <ng-template let-row="row" let-rowIndex="rowInd ex" let-value="value" ngx-datatable-cell-template>
+                        <span *ngIf="(col.prop !== 'funcion' && col.prop !== 'anterior' && col.prop !== 'actual')">
+                            {{row[col.prop]}}
+                        </span>
+                        <button class="buttonEstdos button_primary" *ngIf="(col.prop === 'funcion')">
+                            {{row[col.prop].descripcion}}
+                        </button>
+                        <span *ngIf="(row[col.prop] === null)">
+                            N/A
+                        </span>
+                        <span *ngIf="(col.prop === 'anterior')">
+                            {{row[col.prop]}}
+                        </span>
+                        <span *ngIf="(col.prop === 'actual')">
+                            {{row[col.prop]}}
+                        </span>
+                    </ng-template>
+                </ngx-datatable-column>
+            </ngx-datatable>
+        </div>
+        <hr class="style-gradient">
+        <div style="direction: rtl;">
+            <button mat-button class="btn_primary" mat-dialog-close tabindex="-1">Cerrar</button>
+        </div>
     </div>
+
 </div>

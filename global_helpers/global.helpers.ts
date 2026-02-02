@@ -16,13 +16,13 @@ import winston from 'winston';
 import fs from 'fs';
 import logger from './logger';
 
-import { subDays, format as format_date, isWeekend } from 'date-fns';
+import { subDays, format as format_date, isWeekend, differenceInMinutes } from 'date-fns';
 import Holidays from "date-holidays";
 import fetch from 'node-fetch';
 import crypto from 'crypto';
 import dotenv from 'dotenv';
 import { PDFDocument } from 'pdf-lib';
-import Decimal from 'decimal.js';
+import puppeteer from 'puppeteer';
 
 dotenv.config(); // Cargar variables de entorno
 const SECRET_KEY = process.env.SECRET_KEY || '3b6f9e8a1c2d4f5a7e9b0c1d2e3f4a5b'; // 32 caracteres
@@ -296,7 +296,54 @@ class Global {
         } catch (error) {
           console.error('Error al unir los PDFs:', error);
         }
-      }
+    }
+
+
+    async obtenerAutorizacionFact(paramFact){
+        let tokenData = await this.getRds('bdata-token');
+        if(tokenData){
+            let token = JSON.parse(tokenData);
+            const fechaToken = parseISO(token.createdAt);
+            if (differenceInMinutes(new Date(), fechaToken) < 55) {
+                console.log('✅ Usando token de caché (Redis)');
+                return token;
+            }
+        }
+        console.log('✅ Me voy por consulta papa');
+        return await this.fetchConsultaAutorizacionFact(paramFact);
+    }
+
+
+    obtenerNombreMes(mesInput) {
+        const meses = [
+            "ENERO", "FEBRERO", "MARZO", "ABRIL", "MAYO", "JUNIO",
+            "JULIO", "AGOSTO", "SEPTIEMBRE", "OCTUBRE", "NOVIEMBRE", "DICIEMBRE"
+        ];
+        return meses[mesInput-1] || "";
+    }
+
+
+    async fetchConsultaAutorizacionFact(paramFact){
+        const body = {
+            "grant_type": paramFact.grant_type,
+            "scope": paramFact.scope_id,
+            "client_id": paramFact.client_id,
+            "client_secret": paramFact.client_secret
+        };
+
+        const options = {
+            method: 'POST',
+            body: JSON.stringify(body), // ⬅️ Enviando JSON
+            headers: {
+                // Se debe declarar el Content-Type como JSON
+                'Content-Type': 'application/json; charset=utf-8'
+            }
+        };
+        let data = await this.fetch(paramFact.url_auth, {options});
+        data.createdAt = new Date().toISOString();
+        await this.setRds('bdata-token', JSON.stringify(data));
+        return data;
+    }
 
     /**
      *
@@ -399,6 +446,249 @@ class Global {
     //         throw err;
     //     });
     // }
+
+    async generateBrowser(){
+        const browser = await puppeteer.launch({
+            headless: true,
+            args: ['--no-sandbox', '--disable-setuid-sandbox']
+        });
+        return browser;
+    }
+
+
+    async generatePdfNew(obj: any, options: any = {}, browserExterno = null) {
+
+        let browser = browserExterno;
+        console.log("BROWSER", browser)
+
+        let htmlSuccess = false;
+
+        let pdfSuccess = false;
+
+        let pdfBuffer: Buffer | null = null;
+
+
+
+        try {
+
+            const data = obj.data.info;
+
+            const htmlUrl = obj.html;
+
+            const namePdf = obj.name;
+
+            const helpers = obj.helpers;
+
+
+
+            // 1. Renderizar el HTML con JSRender (igual que antes)
+
+            // Nota: Asegúrate de que las rutas a imágenes en el HTML sean absolutas o base64
+
+            // para que Puppeteer las cargue bien.
+
+            const htmlContent = this.jsrender.templates(htmlUrl).render(data, helpers);
+
+
+
+            // 2. Tarea 1: Guardar HTML en disco (si makeHtml es true)
+
+            const saveHtmlTask = async () => {
+
+                if (!obj.makeHtml) return;
+
+                const pathHtml = `${Settings.rutaAssets}/documents_generated/generals/${namePdf}.html`;
+
+                await fs.promises.writeFile(pathHtml, htmlContent);
+
+                htmlSuccess = true;
+
+            };
+
+
+
+            // 3. Tarea 2: Generar PDF con Puppeteer
+
+            const generatePdfTask = async () => {
+
+                // Lanzamos el navegador
+                if (!browser) {
+                    browser = await puppeteer.launch({
+
+                        headless: true, // o 'new' dependiendo de la versión de puppeteer
+
+                        args: ['--no-sandbox', '--disable-setuid-sandbox'] // Necesario para entornos server/docker
+
+                    });
+                    console.log('SI IINICIOOOO BROWAWE::::::::::::::::::::::::::::::::::::::::::::::');
+                } else {
+                    console.log('NO IINICIOOOO BROWAWE::::::::::::::::::::::::::::::::::::::::::::::');
+
+                }
+
+
+
+                const page = await browser.newPage();
+
+
+
+                // Setear el contenido HTML
+
+                // waitUntil: 'networkidle0' espera a que carguen imágenes y fuentes
+
+                await page.setContent(htmlContent, { waitUntil: 'networkidle0' });
+
+
+
+                // Mapeo de estilos y opciones para Puppeteer
+
+                // html-pdf usaba opciones diferentes a puppeteer. Aquí adaptamos las básicas.
+
+                const puppeteerOptions: any = {
+
+                    format: 'A4', // O 'Letter'
+
+                    printBackground: true, // Para que salgan los colores de fondo
+
+                    margin: {
+
+                        top: obj.margin || '10px',
+
+                        bottom: obj.margin || '10px',
+
+                        left: obj.margin || '10px',
+
+                        right: obj.margin || '10px',
+
+                    }
+
+                };
+
+
+
+                // Manejo de Header y Footer
+
+                // Puppeteer es estricto: el header/footer NO hereda el CSS del body.
+
+                // Debes inyectar estilos inline dentro del template del footer si quieres diseño.
+
+                if (obj.header || obj.footer) {
+
+                    puppeteerOptions.displayHeaderFooter = true;
+
+
+
+                    // Mapeo del footer de html-pdf a puppeteer
+
+                    if (obj.footer && obj.footer.contents && obj.footer.contents.default) {
+
+                        // Puppeteer usa clases especiales para inyectar números de página:
+
+                        // <span class="pageNumber"></span>
+
+                        // <span class="totalPages"></span>
+
+                        // Tu código original usaba {{page}}/{{pages}}, hay que reemplazarlo
+
+                        let footerTpl = obj.footer.contents.default
+
+                            .replace('{{page}}', '<span class="pageNumber"></span>')
+
+                            .replace('{{pages}}', '<span class="totalPages"></span>');
+
+
+
+                        puppeteerOptions.footerTemplate = footerTpl;
+
+                    } else {
+
+                        puppeteerOptions.footerTemplate = '<div></div>';
+
+                    }
+
+
+
+                    // Header template (si existe)
+
+                    puppeteerOptions.headerTemplate = '<div></div>';
+
+                }
+
+
+
+                // Generar el Buffer
+
+                const buffer = await page.pdf(puppeteerOptions);
+
+                pdfBuffer = Buffer.from(buffer);
+
+                pdfSuccess = true;
+
+
+
+                // Guardar en disco
+
+                const pathPdf = `${Settings.rutaAssets}/documents_generated/generals/${namePdf}.pdf`;
+
+                await fs.promises.writeFile(pathPdf, pdfBuffer);
+
+            };
+
+
+
+            // Ejecutamos ambas tareas (Guardar HTML y Generar PDF)
+
+            // Usamos Promise.allSettled para que si falla el HTML no detenga el PDF y viceversa
+
+            await Promise.allSettled([saveHtmlTask(), generatePdfTask()]);
+
+
+
+            if (htmlSuccess || pdfSuccess) {
+
+                const pdfBase64 = pdfBuffer ? await pdfBuffer.toString('base64') : null;
+
+                return {
+
+                    error: false,
+
+                    payload: {
+
+                        namePdf: obj.name + '.pdf',
+
+                        base64: pdfBase64,
+
+                    },
+
+                };
+
+            } else {
+
+                throw {msg:'Error generando tanto el HTML como el PDF'};
+
+            }
+
+
+
+        } catch (error) {
+
+            logger.error(`Error en generatePdf: ${error}`);
+
+            throw error;
+
+        } finally {
+
+            // MUY IMPORTANTE: Cerrar el navegador para no dejar procesos zombies
+
+            if (!browserExterno) {
+                console.log('cierrooo :::::::::::::::::::::::::::.');
+                await browser.close();
+
+            }
+
+        }
+
+    }
 
     async generatePdf(obj: any, options = null) {
         // Establecer opciones por defecto
@@ -823,12 +1113,12 @@ class Global {
         }
     }
 
-    validacionErrorLog(obj){ 
+    validacionErrorLog(obj){
         if(!obj.err.msg)
             this.registrarLog({data:obj.err?.payload || obj.err, req: obj.req , archivo: obj.wrap.file , tipo:'e' });
     }
 
-    getResponse(obj){ 
+    getResponse(obj){
         return {error: true, status: obj.status, msg: obj.err?.msg ? obj.err.msg : (obj.err?.mssg ? obj.err.mssg : 'Se ha presentado un error.')};
     }
 
@@ -838,7 +1128,7 @@ class Global {
         * @param {any} obj : {precio_regulado: 21, valor_unitario: 23.5, sw_regulado: '0'}
         * @returns {boolean}
     */
-    validacionRegulado(obj){ 
+    validacionRegulado(obj){
         console.log('obj.codigo_producto ::::::::::::::::::::::::::::', obj.codigo_producto);
         console.log('obj.precio_regulado ::::::::::::::::::::::::::::', obj.precio_regulado);
         console.log('obj.valor_unitario ::::::::::::::::::::::::::::', obj.valor_unitario);
@@ -865,7 +1155,7 @@ class Global {
         return response;
     }
 
-    
+
 
 
 
@@ -1010,7 +1300,7 @@ class Global {
                 if (!this.esNumero(data[item.op]))
                     resp = `El campo '${item.txt}' debe ser numerico`;
             }
-            
+
             //Como ultima opcion ha dos casos 1. que se desee validar un valor dentro de un objeto (dentro del objeto ppal) en el cual se debe enviar el obj en campo parent
             // 2. el caso normal en que sea un campo dentro del objeto en el cual solo se debe enviar el nombre en el campo opc
             if (item.op && !(item.obj == true)) {
@@ -1024,7 +1314,7 @@ class Global {
                 }
             }
 
-            
+
 
         });
         return resp;
@@ -1159,7 +1449,7 @@ class Global {
             // console.log('!response.ok ::::::::::::::::::', !response.ok);
             // console.log('!esEstadoPermitido ::::::::::::::::::', !esEstadoPermitido);
             if (!response.ok && !esEstadoPermitido) {
-                const errorData = await response.text(); 
+                const errorData = await response.text();
                 // console.log('errorData ::::::::::::::::::');
                 throw {data: {error: `[fetch] Error ${response.status}: ${errorData}`, url, obj}};
             }
@@ -1167,7 +1457,7 @@ class Global {
             // console.log('textData ::::::::::::::::::', textData);
             const data = JSON.parse(textData);
             return data;
-            
+
         } catch (error) {
             console.log('error ::::::::::::::::::', error);
             throw {mssg: 'Error al hacer la petición', data: {error, fetch: `[catch-fetch]`, url, obj}};
@@ -1370,7 +1660,7 @@ class Global {
     base64ToPDF(base64String, namePdf) {
         // Decodifica la cadena Base64 a datos binarios
         const pdfBuffer = Buffer.from(base64String, 'base64');
-        let name = `${namePdf}_${this.ramdom(5)}_${this.dateFrmt1(new Date())}.pdf`
+        let name = `${namePdf}_${this.ramdom(5)}_${this.dateFrmt1(new Date())}_DIAN.pdf`
         // Escribe los datos binarios en un archivo PDF
         fs.writeFile(`${Settings.rutaAssets}/documents_generated/generals/${name}`, pdfBuffer, (err) => {
             console.log('name', name);
@@ -1529,17 +1819,6 @@ class Global {
     //     }
     //     return resultado;
     // }
-
-    redondeoMonetario(valor: number | string): number {
-        if (valor === null || valor === undefined || (typeof valor === 'number' && isNaN(valor))) {
-            throw {msg: `El valor proporcionado no es un número válido: ${valor}`};
-        }
-        return this.dRedondeoMonetario(new Decimal(valor));
-    }
-
-    dRedondeoMonetario(valor: Decimal): number {
-        return valor.toDecimalPlaces(2).toNumber()
-    }
 
     codigoDocumentoDian(codigoDocumentoDian) {
         switch (codigoDocumentoDian) {

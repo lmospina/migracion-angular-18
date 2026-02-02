@@ -1660,7 +1660,8 @@ class Query {
             h.empresa_id as empresa_origen_producto,
             h.centro_destino as centro_utilidad_origen_producto,
             j.descripcion as descripcion_bodega,
-            e.descripcion as descripcion_calse
+            e.descripcion as descripcion_calse,
+            c.codigo_invima
             from ventas_ordenes_pedidos_d a
             inner join inventarios_productos c on a.codigo_producto = c.codigo_producto
             inner join inv_subclases_inventarios d on c.grupo_id = d.grupo_id and c.clase_id = d.clase_id and c.subclase_id = d.subclase_id
@@ -1726,7 +1727,7 @@ class Query {
             LEFT JOIN param_torreproducto i ON i.codigo_producto = a.codigo_producto AND i.empresa_id = h.empresa_id
             left join bodegas as j on  j.bodega = h.bodega_destino and j.empresa_id = h.empresa_id  and j.centro_utilidad = h.centro_destino
             where a.pedido_cliente_id ${validacion}  ${sqlAux}
-            group by 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 39, 40, 41, 42, 43, 44
+            group by 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 39, 40, 41, 42, 43, 44, 45
             order by e.descripcion ; `;
 
         var query = knex.raw(sql, data);
@@ -3377,7 +3378,11 @@ class Query {
             and c.bodega_origen_producto = a.bodega_origen_producto and a.codigo_producto = c.codigo_producto
             WHERE pedido_cliente_id = :2 and a.cantidad_despachada > 0
         ); `;
+        
+        
         let query = knex.raw(sql, {1: pedidoFinal, 2: numeroPedido});
+        console.log("Query de __generarDetallePedidoClienteDuplicado ->   ", query.toString());
+
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al insetar detalle pedido duplicado', 'pedido_cliente_id', null, transaccion)

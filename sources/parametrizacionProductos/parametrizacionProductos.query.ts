@@ -419,7 +419,7 @@ class Query {
                 on "f"."tipo_pais_id" = "g"."tipo_pais_id"
         where ${filtroContratos}
         and "a"."tipo_id_tercero" = '${obj.tipoBusqueda}'
-        and "b"."empresa_id" = '${obj.empresa_id}'
+        and "b"."empresa_id" = '${obj.empresaId}'
         group by
             "a"."tipo_id_tercero",
             "a"."tercero_id",
@@ -437,7 +437,7 @@ class Query {
             `;
 
         const query = knex.raw(sql);
-        // console.log("Query de listarTercero---------------------------", this.Glb.sql(query));
+        console.log("Query de listarTercero---------------------------", this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query);
         // console.log('result >>>>>>>>>>>>>>>', result);
 

@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8" />
+        <style>
+            @media print {
+                @page {
+                    size: landscape;
+                    margin: 1cm;
+                }
+
+                body {
+                    -webkit-print-color-adjust: exact;
+                    font-family: sans-serif, Verdana, helvetica, Arial;
+                    margin: 0; /* Margin se controla en @page */
+                }
+
+                /* --- SOLUCIÓN TABLAS --- */
+                table {
+                    page-break-inside: auto;
+                }
+                tr {
+                    /* Evita que una fila se corte por la mitad */
+                    page-break-inside: avoid;
+                    page-break-after: auto;
+                }
+                thead {
+                    /* Repite el encabezado en cada página nueva */
+                    display: table-header-group;
+                }
+                tfoot {
+                    display: table-footer-group;
+                }
+
+                /* --- SOLUCIÓN GRÁFICO --- */
+                .chart-container {
+                    /* Si el gráfico no cabe al final, salta a la sgte página completo */
+                    page-break-inside: avoid;
+                    break-inside: avoid;
+
+                    width: 100%;
+                    height: 250px;
+                    margin: 20px auto;
+                    position: relative;
+                    border: 1px solid #ccc;
+                }
+
+                /* ... TUS ESTILOS ANTERIORES ... */
+                .title-table {
+                    width: 100%;
+                    margin-bottom: 20px;
+                    border-collapse: collapse;
+                    font-size: 9px;
+                }
+                .title-table td {
+                    border: 1px solid black;
+                    text-align: center;
+                    padding: 4px;
+                    vertical-align: middle;
+                }
+                .title-table .left {
+                    width: 25%;
+                }
+                .title-table .center {
+                    width: 55%;
+                }
+                .title-table .right {
+                    width: 20%;
+                }
+                .title-table img {
+                    max-width: 100%;
+                    max-height: 60px;
+                }
+
+                .info-reporte {
+                    background: #f8f9fa;
+                    padding: 6px 8px;
+                    border-radius: 3px;
+                    margin-bottom: 10px;
+                    font-size: 8px;
+                }
+                .info-grid {
+                    display: grid;
+                    grid-template-columns: repeat(4, 1fr);
+                    gap: 6px;
+                }
+                .info-item {
+                    display: flex;
+                    flex-direction: column;
+                }
+                .info-label {
+                    font-weight: bold;
+                    color: #2c3e50;
+                    font-size: 7px;
+                    margin-bottom: 1px;
+                }
+                .info-value {
+                    color: #000;
+                    font-size: 8px;
+                }
+
+                .data-table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    margin-top: 10px;
+                    font-size: 8px;
+                    /* Asegura salto de página limpio */
+                    page-break-inside: auto;
+                }
+                .data-table th,
+                .data-table td {
+                    border: 1px solid black;
+                    padding: 4px;
+                    text-align: left;
+                }
+                .data-table th {
+                    background-color: #f2f2f2;
+                    font-weight: bold;
+                }
+                .fuera-rango {
+                    color: #d63031;
+                    font-weight: bold;
+                }
+                .warning-icon {
+                    font-size: 6px;
+                    margin-left: 1px;
+                }
+            }
+
+            /* Estilos generales para vista normal */
+            body {
+                font-family: sans-serif;
+                margin: 15px;
+            }
+        </style>
+    </head>
+    <body>
+        <table class="title-table">
+            <tr>
+                <td class="left">
+                    {{if datos.logoDuana}}
+                    <img src="{{:datos.logoDuana}}" alt="Logo" />
+                    {{else}}
+                    <div>LOGO</div>
+                    {{/if}}
+                </td>
+                <td class="center">
+                    <b
+                        ><div style="font-size: 10px; margin-bottom: 5px">
+                            GESTIÓN TÉCNICA
+                        </div></b
+                    >
+                    <b
+                        ><div style="font-size: 12px; margin-bottom: 5px">
+                            REG DE TEMPERATURA & HUMEDAD
+                        </div></b
+                    >
+                </td>
+                <td class="right">
+                    <div><b>GTC - FT - 04</b></div>
+                    <div><b>VERSIÓN 2</b></div>
+                    <div style="margin-top: 10px">PÁGINA</div>
+                    <div><b>1 DE 1</b></div>
+                </td>
+            </tr>
+        </table>
+
+        <div class="info-reporte">
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">PERÍODO:</span>
+                    <span class="info-value"
+                        >{{:datos.fechaInicial}} al {{:datos.fechaFinal}}</span
+                    >
+                </div>
+                <div class="info-item">
+                    <span class="info-label">REGISTROS:</span>
+                    <span class="info-value">{{:datos.totalRegistros}}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">USUARIO:</span>
+                    <span class="info-value">{{:datos.usuario_id}}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">BODEGA:</span>
+                    <span class="info-value">{{:datos.bodega}}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">FECHA GEN.:</span>
+                    <span class="info-value">{{:datos.fechaGeneracion}}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">ESTADO:</span>
+                    <span class="info-value">
+                        {{if datos.totalRegistros > 0}}COMPLETO{{else}}SIN
+                        DATOS{{/if}}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        {{if datos.registros && datos.registros.length > 0}}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th style="width: 8%">CÓDIGO</th>
+                    <th style="width: 15%">DESCRIPCIÓN</th>
+                    <th style="width: 12%">UBICACIÓN</th>
+                    <th style="width: 10%">TEMP. (°C)</th>
+                    <th style="width: 10%">HUM. (%)</th>
+                    <th style="width: 15%">FECHA REGISTRO</th>
+                    <th style="width: 30%">OBSERVACIONES</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{for datos.registros}}
+                <tr>
+                    <td><strong>{{:codigo_nevera}}</strong></td>
+                    <td>{{:descripcion}}</td>
+                    <td>{{:ubicacion}}</td>
+                    <td
+                        class="{{if fuera_rango_temperatura}}fuera-rango{{/if}}"
+                    >
+                        {{:temperatura}}°C {{if
+                        fuera_rango_temperatura}}⚠{{/if}}
+                    </td>
+                    <td class="{{if fuera_rango_humedad}}fuera-rango{{/if}}">
+                        {{:humedad}}% {{if fuera_rango_humedad}}⚠{{/if}}
+                    </td>
+                    <td>{{:~formatDate(fecha_registro)}}</td>
+                    <td>
+                        {{:observaciones}} {{if !observaciones &&
+                        (fuera_rango_temperatura || fuera_rango_humedad)}}
+                        <span style="color: #e74c3c; font-size: 6px"
+                            >[REVISAR]</span
+                        >
+                        {{/if}}
+                    </td>
+                </tr>
+                {{/for}}
+            </tbody>
+        </table>
+        {{else}}
+        <div
+            style="
+                text-align: center;
+                padding: 20px;
+                background: #f8f9fa;
+                margin-top: 15px;
+                border: 1px dashed #ccc;
+                font-size: 8px;
+            "
+        >
+            ⚠️ NO SE ENCONTRARON REGISTROS
+        </div>
+        {{/if}}
+
+        <div class="chart-container">
+            <canvas id="humedadChart"></canvas>
+        </div>
+
+        <div
+            style="
+                margin-top: 15px;
+                padding-top: 5px;
+                border-top: 1px solid #ccc;
+                font-size: 7px;
+                color: #666;
+                text-align: center;
+            "
+        >
+            Documento Controlado GTC-FT-04 V.2 | {{:datos.fechaGeneracion}}
+        </div>
+
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+        <script>
+            window.onload = function() {
+                var ctx = document.getElementById('humedadChart').getContext('2d');
+                var config = {{:datos.chartConfig}};
+                new Chart(ctx, config);
+            };
+        </script>
+    </body>
+</html>

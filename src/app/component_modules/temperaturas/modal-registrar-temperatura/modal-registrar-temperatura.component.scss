@@ -1,0 +1,19 @@
+.modal-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px; /* Espacio entre campos */
+
+    mat-form-field {
+        width: 100%;
+    }
+
+    /* Observaciones ocupa toda la fila */
+    .col-span-2 {
+        grid-column: span 2;
+    }
+}
+
+/* Ajuste de padding general del modal */
+.mat-dialog-content {
+    padding-top: 10px !important;
+}

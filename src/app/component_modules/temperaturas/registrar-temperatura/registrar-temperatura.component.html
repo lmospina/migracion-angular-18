@@ -1,0 +1,180 @@
+<div
+    style="
+        background: #f8f9fa;
+        padding: 20px;
+        margin-bottom: 20px;
+        border-radius: 10px;
+        border: 1px solid #dee2e6;
+    "
+>
+    <!-- TÍTULO DE LA SECCIÓN -->
+    <div
+        style="
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        "
+    >
+        <mat-icon style="color: #2196f3">filter_list</mat-icon>
+        <h3 style="margin: 0; color: #333; font-weight: 500">
+            Filtros de Búsqueda
+        </h3>
+    </div>
+
+    <!-- FILTROS EN LÍNEA -->
+    <div style="display: flex; align-items: center; gap: 15px; flex-wrap: wrap">
+        <!-- BUSCAR -->
+        <div style="display: flex; align-items: center; gap: 10px">
+            <mat-form-field appearance="outline" style="width: 220px">
+                <mat-label>Buscar nevera...</mat-label>
+                <input
+                    matInput
+                    (keyup.enter)="buscarNeveras()"
+                    [(ngModel)]="filtro"
+                />
+                <mat-icon matSuffix style="color: #666">search</mat-icon>
+            </mat-form-field>
+        </div>
+
+        <!-- FECHAS -->
+        <div style="display: flex; align-items: center; gap: 10px">
+            <mat-form-field appearance="outline" style="width: 170px">
+                <mat-label>Fecha inicial</mat-label>
+                <input
+                    matInput
+                    [matDatepicker]="pickerInicial"
+                    [(ngModel)]="fechaInicial"
+                />
+                <mat-datepicker-toggle
+                    matSuffix
+                    [for]="pickerInicial"
+                ></mat-datepicker-toggle>
+                <mat-datepicker #pickerInicial></mat-datepicker>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" style="width: 170px">
+                <mat-label>Fecha final</mat-label>
+                <input
+                    matInput
+                    [matDatepicker]="pickerFinal"
+                    [(ngModel)]="fechaFinal"
+                />
+                <mat-datepicker-toggle
+                    matSuffix
+                    [for]="pickerFinal"
+                ></mat-datepicker-toggle>
+                <mat-datepicker #pickerFinal></mat-datepicker>
+            </mat-form-field>
+        </div>
+
+        <!-- ACCIONES -->
+        <div style="display: flex; align-items: center; gap: 8px">
+            <button
+                mat-stroked-button
+                (click)="limpiarFiltros()"
+                style="
+                    height: 42px;
+                    display: flex;
+                    align-items: center;
+                    gap: 6px;
+                    color: #dc3545;
+                    border-color: #dc3545;
+                "
+            >
+                <mat-icon>clear</mat-icon>
+                Limpiar
+            </button>
+
+            <button
+                mat-raised-button
+                color="primary"
+                (click)="listarNeverasDashboard()"
+                style="
+                    height: 42px;
+                    display: flex;
+                    align-items: center;
+                    gap: 6px;
+                    background: #17a2b8;
+                "
+            >
+                <mat-icon>filter_list</mat-icon>
+                Filtrar
+            </button>
+
+            <button
+                mat-raised-button
+                color="warn"
+                (click)="generarPDF()"
+                style="
+                    height: 42px;
+                    display: flex;
+                    align-items: center;
+                    gap: 6px;
+                    background: #dc3545;
+                "
+            >
+                <mat-icon>picture_as_pdf</mat-icon>
+                Generar PDF
+            </button>
+
+            <button
+                mat-raised-button
+                color="primary"
+                (click)="abrirModalTemperatura(null)"
+                style="
+                    height: 42px;
+                    display: flex;
+                    align-items: center;
+                    gap: 6px;
+                    background: #007bff;
+                "
+            >
+                <mat-icon>add</mat-icon>
+                Registrar
+            </button>
+        </div>
+    </div>
+</div>
+
+<div style="align-self: center; width: 100%; margin-bottom: 15px">
+    <ngx-datatable
+        [ngStyle]="{ width: tabla.administrarColumnas.width_tabla }"
+        #my_table_
+        class="material striped"
+        [rows]="neveras"
+        [headerHeight]="50"
+        [columnMode]="tabla.ColumnMode.force"
+        [rowHeight]="35"
+        [footerHeight]="50"
+        [scrollbarH]="tabla.scrollH"
+        [loadingIndicator]="cargando"
+        [externalPaging]="true"
+        [limit]="page.limit"
+        [count]="page.count"
+        [offset]="page.offset"
+        (page)="cambiarPagina($event)"
+        [reorderable]="true"
+    >
+        <ngx-datatable-column
+            *ngFor="let col of columnas.cols"
+            class="dft_row_width"
+            [name]="col.name"
+            [width]="col.width"
+            [prop]="col.prop"
+        >
+            <ng-template
+                ngx-datatable-cell-template
+                let-row="row"
+                let-rowIndex="rowIndex"
+                let-value="value"
+            >
+                <div>
+                    <span>
+                        {{ col.val ? col.val(row) : row[col.prop] }}
+                    </span>
+                </div>
+            </ng-template>
+        </ngx-datatable-column>
+    </ngx-datatable>
+</div>

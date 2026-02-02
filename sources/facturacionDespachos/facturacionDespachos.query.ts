@@ -2,6 +2,7 @@ import knex from '../../config/db_connection';
 import Global from '../../global_helpers/global.helpers';
 import Stns from '../../lib/Settings';
 import Cnts from '../../lib/Constants'
+import { query } from 'express';
 
 
 export default class FacturacionDespachosQry {
@@ -941,25 +942,28 @@ export default class FacturacionDespachosQry {
     }
 
 
-
-    // async __ValidarEstadoDesapachos(transaccion = null){
-    //     //select string_agg(prefijo  || '-' || numero || ' Pedido:' || pedido_cliente_id,', ') as invalidas from
-    //     const sql = `
-    //         select prefijo,numero,pedido_cliente_id from inv_bodegas_movimiento_despachos_clientes
-    //         where factura_gener  = '0'  and pedido_cliente_id in (
-    //         select distinct  pedido_cliente_id  from inv_facturas_despacho ifdd where pedido_cliente_id > 0
-    //         union all
-    //         select distinct ifadd.pedido_cliente_id
-    //         from inv_facturas_agrupadas_despacho  ifdd
-    //         inner join inv_facturas_agrupadas_despacho_d ifadd
-    //         on ifdd.empresa_id = ifadd.empresa_id and ifdd.prefijo = ifadd.prefijo and ifdd.factura_fiscal = ifadd.factura_fiscal
-    //         --where (ifdd.prefijo, ifdd.factura_fiscal) not in (('FCD', 24664))
-    //     );
-    //         `;
-    //     const query = knex.raw(sql);
-    //     let result = await this.Glb.builderSelectResponseTrx(query, transaccion);
-    //     return this.Glb.query({result,transaccion});
-    // }
+    //Originalmente: __ValidarErrorAgrupada
+    async __ValidarEstadoDesapachos(obj, transaccion = null){
+        console.log('__ValidarEstadoDesapachos ::::::::::::::::::', transaccion);
+        
+        //select string_agg(prefijo  || '-' || numero || ' Pedido:' || pedido_cliente_id,', ') as invalidas from
+        //NUEVO: En caso de que se hagan facturas consumo sacar de la consuulta inv_facturas_despacho
+        const sql = `
+            select prefijo,numero,pedido_cliente_id from inv_bodegas_movimiento_despachos_clientes
+            where factura_gener  = '0'  and pedido_cliente_id in (
+            select distinct  pedido_cliente_id  from inv_facturas_despacho ifdd where pedido_cliente_id > 0
+            union all
+            select distinct ifadd.pedido_cliente_id
+            from inv_facturas_agrupadas_despacho  ifdd
+            inner join inv_facturas_agrupadas_despacho_d ifadd
+            on ifdd.empresa_id = ifadd.empresa_id and ifdd.prefijo = ifadd.prefijo and ifdd.factura_fiscal = ifadd.factura_fiscal
+            --where (ifdd.prefijo, ifdd.factura_fiscal) not in (('FCD', 24664))
+        );
+            `;
+        const query = knex.raw(sql);
+        let result = await this.Glb.builderSelectResponseTrx(query, transaccion);
+        return this.Glb.query({result,transaccion});
+    }
 
 
     async __obtenerCantidadProductosFactura(empresaId: string, prefijo: string, facturaFiscal: string|number, agrupada: boolean, transaccion = null){
@@ -1177,14 +1181,52 @@ export default class FacturacionDespachosQry {
             "tercero_id",
             "grupal_id",
         ];
-        let query = knex.distinct(columnas)
+        let queryPpal = knex.distinct(columnas)
             .from('productos_consumo')
             .where(function () {
                 if (filtro.tipo === 'id' && filtro.terminoBusqueda)
                     this.andWhere(knex.raw(`grupo_id::text ${Cnts.db.LIKE} '%${filtro.terminoBusqueda}%'`));
+                if (filtro.grupalId)
+                    this.andWhere("grupal_id", filtro.grupalId);
+                if (filtro.facturados){
+                    this.andWhere(knex.raw(`factura_fiscal is not null`));
+                    this.andWhere(knex.raw(`prefijo is not null`));
+                }
             }).andWhere("empresa_id", filtro.empresaId)
                 .orderBy('grupo_id', 'desc');
-        if(filtro.pagina) query.limit(Stns.limit).offset((filtro.pagina - 1) * Stns.limit);
+        if(filtro.pagina) queryPpal.limit(Stns.limit).offset((filtro.pagina - 1) * Stns.limit);
+        let query = knex
+            .select([
+                'a.*',
+                "dian.*",
+                "fi.mensaje",
+                knex.raw(`(case when fi.estado_fi='0' then true else false end ) as estado_fi`),
+            ]).from(queryPpal.as('a'))
+            .crossJoin(knex.raw(`
+                LATERAL (
+                    SELECT count(*) as estado_dian
+                    FROM facturas_dian x
+                    WHERE  "a".prefijo IS NOT NULL
+                        AND x.factura_fiscal = "a".factura_fiscal 
+                        AND x.prefijo = "a".prefijo 
+                        AND x.sw_factura_dian = '1'
+                ) as dian
+            `)).leftJoin(knex.raw(`
+                LATERAL (
+                    SELECT estado as estado_fi, mensaje
+                    FROM logs_facturacion_clientes_ws_fi x
+                    WHERE "a".prefijo IS NOT NULL
+                    AND x.prefijo = "a".prefijo 
+                    AND x.factura_fiscal = "a".factura_fiscal
+                    ORDER BY estado, fecha_registro
+                    LIMIT 1
+                ) as fi ON TRUE
+            `));
+
+        if(filtro.noSincronizadoDian)
+            query.where('dian.estado_dian', 0);
+
+        console.log('query listarFacturasConsumoBarranquillaTemporales ::::::::::::::::::::::::', this.Glb.sql(query))
         let result = await this.Glb.builderSelectResponseTrx(query, transaccion);
         return this.Glb.query({result, transaccion});
     }
@@ -1352,9 +1394,6 @@ export default class FacturacionDespachosQry {
     }
 
 
-    async preListarFacturasGeneradas(filtro){
-
-    }
 
 
     async insertarLogFacturaDian(obj){
@@ -1385,9 +1424,8 @@ export default class FacturacionDespachosQry {
             // knex.raw(`(SELECT case when estado='0' then 'Sincronizado' else 'NO sincronizado' end as descripcion_estado FROM logs_facturacion_clientes_ws_fi WHERE prefijo = a.prefijo and factura_fiscal = a.factura_fiscal ORDER BY estado, fecha_registro DESC limit 1) as descripcion_estado`),
             // knex.raw(`(SELECT mensaje FROM logs_facturacion_clientes_ws_fi WHERE prefijo = a.prefijo and factura_fiscal = a.factura_fiscal ORDER BY estado, fecha_registro DESC limit 1) as mensaje`),
             "dian.*",
-            "fi.estado",
-            "fi.mensaje", 
-            knex.raw(`(case when fi.estado='0' then 'Sincronizado' else 'NO sincronizado' end ) as descripcion_estado`),
+            "fi.mensaje",
+            knex.raw(`(case when fi.estado_fi='0' then true else false end ) as estado_fi`),
             knex.raw("TO_CHAR(a.fecha_registro,'yyyy-mm-dd hh:mm:ss') AS fecha_registro"),
             knex.raw("TO_CHAR(a.fecha_vencimiento_factura,'YYYY-MM-DD') AS fecha_vencimiento_factura"),
             knex.raw("TO_CHAR(a.fecha_registro,'YYYY') as anio_factura"),
@@ -1423,6 +1461,13 @@ export default class FacturacionDespachosQry {
                 "f.municipio",
                 knex.raw("h.pais||'-'||g.departamento ||'-'||f.municipio as ubicacion"),
                 "g.departamento",
+                "l.numero_resolucion",
+                knex.raw("TO_CHAR(l.fecha_inicio,'yyyy-mm-dd') as fecha_inicio"),
+                knex.raw("TO_CHAR(l.fecha_fin,'yyyy-mm-dd') as fecha_fin"),
+                "l.numeracion_desde",
+                "l.numeracion_hasta",
+                "l.clave_tecnica",
+                "l.texto",
                 //NUEVO: por el momento se comenta ya que no se usa
                 // knex.raw("l.pais as pais_empresa"),
                 // knex.raw("k.departamento as departamento_empresa"),
@@ -1433,24 +1478,26 @@ export default class FacturacionDespachosQry {
 
         const whereComun = (builder, filtro) => {
             builder.andWhere('a.empresa_id', filtro.empresaId);
-                //LA UNICA FORMA OPTIMA DE HACER ESTA busqueda es dentro de la subconsulta, pero al tenerlo dentro añade un poco de complejidad por lo que se qquita la busqueda por nombre
-                // if (filtro.nombreTercero) {
-                //     builder.andWhere('c.nombre_tercero', Cnts.db.LIKE, "%" + filtro.nombreTercero + "%");
-                // }
-                if (filtro.terceroId) {
-                    builder.andWhere('a.tercero_id', Cnts.db.LIKE, "%" + filtro.terceroId + "%");
-                }
-                if (filtro.tipoIdTercero) {
-                    builder.andWhere('a.tipo_id_tercero', filtro.tipoIdTercero);
-                }
-                if(filtro.fechaInicial)
-                    builder.where(`a.fecha_registro >= '${filtro.fechaInicial}'`);
-                if(filtro.fechaFinal)
-                    builder.where(`a.fecha_registro <= '${filtro.fechaFinal}'`);
-                if (filtro.facturaFiscal)
-                    builder.andWhere('a.factura_fiscal', filtro.facturaFiscal);
-                if (filtro.prefijoFactura)
-                    builder.andWhere('a.prefijo', filtro.prefijoFactura);      
+            //LA UNICA FORMA OPTIMA DE HACER ESTA busqueda es dentro de la subconsulta, pero al tenerlo dentro añade un poco de complejidad por lo que se qquita la busqueda por nombre
+            // if (filtro.nombreTercero) {
+            //     builder.andWhere('c.nombre_tercero', Cnts.db.LIKE, "%" + filtro.nombreTercero + "%");
+            // }
+            if (filtro.terceroId) {
+                builder.andWhere('a.tercero_id', Cnts.db.LIKE, "%" + filtro.terceroId + "%");
+            }
+            if (filtro.tipoIdTercero) {
+                builder.andWhere('a.tipo_id_tercero', filtro.tipoIdTercero);
+            }
+            if(filtro.fechaInicial)
+                builder.where(`a.fecha_registro >= '${filtro.fechaInicial}'`);
+            if(filtro.fechaFinal)
+                builder.where(`a.fecha_registro <= '${filtro.fechaFinal}'`);
+            if (filtro.facturaFiscal)
+                builder.andWhere('a.factura_fiscal', filtro.facturaFiscal);
+            if (filtro.prefijoFactura)
+                builder.andWhere('a.prefijo', filtro.prefijoFactura);      
+            if (filtro.facturas)
+                builder.andWhere(knex.raw(`(a.prefijo, a.factura_fiscal) in (${ filtro.facturas.map(el => `('${el.prefijo}', ${el.facturaFiscal})`).join(',') })`));
         };
 
 
@@ -1603,7 +1650,7 @@ export default class FacturacionDespachosQry {
         })//ESTA PARTE SE PUEDE HACER POR LEFT NORMAL PERO SE HACER POR LATERAL PARA METERLE LIMIT
         .crossJoin(knex.raw(`
             LATERAL (
-                SELECT count(*) as sincronizacion
+                SELECT count(*) as estado_dian
                 FROM facturas_dian x
                 WHERE x.factura_fiscal = "a".factura_fiscal 
                     AND x.prefijo = "a".prefijo 
@@ -1611,7 +1658,7 @@ export default class FacturacionDespachosQry {
             ) as dian
         `)).leftJoin(knex.raw(`
             LATERAL (
-                SELECT estado, mensaje
+                SELECT estado as estado_fi, mensaje
                 FROM logs_facturacion_clientes_ws_fi x
                 WHERE x.prefijo = "a".prefijo 
                 AND x.factura_fiscal = "a".factura_fiscal
@@ -1637,6 +1684,10 @@ export default class FacturacionDespachosQry {
             }).join('vnts_vendedores as k', function () {
                 this.on("a.tipo_id_vendedor", "k.tipo_id_vendedor")
                     .on("a.vendedor_id", "k.vendedor_id");
+            }).leftJoin('resolucion_parametros as l', function () {
+                this.on("a.prefijo", "l.prefijo")
+                    .on(knex.raw(`l.numeracion_desde <= a.factura_fiscal `))
+                    .on(knex.raw(`l.numeracion_hasta >= a.factura_fiscal `));
             })
             //NUEVO: por el momento se comenta ya que no se usa y cuando se va a hacer sincrnozación DIAN usa litarEmpresas para traer esta info de la empresa
             // .join('tipo_mpios as j', function () {
@@ -2303,7 +2354,9 @@ export default class FacturacionDespachosQry {
     async __consultaDetalleFacturaGenerada(obj: any){
         console.log('obj ::::::::::::::', obj);
 
-        const { prefijo, facturaFiscal, empresaId } = obj;
+        let { prefijo, facturaFiscal, empresaId } = obj;
+        prefijo = `'${prefijo}'`;
+        let jsonFacts = '';
         console.log('prefijo ::::::::::::::', prefijo);
         console.log('facturaFiscal ::::::::::::::', facturaFiscal);
         console.log('empresaId ::::::::::::::', empresaId);
@@ -2338,14 +2391,27 @@ export default class FacturacionDespachosQry {
         //en la version anterior metia la siguiente consulta  en la sqlDetalleFacutraGenerada, para llamarla dos veces con la unica direfencia en que le añadia un campo
         // observacion que se puede apreciar en columnas2, y le asignaba los campos porcentaje_rtf,porcentaje_ica,porcentaje_cree,porcentaje_reteiva,observacion del primer registro de la primera consulta
         // a todos lo productos de la segunda pero no se entiende la razon por la cual se hace por lo tanto por ahora solo se corre la primera consulta.
+
+
+        //NUEVO: Se implementa para permitir buscar varias facturas en una sola consulta
         let query = knex
-        .select(columnas)
+        .select(columnas);
+
+        if(obj.facturas){
+               prefijo = `NULL`;
+               facturaFiscal = `NULL`;
+               jsonFacts = JSON.stringify(obj.facturas);
+        } else {
+            query.andWhere('a.factura_fiscal', facturaFiscal)
+            .andWhere('a.prefijo', obj.prefijo);
+        }
+         
         // .from(knex.raw(
         //     `(SELECT * FROM encabezadofacturasnew(NULL,NULL,NULL,NULL, '${prefijo}', ${facturaFiscal}, '${empresaId}')) as b`
         // ))
         // .innerJoin(knex.raw(
-        .from(knex.raw(
-            `(SELECT * FROM detallefacturasnew(NULL, NULL, NULL, NULL, '${prefijo}', ${facturaFiscal}, '${empresaId}', ${obj.sincronizar_fi === false ? false : true})) as a`
+        query.from(knex.raw(
+            `(SELECT * FROM detallefacturasnew(NULL, NULL, NULL, NULL, ${prefijo}, ${facturaFiscal}, '${empresaId}', ${obj.sincronizar_fi === false ? false : true}, ${jsonFacts ? "'"  + jsonFacts + "'::jsonb" : 'NULL'})) as a`
         ), knex.raw(`COALESCE(a.pedido_cliente_id, 1)`), knex.raw(`COALESCE(a.pedido_cliente_id, 1)`))
         .leftJoin('ventas_ordenes_pedidos as c', function () {
             this.on('c.pedido_cliente_id', 'a.pedido_cliente_id')
@@ -2361,9 +2427,7 @@ export default class FacturacionDespachosQry {
             this.on('d.codigo_producto', 'f.codigo_producto')
                 .on('a.empresa_id', 'f.empresa_id');
         })
-        .where('a.empresa_id', empresaId)
-        .andWhere('a.factura_fiscal', facturaFiscal)
-        .andWhere('a.prefijo', prefijo);
+        .where('a.empresa_id', empresaId);
 
         // if (groupBy && groupBy.length) {
         //     query1.groupBy(groupBy);
@@ -2371,7 +2435,7 @@ export default class FacturacionDespachosQry {
         // }
         console.log('query __consultaDetalleFacturaGenerada ::::::::::::::::::::::::', this.Glb.sql(query))
         let result = await this.Glb.builderSelectResponse(query);
-        return this.Glb.checkQueryAll(result, 'Error al consultar el de la factura!');
+        return this.Glb.checkQueryAll(result, 'Error al consultar el detalle de la factura!');
     }
 
     async encabezadoFacturasNew(obj: any){

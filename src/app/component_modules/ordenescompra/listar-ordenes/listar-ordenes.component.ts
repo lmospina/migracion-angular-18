@@ -443,7 +443,12 @@ export class ListarOrdenesComponent implements OnInit, AfterViewInit {
         if (this.listarLogsOrdenesCompras.length > 0) {
             this.convertirJson(this.listarLogsOrdenesCompras);
 
-            const dialogRef = this.dialog.open(ventanaLogOrdenCompra, { data: this.listarLogsOrdenesCompras });
+            const dialogRef = this.dialog.open(ventanaLogOrdenCompra, {
+                data: this.listarLogsOrdenesCompras,
+                maxWidth: 'none !important',
+                width: '90%',
+                height: '90%'
+            });
             dialogRef.afterClosed().subscribe(result => { })
         } else {
             this._snackBar.open("No se encontraron logs para la orden de compra #" + this.numeroOrden, "w")
@@ -854,12 +859,14 @@ export class ventanaLogOrdenCompra implements OnInit {
     logsOrdenesCompra = { columns: [], allColumns: [] };
 
     constructor(
-        public dialogRef: MatDialogRef<mensajeEstadoOc>,
+        public dialogRef: MatDialogRef<ventanaLogOrdenCompra>,
+        public tabla: Tabla,
         @Inject(MAT_DIALOG_DATA) public data: any,
         public texto: Texto) { }
 
     ngOnInit() {
         this.listarLogsOrdenesCompras = this.data
+        this.tabla.resizeTable(300);
         this.inicializarTabla();
     }
 
@@ -872,7 +879,7 @@ export class ventanaLogOrdenCompra implements OnInit {
             keys.map(column => {
 
                 if (column == 'orden_compra_id') {
-                    width = '150';
+                    width = '100';
                 } if (column == 'usuario') {
                     width = '150';
                 } if (column == 'fecha') {

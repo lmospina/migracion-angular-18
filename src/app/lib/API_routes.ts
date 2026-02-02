@@ -40,6 +40,7 @@ let T001 = 'T001';
 let I015 = 'I015';
 let notasProveedores = 'notasProveedores'
 let firmaPaciente = 'firmaPaciente';
+let temperaturas = 'temperaturas';
 
 //Funcion que retorna la ruta
 //patam: api - para saber si se le debe incluir el 'path' o no
@@ -621,7 +622,11 @@ const ApiRoutes = {
         guardarFirma: ruta('guardarFirma',facturacionDespachos),
         generarReporteFacturaGeneradaDian: ruta('generarReporteFacturaGeneradaDian',facturacionDespachos),
         generarReporteFacturaGenerada: ruta('generarReporteFacturaGenerada',facturacionDespachos),
-        generarSincronizacionDian: ruta('generarSincronizacionDian',facturacionDespachos),
+        generarSincronizacionDianIndividual: ruta('generarSincronizacionDianIndividual',facturacionDespachos),
+        generarSincronizacionDianMultiple: ruta('generarSincronizacionDianMultiple',facturacionDespachos),
+        generarSincronizacionDianGrupoConsumo: ruta('generarSincronizacionDianGrupoConsumo',facturacionDespachos),
+
+
 
 
 
@@ -844,7 +849,22 @@ const ApiRoutes = {
         ingresarNovedadEntrega: ruta('ingresarNovedadEntrega', firmaPaciente),
         guardarFirma: ruta('guardarFirma', firmaPaciente),
 
-    }
+    },
+
+
+    temperaturas: {
+        listarNeveras: ruta('listarNeveras', temperaturas),
+        listarNeverasDashboard: ruta('listar-dashboard', temperaturas),
+        registrarTemperatura: ruta('registro', temperaturas),
+        // consultarHistorial: ruta('consultarHistorial', temperaturas),
+        generarPdfTemperaturas: ruta('generarPdfTemperaturas', temperaturas),
+        consultarAlertasPendientes: ruta(
+            'consultarAlertasPendientes',
+            temperaturas
+        ),
+        // configurarNevera: ruta('configurarNevera', temperaturas),
+        // marcarAlertaEnviada: ruta('marcarAlertaEnviada', temperaturas),
+    },
 
 
 }

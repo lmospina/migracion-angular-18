@@ -151,7 +151,7 @@ class Query {
 
         var subQueryB = knex.select("numero_entrega_actual").from("dispensacion_estados").where("evolucion_id", obj.evolucion_id);
 
-        var sql = knex.from(subQuery).where("A.numero_entregas", ">", subQueryB);
+        var sql = knex.from(subQuery).where("A.numero_entregas", ">=", subQueryB);
 
         // const query = knex.raw(sql, {1: obj.usuarioId});
         console.log("Query de listarMedicamentosFormulados", sql.toString());
@@ -1141,11 +1141,15 @@ class Query {
                 "hc.tipo_id_paciente",
                 "hc.paciente_id").as("b");
 
+        if ('ultimoRegistro' in obj && obj.ultimoRegistro == true) {
+            subQueryB.andWhere(knex.raw(`a.fecha_pendiente = (select max(fecha_pendiente) from hc_pendientes_por_dispensar where evolucion_id = ${obj.evolucion_id})`))
+        }
+
         var query = knex.select(colSubQuery).from(subQueryB);
 
         console.log("Query de listarMedicamentosPendientesPorDispensar", query.toString());
         let result = await this.Glb.builderSelectResponse(query);
-        return this.Glb.checkQueryAll(result, 'Error al listar los medicamentos pendientes por dispensar', null, null);
+        return this.Glb.checkQueryAll(result);
 
     }
 
@@ -1294,7 +1298,7 @@ class Query {
         console.log("Query de listarMedicamentosPendientes", query.toString());
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true , transaccion);
-        return this.Glb.checkQueryAll(result, 'Error al listar los medicamentos pendientes', null, null, transaccion);
+        return this.Glb.checkQueryAll(result, null, null, null, transaccion);
 
     }
 
@@ -1365,6 +1369,7 @@ class Query {
                 "bodega ='" + obj.farmacia.bodega + "' ";
         }
 
+        obj.conPendientes = (typeof (obj.conPendientes) == 'boolean')? Number(obj.conPendientes): (obj.conPendientes);
         /**
          *
          * +Descripcion Se valida si es una nueva entrega de la formula
@@ -1620,7 +1625,7 @@ class Query {
                 telefono_domicilio: obj.telefono,
                 id_barrio_domicilio: obj.barrio.id,
             }).where('evolucion_id', obj.evolucion_id).where(knex.raw("(estado in ('0', '3'))"));
-        } else if ((obj.tieneDomicilios && !obj.sw_domicilio) || (obj.tieneDomicilios && obj.conPendientesEstado == 0)) {
+        } else if (((obj.tieneDomicilios && !obj.sw_domicilio) || (obj.tieneDomicilios && obj.conPendientesEstado == 0)) && obj.entregaConPendiente == true) {
             query = knex('domicilios_formula')
             .update({
                 fecha_actualizacion: 'now()',
@@ -1641,16 +1646,17 @@ class Query {
         }).where('evolucion_id', obj.evolucion_id).andWhere(knex.raw(`estado in ('0', '3')`));
     } else {
         // callback(false, { error: false, payload: [] });
-        return false;
-
+        // return false;
+        query = knex('domicilios_formula').where('evolucion_id', obj.evolucion_id).andWhere(knex.raw(`estado in ('0', '3')`));
     }
-
-        query.returning("id")
-    
+        if ( obj.entregaConPendiente == true) {
+            query.returning("id");
+        }
         console.log("Query de handleDomicilios", query.toString());
+        
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
-        return this.Glb.checkQueryAll(result, 'Error creando/actualizando el domicilio', null, null, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error creando/actualizando el domicilio 2', null, null, transaccion);
 
     }
 
@@ -2101,7 +2107,7 @@ class Query {
         if (transaccion) query.transacting(transaccion);
 
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
-        return this.Glb.checkQueryAll(result, 'Error al listar los medicamentos pendientes por despensar', null, null, transaccion);
+        return this.Glb.checkQueryAll(result, null, null, null, transaccion);
     }
 
     async obtenerIDTercero(evolucion) {

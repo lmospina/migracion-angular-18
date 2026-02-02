@@ -274,6 +274,8 @@ import { VentanaDispensacionComponent } from './component_modules/dispensacionHc
 import { FirmaPacienteComponent } from './component_modules/firmaPaciente/firma-paciente/firma-paciente.component';
 import { NovedadesComponent } from './component_modules/firmaPaciente/novedades/novedades.component';
 import { I015Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i015/i015.component';
+import { RegistrarTemperaturaComponent } from './component_modules/temperaturas/registrar-temperatura/registrar-temperatura.component';
+import { ModalRegistrarTemperaturaComponent } from './component_modules/temperaturas/modal-registrar-temperatura/modal-registrar-temperatura.component';
 
 @NgModule({
   declarations: [
@@ -525,7 +527,9 @@ import { I015Component } from './component_modules/documentosbodegas/documentos-
     VentanaDispensacionComponent,
     FirmaPacienteComponent,
     NovedadesComponent,
-    I015Component
+    I015Component,
+    RegistrarTemperaturaComponent,
+    ModalRegistrarTemperaturaComponent,
   ],
   imports: [
     HttpClientModule,

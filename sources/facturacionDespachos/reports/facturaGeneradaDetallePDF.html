@@ -9,13 +9,18 @@
         <title>&nbsp;</title>
 
         <style>
+            {{:styleContent}}
             * {
-                font-size: 5px;
+                font-size: 9px;
             }
             body {
                 font-family: sans_serif;
-                font-size: 2px;
-                margin-top: 0px
+                font-size: 9px;
+                margin-top: 0px;
+                margin-left: 0px;
+                margin-right: 0px;
+                padding-left: 0px;
+                padding-right: 0px;
             }
 
             table {
@@ -40,11 +45,11 @@
                 margin-top:0;
                 margin-bottom:0;
                 line-height: 100%;
-                font-size: 8px;
+                font-size: 10px;
             }
             .letra_factura {
                 font-family: sans-serif;
-                font-size: 8px;
+                font-size: 10px;
                 display: flex;
                 justify-content: center;
                 align-content: center;
@@ -52,26 +57,28 @@
             }
             .letra_factura2 {
                 font-family: sans-serif;
-                font-size: 8px;
+                font-size: 10px;
                 margin-top: 8px;
                 position: absolute;
                 top: 13px;
             }
-            .letra_factura_info       { font-size: 6px; text-align: center; line-height: 8px; }
-            .letra_factura_info_ctr   { font-family: sans-serif; font-size: 6px; text-align: center;  }
-            .letra_factura_info_40    { font-family: sans-serif; font-size: 7px; text-align: center;  }
-            .letra_factura_info_40_jt { font-family: sans-serif; font-size: 7px; text-align: justify; }
-            .letra_factura_info_jst   { font-family: sans_serif; font-size: 6px; text-align: justify; text-justify: inter-word; }
-            .letra_factura_info_rgt   { font-family: sans_serif; font-size: 6px; text-align: right; }
-            .letra_factura_left       { font-family: sans_serif; font-size: 3px; text-align: left; }
-            .letra_factura_ctr        { font-family: sans_serif; font-size: 5px; text-align: center; }
-            .letra_factura_ctr8       { font-family: sans_serif; font-size: 4px; text-align: center; font-weight: bold; }
+            .letra_factura_info       { font-size: 8px; text-align: center; line-height: 8px; }
+            .letra_factura_left       { font-family: sans_serif; font-size: 5px; text-align: left; }
+            .letra_factura_ctr8       { font-family: sans_serif; font-size: 6px; text-align: center; font-weight: bold; }
+            .letra_factura_ctr        { font-family: sans_serif; font-size: 7px; text-align: center; }
+            .letra_factura_info_ctr   { font-family: sans-serif; font-size: 9.5px; text-align: center;  }
+            .letra_factura_info_jst   { font-family: sans_serif; font-size: 9.5px; text-align: justify; text-justify: inter-word; padding-top: 0.5px;}
+            .letra_factura_info_rgt   { font-family: sans_serif; font-size: 9.5px; text-align: right; }
+            .letra_factura_info_40    { font-family: sans-serif; font-size: 9px; text-align: center;  }
+            .letra_factura_info_40_jt { font-family: sans-serif; font-size: 9px; text-align: justify; }
+            
+            
 
         </style>
     </head>
     <body>
         <div id="pageHeader" style="padding-bottom: 0 !important; margin-bottom: 0 !important;">
-            <table border='0' width='100%' style="margin-bottom: 6rem;">
+            <table border='0' width='100%' style="margin-bottom: 4rem;">
                 <tr>
                     <td align="center" width='40%'>
                         <p ><img style="width: 100%;" src="{{:logo }}"/></p>
@@ -82,7 +89,7 @@
                     <!-- <td width='25%'>
 
                     </td> -->
-                    <td width='35%' valign="top" style="font-size: 10px; ">
+                    <td width='35%' valign="top" style="font-size: 19px; ">
 
                         {{if cabecera.FirmaCartera != null && cabecera.isSincronizacionDIan == false && codigoQR}}
 
@@ -105,13 +112,13 @@
                 <td >
                     <table width="100%" align="center" style="border:0px solid #000000; border-collapse: collapse !important;">
                         <tr class="letra_factura_ctr" height="5px">
-                            <td width="30%" style="border-right: 1px solid;"><b style="font-size: 8px;">{{:tituloFactura}}</b></td>
+                            <td width="30%" style="border-right: 1px solid;"><b style="font-size: 12px;">{{:tituloFactura}}</b></td>
                             <td width="20%"><b>FECHA FACTURA</b></td>
                             <td width="20%"><b>FECHA VENCIMIENTO</b></td>
                             <td width="30%"><b>CONDICIONES</b></td>
                         </tr>
                         <tr class="letra_factura_ctr" height="10px">
-                            <td style="border-right: 1px solid;"><b style="font-size: 8px;">{{: cabecera.prefijo }} {{: cabecera.factura_fiscal }}</b></td>
+                            <td style="border-right: 1px solid; "><b style="font-size: 12px !important;">{{: cabecera.prefijo }} {{: cabecera.factura_fiscal }}</b></td>
                             <td >{{:cabecera.fecha_registro}}</td>
                             <td >{{:cabecera.fecha_vencimiento_factura}}</td>
                             <td >{{:cabecera.observaciones}}</td>
@@ -123,8 +130,8 @@
                 <td>
                     <br>
                     <div>
-                        <p class="letra_factura_info_ctr" style="font-size: 5px; line-height: 7px;">{{: cabecera.texto3 }}</p>
-                        <p class="letra_factura_info_ctr" style="font-size: 5px; line-height: 7px;">{{: cabecera.texto1 }}</p>
+                        <p class="letra_factura_info_ctr" style="font-size: 9px; line-height: 7px;">{{: cabecera.texto3 }}</p>
+                        <p class="letra_factura_info_ctr" style="font-size: 9px; line-height: 7px;">{{: cabecera.texto1 }}</p>
                     </div>
                 </td>
             </tr>
@@ -169,14 +176,14 @@
                 <td>LOTE</td>
                 <td>CUM</td>
                 <td>INVIMA</td>
-                <td>CANTIDAD</td>
+                <td>CANTI.</td>
                 <td>VALOR UNIT</td>
                 <td>VALOR IVA</td>
                 <td>%IVA</td>
                 <td>VALOR TOTAL</td>
             </tr>
             {{for productosPdf }}
-            <tr padding="1px" style="font-size:9px;" height="2px">
+            <tr style="font-size:9px;" height="3px">
                 <td class='letra_factura_info_jst'>{{:codigo_producto}}</td>
                 <td class='letra_factura_info_jst'>{{:descripcion}}</td>
                 <td class='letra_factura_info_jst'>{{:fecha_vencimiento}}</td>
@@ -216,7 +223,7 @@
                 </td>
             </tr>
             <tr align="left" padding="0px" height="0px">
-                <td colspan="6" style="font-size: 8px !important;"><b>VALOR TOTAL : </b>{{:valores.totalFacturaLetra}} pesos</td>
+                <td colspan="6" style="font-size: 12px !important;"><b>VALOR TOTAL : </b>{{:valores.totalFacturaLetra}} pesos</td>
             </tr>
             <tr align="left" height="5px" style="font-size:7px;">
                 <td ><b>OBSERVACION PEDIDO :</b> {{:detalle[0].observacion}}</td>
@@ -311,12 +318,12 @@
         <table border='0' style="width: 100%;">
             <tr>
                 <td align="justify" style="width: 50%;">
-                    <p style="font-family: Arial, Helvetica, sans-serif; font-size: 8px;">
+                    <p style="font-family: Arial, Helvetica, sans-serif; font-size: 12px;">
                         Imprimio: {{:nombreUsuario}}
                     </p>
                 </td>
                 <td align="right" style="width: 50%;">
-                    <p style="font-family: Arial, Helvetica, sans-serif; font-size: 8px;">
+                    <p style="font-family: Arial, Helvetica, sans-serif; font-size: 12px;">
                         Fecha Impresión : {{:fechaActual}}
                     </p>
                 </td>
@@ -326,7 +333,7 @@
         <table border='0' style="width: 100%;">
             <tr>
                 <td style="width: 100%;"><br>
-                    <p style="font-family: Arial, Helvetica, sans-serif; font-size: 8px; text-align: center;">
+                    <p style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; text-align: center;">
                         Software: DUANA & CIA LTDA
                     </p>
                 </td>

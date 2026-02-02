@@ -264,7 +264,8 @@ export class DispensarFormulaDetalleComponent implements OnInit {
       data: obj,
       maxWidth: 'none !important',
       // maxHeight: '70vh',
-      height: '80%',
+      // height: '80%',
+      height: 'auto',
       width: '80%',
       // disableClose: true,
       animation: { to: 'left' }
@@ -300,7 +301,7 @@ export class DispensarFormulaDetalleComponent implements OnInit {
 
 
   /* ------------------------------------------------------------------------------ */
-  /* -------------------------------- METODOS PDS --------------------------------- */
+  /* -------------------------------- METODOS PDF --------------------------------- */
   /* ------------------------------------------------------------------------------ */
 
   async generarPDfPendientes(row)

@@ -2,7 +2,7 @@ import Settings from './Settings';
 
 // const certicamara = Settings.prod ? "https://v4.certifactura.co":"https://preproduccionv4.certifactura.co";
 const CERTICAMARA2 = (Settings.prod) ? "https://vp.certifactura.co" : "https://devv5.certifactura.co";
-const FINANCIERODUANA = (Settings.prod) ? "https://fi.duanaltda.com/SinergiasFinanciero3-ejb" : "https://devduana.fidev.cosmitet.net/SinergiasFinanciero3-ejb";
+const FINANCIERODUANA = (Settings.prod) ? "https://fi.duanaltda.com/SinergiasFinanciero3-ejb" : "https://duana-fidev.duanaltda.com/SinergiasFinanciero3-ejb";
 const COSMITET = (Settings.prod) ? "https://dusoft.cosmitet.net/dusoft/ws/" : "https://dusoftimp.cosmitet.net/andres.benitez/asistencial/ws/"
 const CARTAGENA = (Settings.prod) ? "https://dusoft.clinicaelbosque.net/ws/" : "https://migracion.cosmitet.net/jose.rojas/asistencial/ws/";
 const DUMIAN = (Settings.prod) ? "https://dusoft.cosmitet.net/dusoft/ws/" : "https://migracion.cosmitet.net/jhonny.benavides/asistencial/ws/";
@@ -13,6 +13,7 @@ const SERVICIOREMISIONES = (Settings.prod) ? "ws_remision_medicamentos_insumos.p
 const FINANCIEROCOSMITET = (Settings.prod) ? "https://fi.dc.cosmitet.net/SinergiasFinanciero3-ejb" : "http://devcosmitet.fidev.cosmitet.net/SinergiasFinanciero3-ejb";
 // const FORMULAS_DISPENSADAS = (Settings.prod) ? "https://dusoft.cosmitet.net/dusoft/ws/" : "https://migracion.cosmitet.net/jose.rojas/asistencial/ws/";
 const FORMULAS_DISPENSADAS = (Settings.prod) ? "https://dusoft.cosmitet.net/dusoft/ws/" : "https://migracion.cosmitet.net/oscar.clavijo/asistencial/ws/";
+const   DIAS_HABILES_URL =   "https://dusoftv1.duanaltda.com/classes/CalculoFechas/";
 
 
 const fi = (Settings.prod) ? "http://10.90.0.2/APP/APP_2023/" : "http://10.90.0.2/APP/PRUEBAS_ANDRES_GONZALEZ/";
@@ -65,6 +66,7 @@ const UrlsExternas = {
 
     },
     DISPENSACION_HC: {
+        FECHA_MAXIMA: `${DIAS_HABILES_URL}wsCalculoFecha.php?wsdl`,
         FORMULAS_DISPENSADAS: `${FORMULAS_DISPENSADAS}DispensacionFormulas/WebServices.php?wsdl`,
     },
     FORMULACION_EXTERNA: {

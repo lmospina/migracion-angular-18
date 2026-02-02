@@ -3,6 +3,7 @@ const PREFIJO_FACT_1 = 'FCD';
 const PREFIJO_FACT_2 = 'FED';
 const PREFIJO_FACT_BQ = 'FBD';
 const Cnts = {
+    prod: Settings.prod,
     db : {
         LIKE:"ilike",
         limit: 25
@@ -62,6 +63,7 @@ const Cnts = {
         HASTA: (Settings.prod) ? 30000:5000000, // Antes era "24000"
         HASTA_SECUNDARIO: (Settings.prod) ? 20000:5000000,
         HASTA_BQ: (Settings.prod) ? 15000:15000,
+        CLAVE_TECNICA: "fc8eac422eba16e22ffd8c6f94b3f40a6e38162c",
         PREFIJO: (Settings.prod) ? PREFIJO_FACT_1 : 'SETT',
         PREFIJO_SECUNDARIO: (Settings.prod) ? PREFIJO_FACT_2 : 'SETT',
         PREFIJO_BQ: (Settings.prod) ? PREFIJO_FACT_BQ : 'SETT',

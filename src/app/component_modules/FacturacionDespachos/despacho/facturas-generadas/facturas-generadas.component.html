@@ -46,9 +46,6 @@
                     <mat-icon>more_vert</mat-icon>
                 </button>
                 <mat-menu #menu="matMenu">
-                    <button mat-menu-item >
-                        <span>Sincronizar FI</span>
-                    </button>
                     <button mat-menu-item (click)="imprimirFactura(row)">
                         <span>Imp. Factura</span>
                     </button>
@@ -57,9 +54,20 @@
                     </button>
                 </mat-menu>
             </div>
+            <div class="div_center" *ngIf="(col.name == 'FI')">
+                <button mat-button [class]="row.estado_fi ? '_bg_info _color_white dft_mr_right_5' : '_bg_warning _color_white dft_mr_right_5'" (click)="row.estado_fi ? null : generarSincronizacionDianIndividual(row)">
+                    {{row.estado_fi ? 'Sincronizado' : 'Sincronizar FI'}}
+                </button>
+            </div>
             <div class="div_center" *ngIf="(col.name == 'Dian')">
-                <button mat-button  class="_bg_primary _color_white dft_mr_right_5" (click)="generarSincronizacionDian(row)">
-                    Sincronizar
+                <!-- <button mat-button *ngIf="(row.mes_actual == 1 || row.estado_dian != '0')"  [class]="row.estado_dian != '0' ? '_bg_success _color_white dft_mr_right_5' : '_bg_primary _color_white dft_mr_right_5'" (click)="(row.mes_actual == 1 || row.estado_dian != '0') ? null : generarSincronizacionDianIndividual(row)">
+                    {{row.estado_dian != '0' ? 'Sincronizado' : 'Sincronizar DIAN'}}
+                </button> -->
+                <button mat-button *ngIf="(row.mes_actual == 1 || row.estado_dian != '0')"  [class]="row.estado_dian != '0' ? '_bg_success _color_white dft_mr_right_5' : '_bg_primary _color_white dft_mr_right_5'" (click)="generarSincronizacionDianIndividual(row)">
+                    {{row.estado_dian != '0' ? 'Sincronizado' : 'Sincronizar DIAN'}}
+                </button>
+                <button mat-button *ngIf="!(row.mes_actual == 1 || row.estado_dian != '0')"  class="_bg_danger _color_white dft_mr_right_5">
+                    Mes Pasado
                 </button>
             </div>
             <span>  {{ col.val ? col.val(row) : row[col.prop] }}  </span>

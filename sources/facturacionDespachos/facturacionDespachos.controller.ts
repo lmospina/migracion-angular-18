@@ -488,13 +488,33 @@ export default class FacturacionDespachosController {
         * +Descripcion: Obtiene la lista de terceros de acuerdo al criterio de busqueda
         * @returns {response {error: bool, payload: any[]}}
     */
-     async generarSincronizacionDian(req:Request, res:Response){
+    async generarSincronizacionDianIndividual(req:Request, res:Response){
         let data = req.body;
-        this.fncsHlp.fndsQry.Glb.validacionCampos(data, [{op: 'empresaId', txt: 'empresa'}, {op: 'facturaFiscal', txt: 'factura fiscal'}, {op: 'prefijo', txt: 'prefijo'}]);
+        this.fncsHlp.fndsQry.Glb.validacionCampos(data, [{op: 'empresaId', txt: 'empresa'}, {op: 'facturaFiscal', txt: 'factura fiscal'}, {op: 'prefijo', txt: 'prefijo'}, {op: 'tipoIdTercero', txt: 'tipo tercero'}, {op: 'terceroId', txt: 'tercero'}]);
         data.serverUrl = this.fncsHlp.fndsQry.Glb.getReqReferer(req);
-        let payload = await this.fncsHlp.generarSincronizacionDian(data);
+        let payload = await this.fncsHlp.generarSincronizacionDianIndividual(data);
         res.send(this.fncsHlp.fndsQry.Glb.r({payload}));
     }
+
+
+    async generarSincronizacionDianMultiple(req:Request, res:Response){
+        let data = req.body;
+        this.fncsHlp.fndsQry.Glb.validacionCampos(data, [{op: 'empresaId', txt: 'empresa'}, {op: 'facturas', txt: 'facturas', array: true}]);
+        data.serverUrl = this.fncsHlp.fndsQry.Glb.getReqReferer(req);
+        let payload = await this.fncsHlp.generarSincronizacionDianMultiple(data);
+        res.send(this.fncsHlp.fndsQry.Glb.r({payload}));
+    }
+
+    async generarSincronizacionDianGrupoConsumo(req:Request, res:Response){
+        let data = req.body;
+        this.fncsHlp.fndsQry.Glb.validacionCampos(data, [{op: 'empresaId', txt: 'empresa'}, {op: 'grupalId', txt: 'grupal id'}]);
+        data.serverUrl = this.fncsHlp.fndsQry.Glb.getReqReferer(req);
+        data.req = req;
+        let payload = await this.fncsHlp.generarSincronizacionDianGrupoConsumo(data);
+        res.send(this.fncsHlp.fndsQry.Glb.r({payload}));
+    }
+
+    
 
 
 

@@ -46,7 +46,7 @@ class Query {
 
     async ingresarFacturaCabecera(obj, transaccion = null){
         var query = knex("inv_facturas_proveedores").insert({
-        
+
             numero_factura: obj.numero_factura,
             empresa_id: obj.empresa_id,
             centro_utilidad: obj.centro_utilidad,
@@ -61,7 +61,7 @@ class Query {
             fecha_radicacion_factura: obj.fecha_radicacion_factura,
             usuario_id: obj.usuario_id,
             fecha_vencimiento: obj.fecha_vencimiento
-    
+
         });
 
         if (transaccion)
@@ -84,7 +84,7 @@ class Query {
             knex.raw("to_char(a.fecha_vencimiento,'DD/MM/YYYY') as fecha_vencimiento"),
             knex.raw("fc_descripcion_producto(a.codigo_producto) as descripcion")
         ];
-    
+
         var query = knex.select(columnas)
                 .from('inv_recepciones_parciales_d as a')
                 .innerJoin('inv_recepciones_parciales as irp', function () {
@@ -153,8 +153,8 @@ class Query {
 
         // // console.log("sql ====  ",sql);
         // return sql;
-        
-            
+
+
         // } else {
         //     const query = knex.raw(sql);
 
@@ -184,18 +184,18 @@ class Query {
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query ,true ,transaccion);
         return this.Glb.checkQueryAll(result, 'Error al insertar la factura detalle', null, null, transaccion);
-        
+
 
     }
 
     async consultarFacturaProveedor(obj){
         console.log("obj en consultarFacturaProveedor >>>>>>>>>>> ", obj);
-        
-        var aux = (obj.codigo_proveedor_id !== undefined) 
+
+        var aux = (obj.codigo_proveedor_id !== undefined)
         var columnas = [
-    
+
             knex.raw(`(SELECT STRING_AGG (sub_consulta.prefijo_numero, ', ')
-     
+
             FROM
             ( select
                     (irp.prefijo || ' - ' || irp.numero)AS prefijo_numero
@@ -215,7 +215,7 @@ class Query {
             "a.observaciones",
             knex.raw("COALESCE((c.estado), '1') AS estado"),
             "a.codigo_proveedor_id",
-            "f.nombre_tercero", 
+            "f.nombre_tercero",
             "f.tercero_id",
             "f.tipo_id_tercero",
             "f.direccion",
@@ -236,23 +236,23 @@ class Query {
             knex.raw("to_char(a.fecha_vencimiento,'dd-MM-yyyy') as fecha_vencimiento"),
             knex.raw("(case when c.estado='0' then 'Sincronizado' else 'NO Sincronizado' end) as descripcion_estado"),
             knex.raw("(COALESCE(cpp.condiciones_entrega, 'SIN CONTRATO') || ' - ' || COALESCE(cpp.observaciones, '')) as condicion_comercial"),
-    
-            knex.raw(`	case 
-            when  a.codigo_proveedor_id = 495 then 3.5 
-            when  a.codigo_proveedor_id = 1681 then 2.5         
+
+            knex.raw(`	case
+            when  a.codigo_proveedor_id = 495 then 3.5
+            when  a.codigo_proveedor_id = 1681 then 2.5
             else (
             CASE when
                 regexp_replace(
                     trim(
                         substr(
-                            trim(regexp_replace(       
+                            trim(regexp_replace(
                                     (trim(both '%' from (substring(' ' || a.observaciones from '......%')))),'-',' '
                                 )),
                             strpos(
-                                trim(regexp_replace(       
+                                trim(regexp_replace(
                                     (trim(both '%' from (substring(' ' || a.observaciones from '......%')))),'-',' '
                                 )),' '
-        
+
                             )
                         )
                     )
@@ -261,14 +261,14 @@ class Query {
                     regexp_replace(
                     trim(
                         substr(
-                            trim(regexp_replace(       
+                            trim(regexp_replace(
                                     (trim(both '%' from (substring(' ' || a.observaciones from '......%')))),'-',' '
                                 )),
                             strpos(
-                                trim(regexp_replace(       
+                                trim(regexp_replace(
                                     (trim(both '%' from (substring(' ' || a.observaciones from '......%')))),'-',' '
                                 )),' '
-        
+
                             )
                         )
                     )
@@ -278,32 +278,32 @@ class Query {
                 regexp_replace(
                     trim(
                         substr(
-                            trim(regexp_replace(       
+                            trim(regexp_replace(
                                     (trim(both '%' from (substring(' ' || a.observaciones from '......%')))),'-',' '
                                 )),
                             strpos(
-                                trim(regexp_replace(       
+                                trim(regexp_replace(
                                     (trim(both '%' from (substring(' ' || a.observaciones from '......%')))),'-',' '
                                 )),' '
-        
+
                             )
                         )
                     )
                     ,',','.'
-                    )::double precision 
+                    )::double precision
                 ELSE 0 END
            ) end as descuento`),
-    
+
            knex.raw("COALESCE(nt.valor_nota, 0)::double precision  as valor_nota"),
            knex.raw("nt.prefijo as prefijo_nota"),
            knex.raw("nt.numero as numero_nota"),
            knex.raw("nt.nombre_tabla_cabecera as nombre_tabla_cabecera"),
            knex.raw("nt.nombre_tabla_detalle as nombre_tabla_detalle")
-    
+
         ];
-    
-    
-        
+
+
+
         var query = knex.select(columnas)
             .from('inv_facturas_proveedores as a')
             .innerJoin('system_usuarios as b', function() {
@@ -312,7 +312,7 @@ class Query {
             .leftJoin(knex.raw(`(SELECT * FROM logs_facturacion_proveedores_ws_fi as logs WHERE 1 = CASE WHEN logs.estado = '0' THEN 1 END) as c`), function () {
                 this.on('c.codigo_proveedor_id', 'a.codigo_proveedor_id')
                     .on('c.numero_factura', 'a.numero_factura');
-            })        
+            })
             .innerJoin('terceros_proveedores as d', function() {
                 this.on("d.codigo_proveedor_id", "a.codigo_proveedor_id")
                 // this.on(knex.raw("d.empresa_id = '" + obj.empresaId+"'"));
@@ -328,8 +328,8 @@ class Query {
                     .on("f.tercero_id", "cpp.tercero_id")
                     .on("d.codigo_proveedor_id", "cpp.codigo_proveedor_id");
             })
-    
-    
+
+
             .leftJoin(knex.raw(`(select
                 a.empresa_id,
                 a.prefijo,
@@ -367,14 +367,14 @@ class Query {
                 this.on('nt.codigo_proveedor_id','a.codigo_proveedor_id')
                     .on('nt.numero_factura','a.numero_factura')
             })
-    
-    
+
+
             .innerJoin('empresas as g', function() {
                 this.on("a.empresa_id", "g.empresa_id");
             })
-            .orderBy("a.fecha_registro", "desc")        
+            .orderBy("a.fecha_registro", "desc")
             .where(function() {
-    
+
                 if (obj.fechaInicio !== '' && (obj.filtro.tipo !== 'Factura')) {
                     this.andWhere(knex.raw("a.fecha_registro::date  >= '" + obj.fechaInicio + "' "));
                 }
@@ -383,10 +383,10 @@ class Query {
                 }
                 if ((obj.filtro.tipo === 'Nombre') && obj.terminoBusqueda !== "") {
                     this.andWhere(knex.raw("f.nombre_tercero ilike " + " '%" + obj.terminoBusqueda + "%'"));
-                }        
+                }
                 if ((obj.filtro.tipo === 'Factura') && obj.terminoBusqueda !== "") {
                     this.andWhere(knex.raw("a.numero_factura = '" + obj.terminoBusqueda+"'"));
-                }        
+                }
                 if ((obj.filtro.tipo !== 'Nombre' && obj.filtro.tipo !== 'Factura') && obj.terminoBusqueda !== "") {
                     this.andWhere(knex.raw("f.tercero_id  ilike " +  " '%" + obj.terminoBusqueda + "%'"))
                         .andWhere(knex.raw("f.tipo_id_tercero = '"+obj.filtro.tipo+"'"));
@@ -409,13 +409,13 @@ class Query {
 
 
     async consultarFacturaProveedorUnico(obj){
-        console.log("obj en consultarFacturaProveedor >>>>>>>>>>> ", obj);
-        
-        var aux = (obj.codigo_proveedor_id !== undefined) 
+        console.log("obj en consultarFacturaProveedorUnico >>>>>>>>>>> ", obj);
+
+        var aux = (obj.codigo_proveedor_id !== undefined)
         var columnas = [
-    
+
             knex.raw(`(SELECT STRING_AGG (sub_consulta.prefijo_numero, ', ')
-     
+
             FROM
             ( select
                     (irp.prefijo || ' - ' || irp.numero)AS prefijo_numero
@@ -435,7 +435,7 @@ class Query {
             "a.observaciones",
             knex.raw("COALESCE((c.estado), '1') AS estado"),
             "a.codigo_proveedor_id",
-            "f.nombre_tercero", 
+            "f.nombre_tercero",
             "f.tercero_id",
             "f.tipo_id_tercero",
             "f.direccion",
@@ -456,23 +456,23 @@ class Query {
             knex.raw("to_char(a.fecha_vencimiento,'dd-MM-yyyy') as fecha_vencimiento"),
             knex.raw("(case when c.estado='0' then 'Sincronizado' else 'NO Sincronizado' end) as descripcion_estado"),
             knex.raw("(COALESCE(cpp.condiciones_entrega, 'SIN CONTRATO') || ' - ' || COALESCE(cpp.observaciones, '')) as condicion_comercial"),
-    
-            knex.raw(`	case 
-            when  a.codigo_proveedor_id = 495 then 3.5 
-            when  a.codigo_proveedor_id = 1681 then 2.5         
+
+            knex.raw(`	case
+            when  a.codigo_proveedor_id = 495 then 3.5
+            when  a.codigo_proveedor_id = 1681 then 2.5
             else (
             CASE when
                 regexp_replace(
                     trim(
                         substr(
-                            trim(regexp_replace(       
+                            trim(regexp_replace(
                                     (trim(both '%' from (substring(' ' || a.observaciones from '......%')))),'-',' '
                                 )),
                             strpos(
-                                trim(regexp_replace(       
+                                trim(regexp_replace(
                                     (trim(both '%' from (substring(' ' || a.observaciones from '......%')))),'-',' '
                                 )),' '
-        
+
                             )
                         )
                     )
@@ -481,14 +481,14 @@ class Query {
                     regexp_replace(
                     trim(
                         substr(
-                            trim(regexp_replace(       
+                            trim(regexp_replace(
                                     (trim(both '%' from (substring(' ' || a.observaciones from '......%')))),'-',' '
                                 )),
                             strpos(
-                                trim(regexp_replace(       
+                                trim(regexp_replace(
                                     (trim(both '%' from (substring(' ' || a.observaciones from '......%')))),'-',' '
                                 )),' '
-        
+
                             )
                         )
                     )
@@ -498,32 +498,32 @@ class Query {
                 regexp_replace(
                     trim(
                         substr(
-                            trim(regexp_replace(       
+                            trim(regexp_replace(
                                     (trim(both '%' from (substring(' ' || a.observaciones from '......%')))),'-',' '
                                 )),
                             strpos(
-                                trim(regexp_replace(       
+                                trim(regexp_replace(
                                     (trim(both '%' from (substring(' ' || a.observaciones from '......%')))),'-',' '
                                 )),' '
-        
+
                             )
                         )
                     )
                     ,',','.'
-                    )::double precision 
+                    )::double precision
                 ELSE 0 END
            ) end as descuento`),
-    
+
            knex.raw("sum(coalesce(nt.valor_nota, 0)) :: double precision as valor_nota")
         //    knex.raw("nt.prefijo as prefijo_nota"),
         //    knex.raw("nt.numero as numero_nota"),
         //    knex.raw("nt.nombre_tabla_cabecera as nombre_tabla_cabecera"),
         //    knex.raw("nt.nombre_tabla_detalle as nombre_tabla_detalle")
-    
+
         ];
-    
-    
-        
+
+
+
         var query = knex.select(columnas)
             .from('inv_facturas_proveedores as a')
             .innerJoin('system_usuarios as b', function() {
@@ -532,7 +532,7 @@ class Query {
             .leftJoin(knex.raw(`(SELECT * FROM logs_facturacion_proveedores_ws_fi as logs WHERE 1 = CASE WHEN logs.estado = '0' THEN 1 END) as c`), function () {
                 this.on('c.codigo_proveedor_id', 'a.codigo_proveedor_id')
                     .on('c.numero_factura', 'a.numero_factura');
-            })        
+            })
             .innerJoin('terceros_proveedores as d', function() {
                 this.on("d.codigo_proveedor_id", "a.codigo_proveedor_id")
                 // this.on(knex.raw("d.empresa_id = '" + obj.empresaId+"'"));
@@ -548,8 +548,8 @@ class Query {
                     .on("f.tercero_id", "cpp.tercero_id")
                     .on("d.codigo_proveedor_id", "cpp.codigo_proveedor_id");
             })
-    
-    
+
+
             .leftJoin(knex.raw(`(select
                 a.empresa_id,
                 a.prefijo,
@@ -587,8 +587,8 @@ class Query {
                 this.on('nt.codigo_proveedor_id','a.codigo_proveedor_id')
                     .on('nt.numero_factura','a.numero_factura')
             })
-    
-    
+
+
             .innerJoin('empresas as g', function() {
                 this.on("a.empresa_id", "g.empresa_id");
             })
@@ -610,9 +610,9 @@ class Query {
                 "cpp.condiciones_entrega",
                 "cpp.observaciones"
             ])
-            .orderBy("a.fecha_registro", "desc")        
+            .orderBy("a.fecha_registro", "desc")
             .where(function() {
-    
+
                 if (obj.fechaInicio !== '' && (obj.filtro.tipo !== 'Factura')) {
                     this.andWhere(knex.raw("a.fecha_registro::date  >= '" + obj.fechaInicio + "' "));
                 }
@@ -621,10 +621,10 @@ class Query {
                 }
                 if ((obj.filtro.tipo === 'Nombre') && obj.terminoBusqueda !== "") {
                     this.andWhere(knex.raw("f.nombre_tercero ilike " + " '%" + obj.terminoBusqueda + "%'"));
-                }        
+                }
                 if ((obj.filtro.tipo === 'Factura') && obj.terminoBusqueda !== "") {
                     this.andWhere(knex.raw("a.numero_factura = '" + obj.terminoBusqueda+"'"));
-                }        
+                }
                 if ((obj.filtro.tipo !== 'Nombre' && obj.filtro.tipo !== 'Factura') && obj.terminoBusqueda !== "") {
                     this.andWhere(knex.raw("f.tercero_id  ilike " +  " '%" + obj.terminoBusqueda + "%'"))
                         .andWhere(knex.raw("f.tipo_id_tercero = '"+obj.filtro.tipo+"'"));
@@ -671,14 +671,14 @@ class Query {
         //     knex.raw("((a.valor/((a.porc_iva/100)+1))*a.cantidad) as subtotal"),
         //     knex.raw("(a.valor * a.cantidad) as subtotal"),
         //     // knex.raw("((a.valor-(a.valor/((a.porc_iva/100)+1)))*a.cantidad) as iva_total"),
-        //     knex.raw("(a.valor * a.cantidad)*(a.porc_iva / 100) as iva_total"),            
+        //     knex.raw("(a.valor * a.cantidad)*(a.porc_iva / 100) as iva_total"),
         //     // knex.raw("(a.valor * a.cantidad) as total"),
         //     knex.raw("(a.valor * a.cantidad)+(a.valor * a.cantidad*(a.porc_iva / 100)) as total"),
         //     // knex.raw("(a.valor * a.cantidad) as total1"),
         //     knex.raw("(a.valor * a.cantidad)+(a.valor * a.cantidad*(a.porc_iva / 100)) as total1"),
         //     knex.raw("c.descripcion as documento")
         // ];
-        
+
 
         var columnas = [
             "a.codigo_producto",
@@ -713,7 +713,7 @@ class Query {
                 .from('inv_facturas_proveedores_d as a')
                     .innerJoin('inventarios_productos as d', function() {
                 this.on("a.codigo_producto", "d.codigo_producto")
-            })    
+            })
                     .innerJoin('inv_grupos_inventarios as e', function() {
                 this.on("d.grupo_id", "e.grupo_id")
             })
@@ -734,7 +734,7 @@ class Query {
             `))
                 .orderBy("a.item_id", "ASC")
                 .where(function() {
-            
+
             if (obj.codigo_proveedor_id !== undefined) {
                 this.andWhere("a.codigo_proveedor_id",obj.codigo_proveedor_id)
             }
@@ -766,14 +766,14 @@ class Query {
             "a.valor_unitario",
             "a.prefijo"
         ];
-        
+
         var query = knex.select(columnas)
                 .from('inv_bodegas_movimiento_d as a')
                     .innerJoin('inv_recepciones_parciales as b', function() {
                 this.on("a.prefijo", "b.prefijo_bonificado")
                     .on("a.numero", "b.numero_bonificado")
-                
-            })    
+
+            })
                     .innerJoin('inv_facturas_proveedores_d as c', function() {
                 this.on("b.recepcion_parcial_id", "c.recepcion_parcial_id")
                   //  .on("a.codigo_producto", "c.codigo_producto")
@@ -809,7 +809,7 @@ class Query {
             and a.empresa_id = '${obj.empresa_id}'
             ${subQuery}
             `);
-        
+
         // let query = knex.raw(sql)
         let result = await this.Glb.builderSelectResponse(query);
         console.log("consultarFacturaProveedorDetalleBonificado Query ---------------------------------- ", query.toString());
@@ -822,7 +822,7 @@ class Query {
             update({
                 sw_facturado: '1'
             });
-        
+
         if (transaccion)
         query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
@@ -903,37 +903,37 @@ class Query {
         .innerJoin('terceros as t', function() {
             this.on("t.tipo_id_tercero", "tp.tipo_id_tercero")
                 .on("t.tercero_id", "tp.tercero_id");
-                // .on("t.empresa_id", "tp.empresa_id");                
+                // .on("t.empresa_id", "tp.empresa_id");
         })
-        .innerJoin('inv_recepciones_parciales as a', function() { 
+        .innerJoin('inv_recepciones_parciales as a', function() {
             this.on("a.orden_pedido_id", "c.orden_pedido_id")
                 .on("a.empresa_id", "c.empresa_id");
         })
-        .innerJoin('documentos as doc', function() { 
+        .innerJoin('documentos as doc', function() {
             this.on("doc.empresa_id", "c.empresa_id")
                 .on("doc.prefijo", "a.prefijo");
         })
-        .innerJoin('inv_bodegas_documentos as ibd', function() { 
+        .innerJoin('inv_bodegas_documentos as ibd', function() {
             this.on("ibd.empresa_id", "c.empresa_id")
                 .on("ibd.documento_id", "doc.documento_id");
         })
-        .leftJoin('inv_bodegas_movimiento as ibm', function() { 
+        .leftJoin('inv_bodegas_movimiento as ibm', function() {
             this.on("ibm.prefijo", "a.prefijo")
                 .on("ibm.numero",  "a.numero")
                 .on("ibm.empresa_id", "c.empresa_id");
-        })  
+        })
         .where(function() {
 
             if (obj.porFacturar === 1) {
-                
+
                 this.andWhere(knex.raw("a.sw_facturado = '0'"));
             }
             if (obj.fechaInicio !== '') {
-                
+
                 this.andWhere(knex.raw(`a.fecha_registro >= '${obj.fechaInicio} 00:00:00' `));
             }
             if (obj.fechaFin !== '') {
-                
+
                 this.andWhere(knex.raw(`a.fecha_registro <= '${obj.fechaFin} 23:59:59' `));
             }
             if ((obj.tipoBusqueda === 'Nombre') && obj.terminoBusqueda !== "") {
@@ -957,7 +957,7 @@ class Query {
         .andWhere("doc.tipo_doc_general_id", "I002")
         .andWhere("ibd.sw_estado", "1")
         .andWhere("ibd.bodega", obj.bodegaId)
-        .orderBy("c.orden_pedido_id", "desc")            
+        .orderBy("c.orden_pedido_id", "desc")
         .orderBy("c.fecha_orden", "desc");
 
         if (transaccion) query.transacting(transaccion);
@@ -967,7 +967,7 @@ class Query {
 
     }
 
-    async encabezadoFactura(obj, transaccion=null) 
+    async encabezadoFactura(obj, transaccion=null)
     {
         const query = knex.select([
             knex.raw(`(SELECT prefijo from inv_facturas_proveedores_d as ifpd INNER JOIN inv_recepciones_parciales as irp ON irp.recepcion_parcial_id = ifpd.recepcion_parcial_id WHERE ifpd.numero_factura = '${obj.facturaFiscal}' AND ifpd.codigo_proveedor_id = ${obj.proveedorId} LIMIT 1) as prefijo_recepcion`),
@@ -1064,7 +1064,7 @@ class Query {
         obj.anio = (obj.anio) ? `'${obj.anio}'` : `TO_CHAR(NOW(),'YYYY')`
 
         console.log("obj en retenciones >>>>> ", obj);
-        
+
         const query = knex
             .select()
             .from('vnts_bases_retenciones')
@@ -1072,13 +1072,13 @@ class Query {
             .andWhere('empresa_id', obj.empresaId)
             .andWhere('anio', knex.raw(obj.anio));
 
-        
+
         if (transaccion) query.transacting(transaccion);
         console.log("Query de retenciones ->   ", query.toString());
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.query({ result, transaccion });
     }
-    
+
     async obtener_prefijo_fi(obj, transaccion=null)
     {
 
@@ -1088,7 +1088,7 @@ class Query {
         .innerJoin('prefijos_financiero as b', 'a.prefijos_financiero_id', 'b.id')
         .where('a.prefijo', obj.prefijo)
         .andWhere('a.empresa_id', obj.empresaId);
-        
+
         if (transaccion) query.transacting(transaccion);
         console.log("Query de obtener_prefijo_fi ->   ", query.toString());
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
@@ -1111,7 +1111,7 @@ class Query {
         return this.Glb.checkQueryAll(result, 'No se encontro el prefijo FI de la factura!', null, null, transaccion);
     }
 
-    
+
 }
 
 export default Query;

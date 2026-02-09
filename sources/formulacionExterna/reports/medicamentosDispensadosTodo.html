@@ -65,31 +65,33 @@
         }
 
         body {
-            font-family: Verdana, Arial, sans-serif;
-            font-size: 10px;
+            font-family: sans_serif, Verdana, helvetica, Arial;
             color: #000000;
-            font-weight: bold;
             margin-left: 0px;
             margin-top: 0px;
         }
 
         table {
-            font-family: Verdana, Arial, sans-serif;
-            font-size: 10px;
+            font-family: sans_serif, Verdana, helvetica, Arial;
             color: #000000;
         }
 
         .label {
-            font-family: Verdana, Arial, sans-serif;
-            font-size: 10px;
+            font-family: sans_serif, Verdana, helvetica, Arial;
+            font-size: 8px;
             color: #000000;
-            font-weight: bold;
         }
 
         .normal_10AN {
-            font-family: Verdana, Arial, sans-serif;
-            font-size: 9px;
+            font-family: sans_serif, Verdana, helvetica, Arial;
+            font-size: 8px;
             font-weight: bold;
+            color: #000000;
+        }
+
+        .footer{
+            font-family: sans_serif, Verdana, helvetica, Arial;
+            font-size: 6px;
             color: #000000;
         }
     </style>
@@ -103,16 +105,32 @@
 </head>
 
 <body>
-    <center class="normal_10AN" style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:9px">ENTREGA DE
+    {{if datos.formula.es_devolucion == '1'}}
+    <div class="watermark center middle">
+        <span style="
+        font-size: 80px;
+        font-weight: bold;
+        color: rgba(88, 88, 88, 0.164);
+        display: inline-block;
+        font-family: Arial, sans-serif;
+        -webkit-transform: rotate(-30deg);
+        -ms-transform: rotate(-30deg);
+        transform: rotate(-30deg);
+    ">
+            DEVOLUCIÓN
+        </span>
+    </div>
+    {{/if}}
+    <center class="normal_10AN" >ENTREGA DE
         MEDICAMENTOS</center>
     <table width="100%" cellspacing="2">
         <tr>
             <td align="center">
                 <table width="100%" class="label"
-                    style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:9px">
+                    >
                     <tr>
-                        <td align="left">FORMULA No: </td>
-                        <td align="left">{{:datos.formula.formula_papel}}</td>
+                        <td align="left">FORMULA No: {{:datos.formula.formula_papel}}</td>
+                        <td align="left">ENTREGA No: {{:datos.formula.numero_entrega}}</td>
                         <td align="left" colspan="5">FECHA DE REGISTRO: {{:datos.formula.fecha_registro}}</td>
                     </tr>
                     <tr>
@@ -185,14 +203,14 @@
         <tr>
             <td>
                 {{if datos.tieneMedicamentosDispensados}}
-                <center class="label" style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:8.5px">
+                <center class="normal_10AN" >
                     MEDICAMENTOS DISPENSADOS</center>
                 <table width="100%" cellspacing="2">
                     <tr>
                         <td align="center">
                             <table width="100%" class="label"
-                                style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:8.5px">
-                                <tr>
+                                >
+                                <tr class="normal_10AN">
                                     <td>CODIGO</td>
                                     <td colspan="2">MEDICAMENTO</td>
                                     <td>CANTIDAD</td>
@@ -217,7 +235,7 @@
                     </tr>
                 </table>
                 <table width="100%" class="label"
-                    style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:8.5px">
+                    >
                     <tr class="label" valign="bottom">
                         {{if datos.firmaDispensados == null}}
                         <td align="LEFT" height="50">________________________________________</td>
@@ -227,8 +245,8 @@
 
                         {{/if}}
                     </tr>
-                    <tr class="label">
-                        <td style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:8.5px" align="LEFT">
+                    <tr class="normal_10AN">
+                        <td  align="LEFT">
                             FIRMA PACIENTE</td>
                     </tr>
 
@@ -241,14 +259,14 @@
         <tr>
             <td>
                 {{if datos.tieneMedicamentosPendientesDispensados}}
-                <center class="label" style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:8.5px">-
+                <center class="normal_10AN">-
                     MEDICAMENTOS PENDIENTES DISPENSADOS -</center>
                 <table width="100%" cellspacing="2">
                     <tr>
                         <td align="center">
                             <table width="100%" class="label"
-                                style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:8.5px">
-                                <tr>
+                                >
+                                <tr class="normal_10AN">
                                     <td>CODIGO</td>
                                     <td colspan="2">MEDICAMENTO</td>
                                     <td>CANTIDAD</td>
@@ -278,7 +296,7 @@
         </tr>
     </table>
 
-    <table width="100%" class="label" style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:8.5px">
+    <table width="100%" class="label" >
         {{if datos.tieneMedicamentosPendientesDispensados}}
         <tr class="label" valign="bottom">
             {{if datos.firma.documentoFirmado == false}}
@@ -288,28 +306,30 @@
             <td align="LEFT" height="50"><img src={{:datos.firma.dataurl}} alt="" height="100"></td>
 
             {{/if}}
-            <td width='50%' align="right" style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:8.5px">
-                FECHA DE IMPRESION : {{:datos.fecha_impresion}}&nbsp;</td>
         </tr>
-        <tr class="label">
-            <td style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:8.5px" align="LEFT">FIRMA PACIENTE
+        <tr class="normal_10AN">
+            <td  align="LEFT">FIRMA PACIENTE
             </td>
         </tr>
-        <tr align='right'>
-            <td align="right" style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:8.5px"> USUARIO
+        <tr align='right' class="footer">
+            <td width='50%' align="right" class="footer">
+                FECHA DE IMPRESION {{:datos.fecha_impresion}}&nbsp; </td>
+        </tr>
+        <tr align='right' class="footer">
+            <td align="right" > USUARIO
                 REALIZA DESPACHO: {{:datos.formula.nombre}}</td>
-            <td width='50%' align="right" style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:8.5px">
+            <td width='50%' align="right" >
                 {{:datos.formula.descripcion}} </td>
         </tr>
         {{else}}
-        <tr class="label" valign="bottom">
-            <td width='50%' align="right" style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:8.5px">
-                FECHA DE IMPRESION : {{:datos.fecha_impresion}}&nbsp;</td>
+        <tr align='right' class="footer">
+            <td width='50%' align="right" class="footer">
+                FECHA DE IMPRESION {{:datos.fecha_impresion}}&nbsp; </td>
         </tr>
-        <tr align='right'>
-            <td align="right" style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:8.5px"> USUARIO
+        <tr align='right' class="footer">
+            <td align="right" > USUARIO
                 REALIZA DESPACHO: {{:datos.formula.nombre}}</td>
-            <td width='50%' align="right" style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:8.5px">
+            <td width='50%' align="right" >
                 {{:datos.formula.descripcion}} </td>
         </tr>
         {{/if}}

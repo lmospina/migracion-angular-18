@@ -47,12 +47,12 @@ export class FormulacionExternaComponent implements OnInit {
 
     ) { }
 
-    async listarTipoDocumento() {
-        let listadoTipoDocumento = await this.service.getHC('listarTipoDocumento', {});
-        if (this._snackBar.valError(listadoTipoDocumento)) return;
-        this.tiposBusqueda = listadoTipoDocumento.payload;
+    async getTiposDocumentos(){
+        let tiposDocumentos = await this.service.getTiposDocumentos();
+        this.tiposBusqueda = [...this.tiposBusqueda, ...tiposDocumentos];
         this.tipoBusqueda = this.tiposBusqueda[1];
     }
+
 
     /**
     * asigna valor a las valirables
@@ -249,6 +249,7 @@ export class FormulacionExternaComponent implements OnInit {
     async imprimirPdf(row = null, tipoPdf) {
         let respuestaPdf = (await this.service.post(tipoPdf, { ...row, valida_sms: false })).payload
         if (this._snackBar.valError(respuestaPdf)) return;
+        console.log("1", respuestaPdf)
         respuestaPdf.pdf ? global.visualizarBASE64(respuestaPdf.pdf) : global.visualizarBASE64(respuestaPdf)
 
         if (tipoPdf = 'imprimirTodoDispensado') {
@@ -257,11 +258,13 @@ export class FormulacionExternaComponent implements OnInit {
 
             if (Array.isArray(pdfAutorizaciones)) {
                 pdfAutorizaciones.forEach((item: any) => {
-                    const pdf = item?.pdf_autorizacion ?? item;
+                    const pdf = item?.pdf_autorizacion;
+                    console.log("2", pdf)
                     if (pdf) global.visualizarBASE64(pdf);
                 });
             } else {
-                const pdf = pdfAutorizaciones?.pdf_autorizacion ?? pdfAutorizaciones;
+                const pdf = pdfAutorizaciones?.pdf_autorizacion;
+                console.log("3", pdf)
                 if (pdf) global.visualizarBASE64(pdf);
             }
         }
@@ -269,7 +272,7 @@ export class FormulacionExternaComponent implements OnInit {
 
     async ngOnInit(): Promise<void> {
         await this.UsuarioFarmaciaApoyo()
-        this.listarTipoDocumento();
+        this.getTiposDocumentos();
         this.listarFarmaciasApoyo();
     }
 
@@ -278,6 +281,7 @@ export class FormulacionExternaComponent implements OnInit {
         if (this.esUsuarioFarmaciaApoyo == true) {
             columns = [
                 { name: '#Formula', prop: 'formula_papel', width: 140 },
+                { name: '#ENTREGA', prop: 'numero_entrega', width: 15 },
                 { name: 'IDENTIFICACION', prop: '', width: 140 },
                 { name: 'PACIENTE', prop: 'nombre_paciente', width: 250 },
                 { name: 'FECHA FORM', prop: 'fecha_formula', width: 110 },
@@ -289,6 +293,7 @@ export class FormulacionExternaComponent implements OnInit {
 
             columns = [
                 { name: '#FORMULA', prop: 'formula_papel', width: 110 },
+                { name: '#ENTR', prop: 'numero_entrega', width: 20 },
                 { name: 'IDENTIFICACION', prop: '', width: 110 },
                 { name: 'PACIENTE', prop: 'nombre_paciente', width: 250 },
                 { name: 'FECHA FORM', prop: 'fecha_formula', width: 110 },

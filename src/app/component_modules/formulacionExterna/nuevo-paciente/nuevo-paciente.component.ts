@@ -111,10 +111,9 @@ export class NuevoPacienteComponent implements OnInit {
         this.planesAtencion = listadoPlanes.payload;
     }
 
-    async obtenerTiposId() {
-        let listadoTipoDocumento = await this.service.getHC('listarTipoDocumento', {});
-        if (this._snackBar.valError(listadoTipoDocumento)) return;
-        this.tiposId = listadoTipoDocumento.payload;
+    async getTiposDocumentos(){
+        let tiposDocumentos = await this.service.getTiposDocumentos();
+        this.tiposId = [...this.tiposId, ...tiposDocumentos];
     }
 
     async obtenerGeneros() {
@@ -300,7 +299,7 @@ export class NuevoPacienteComponent implements OnInit {
     ngOnInit(): void {
         this.paciente.bodega = this.dataUsuario.bodega_id
         this.obtenerPlanes()
-        this.obtenerTiposId()
+        this.getTiposDocumentos()
         this.obtenerGeneros()
         this.obtenerZonasResidencia()
         this.obtenerEstratos()

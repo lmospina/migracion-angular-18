@@ -4,7 +4,38 @@
     <title>&nbsp;</title>
     <link href="{{:serverUrl}}stylesheets/DispensacionHc/style.css" rel=stylesheet type=text/css>
     <link href="{{:serverUrl}}stylesheets/DispensacionHc/style-print.css" rel=stylesheet type=text/css media="print">
+    <style>
+        body {
+            font-family: sans_serif, Verdana, helvetica, Arial;
+            color: #000000;
+            margin-left: 0px;
+            margin-top: 0px;
+        }
 
+        table {
+            font-family: sans_serif, Verdana, helvetica, Arial;
+            color: #000000;
+        }
+
+        .label {
+            font-family: sans_serif, Verdana, helvetica, Arial;
+            font-size: 8px;
+            color: #000000;
+        }
+
+        .normal_10AN {
+            font-family: sans_serif, Verdana, helvetica, Arial;
+            font-size: 8px;
+            font-weight: bold;
+            color: #000000;
+        }
+
+        .footer {
+            font-family: sans_serif, Verdana, helvetica, Arial;
+            font-size: 6px;
+            color: #000000;
+        }
+    </style>
     <script>
         var imprimir = function () {
             document.getElementById("btnImprimir").style.display = 'none';
@@ -14,16 +45,15 @@
 </head>
 
 <body>
-    <center class="normal_10AN" style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:9px">ENTREGA DE
+    <center class="normal_10AN">ENTREGA DE
         MEDICAMENTOS</center>
     <table width="100%" cellspacing="2">
         <tr>
             <td align="center">
-                <table width="100%" class="label"
-                    style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:9px">
+                <table width="100%" class="label">
                     <tr>
-                        <td align="left">FORMULA No: </td>
-                        <td align="left">{{:datos.formula.formula_papel}}</td>
+                        <td align="left">FORMULA No: {{:datos.formula.formula_papel}}</td>
+                        <td align="left">ENTREGA No: {{:datos.formula.numero_entrega}}</td>
                         <td align="left" colspan="5">FECHA DE REGISTRO: {{:datos.formula.fecha_registro}}</td>
                     </tr>
                     <tr>
@@ -51,6 +81,18 @@
                     <tr>
                         <td align="left">DIRECCION ENTREGA:</td>
                         <td align="left">{{:datos.formula.direccion}}</td>
+
+                        <td align="left">TELEFONO PACIENTE:</td>
+                        <td align="left">{{:datos.formula.celular_telefono}}</td>
+                    </tr>
+                    <tr>
+                        {{if datos.formula.tiene_domicilio == false}}
+                        <td align="left">DIRECCION PACIENTE:</td>
+                        <td align="left">{{:datos.formula.direccion_paciente}}</td>
+                        {{else}}
+                        {{/if}}
+                        <td align="left">BODEGA:</td>
+                        <td align="left">{{:datos.formula.descripcion_bodega}}</td>
                     </tr>
                 </table>
         <tr>
@@ -59,10 +101,9 @@
         </tr>
     </table>
     {{if datos.formula.direccion_domicilio}}
-    <table width="100%" class="label" border="0" cellspacing="2"
-        style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:9px;">
+    <table width="100%" class="label" border="0" cellspacing="2">
         <tr>
-            <td colspan="2" align="center">
+            <td colspan="2" align="center" class="normal_10AN">
                 <b>** SE HA AUTORIZADO LA ENTREGA A DOMICILIO CON LOS SIGUIENTES DATOS **</b>
             </td>
         </tr>
@@ -81,14 +122,13 @@
     <table border="0" width="100%" align="center">
         <tr>
             <td>
-                <center style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:9px" class="normal_10AN">
+                <center class="normal_10AN">
                     MEDICAMENTOS PENDIENTES *****</center>
                 <table width="100%" cellspacing="2">
                     <tr>
                         <td align="center">
-                            <table width="100%" class="label"
-                                style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:9px">
-                                <tr>
+                            <table width="100%" class="label">
+                                <tr class="normal_10AN">
                                     <td>CODIGO</td>
                                     <td colspan="6">MEDICAMENTO</td>
                                     <td>CANTIDAD</td>
@@ -112,17 +152,19 @@
     </td>
     </tr>
     </table>
-    <table width="100%" class="label" style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:9px">
-        <tr class="label" valign="bottom">
+    <table width="100%" class="label">
+        <tr valign="bottom">
             <td align="LEFT" height="50">________________________________________</td>
-            <td width='50%' align="right" style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:9px">
-                FECHA DE IMPRESION {{:datos.fecha_impresion}}&nbsp; </td>
         </tr>
-        <tr class="label">
+        <tr  class="normal_10AN">
             <td align="LEFT">FIRMA PACIENTE</td>
         </tr>
-        <tr align='right'>
-            <td align="right" style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:9px"> USUARIO
+        <tr align='right' class="footer">
+            <td width='50%' align="right" class="footer">
+                FECHA DE IMPRESION {{:datos.fecha_impresion}}&nbsp; </td>
+        </tr>
+        <tr align='right' class="footer">
+            <td align="right"> USUARIO
                 DIGITALIZA: {{:datos.formula.nombre}}&nbsp;-{{:datos.formula.descripcion}}1&nbsp; </td>
         </tr>
     </table>

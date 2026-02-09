@@ -103,6 +103,17 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
 
     }
 
+    hayArchivosParaSubir() {
+        const archivos = this.data.archivos;
+
+        return !!(
+            archivos?.boucher ||
+            archivos?.derechos ||
+            archivos?.formula ||
+            archivos?.otro
+        );
+    }
+
     async subirDocumentosRepositorio() {
         const parametros = new FormData();
 
@@ -143,6 +154,7 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
             centro_utilidad: formula.centro_utilidad,
             bodega: formula.bodega,
             plan: formula.plan,
+            tabla_plan: formula.tabla_plan,
             sw_domicilio: this.sw_domicilio_entrega,
             mipres: formula.mipres,
             valor_cuota_moderadora: formula.valor_cuota_moderadora,
@@ -166,7 +178,7 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
             this._snackBar.open(respuesta.payload.mensaje, 's');
 
             if (todo_pendiente == '0') {
-                await this.imprimirMedicamentosDispensados(respuesta.payload.data.formula_id, true);
+                await this.imprimirMedicamentosDispensados(respuesta.payload.data.formula_id, false);
             }
 
             if (respuesta.payload.data.productos.length > 0) {
@@ -178,10 +190,15 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
                 );
             }
 
-            let docsSubidos = await this.subirDocumentosRepositorio()
-            if (docsSubidos && docsSubidos.error == true) {
-                this._snackBar.valError(docsSubidos)
-            }else this._snackBar.open("Documentos subidos correctamente.", 's')
+            if (this.hayArchivosParaSubir()) {
+                const docsSubidos = await this.subirDocumentosRepositorio();
+
+                if (docsSubidos && docsSubidos.error === true) {
+                    this._snackBar.valError(docsSubidos);
+                } else {
+                    this._snackBar.open("Documentos subidos correctamente.", 's');
+                }
+            }
 
             this.service.comunicacionesService.hideLoader();
             this.onClose(respuesta);
@@ -194,7 +211,7 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
 
     async generarEntregaPendientes() {
 
-        // this.service.comunicacionesService.showLoader();
+        this.service.comunicacionesService.showLoader();
         const { formula, paciente, medicamentosTemporales } = this.data || { formula: {}, paciente: {}, medicamentosTemporales: [] };
         var observacion = this.observacion + " No. Formula: " + formula.formula_papel + " Paciente " + paciente.tipoId + paciente.id + " " + paciente.nombre_paciente;
         let valor_cuota_moderadora = 0;

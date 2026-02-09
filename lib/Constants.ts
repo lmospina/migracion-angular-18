@@ -37,7 +37,7 @@ const Cnts = {
         CODIGO_DEPARTAMENTO : "76",
         CODIGO_DEPARTAMENTO_BQ : "08",
         NOMBRE_DEPARTAMENTO : "Valle del Cauca",
-        NOMBRE_DEPARTAMENTO_BQ : "Atlántico",
+        NOMBRE_DEPARTAMENTO_BQ : "Atlántico", 
         CODIGO_CIUDAD : "76001",
         CODIGO_CIUDAD_BQ : "08001",
         NOMBRE_CIUDAD : "CALI",

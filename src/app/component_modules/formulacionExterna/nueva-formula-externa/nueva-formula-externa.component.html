@@ -102,8 +102,7 @@
 
         <mat-form-field appearance="legacy" class="dft_mr_right_5" style="width: 100px;">
             <mat-label># Entrega</mat-label>
-            <mat-select [(ngModel)]="numeroEntregaSeleccionado" name="NumeroEntrega"
-                (selectionChange)="actualizarNumeroFormula($event.value)">
+            <mat-select [(ngModel)]="numeroEntregaSeleccionado" name="NumeroEntrega">
                 <mat-option *ngFor="let numero of numerosEntrega" [value]="numero">
                     {{numero.id}}
                 </mat-option>

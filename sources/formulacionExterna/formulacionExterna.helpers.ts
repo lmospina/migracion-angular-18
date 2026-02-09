@@ -661,6 +661,7 @@ class formulacionExternaHelper {
 
             if (intermedio.error !== true) {
                 await this.FeQuery.actualizarDireccionPaciente(obj);
+                await this.FeQuery.actualizarDireccionPacienteEnPlanes(obj);
             }
 
             if (intermedio.error !== true) {
@@ -882,7 +883,8 @@ class formulacionExternaHelper {
         var listarMedicamentosPendientesSinDispensarPendientes = await this.FeQuery.listarMedicamentosPendientesSinDispensarPendientes(obj, transaccion);
 
         tmp.pendientesPorDispensar = listarMedicamentosPendientesSinDispensarPendientes;
-        if (tmp.pendientesPorDispensar.length > 0) {
+        console.log("ESTOS SON LOS PENDIENTES", listarMedicamentosPendientesSinDispensarPendientes)
+        if (tmp.pendientesPorDispensar.length > 0 && tmp.pendientesPorDispensar[0].total != '0') {
             tmp.generoPendientes = true;
         }
 
@@ -1097,14 +1099,46 @@ class formulacionExternaHelper {
     async consultaExisteFormula(obj) {
         let trx = await this.Glb.crearTrx();
         try {
-            let existe = await this.FeQuery.consultaExisteFormula(obj, trx); // Obtener el resultado booleano
-            trx.commit();
-            return existe;
+            const formulas = await this.FeQuery.consultaExisteFormula(obj, trx);
+            console.log("RESPUESTA DE CONSULTA FORMULA -------------->", formulas);
+
+            if (!formulas || formulas.length === 0) {
+                return false;
+            }
+
+            for (const f of formulas) {
+                const objConFormula = {
+                    ...obj,
+                    formula_id: f.formula_id
+                };
+
+                const esDevolucion = await this.FeQuery.consultaExisteDevolucion(objConFormula, trx);
+
+                if (!esDevolucion) {
+                    return true;
+                }
+            }
+
+            return false;
+
         } catch (error) {
-            trx.rollback();
-            console.log("\n\n\n\n\n\n\n error ---- >>> ", error);
+            console.error("Error en consultaExisteFormula:", error);
             throw error;
         }
+        // try {
+        //     let existe = await this.FeQuery.consultaExisteFormula(obj, trx); // Obtener el resultado booleano
+        //     console.log("\n\n\n\n\nRESPUESTA DE CONSULTA FORMULA -------------->",existe)
+        //     if (existe.length > 0){
+        //         let esDevolucion = await this.FeQuery.consultaExisteDevolucion(obj, trx);
+        //         existe = esDevolucion? false : true;
+        //     }
+        //     trx.commit();
+        //     return existe;
+        // } catch (error) {
+        //     trx.rollback();
+        //     console.log("\n\n\n\n\n\n\n error ---- >>> ", error);
+        //     throw error;
+        // }
     }
 
     async consultaExisteFormulaTmp(obj) {
@@ -1212,7 +1246,7 @@ class formulacionExternaHelper {
         transaccion = await this.Glb.crearTrx(transaccion);;
 
         try {
-            let existeFormulaTmp = await this.FeQuery.consultaExisteFormula(obj, transaccion);
+            let existeFormulaTmp = await this.consultaExisteFormula(obj);
 
             if (existeFormulaTmp) {
                 throw { msg: `El usuario ya cuenta con la fórmula ${obj.formula_papel}` };
@@ -1290,7 +1324,8 @@ class formulacionExternaHelper {
             }
 
             // Verificar si la fórmula ya existe
-            let existeFormulaTmp = await this.FeQuery.consultaExisteFormula(obj, transaccion);
+            let existeFormulaTmp = await this.consultaExisteFormula(obj);
+            console.log("\n\n\n\n\n\nrespuesta de existeFormulaTmp >>> ", existeFormulaTmp)
 
             if (existeFormulaTmp) {
                 throw { msg: `El usuario ya cuenta con la fórmula ${obj.formula_papel}` };
@@ -1313,6 +1348,7 @@ class formulacionExternaHelper {
             if (continuar) {
                 let objInsertarFormulaTmp = {
                     formula_papel: obj.formula_papel,
+                    numero_entrega: obj.numero_entrega,
                     empresa_id: obj.empresa_id,
                     fecha_formula: obj.fecha_formula,
                     fecha_registro_autorizacion: obj.fecha_registro_autorizacion,
@@ -1737,7 +1773,7 @@ class formulacionExternaHelper {
                 let existePacienteEnLocal = await this.FeQuery.obtenerPacienteEnLocal(objConsulta, transaccion)
                 if (existePacienteEnLocal.length > 0) {
                     await this.FeQuery.actualizarPacienteLocal(obj, transaccion)
-                }else{
+                } else {
                     await this.FeQuery.insertarPacienteLocal(obj, transaccion)
                 }
 

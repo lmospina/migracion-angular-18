@@ -212,6 +212,7 @@ export class FormulacionExternaPendientesComponent implements OnInit {
         });
 
         dialogRef.afterClosed().subscribe(async result => {
+            console.log(result)
             if (result.error == false) {
                 const ruta = 'formulacionExterna/FormulacionExterna';
                 this.router.navigate([ruta]);

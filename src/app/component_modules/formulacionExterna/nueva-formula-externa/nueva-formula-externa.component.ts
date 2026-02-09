@@ -41,7 +41,6 @@ export class NuevaFormulaExternaComponent implements OnInit {
     formulaHcInicial: any = '';
     ProfesionalInicial: any = '';
     numeroEntregaSeleccionado: any = '';
-    numeroFormulaConEntrega: any = ''
     fechaActual: Date = new Date();
     archivos: any = {};
 
@@ -90,7 +89,8 @@ export class NuevaFormulaExternaComponent implements OnInit {
     identificacion_busqueda: string = '';
     numero_recetario: string = '';
     dataUsuario: any = JSON.parse(localStorage.getItem("data") || '{}');
-    idPlanesCosmitet: any = [769, 770, 876, 877, 38, 39, 43, 44, 8, 7, 880, 882, 881, 1032, 1033];
+    idPlanesCosmitet: any = [769, 770, 876, 877, 38, 39, 43, 44, 8, 7, 880, 882, 881, 1044, 1045];
+    // idPlanesCosmitet: any = [769, 770, 876, 877, 38, 39, 43, 44, 8, 7, 880, 882, 881, 1032, 1033];
     idPlanesComfenalco: any = [882, 881, 883, 884, 878];
     config = { ctrl: this };
     _global: any = global
@@ -156,9 +156,6 @@ export class NuevaFormulaExternaComponent implements OnInit {
         console.log('Cuota moderadora actualizada:', this.cuotaModeradora);
     }
 
-    actualizarNumeroFormula(numeroEntrega: any) {
-        this.numeroFormulaConEntrega = this.numeroFormula + numeroEntrega.id
-    }
 
     habilitarXpaciente() {
         return (this.afiliado.length == 0) ? true : false;
@@ -174,10 +171,9 @@ export class NuevaFormulaExternaComponent implements OnInit {
         };
     }
 
-    async listarTipoDocumento() {
-        let listadoTipoDocumento = await this.service.getHC('listarTipoDocumento', {});
-        if (this._snackBar.valError(listadoTipoDocumento)) return;
-        this.tiposBusqueda = listadoTipoDocumento.payload;
+    async getTiposDocumentos(){
+        let tiposDocumentos = await this.service.getTiposDocumentos();
+        this.tiposBusqueda = [...this.tiposBusqueda, ...tiposDocumentos];
         this.tipoBusquedaSeleccionado = this.tiposBusqueda[1];
     }
 
@@ -330,7 +326,6 @@ export class NuevaFormulaExternaComponent implements OnInit {
         // Datos base
         this.tmp_formula_id = null;
         this.numeroFormula = null;
-        this.numeroFormulaConEntrega = null;
         this.fecha = null;
         this.fechaAutorizacion = null;
 
@@ -407,11 +402,10 @@ export class NuevaFormulaExternaComponent implements OnInit {
         this.numeroAutorizacion = formulaExternaTmp.numero_autorizacion
         this.nuevaCuotaModeradora = this.swMipress ? Number(formulaExternaTmp.valor_cuota_moderadora) : 0
         this.tmp_formula_id = formulaExternaTmp.tmp_formula_id
-        this.numeroFormulaConEntrega = formulaExternaTmp.tmp_formula_papel
-        this.numeroFormula = this.numeroFormulaConEntrega.slice(0, -2);
+        this.numeroFormula = formulaExternaTmp.tmp_formula_papel
 
         this.numeroEntregaSeleccionado = this.numerosEntrega.find(
-            x => x.id == this.numeroFormulaConEntrega.slice(-2)
+            x => x.id == formulaExternaTmp.numero_entrega
         );
 
         this.formulaHcInicial = formulaExternaTmp.numero_formula_hc
@@ -431,12 +425,14 @@ export class NuevaFormulaExternaComponent implements OnInit {
             let objExisteTmp = {
                 tipo_id_paciente: this.tipoBusquedaSeleccionado.id,
                 paciente_id: this.identificacion_busqueda,
-                formula_papel: this.numeroFormulaConEntrega
+                formula_papel: this.numeroFormula,
+                numero_entrega: this.numeroEntregaSeleccionado.id
             }
 
 
             let objCabecera = {
-                formula_papel: this.numeroFormulaConEntrega,
+                formula_papel: this.numeroFormula,
+                numero_entrega: this.numeroEntregaSeleccionado.id,
                 empresa_id: this.dataUsuario.empresa_id,
                 centro_utilidad: this.dataUsuario.centro_utilidad_id,
                 bodega: this.dataUsuario.bodega_id,
@@ -621,7 +617,7 @@ export class NuevaFormulaExternaComponent implements OnInit {
 
         let data = {
             tmp_formula_id: this.tmp_formula_id,
-            formula_id: this.numeroFormulaConEntrega,
+            formula_id: this.numeroFormula,
             tipo_id_paciente: this.afiliado.tipo_id_paciente,
             id_paciente: this.afiliado.paciente_id
         }
@@ -679,7 +675,6 @@ export class NuevaFormulaExternaComponent implements OnInit {
         dialogRef.afterClosed().subscribe(async result => {
             console.log(result)
             if (result.success == true) {
-                console.log("ENTRAAAAA")
                 this.archivos = result.files
                 console.log(this.archivos)
             }
@@ -758,11 +753,12 @@ export class NuevaFormulaExternaComponent implements OnInit {
             plan_cosmitet: this.planSeleccionado.plan_id == 0 ? true : false,
             usuario_id: this.dataUsuario.usuario_id,
             tmp_formula_id: this.tmp_formula_id,
-            formula_papel: this.numeroFormulaConEntrega,
+            formula_papel: this.numeroFormula,
             empresa_id: this.dataUsuario.empresa_id,
             centro_utilidad: this.dataUsuario.centro_utilidad_id,
             bodega: this.dataUsuario.bodega_id,
             plan: this.planSeleccionado.plan_id,
+            tabla_plan: this.planSeleccionado.nombre_tbl,
             sw_domicilio: this.sw_domicilio,
             mipres: this.swMipress,
             valor_cuota_moderadora: this.swMipress ? this.nuevaCuotaModeradora : this.cuotaModeradora,
@@ -842,7 +838,7 @@ export class NuevaFormulaExternaComponent implements OnInit {
 
     ngOnInit(): void {
         this.listarRangos();
-        this.listarTipoDocumento();
+        this.getTiposDocumentos();
         this.listarTipoFormula();
         this.listarPlanes()
 

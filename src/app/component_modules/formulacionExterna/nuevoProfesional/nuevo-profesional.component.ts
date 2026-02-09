@@ -99,10 +99,9 @@ export class NuevoProfesionalComponent implements OnInit {
         this.tiposEspecialidades = listadoTipos.payload;
     }
 
-    async obtenerTiposId() {
-        let listadoTipoDocumento = await this.service.getHC('listarTipoDocumento', {});
-        if (this._snackBar.valError(listadoTipoDocumento)) return;
-        this.tiposId = listadoTipoDocumento.payload;
+    async getTiposDocumentos() {
+        let tiposDocumentos = await this.service.getTiposDocumentos();
+        this.tiposId = [...this.tiposId, ...tiposDocumentos];
     }
 
     async obtenerGeneros() {
@@ -150,7 +149,7 @@ export class NuevoProfesionalComponent implements OnInit {
         this.profesional.celular = cel.limpio;
 
         if (this.profesional.celular && !cel.valido) {
-            this._snackBar.valError({ error: true, msg:'Celular con formato no válido.' })
+            this._snackBar.valError({ error: true, msg: 'Celular con formato no válido.' })
             return false;
         }
 
@@ -166,7 +165,7 @@ export class NuevoProfesionalComponent implements OnInit {
     ngOnInit(): void {
         this.obtenerTiposProfesionales()
         this.obtenerEspecialidadesProfesional()
-        this.obtenerTiposId()
+        this.getTiposDocumentos()
         this.obtenerGeneros()
         this.obtenerDepartamentos()
         this.obtenerMunicipios('76')

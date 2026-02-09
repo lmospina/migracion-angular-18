@@ -45,4 +45,17 @@ export class FormulacionExternaService {
         return result;
     }
 
+    async getTiposDocumentos(){
+        if(localStorage.getItem('tiposIdTerceros')){
+            let tiposDocumentos = JSON.parse(localStorage.getItem('tiposIdTerceros'));
+            return tiposDocumentos;
+        } else {
+            const result = await this.comunicacionesService.getRequest(ApiRoutes.dispensacionHc.listarTipoDocumento, {}, this.emp);
+            if(result.error == false){
+                localStorage.setItem('tiposIdTerceros', JSON.stringify(result.payload));
+                return result.payload;
+            }
+        }
+    }
+
 }

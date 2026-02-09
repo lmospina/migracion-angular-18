@@ -137,9 +137,15 @@
                     </span>
 
                     <span title="row[col.prop]" [class]="clase_by_time(row['fecha_pendiente'])"
-                        *ngIf="(col['name'] === 'TIEMPO TRANSCURRIDO')"
+                        *ngIf="(col['name'] === 'TIEMPO TRANSCURRIDO') && (row['es_devolucion'] == null)"
                         style="padding: 1% 10%; text-align: center; font-size: 0.7vw;">
                         {{calcularhoras(row['fecha_pendiente'])}} dias
+                    </span>
+
+                    <span title="row[col.prop]" class="buttonEstdos _color_white _bg_danger"
+                        *ngIf="(col['name'] === 'TIEMPO TRANSCURRIDO') && (row['es_devolucion'] == true)"
+                        style="padding: 1% 10%; text-align: center; font-size: 0.7vw;">
+                        Devolución
                     </span>
 
                     <span title="row[col.prop]" *ngIf="(col['name'] == 'FARMACIA ORIGEN')"
@@ -161,7 +167,7 @@
                         </button>
 
                         <mat-menu #menu="matMenu">
-                            <button mat-menu-item *ngIf="((row['tiene_pendientes']==true))"
+                            <button mat-menu-item *ngIf="(row['tiene_pendientes']==true) && (row['es_devolucion'] == null)"
                                 (click)="dispensacionPendientes(row)">
                                 <i class="bi bi-menu-button-wide-fill"></i> <span> &nbsp;Pendientes</span>
                             </button>
@@ -172,10 +178,10 @@
                             <button mat-menu-item (click)="imprimirPdf(row, 'imprimirTodoDispensado')">
                                 <i class="bi bi-file-earmark-pdf-fill"></i> <span> &nbsp;Dispensados</span>
                             </button>
-                            <button mat-menu-item (click)="imprimirPdf(row, 'imprimirPendientesDispensados')">
+                            <button mat-menu-item (click)="imprimirPdf(row, 'imprimirPendientesDispensados')" *ngIf="(row['es_devolucion'] == null)">
                                 <i class="bi bi-file-earmark-pdf-fill"></i> <span> &nbsp;Ult. Pend. Dispensado</span>
                             </button>
-                            <button mat-menu-item *ngIf="((row['tiene_pendientes']==true))"
+                            <button mat-menu-item *ngIf="(row['tiene_pendientes']==true)  && (row['es_devolucion'] == null)"
                                 (click)="imprimirPdf(row, 'imprimirMedicamentosPendientesPorDispensar')">
                                 <i class="bi bi-file-earmark-pdf-fill"></i> <span> &nbsp;Pendientes</span>
                             </button>

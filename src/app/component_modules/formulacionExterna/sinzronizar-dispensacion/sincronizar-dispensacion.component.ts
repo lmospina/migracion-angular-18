@@ -49,10 +49,9 @@ export class SincronizarDispensacionExternaComponent implements OnInit {
         public _dialog: NgDialogAnimationService,
     ) { }
 
-    async listarTipoDocumento() {
-        let listadoTipoDocumento = await this.service.getHC('listarTipoDocumento', {});
-        if (this._snackBar.valError(listadoTipoDocumento)) return;
-        this.tiposBusqueda = listadoTipoDocumento.payload;
+    async getTiposDocumentos() {
+        let tiposDocumentos = await this.service.getTiposDocumentos();
+        this.tiposBusqueda = [...this.tiposBusqueda, ...tiposDocumentos];
         this.tipoBusqueda = this.tiposBusqueda[1];
     }
 
@@ -126,7 +125,7 @@ export class SincronizarDispensacionExternaComponent implements OnInit {
 
     async ngOnInit(): Promise<void> {
         await this.UsuarioFarmaciaApoyo()
-        this.listarTipoDocumento();
+        this.getTiposDocumentos();
     }
 
     inicializarTabla() {

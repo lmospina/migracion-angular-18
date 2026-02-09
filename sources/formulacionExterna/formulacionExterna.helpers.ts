@@ -689,7 +689,6 @@ class formulacionExternaHelper {
 
         let tmp: any = {}
         let productos = null
-        transaccion = await this.Glb.crearTrx(transaccion);
 
         let resultadoProductosBloqueados = await this.FeQuery.validarDomicilioProductoBloqueado(obj, transaccion);
 
@@ -868,8 +867,6 @@ class formulacionExternaHelper {
             pendientesPorDispensar: null
         };
 
-        transaccion = await this.Glb.crearTrx(transaccion);
-
         tmp.productos = await this.FeQuery.obtenerDispensacionMedicamentosTmp({ numero_formula: obj.formula_id }, transaccion);
 
         var DocumentoEntradaFarmaciaApoyo = (obj.esUsuarioFarmaciaApoyo == true) ? await this.__generarDocumentoEntradaFarmaciaApoyo({ ...obj, productos: tmp.productos }, transaccion) : null;
@@ -897,7 +894,6 @@ class formulacionExternaHelper {
     }
 
     async __generarDocumentoEntradaFarmaciaApoyo(obj, transaccion = null) {
-        transaccion = await this.Glb.crearTrx(transaccion);
 
         var ingresoDocumento = {
             numeroDocumento: null,
@@ -961,7 +957,6 @@ class formulacionExternaHelper {
 
         // console.log("obj en __guardarBodegasDocumentosDetalle >>> ", obj);
 
-        transaccion = await this.Glb.crearTrx(transaccion);
         var continuar = true;
         var sql = ``;
         var productos = obj.productos;
@@ -992,7 +987,6 @@ class formulacionExternaHelper {
     }
 
     async __insertarMedicamentosPendientesPendientes(obj, productosPendientes, transaccion = null) {
-        transaccion = await this.Glb.crearTrx(transaccion);
         var sql = ``;
 
         // console.log("obj de __insertarMedicamentosPendientesPendientes >>>>>>> ", obj);
@@ -1013,7 +1007,6 @@ class formulacionExternaHelper {
     }
 
     async __insertarMedicamentosPendientes(obj, productosPendientes, transaccion) {
-        transaccion = await this.Glb.crearTrx(transaccion);
         var sql = ``;
 
         // console.log("obj de __insertarMedicamentosPendientes >>>>>>> ", obj);
@@ -1098,8 +1091,8 @@ class formulacionExternaHelper {
 
     }
 
-    async consultaExisteFormula(obj) {
-        let trx = await this.Glb.crearTrx();
+    async consultaExisteFormula(obj, trx = null) {
+
         try {
             const formulas = await this.FeQuery.consultaExisteFormula(obj, trx);
             console.log("RESPUESTA DE CONSULTA FORMULA -------------->", formulas);
@@ -1127,20 +1120,6 @@ class formulacionExternaHelper {
             console.error("Error en consultaExisteFormula:", error);
             throw error;
         }
-        // try {
-        //     let existe = await this.FeQuery.consultaExisteFormula(obj, trx); // Obtener el resultado booleano
-        //     console.log("\n\n\n\n\nRESPUESTA DE CONSULTA FORMULA -------------->",existe)
-        //     if (existe.length > 0){
-        //         let esDevolucion = await this.FeQuery.consultaExisteDevolucion(obj, trx);
-        //         existe = esDevolucion? false : true;
-        //     }
-        //     trx.commit();
-        //     return existe;
-        // } catch (error) {
-        //     trx.rollback();
-        //     console.log("\n\n\n\n\n\n\n error ---- >>> ", error);
-        //     throw error;
-        // }
     }
 
     async consultaExisteFormulaTmp(obj) {

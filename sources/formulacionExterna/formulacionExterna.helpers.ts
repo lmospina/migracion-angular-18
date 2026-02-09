@@ -661,7 +661,9 @@ class formulacionExternaHelper {
 
             if (intermedio.error !== true) {
                 await this.FeQuery.actualizarDireccionPaciente(obj);
-                await this.FeQuery.actualizarDireccionPacienteEnPlanes(obj);
+                if (obj.tabla_plan && obj.tabla_plan !== "") {
+                    await this.FeQuery.actualizarDireccionPacienteEnPlanes(obj);
+                }
             }
 
             if (intermedio.error !== true) {

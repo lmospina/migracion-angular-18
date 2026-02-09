@@ -296,7 +296,7 @@ class dispensacionHCHelper {
 
             // return { status: 204, habilitado, resultado: existencia };
 
-            return {status:204, habilitado, resultado: existencia, ultimoRegistro}; 
+            return {status:204, habilitado, resultado: existencia, ultimoRegistro};
 
         } catch (error) {
             console.log("Error en validarTiempoDispensacion >>>> ", error);
@@ -1678,7 +1678,7 @@ class dispensacionHCHelper {
 
 
 
-        const formato = 'yyyy-MM-dd hh:mm:ss a';
+        const formato = 'yyyy-MM-dd hh:mm:ss';
         var date = new Date(productosPendientes[0].fecha_pendiente);
         const fechaPendiente = format(date, formato);
 
@@ -1749,13 +1749,13 @@ class dispensacionHCHelper {
 
 
         if (obj.pendientes === 1) {
-            console.log("listarMedicamentosPendientesDispensados XFXFXF1 >>>>>");            
+            console.log("listarMedicamentosPendientesDispensados XFXFXF1 >>>>>");
             productosDispensados = await this.hcQuery.listarMedicamentosPendientesDispensados(parametros);
 
         } else if (obj.pendientes !== 1 && esUsuarioFarmaciaApoyo) {
             productosDispensados = await this.hcQuery.listarUltimaDispensacionFormula_Farmacia_Apoyo(parametros);
         } else {
-            console.log("listarUltimaDispensacionFormula XFXFXF1 >>>>>");            
+            console.log("listarUltimaDispensacionFormula XFXFXF1 >>>>>");
             productosDispensados = await this.hcQuery.listarUltimaDispensacionFormula(parametros);
         }
         if (productosDispensados.length == 0) { throw { msg: 'No hay pendientes por dispensar' }; }
@@ -1777,7 +1777,7 @@ class dispensacionHCHelper {
 
 
         console.log("productosDispensados >>>>>", productosDispensados);
-        
+
 
         parametros['bodegasDocId'] = productosDispensados[0].bodegas_doc_id ? productosDispensados[0].bodegas_doc_id : 0;
         parametros['numeracion'] = productosDispensados[0].numeracion ? productosDispensados[0].numeracion : 0;
@@ -2193,7 +2193,7 @@ class dispensacionHCHelper {
             const numeroEntrega = dispensacionesAgrupada[0].numeroEntrega;
 
             const pdfDispensacion = await this.__agregarPDF({ ...formObject.cabecera, ...datosAdicionales });
-            
+
             var existe_pdf_autorizacion =(formObject.cabecera['pdf_autorizacion'] != undefined && formObject.cabecera['pdf_autorizacion'] != null && formObject.cabecera['pdf_autorizacion'] != 'null')?true:false;
             var pdf_unidos = (existe_pdf_autorizacion) ? await this.Glb.mergeBase64PDFs(pdfDispensacion, formObject.cabecera['pdf_autorizacion'] ) :pdfDispensacion;
 

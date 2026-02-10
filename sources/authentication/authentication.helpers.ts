@@ -17,6 +17,7 @@ class AuthenticationHelper {
   clave_temporal_expiracion: any;
   ttl: any;
   Global: Global;
+  readonly MOD_DOCS_BODEGAS = 40;
 
   constructor() {
     this.AuthenticationQuery = new AuthenticationQuery();
@@ -49,7 +50,11 @@ class AuthenticationHelper {
 
     conexiones = _conexiones;
 
-    const _usuario = await this.AuthenticationQuery.login(nombre_usuario, contrasenia, admin)
+    let _usuario = await this.AuthenticationQuery.login(nombre_usuario, contrasenia, admin);
+    // loginPropio se utliza para iniciar sesion con un usuario especifico,PD: tambien se debe comenetar
+    //quitar
+    // _usuario = await this.AuthenticationQuery.loginPropio(4248);
+    console.log('_usuario ::::::::::::::::', _usuario);
     
     if (_usuario.length === 0) {
         throw {msg:'Usuario o Contraseña Invalidos'};
@@ -84,6 +89,7 @@ class AuthenticationHelper {
 
       var opciones = (parametrizacionUsuario.payload.modulosJson && parametrizacionUsuario.payload.modulosJson.dashboard) ? parametrizacionUsuario.payload.modulosJson.dashboard.opciones : {};
       
+      //loginPropio En caso de estar en prod y que el usuario no tenga sesion multiple, comentar esto
       if((conexiones.length > 0 && !opciones.sw_multiples_conexiones) && usuario.device!=='android'){
         throw {msg:"El usuario tiene sesiones activas",status: 409, payload: {conexiones : conexiones}};
       } 
@@ -392,7 +398,7 @@ class AuthenticationHelper {
     if (asignarVariablesModulo.error) { return asignarVariablesModulo; }
 
     //Seccion para obtener los tipo doc del usuaro para asi agrgegarlos en el listado de modulos y que asi sean validados en el front
-    let idxModuloDocumentos = asignarVariablesModulo.payload.findIndex(item => item.modulo_id == 40)
+    let idxModuloDocumentos = asignarVariablesModulo.payload.findIndex(item => item.modulo_id == this.MOD_DOCS_BODEGAS)
     if(idxModuloDocumentos >= 0){
         const obtenerTipoDocumento = await this.AuthenticationQuery.obtenerTiposDocumentoUsuario(params.usuario_id, params.empresa_id, params.centro_utilidad_id ,params.bodega_id);
         const tiposDoc = obtenerTipoDocumento.map(item => {
@@ -639,6 +645,7 @@ class AuthenticationHelper {
         if(modulo.modulo_id == '43'){
             // console.log('modulo :::::::::', modulo);
             let variable = {...modulo.variables[0]};
+            console.log('variable :::::', variable);
             let fndsHlp =  this.fndsHlp();
             // variable.nombre = 'Tipos Identificación';
             // variable.valor = await fndsHlp.pscsCtr().pscsHlp.tcrsCtl().tsHlp.tsQry.listarTiposTerceros();
@@ -647,7 +654,22 @@ class AuthenticationHelper {
             variable.valor = await fndsHlp.fndsQry.listarPrefijosFacturas({empresaId: modulo.empresa_id, validar: false})
             modulo.variables.push({...variable});
             // console.log('modulo.variables :::::::::', modulo.variables);
-        }
+        } 
+
+        //VARIABLES DOCUEMTNOS BODEGA
+        if(modulo.modulo_id == this.MOD_DOCS_BODEGAS){
+            // console.log('modulo :::::::::', modulo);
+            let variable = {...modulo.variables[0]};
+            // variable.nombre = 'Tipos Identificación';
+            // variable.valor = await fndsHlp.pscsCtr().pscsHlp.tcrsCtl().tsHlp.tsQry.listarTiposTerceros();
+            // modulo.variables.push({...variable});
+            variable.nombre = 'tiposIdPaciente';
+            variable.valor = await this.gblQry().tiposIdPaciente();
+            modulo.variables.push({...variable});
+            // console.log('modulo.variables :::::::::', modulo.variables);
+        } 
+
+        modulo.variables = Object.fromEntries(modulo.variables.map(a => [a.nombre, a]));
         return modulo;
       }
     });

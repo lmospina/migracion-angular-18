@@ -1,0 +1,122 @@
+<div style="width:100%;" class="dft_flex_nowrap dft_justify_center dft_align_center">
+    <hr style="width:100%;">
+    <div>
+        <p></p>
+        <mat-chip-list aria-label="Fish selection" style="width: 100%;">
+            <mat-chip class="chip-base" 
+              [ngClass]="{'chip-con-info': docTemp}">
+                 {{formula?.formula_papel ? 'Paciente: ' + formula?.paciente + ' | Numero Formula: ' + formula?.formula_papel : ''}} Prefijo: {{ datos.text || datos.prefijo }} | No. TMP # {{ docTemp?.doc_tmp_id ? docTemp.doc_tmp_id : '00000' }}
+            </mat-chip>
+        </mat-chip-list>
+        <p></p>
+    </div>
+    <hr style="width:100%;">
+</div>
+
+<div class="dft_flex dft_column dft_mr_top_10">
+    <div style="width: 100%; text-align: center; margin-left: -12px;">
+         
+        <div style="width: calc(12% - 5px); display: inline-table;">
+            <mat-form-field  style="width: 100%;" >
+                <input matInput  [(ngModel)]="data.formulaPapel" placeholder = "numero formula" (keypress)="buscadorFormulas($event)">
+            </mat-form-field>
+        </div>
+        <app-dft-select-srch-ngx _width="calc(17% - 5px)" [value]="data.tipoIdPaciente" [data]="tiposIdPaciente" placeholder = "Tipo doc: "
+        class="dft_mr_right_10" (valueChange)="asignar('tipoIdPaciente', $event)"></app-dft-select-srch-ngx>
+
+        <div style="width: calc(15% - 5px); display: inline-table;">
+            <mat-form-field  style="width: 100%;" >
+                <input matInput  [(ngModel)]="data.pacienteId" placeholder = "documento" (keypress)="buscadorFormulas($event)">
+            </mat-form-field>
+        </div>
+        <div style="width: calc(17% - 5px); display: inline-table;">
+            <mat-form-field style="width: 110%; height: 50%;" class="dft_mr_top_15 ">
+            <mat-label>Ingresar observaciónes</mat-label>
+            <textarea matInput [(ngModel)]="data.observacion" (ngModelChange)="asignar('observacion', $event)" (keypress)="buscadorFormulas($event)"></textarea>
+            </mat-form-field>
+        </div>
+        <!-- &nbsp;&nbsp;
+        <div style="width: calc(10% - 5px); display: inline-table;">
+            <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10"  [disabled]="!validarForm()" (click)="buscarFormula()">
+                <span class="glyphicon glyphicon-plus"><i class="bi bi-trash3"></i></span> Buscar
+            </button>
+        </div> -->
+
+    </div>
+
+    <div class="dft_flex dft_column dft_mr_top_10">
+        <div style="width: 100%; text-align: center; position: absolute; z-index: 999;">
+        </div>
+    </div>
+
+    <mat-divider style="margin-top: 20px;"></mat-divider>
+
+    <div class="dft_mr_top_10">
+        <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+                #my_table_ class="material striped"
+                [rows]="formula?.detalle"
+                [headerHeight]="50"
+                [columnMode]="tabla.ColumnMode.force"
+                [rowHeight]="35"
+                [limit]="10"
+                [footerHeight]="50"
+                [scrollbarH]="tabla.scrollH"
+                [loadingIndicator]="loading"
+            >
+            <ngx-datatable-column *ngFor="let col of colDispensados.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
+                <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+                    {{row[col.prop]}}
+                </ng-template>
+            </ngx-datatable-column>
+        </ngx-datatable>
+    </div>
+
+<mat-divider style="margin-top: 10px; margin-bottom: 10px;"></mat-divider>
+
+    <mat-divider style="margin-top: 20px;"></mat-divider>
+
+    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+        #my_table_ class="material striped"
+        [rows]="docTemp?.detalle"
+        [headerHeight]="50"
+        [columnMode]="tabla.ColumnMode.force"
+        [rowHeight]="35"
+        [limit]="10"
+        [footerHeight]="50"
+        [scrollbarH]="tabla.scrollH"
+    >
+        <ngx-datatable-column *ngFor="let col of colTemporales.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
+            <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+                <span *ngIf="(col.name !== 'Opcion' && col.prop !== 'valor_total')">
+                    {{row[col.prop]}}
+                </span>
+                <span *ngIf="col.prop === 'valor_total'">
+                    {{row[col.prop] | currency }}
+                </span>
+                <div class="div_center" *ngIf="col.name === 'Opc'">
+                    <button style="font-size: x-large;" title="Nuevo lote" [disabled]="true" mat-icon-button>
+                        <i class="bi bi-x-square"></i>
+                    </button>
+                </div>
+            </ng-template>
+        </ngx-datatable-column>
+    </ngx-datatable>
+
+</div>
+
+<hr class="style-gradient" style="width: 100%; margin-top: 13px;"/>
+
+<div style="direction: rtl;" >
+    <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" (click)="atras()">
+        <span class="glyphicon glyphicon-plus"><i class="bi bi-x-lg"></i></span> Cancelar
+    </button>
+    <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" (click)="deleteDocTemp()" *ngIf="docTemp?.doc_tmp_id">
+        <span class="glyphicon glyphicon-plus"><i class="bi bi-trash3"></i></span> Eliminar
+    </button>
+    <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" (click)="newDocTemp()" [disabled]="!formula?.detalle?.length" *ngIf="!docTemp?.doc_tmp_id">
+        <span class="glyphicon glyphicon-plus"><i class="bi bi-sd-card"></i></span> Guardar Documento
+    </button>
+    <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" (click)="createDoc()" [disabled]="!docTemp?.detalle?.length"  *ngIf="docTemp?.detalle?.length">
+        <span class="glyphicon glyphicon-plus"><i class="bi bi-sd-card"></i></span> Crear Documento
+    </button>
+</div>

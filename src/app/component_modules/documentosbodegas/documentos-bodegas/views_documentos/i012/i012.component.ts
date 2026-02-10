@@ -211,9 +211,9 @@ export class I012Component implements OnInit {
       tipoDocumento: this.tipoDocumento
     }
 
-    this.service.comunicacionesService.showLoader();
+    this.service.csSrvc.showLoader();
     let docCreado = await this.service.post('crearDocumento', obj);
-    this.service.comunicacionesService.hideLoader();
+    this.service.csSrvc.hideLoader();
     if (this._snackBar.valError(docCreado)) return;
     var response_html = docCreado.payload.namePdf.replace('.pdf', '.html')
     let namePdf = '../../../../assets/documents_generated/generals/' + response_html
@@ -252,9 +252,9 @@ console.log("sera que si es aqui????", producto);
       tipoDocumento: this.tipoDocumento,
     }
 
-    this.service.comunicacionesService.showLoader();
+    this.service.csSrvc.showLoader();
     let agregar_Item = await this.service.post('agregarItem', obj);
-    this.service.comunicacionesService.hideLoader();
+    this.service.csSrvc.hideLoader();
     if (this._snackBar.valError(agregar_Item)) return;
     this._snackBar.open(`El producto  ${producto.codigo_producto} se agrego correctamente`);
 
@@ -273,9 +273,9 @@ console.log("sera que si es aqui????", producto);
       numero_factura: this.factura.factura_fiscal,
 
     }    
-    this.service.comunicacionesService.showLoader();
+    this.service.csSrvc.showLoader();
     let new_doc_temporal = await this.service.post('newDocTemporal', obj);
-    this.service.comunicacionesService.hideLoader()
+    this.service.csSrvc.hideLoader()
     if (this._snackBar.valError(new_doc_temporal)) return false;
     this.doc_tmp_id = new_doc_temporal.payload;
     return true;
@@ -289,9 +289,9 @@ console.log("sera que si es aqui????", producto);
       numero_doc: this.factura.factura_fiscal,
       tipoDocumento: this.tipoDocumento
     }
-    this.service.comunicacionesService.showLoader();
+    this.service.csSrvc.showLoader();
     let eliminar_get_doc_temporal = await this.service.post('eliminarGetDocTemporal', obj);
-    this.service.comunicacionesService.hideLoader()
+    this.service.csSrvc.hideLoader()
     if (this._snackBar.valError(eliminar_get_doc_temporal)) return false;
     this.router.navigate(['/documentosbodegas/DocumentosBodegas']);
 

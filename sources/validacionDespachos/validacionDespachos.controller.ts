@@ -184,7 +184,7 @@ export default class validacionDespachosController {
         * @returns {response {error: bool, payload: any[]}}
     */
     async consultarDocumentosUsuario(req:Request, res:Response){
-        await this.vdHlp.bdcCtl().consultarDocumentosUsuario(req, res)
+        await this.vdHlp.bdcCtl()._consultarDocumentosUsuario(req, res)
     }
 
     /**

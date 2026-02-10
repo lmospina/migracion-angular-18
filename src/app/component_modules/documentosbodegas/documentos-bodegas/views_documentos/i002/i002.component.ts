@@ -1,4 +1,4 @@
-import { Component, OnInit, Inject, ViewChild, NgModule  } from '@angular/core';
+import { Component, OnInit, Inject, ViewChild, NgModule , ViewEncapsulation } from '@angular/core';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { I002Service } from '../../../../../services/bodegas/I002/i002.service'
 import { Router } from "@angular/router";
@@ -17,6 +17,7 @@ import { CommonModule, CurrencyPipe } from '@angular/common';
   templateUrl: './i002.component.html',
   styleUrls: ['./i002.component.scss'],
   providers: [CurrencyPipe], // Agrega el filtro CurrencyPipe a los providers
+  
 })
 
 export class I002Component implements OnInit {

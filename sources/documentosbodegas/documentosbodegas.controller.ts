@@ -24,28 +24,16 @@ export default class documentosbodegasController {
      * @returns
      */
 
-    async consultarDocumentosUsuario(req: Request, res: Response) {
-        var data = req.query;
+    // async consultarDocumentosUsuario(req: Request, res: Response) {
+    //     let data = req.query;
+    //     console.log("consultarDocumentosUsuario >> documentosbodegasController ", data);
+    //     const payload:any = await this.dsbsHlp.dsbsQry._consultarDocumentosUsuario(data);
+    //     // console.log("lista_documentos_usuario >> documentosbodegasController ", lista_documentos_usuario);
+    //     res.send(this.Glb.r({payload}));
+    //     return true;
+    // }
 
-        console.log("consultarDocumentosUsuario >> documentosbodegasController ", data);
-
-        const newToken = res.getHeader("newToken");
-
-        try {
-            const lista_documentos_usuario:any = await this.dsbsHlp.consultarDocumentosUsuario(data);
-            lista_documentos_usuario.newToken = newToken;
-            // console.log("lista_documentos_usuario >> documentosbodegasController ", lista_documentos_usuario);
-            res.send(lista_documentos_usuario);
-            return true;
-        } catch (err) {
-            console.log('err :::::::::::::::::', err);
-            const response = { error: true, payload: err, newToken: newToken };
-            res.send(response);
-            return false;
-        }
-
-
-    }
+    
     async listarEgresos(req: Request, res: Response) {
 
         const newToken = res.getHeader("newToken");
@@ -736,6 +724,7 @@ export default class documentosbodegasController {
         // obj.numeroDocumento= JSON.parse(req.query.numeroDocumento.toString());
         // console.log("listarDocumetosTemporales --------------- " obj);
         let response = await this.dsbsHlp.dsbsQry.listarDocumetosTemporales(req.query);
+        console.log('response :::::::::::::::', response);
         res.send(this.Glb.r({ error: false, payload: response }));
     }
 
@@ -815,9 +804,9 @@ export default class documentosbodegasController {
     */
      async _consultarDocumentosUsuario(req:Request, res:Response){
         let data:any = req.query;
-        let validacion = this.Glb.validarCampos(data, [{op: 'empresaId', txt: 'empresa'},{op: 'centroUtilidadId', txt: 'centro utilidad'},{op: 'bodegaId', txt: 'bodega'},{op: 'tipoDocumento', txt: 'tipo documento'},{op: 'usuarioId', txt: 'usuario'}]);
+        let validacion = this.Glb.validarCampos(data, [{op: 'empresaId', txt: 'empresa'},{op: 'centroUtilidadId', txt: 'centro utilidad'},{op: 'bodegaId', txt: 'bodega'},{op: 'usuarioId', txt: 'usuario'}]); //,{op: 'tipoDocumento', txt: 'tipo documento'}
         if(validacion) throw {msg: validacion};
-        let payload = await this.dsbsHlp.dsbsQry._consultarDocumentosUsuario(data.empresaId, data.centroUtilidadId, data.bodegaId, data.tipoDocumento, data.usuarioId);
+        let payload = await this.dsbsHlp.dsbsQry._consultarDocumentosUsuario(data);
         res.send(this.Glb.r({payload}));
     }
 

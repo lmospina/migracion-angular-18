@@ -14,6 +14,10 @@ export default class GlobalQry {
         this.Glb = new Global();
     }
 
+    async obtenerVariableSystemTmp(obj) {
+        return await this.obtenerVariableSystem(obj.var, obj.modulo, obj.validar || true);
+    }
+
     async obtenerVariableSystem(variable:string, modulo:string|number = null, validar:boolean = true) {
         var sql = "a.valor FROM system_modulos_variables as a ";
         var query = knex.select(knex.raw(sql));
@@ -213,6 +217,20 @@ export default class GlobalQry {
             "tipo_id_terceros"
         order by
             "tipo_id_tercero" asc`;
+        const query = knex.raw(sql);
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result);
+    }
+
+    async tiposIdPaciente() {
+        let sql = `SELECT
+              tipo_id_paciente,
+              descripcion || '(' || tipo_id_paciente || ')' as descripcion,
+              indice_de_orden,
+              codigo_alterno
+              FROM
+              tipos_id_pacientes
+              ORDER BY indice_de_orden ASC;`;
         const query = knex.raw(sql);
         let result = await this.Glb.builderSelectResponse(query);
         return this.Glb.checkQueryAll(result);

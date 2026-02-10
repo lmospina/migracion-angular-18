@@ -734,10 +734,10 @@ export class AprobacionDespachoComponent implements OnInit, AfterViewInit {
   async consultarDocumentosUsuario(){
     let result = await this.vdService.get('consultarDocumentosUsuario', {tipoDocumento: 'E008'})
     if(this._snackBar.valError(result)) return []
-      result.payload.rows.forEach(element => {
+      result.payload.forEach(element => {
       element.descripcion = element.prefijo+'-'+element.descripcion
     });
-    this.listaDocumentos = result.payload.rows
+    this.listaDocumentos = result.payload
     return this.listaDocumentos
   }
 

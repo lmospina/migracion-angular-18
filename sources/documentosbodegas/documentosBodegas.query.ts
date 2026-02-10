@@ -2720,14 +2720,16 @@ class DocumentosBodegasQuery {
 
             // 3. LÓGICA DINÁMICA (Aquí procesamos todo)
             .modify((q) => {
-                const config = this.gettblsAdc({tb:`${obj.tipoDocGeneralId}TMP`});
-                //Agregamos las columnas
-                config.cols.forEach(col => q.select(col));
-                //El Join
-                q.join(`${config.tabla} as ${config.alias}`, function() {
-                    this.on('t.usuario_id', '=', `${config.alias}.usuario_id`)
-                        .andOn('t.doc_tmp_id', '=', `${config.alias}.doc_tmp_id`);
-                });
+                const config = this.gettblsAdc({tb:`${obj.tipoDocGeneralId}TMP`, throws: false});
+                if(config){
+                    //Agregamos las columnas
+                    config.cols.forEach(col => q.select(col));
+                    //El Join
+                    q.join(`${config.tabla} as ${config.alias}`, function() {
+                        this.on('t.usuario_id', '=', `${config.alias}.usuario_id`)
+                            .andOn('t.doc_tmp_id', '=', `${config.alias}.doc_tmp_id`);
+                    });
+                }
 
                 if (obj.tipoDocGeneralId === 'I002') {
                     q.join('compras_ordenes_pedidos as cop', 'oc.orden_pedido_id', 'cop.orden_pedido_id');
@@ -3753,7 +3755,7 @@ class DocumentosBodegasQuery {
 
     gettblsAdc(obj){
         let tb = this.tblsAdc[obj.tb];
-        if(!tb) throw {msg: 'Informacion de la tabla adicional no identificada.'}
+        if(!tb && obj.throws !== false) throw {msg: 'Informacion de la tabla adicional no identificada.'}
         return tb;
     }
 

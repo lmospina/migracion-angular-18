@@ -63,7 +63,7 @@
 
                         <button mat-icon-button *ngIf="(col['name'] === 'Dispensar')" style="text-align: center;"
                             [ngStyle]="{'color':  (row['loteseleccionado'] == false) ? '#2a4fc6':'#5cbc5c'}"
-                            [disabled]="row['estado_prodcucto'] == 1" (click)="temporalProducto(row,rowIndex)" [(ngModel)]="row.loteseleccionado">
+                            [disabled]="row['estado_prodcucto'] == 1 || row._loadingDispensar" (click)="guardarTemporal(row,rowIndex)" [(ngModel)]="row.loteseleccionado">
                             <i class="bi bi-check-circle-fill"></i>
                         </button>
 

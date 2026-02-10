@@ -80,11 +80,24 @@ export class LotesMedicamentosFormuladosExternaComponent implements OnInit {
 
     }
 
+    async guardarTemporal(row, index) {
+        if (row._loadingDispensar) return;
+        row._loadingDispensar = true;
+
+        this.service.comunicacionesService.showLoader();
+        try {
+            await this.temporalProducto(row, index);
+        } finally {
+            this.service.comunicacionesService.hideLoader(); 
+            row._loadingDispensar = false;
+        }
+    }
+
     async temporalProducto(row, index) {
         console.log(this.data);
 
         if (row.cantidad_despachada <= 0) {
-            this._snackBar.open("Por favor ingrese una cantidad mayor a cero.", "w");
+            this._snackBar.open("Por favor ingrese una cantidad mayor a cero.", "w")
             return
         } else if (row.cantidad_despachada > row.existencia_actual) {
             this._snackBar.open("Cantidad despachada mayor a la existente.", "w");
@@ -96,6 +109,7 @@ export class LotesMedicamentosFormuladosExternaComponent implements OnInit {
             return;
         }
         else if (row.loteseleccionado == false) {
+
             console.log("row -->> ", row);
             console.log("this.data -->> ", this.data);
             let obj = {

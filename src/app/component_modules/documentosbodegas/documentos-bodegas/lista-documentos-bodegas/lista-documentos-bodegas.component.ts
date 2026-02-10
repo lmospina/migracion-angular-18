@@ -29,7 +29,7 @@ export class ListaDocumentosBodegasComponent implements OnInit, AfterViewInit {
 
 
   constructor(
-    private ListarDocumentosBodegasService: ListarDocumentosBodegasService,
+    private srvc: ListarDocumentosBodegasService,
     private _snackBar: SnackBarService,
     private texto: Texto,
     public tabla: Tabla,
@@ -45,14 +45,11 @@ export class ListaDocumentosBodegasComponent implements OnInit, AfterViewInit {
    */
 
   async consultar_listado_documentos_usuario() {
-
-    var obj = {};
-     this.listado = await this.ListarDocumentosBodegasService.consultarDocumentosUsuario(obj);
-    this.listaDocumentos = await this.ListarDocumentosBodegasService.listarDocumentosUsuario(this.listado);
-
-
-    if (this._snackBar.valError(this.listaDocumentos)) return;
-
+    //  this.listado = await this.ListarDocumentosBodegasService.consultarDocumentosUsuario({});
+    let response = await this.srvc.get('consultarDocumentosUsuario', {});
+    this.listado = response.payload;
+     if (this._snackBar.valError(this.listaDocumentos)) return;
+    this.listaDocumentos =  this.srvc.listarDocumentosUsuario(this.listado);
   }
 
   /**
@@ -66,10 +63,12 @@ export class ListaDocumentosBodegasComponent implements OnInit, AfterViewInit {
     var element = null;
 
     for (let index = 0; index < this.listado.length; index++) {
+      console.log("listado >>>>>>>>>>>> ", prefijo);
       if ( this.listado[index]['prefijo'] == prefijo) {
          element = this.listado[index];
       }
     }
+    console.log("element >>>>>>>>>>>> ", prefijo);
     console.log("element >>>>>>>>>>>> ", element);
     console.log(`documentosbodegas/${row.tipo}`);
 

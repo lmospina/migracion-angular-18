@@ -61,29 +61,29 @@ class documentosBodegasHelpers {
         return true
     }
 
-    /**
-     *  valida la infomaciopn de los documentos de bodegas
-     * @param obj - array {empresaId: string,centroUtilidadId: string,bodegaId: string,usuarioId: string}
-     * @returns
-     */
-    async consultarDocumentosUsuario(obj) {
+    // /**
+    //  *  valida la infomaciopn de los documentos de bodegas
+    //  * @param obj - array {empresaId: string,centroUtilidadId: string,bodegaId: string,usuarioId: string}
+    //  * @returns
+    //  */
+    // async consultarDocumentosUsuario(obj) {
 
-        var lista_documentos_bodega = this.dsbsQry.consultarDocumentosUsuario(obj)
-            .then(resultado => {
+    //     var lista_documentos_bodega = this.dsbsQry.consultarDocumentosUsuario(obj)
+    //         .then(resultado => {
 
-                if (resultado.rows.length > 0) {
+    //             if (resultado.rows.length > 0) {
 
-                    return { error: false, payload: resultado };
-                } else {
-                    throw "Error al obtener la lista de documentos usuario.";
-                }
-            })
-            .catch(err => {
-                return { error: true, payload: err };
-            });
+    //                 return { error: false, payload: resultado };
+    //             } else {
+    //                 throw "Error al obtener la lista de documentos usuario.";
+    //             }
+    //         })
+    //         .catch(err => {
+    //             return { error: true, payload: err };
+    //         });
 
-        return lista_documentos_bodega;
-    }
+    //     return lista_documentos_bodega;
+    // }
 
     async listarEgresos(obj) {
 
@@ -784,7 +784,7 @@ class documentosBodegasHelpers {
             const response = await this.Global.generatePdf(obj);
             return response;
         } catch (error) {
-            console.log("algo esta mal >>> ", error);
+            throw error;
 
         }
 
@@ -1665,7 +1665,7 @@ class documentosBodegasHelpers {
         await this.dsbsQry.__ingresarDetalleMovimientoBodega(doc_tmp_id, obj.usuarioId, empresa_id, prefijo_documento, numeracion_documento, trx)
 
         // trx.commit();
-        return { empresaId: empresa_id, prefijoDocumento: prefijo_documento, numeracionDocumento: numeracion_documento, nombreUsuario: documento_temporal.nombre_usuario };
+        return { empresaId: empresa_id, prefijoDocumento: prefijo_documento, numeracionDocumento: numeracion_documento, nombreUsuario: documento_temporal.nombre_usuario, docTmp: documento_temporal, detalledocTmp: detalle_documento_temporal};
     }
 
     async __costo_utlima_compra_Duana_Cosmitet(prefijo_documento: any, numeracion_documento: any, empresa_id: any, transaccion = null) {

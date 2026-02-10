@@ -276,6 +276,7 @@ import { NovedadesComponent } from './component_modules/firmaPaciente/novedades/
 import { I015Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i015/i015.component';
 import { RegistrarTemperaturaComponent } from './component_modules/temperaturas/registrar-temperatura/registrar-temperatura.component';
 import { ModalRegistrarTemperaturaComponent } from './component_modules/temperaturas/modal-registrar-temperatura/modal-registrar-temperatura.component';
+import { I013Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i013/i013.component';
 
 @NgModule({
   declarations: [
@@ -530,6 +531,7 @@ import { ModalRegistrarTemperaturaComponent } from './component_modules/temperat
     I015Component,
     RegistrarTemperaturaComponent,
     ModalRegistrarTemperaturaComponent,
+    I013Component,
   ],
   imports: [
     HttpClientModule,

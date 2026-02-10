@@ -56,12 +56,14 @@ class dispensacionHCHelper {
     async listarFormulas(obj) {
 
         console.log("OBJ en listarFormulas - helper >>> ", obj);
+        const formato = 'yyyy-MM-dd';
 
         var formulas = await this.hcQuery.esUsuarioFarmaciaApoyo(obj).then(async userFarmaciaApoyo => {
             console.log("userFarmaciaApoyo >>> ", userFarmaciaApoyo);
 
-            // var fechaInicial = new Date(obj.fechaInicial);
-            // var fechaFinal = new Date(obj.fechaFinal);
+            obj.fechaInicial = format(new Date(obj.fechaInicial), formato);
+            obj.fechaFinal = format(new Date(obj.fechaFinal), formato);
+            
             obj.esUsuarioFarmaciaApoyo = userFarmaciaApoyo.length > 0 ? true : false;
             obj.farmacia_apoyo = (userFarmaciaApoyo.length > 0 ? userFarmaciaApoyo[0].farmacia_apoyo_id : null);
             obj.esListarSoloPendiente = ('esListarSoloPendiente' in obj && obj.esListarSoloPendiente === "true") ? true : false;

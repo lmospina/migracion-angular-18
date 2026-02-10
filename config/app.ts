@@ -54,6 +54,7 @@ import I015Controller from '../routes/documentosBodegas/I015.routes';
 import ABC1Controller from '../routes/documentosBodegas/ABC1.routes';
 import I008Controller from '../routes/documentosBodegas/I008.routes';
 import I011Controller from '../routes/documentosBodegas/I011.routes';
+import I013 from '../routes/documentosBodegas/I013.routes';
 import E017Controller from '../routes/documentosBodegas/E017.routes';
 import EOO3Controller from '../routes/documentosBodegas/E003.routes';
 import IOO3Controller from '../routes/documentosBodegas/I003.routes';
@@ -258,6 +259,7 @@ export class App {
         this.app.use(_path+'/I007', I007Controller);
         this.app.use(_path+'/E009', E009Controller);
         this.app.use(_path+'/I012', I012Controller);
+        this.app.use(_path+'/I013', I013);
         this.app.use(_path+'/I014', I014Controller);
         this.app.use(_path+'/I015', I015Controller);
         this.app.use(_path+'/ABC1', ABC1Controller);

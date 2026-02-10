@@ -12,6 +12,62 @@ class DocumentosBodegasQuery {
     Error: Error;
     knex: any = knex;
 
+    //TABLAS ADICIONALES POR DOCUMENTOS
+    tblsAdc:any = {
+        'E003TMP': {
+            tabla: 'inv_bodegas_movimiento_tmp_ajustes', alias: 'ta',
+            cols: ['ta.coordinador_auxiliar', 'ta.control_interno', 'ta.fecha_selectivo'],
+        },
+        'I003TMP': {
+            tabla: 'inv_bodegas_movimiento_tmp_ajustes', alias: 'ta',
+            cols: ['ta.coordinador_auxiliar', 'ta.control_interno', 'ta.fecha_selectivo'],
+        },
+        'E017TMP': {
+            tabla: 'inv_bodegas_movimiento_tmp_traslados_farmacia', alias: 'tf',
+            cols: ['tf.farmacia_id', 'tf.centro_utilidad as centroTf', 'tf.bodega as bodegaTf'],
+        },
+        'E007TMP': {
+            tabla: 'inv_bodegas_movimiento_tmp_conceptos_egresos', alias: 'ce',
+            cols: ['ce.tipo_id_tercero', 'ce.tercero_id', 'ce.concepto_egreso_id as bodegaTf'],
+        },
+        'I007TMP': {
+            tabla: 'inv_bodegas_movimiento_tmp_prestamo', alias: 'tp',
+            cols: ['tp.tipo_id_tercero', 'tp.tercero_id', 'tp.tipo_prestamo_id as bodegaTf'],
+        },
+        'I011TMP': {
+            tabla: 'inv_bodegas_movimiento_tmp_devolucion_farmacia', alias: 'df',
+            cols: ['df.numero as numero_edb', 'df.farmacia_id', 'df.prefijo as prefijo_edb'],
+        },
+        'I012TMP': {
+            tabla: 'inv_bodegas_movimiento_tmp_devolucion_cliente', alias: 'dc',
+            cols: ['dc.numero as numero_factura', 'dc.tercero_id', 'dc.tipo_id_tercero', 'dc.prefijo as prefijo_idc'],
+        },
+        'I014TMP': {
+            tabla: 'inv_bodegas_movimiento_tmp_devolucion_cliente', alias: 'dc',
+            cols: ['dc.numero as NUMERO', 'dc.tercero_id', 'dc.tipo_id_tercero', 'dc.prefijo as prefijo_idc'],
+        },
+        'I015TMP': {
+            tabla: 'inv_bodegas_movimiento_tmp_ingresos_traslados_farmacia', alias: 'it',
+            cols: ['it.numero as numero_factura', 'it.prefijo as prefijo_idc'],
+        },
+        
+        'I002TMP': {
+            tabla: 'inv_bodegas_movimiento_tmp_ordenes_compra', alias: 'oc',
+            cols: ['cop.codigo_proveedor_id', 'oc.orden_pedido_id as orden'], 
+        },
+        'I013TMP': {
+            tabla: 'inv_bodegas_movimientos_tmp_devoluciones_formula_medica', alias: 'adc',
+            cols: ['adc.formula_id', 'adc.formula_papel'],
+        },
+
+
+
+        'I013': {
+            tabla: 'inv_bodegas_movimiento_devoluciones_formula_medica', alias: 'dfm',
+            cols: ['dfm.formula_id', 'dfm.formula_papel'],
+        }
+    }
+
     constructor() {
         this.Glb = new Global();
         this.Error = new Error();
@@ -23,58 +79,10 @@ class DocumentosBodegasQuery {
      * @returns
      */
     //DUPLICADOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO _consultarDocumentosUsuario
-    async consultarDocumentosUsuario(obj) {
-
-
+    async _consultarDocumentosUsuario(obj) {
         console.log("consultarDocumentosUsuario >> ", obj);
 
-        let sqlAux = (obj.tipoDocumento) ? `AND c.tipo_doc_general_id = '${obj.tipoDocumento}'` : `and true`
-
-
-        var sql = ` select
-        d.inv_tipo_movimiento as tipo_movimiento,
-        b.bodegas_doc_id,
-        b.empresa_id,
-        b.centro_utilidad,
-        b.bodega,
-        c.tipo_doc_general_id as tipo_doc_bodega_id,
-        d.descripcion as tipo_clase_documento,
-        c.prefijo,
-        c.descripcion
-    from
-        inv_bodegas_userpermisos a
-    inner join
-        inv_bodegas_documentos b
-            on a.documento_id = b.documento_id
-            and b.empresa_id = a.empresa_id
-            and a.centro_utilidad = b.centro_utilidad
-            and a.bodega = b.bodega
-    inner join
-        documentos c
-            on b.documento_id = c.documento_id
-            and b.empresa_id = c.empresa_id
-    inner join
-        tipos_doc_generales d
-            on c.tipo_doc_general_id = d.tipo_doc_general_id
-    where
-        a.usuario_id = :1
-        and a.centro_utilidad = :2
-        and a.bodega= :3
-        ${sqlAux}
-    order by
-        tipo_movimiento,
-        tipo_doc_bodega_id`;
-
-
-        const query_0 = knex.raw(sql, { 1: obj.usuarioId, 2: obj.centroUtilidadId, 3: obj.bodegaId });
-        console.log("consulta en consultarDocumentosUsuario -->>>> ---->>>>", query_0.toString());
-        const query = await query_0;
-        return query;
-
-    }
-
-    async _consultarDocumentosUsuario(empresaId, centroUtilidadId, bodegaId, tipoDocumento, usuarioId) {
-        let sqlAux = tipoDocumento ? `AND c.tipo_doc_general_id = '${tipoDocumento}'` : ``;
+        let sqlAux = (obj.tipoDocumento) ? `AND c.tipo_doc_general_id = '${obj.tipoDocumento}'` : ``
         let sql = ` SELECT d.inv_tipo_movimiento AS tipo_movimiento,
                         b.bodegas_doc_id,
                         b.empresa_id,
@@ -98,10 +106,79 @@ class DocumentosBodegasQuery {
                 AND a.bodega= :3 ${sqlAux}
                 AND a.empresa_id = :4
                 ORDER BY tipo_movimiento, tipo_doc_bodega_id `;
-        let query = knex.raw(sql, { 1: usuarioId, 2: centroUtilidadId, 3: bodegaId, 4: empresaId });
+        const query = knex.raw(sql, { 1: obj.usuarioId, 2: obj.centroUtilidadId, 3: obj.bodegaId , 4: obj.empresaId });
+        console.log("consulta en consultarDocumentosUsuario -->>>> ---->>>>", query.toString());
         let result = await this.Glb.builderSelectResponse(query);
         return this.Glb.checkQueryAll(result);
+
     }
+
+
+    // async consultarDocumentosUsuario(obj) {
+
+
+    //     console.log("consultarDocumentosUsuario >> ", obj);
+
+    //     let sqlAux = (obj.tipoDocumento) ? `AND c.tipo_doc_general_id = '${obj.tipoDocumento}'` : `and true`
+    //     let sql = ` SELECT d.inv_tipo_movimiento AS tipo_movimiento,
+    //                     b.bodegas_doc_id,
+    //                     b.empresa_id,
+    //                     b.centro_utilidad,
+    //                     b.bodega,
+    //                     c.tipo_doc_general_id AS tipo_doc_bodega_id,
+    //                     d.descripcion AS tipo_clase_documento,
+    //                     c.prefijo,
+    //                     c.descripcion,
+    //                     c.prefijo as text
+    //             FROM inv_bodegas_userpermisos a
+    //             INNER JOIN inv_bodegas_documentos b ON a.documento_id = b.documento_id
+    //             AND b.empresa_id = a.empresa_id
+    //             AND a.centro_utilidad = b.centro_utilidad
+    //             AND a.bodega = b.bodega
+    //             INNER JOIN documentos c ON b.documento_id = c.documento_id
+    //             AND b.empresa_id = c.empresa_id
+    //             INNER JOIN tipos_doc_generales d ON c.tipo_doc_general_id = d.tipo_doc_general_id
+    //             WHERE a.usuario_id = :1
+    //             AND a.centro_utilidad = :2
+    //             AND a.bodega= :3 ${sqlAux}
+    //             AND a.empresa_id = :4
+    //             ORDER BY tipo_movimiento, tipo_doc_bodega_id `;
+    //     const query_0 = knex.raw(sql, { 1: obj.usuarioId, 2: obj.centroUtilidadId, 3: obj.bodegaId , 4: obj.empresaId });
+    //     console.log("consulta en consultarDocumentosUsuario -->>>> ---->>>>", query_0.toString());
+    //     const query = await query_0;
+    //     return query;
+
+    // }
+
+    // async _consultarDocumentosUsuario(empresaId, centroUtilidadId, bodegaId, tipoDocumento, usuarioId) {
+    //     let sqlAux = tipoDocumento ? `AND c.tipo_doc_general_id = '${tipoDocumento}'` : ``;
+    //     let sql = ` SELECT d.inv_tipo_movimiento AS tipo_movimiento,
+    //                     b.bodegas_doc_id,
+    //                     b.empresa_id,
+    //                     b.centro_utilidad,
+    //                     b.bodega,
+    //                     c.tipo_doc_general_id AS tipo_doc_bodega_id,
+    //                     d.descripcion AS tipo_clase_documento,
+    //                     c.prefijo,
+    //                     c.descripcion,
+    //                     c.prefijo as text
+    //             FROM inv_bodegas_userpermisos a
+    //             INNER JOIN inv_bodegas_documentos b ON a.documento_id = b.documento_id
+    //             AND b.empresa_id = a.empresa_id
+    //             AND a.centro_utilidad = b.centro_utilidad
+    //             AND a.bodega = b.bodega
+    //             INNER JOIN documentos c ON b.documento_id = c.documento_id
+    //             AND b.empresa_id = c.empresa_id
+    //             INNER JOIN tipos_doc_generales d ON c.tipo_doc_general_id = d.tipo_doc_general_id
+    //             WHERE a.usuario_id = :1
+    //             AND a.centro_utilidad = :2
+    //             AND a.bodega= :3 ${sqlAux}
+    //             AND a.empresa_id = :4
+    //             ORDER BY tipo_movimiento, tipo_doc_bodega_id `;
+    //     let query = knex.raw(sql, { 1: usuarioId, 2: centroUtilidadId, 3: bodegaId, 4: empresaId });
+    //     let result = await this.Glb.builderSelectResponse(query);
+    //     return this.Glb.checkQueryAll(result);
+    // }
 
     async consultarDocumentosPorTipo(empresaId, centroUtilidadId, bodegaId, tipoDocumento) {
         let sql = ` SELECT prefijo as text from inv_bodegas_documentos b
@@ -1720,7 +1797,7 @@ class DocumentosBodegasQuery {
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         console.log("newDocTemp Query ---------------------------------- ", query.toString());
-        return this.Glb.checkQueryAll(result, 'Error al insertar un temporal nuevo', null, null, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al insertar un temporal nuevo', obj.value ? obj.value :  null, null, transaccion);
     }
 
     async obtenerDiasVencimiento(obj: any) {
@@ -1977,30 +2054,55 @@ class DocumentosBodegasQuery {
         return this.Glb.query({ result, transaccion });
     }
 
-    async __consultarDocumentoBodegaTemporal(obj: any, transaccion = null) {
-        let sql = `SELECT
-                t.*,
-                c.inv_tipo_movimiento as tipo_movimiento,
-                b.tipo_doc_general_id as tipo_doc_bodega_id,
-                c.descripcion as tipo_clase_documento,
-                b.prefijo,
-                b.descripcion,
-                a.documento_id,
-                a.empresa_id,
-                a.centro_utilidad,
-                a.bodega,
-                su.nombre as nombre_usuario
-            FROM inv_bodegas_movimiento_tmp t
-                INNER JOIN inv_bodegas_documentos a ON t.bodegas_doc_id = a.bodegas_doc_id
-                INNER JOIN documentos b ON a.empresa_id = b.empresa_id AND a.documento_id = b.documento_id
-                INNER JOIN tipos_doc_generales c ON b.tipo_doc_general_id = c.tipo_doc_general_id
-                INNER JOIN system_usuarios su ON t.usuario_id = su.usuario_id
-            WHERE doc_tmp_id = ${obj.docTempId} AND t.usuario_id = ${obj.usuarioId};`
 
-        let query = knex.raw(sql)
-        console.log("consulta en __consultarDocumentoBodegaTemporal >>> ", query.toString());
+    async __consultarDocumentoBodegaTemporaltblsAdc(obj, transaccion = null) {
+        let tb = this.gettblsAdc(obj)
+        let sql = `Select * FROM ${tb.tabla} WHERE doc_tmp_id = :1 AND usuario_id = :2 ;`;
+        let query = knex.raw(sql, { 1: obj.docTempId, 2: obj.usuarioId });
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'No se encontro ningun tempotal adiciones de bodega', true, null, transaccion);
+    }
+
+    async __consultarDocumentoBodegaTemporal(obj: any, transaccion = null) {
+        const query = knex('inv_bodegas_movimiento_tmp as t')
+            .select(
+                't.*',
+                'c.inv_tipo_movimiento as tipo_movimiento',
+                'b.tipo_doc_general_id as tipo_doc_bodega_id',
+                'c.descripcion as tipo_clase_documento',
+                'b.prefijo',
+                'b.descripcion',
+                'a.documento_id',
+                'a.empresa_id',
+                'a.centro_utilidad',
+                'a.bodega',
+                'su.nombre as nombre_usuario'
+            )
+            .innerJoin('inv_bodegas_documentos as a', 't.bodegas_doc_id', 'a.bodegas_doc_id')
+            .innerJoin('documentos as b', function() {
+                this.on('a.empresa_id', '=', 'b.empresa_id')
+                    .andOn('a.documento_id', '=', 'b.documento_id');
+            })
+            .innerJoin('tipos_doc_generales as c', 'b.tipo_doc_general_id', 'c.tipo_doc_general_id')
+            .innerJoin('system_usuarios as su', 't.usuario_id', 'su.usuario_id')
+            .where({
+                't.doc_tmp_id': obj.docTempId,
+                't.usuario_id': obj.usuarioId
+            })
+            .modify((q) => {
+                if (obj.tb) {
+                    const config = this.gettblsAdc(obj);
+                    config.cols.forEach(col => q.select(col));
+                    //El Join
+                    q.join(`${config.tabla} as ${config.alias}`, function() {
+                        this.on('t.usuario_id', '=', `${config.alias}.usuario_id`)
+                            .andOn('t.doc_tmp_id', '=', `${config.alias}.doc_tmp_id`);
+                    });
+                }
+            });
+        console.log("consulta en __consultarDocumentoBodegaTemporal >>> ", query.toString());
+        let result = await this.Glb.builderSelectResponseTrx(query, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al consultar el documento termporal', true, null, transaccion);
     }
 
@@ -2583,6 +2685,72 @@ class DocumentosBodegasQuery {
 
         console.log("contenido en obj de listarDocumetosTemporales >>> ", obj);
 
+        // 2. CONSTRUCCIÓN DEL QUERY BASE
+        const query = knex('inv_bodegas_movimiento_tmp as t')
+            .select(
+                't.*',
+                knex.raw("to_char(t.fecha_registro, 'YYYY-MM-DD HH24:MI:SS') AS fecha_reg"),
+                'c.inv_tipo_movimiento AS tipo_movimiento',
+                'b.tipo_doc_general_id AS tipo_doc_bodega_id',
+                'c.descripcion AS tipo_clase_documento',
+                'b.prefijo',
+                'b.descripcion',
+                'a.empresa_id',
+                'a.centro_utilidad',
+                'a.bodega',
+                'su.nombre as nombre'
+            )
+            // Joins Nucleares
+            .join('inv_bodegas_documentos as a', 't.bodegas_doc_id', 'a.bodegas_doc_id')
+            .join('documentos as b', function() {
+                this.on('a.documento_id', '=', 'b.documento_id')
+                    .andOn('a.empresa_id', '=', 'b.empresa_id');
+            })
+            .join('tipos_doc_generales as c', 'b.tipo_doc_general_id', 'c.tipo_doc_general_id')
+            .join('system_usuarios as su', 't.usuario_id', 'su.usuario_id')
+            
+            // Filtros Nucleares
+            .where({
+                'a.empresa_id': obj.empresaId,
+                'a.centro_utilidad': obj.centroUtilidadId,
+                'a.bodega': obj.bodegaId,
+                'b.tipo_doc_general_id': obj.tipoDocGeneralId,
+                'c.inv_tipo_movimiento': obj.invTipoMovimiento
+            })
+
+            // 3. LÓGICA DINÁMICA (Aquí procesamos todo)
+            .modify((q) => {
+                const config = this.gettblsAdc({tb:`${obj.tipoDocGeneralId}TMP`});
+                //Agregamos las columnas
+                config.cols.forEach(col => q.select(col));
+                //El Join
+                q.join(`${config.tabla} as ${config.alias}`, function() {
+                    this.on('t.usuario_id', '=', `${config.alias}.usuario_id`)
+                        .andOn('t.doc_tmp_id', '=', `${config.alias}.doc_tmp_id`);
+                });
+
+                if (obj.tipoDocGeneralId === 'I002') {
+                    q.join('compras_ordenes_pedidos as cop', 'oc.orden_pedido_id', 'cop.orden_pedido_id');
+                }
+
+                if (obj.numeroDocumento) {
+                    q.where('t.doc_tmp_id', obj.numeroDocumento);
+                }
+            })
+            .orderBy('t.fecha_registro', 'desc');
+        
+
+        let result = await this.Glb.builderSelectResponse(query);
+        console.log("listarDocumetosTemporales Query ---------------------------------- ", this.Glb.sql(query));
+        // console.log("listarDocumetosTemporales Query ---------------------------------- ", query.toString());
+        // console.log("listarDocumetosTemporales resultado  >>>>>>>>>>>  ", result);
+        return this.Glb.checkQueryAll(result);
+    }
+
+    async listarDocumetosTemporalesOld(obj: any) {
+
+        console.log("contenido en obj de listarDocumetosTemporales >>> ", obj);
+
 
         var inner = '';
         var select = "''";
@@ -2652,11 +2820,11 @@ class DocumentosBodegasQuery {
 		a.centro_utilidad,
 		a.bodega,
 		SU.nombre,
-                 ${select2} as prefijo_edb,
+                 ${select2} as prefijo_edb ,
                  ${select3} as prefijo_idc,
                  ${select4} as bodegaTf,
                  ${select5},
-                 ${select} as orden
+                 ${select} as  orden
 		FROM inv_bodegas_movimiento_tmp t
 		JOIN inv_bodegas_documentos as a ON (t.bodegas_doc_id = a.bodegas_doc_id)
 		JOIN documentos as b  ON (a.documento_id = b.documento_id)
@@ -3583,6 +3751,30 @@ class DocumentosBodegasQuery {
         return this.Glb.checkQueryAll(result, 'No se elimino ningun tempotal de bodega', null, null, transaccion);
     }
 
+    gettblsAdc(obj){
+        let tb = this.tblsAdc[obj.tb];
+        if(!tb) throw {msg: 'Informacion de la tabla adicional no identificada.'}
+        return tb;
+    }
+
+
+    async eliminarMovimientoBodegaTemporaltblsAdc(obj, transaccion = null) {
+        let tb = this.gettblsAdc(obj)
+        let sql = `DELETE FROM ${tb.tabla} WHERE doc_tmp_id = :1 AND usuario_id = :2 ;`;
+        let query = knex.raw(sql, { 1: obj.docTempId, 2: obj.usuarioId });
+        let result = await this.Glb.builderSelectResponseTrx(query, transaccion);
+        return this.Glb.checkQueryAll(result, 'No se elimino ningun tempotal de bodega', null, null, transaccion);
+    }
+
+    async insertarMovimientoBodegaTemporaltblsAdc(obj, transaccion = null) {
+        let tb = this.gettblsAdc(obj)
+        var query = knex(tb.tabla).insert(obj.data);
+        let result = await this.Glb.builderSelectResponseTrx(query, transaccion);
+        return this.Glb.checkQueryAll(result, 'No se elimino ningun tempotal de bodega', null, null, transaccion);
+    }
+
+    
+
     /**
         * Descripcion:  Actualizar bodegas_doc_id en documento temporal.
         * @return {response {error: bool, payload: any[]}}
@@ -3758,6 +3950,7 @@ class DocumentosBodegasQuery {
     async ingresarBodegaMovimientoTmpProductosAutomatico(productosInsert, transaccion= null) {
         var query = knex("inv_bodegas_movimiento_tmp_d").insert(productosInsert);
         if (transaccion) query.transacting(transaccion);
+        console.log("\n\nQuery de ingresarBodegaMovimientoTmpProductosAutomatico ->   ", query.toString());
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al ingresar productos al temporal automatico', null, null, transaccion);
     }

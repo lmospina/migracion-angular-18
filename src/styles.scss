@@ -840,4 +840,20 @@ hr.style-gradient-blue {
     margin-right: 10px;
     height: 100%;
     width: calc(30% - 5px);
-  }
+}
+
+
+.chip-base {
+    min-width: 800px;
+    justify-content: center; /* Esto centra el contenido horizontalmente */
+}
+
+.chip-con-info {
+    background-color: hsl(223, 61%, 47%) !important;
+    color: white !important;
+}
+
+.chip-con-info {
+    background-color: hsl(223, 61%, 47%) !important;
+    color: white !important;
+}

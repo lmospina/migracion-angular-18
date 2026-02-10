@@ -37,6 +37,7 @@ let I008 = 'I008';
 let I011 = 'I011';
 let E017 = 'E017';
 let T001 = 'T001';
+let I013 = 'I013';
 let I015 = 'I015';
 let notasProveedores = 'notasProveedores'
 let firmaPaciente = 'firmaPaciente';
@@ -497,6 +498,16 @@ const ApiRoutes = {
         agregarItem: ruta('agregarItem', I011),
         eliminarItem: ruta('eliminarItem', I011),
         crearDocumento: ruta('crearDocumento', I011),
+    },
+    I013: {
+        obtenerTiposIdPaciente: ruta('obtenerTiposIdPaciente', I013),
+        buscarFormula: ruta('buscarFormula', I013),
+        newDocTemp: ruta('newDocTemp', I013),
+        deleteDocTemp: ruta('deleteDocTemp', I013),
+        getDocTemp: ruta('getDocTemp', I013),
+        createDoc: ruta('createDoc', I013),
+        
+        
     },
     E017:{
         listarBodegas: ruta('listarBodegas', E017),

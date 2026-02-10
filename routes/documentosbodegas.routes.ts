@@ -9,7 +9,7 @@ const wrap: object = { ctrl: documentosbodegas, file: 'documentosbodegas' };
 const Authentication: AuthenticationController = new AuthenticationController();
 
 router.route('/consultarDocumentosUsuario')
-    .get((req: any, res: any) => tcWrapper(documentosbodegas.consultarDocumentosUsuario, wrap, req, res)());
+    .get((req: any, res: any) => tcWrapper(documentosbodegas._consultarDocumentosUsuario, wrap, req, res)());
 
 router.route('/listarEgresos')
     .get((req: any, res: any) => tcWrapper(documentosbodegas.listarEgresos, wrap, req, res)());

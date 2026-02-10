@@ -350,6 +350,21 @@ class Query {
         return this.Global.checkQueryAll(result);
     }
 
+    async loginPropio(usuario){
+        var sqlAux = "";
+
+        var sql = "select a.*, b.empresa_id, \
+                    (now()::date - a.fecha_mod_password::date > (select valor from system_modulos_variables where variable = 'caducidad_contrasena')::int) as pass_vencido\
+                    from system_usuarios as a \
+                inner join login_empresas as b on b.login_id = a.usuario_id and b.predeterminado = '1'\
+                where a.usuario_id = :1 and a.activo='1' "+sqlAux;
+
+        let query = knex.raw(sql, {1:usuario})
+        console.log("login Query ---------------------------------- ", this.Global.sql(query));
+        let result = await this.Global.builderSelectResponse(query , true);
+        return this.Global.checkQueryAll(result);
+    }
+
     async set(sesion_usuario: any, transaccion = null){
         let appId
 

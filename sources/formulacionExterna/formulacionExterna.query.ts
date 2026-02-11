@@ -2580,7 +2580,6 @@ class Query {
                 //     this.andWhere('invp.codigo_barras', 'ilike', '%' + obj.codigo_barras + '%');
                 // } PENDIENTE SI SE HACE O NO BUSQUEDA POR CODIGO DE BARRAS
             }).orderBy('existencia', 'desc');
-        query.limit('25')
 
         if (transaccion) query.transacting(transaccion);
 

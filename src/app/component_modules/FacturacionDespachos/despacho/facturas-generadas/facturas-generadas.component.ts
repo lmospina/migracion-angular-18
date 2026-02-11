@@ -7,7 +7,8 @@ import  { NgDialogAnimationService }  from '../../../../services/dialog.service'
 import { SnackBarService } from '../../../../services/snackBar/snack-bar.service';
 import { FacturacionDespachosService } from '../../../../services/FacturacionDespachos/facturacion-despachos/facturacion-despachos.service';
 import { StepService } from '../../../../services/step-service.service';
-import { T } from '@angular/cdk/keycodes';
+import { DialogFacturacionGrupalComponent } from '../dialog-facturacion-grupal/dialog-facturacion-grupal.component';
+import { SINCRONIZACION } from '@shared/Constants';
 
 @Component({
   selector: 'app-facturas-generadas',
@@ -19,10 +20,12 @@ export class FacturasGeneradasComponent implements OnInit {
     pedidoClienteId:string = '';
     tipoIdTercero:any = {};
     tiposIdTercero:Array<any> = [{ text: "Todos", tipo:'Todos', divide:true},];
-    terceroId:string = '';
+    terceroId:string = '900112820';
     prefijosFactura:Array<any> = [];
     prefijoFactura:any = {};
-    facturaFiscal:any = '25188';
+    fianaciero:any = {};
+    dian:any = {};
+    facturaFiscal:any = ''; //25188
     nombreTercero:string = '';
     page = {limit: this.tabla.limit, count: this.tabla.limit*2, offset: 0, pageSize: this.tabla.limit, number: 1}
     columnas:any = {...this.tabla.columnas};
@@ -81,15 +84,38 @@ export class FacturasGeneradasComponent implements OnInit {
             {name: 'Cliente', prop: 'nombre_tercero', width: 340},
             {name: 'Vendedor', width: 100, val: (data) => data.tipo_id_vendedor + '-' + data.vendedor_id},
             {name: 'F.Factura', prop: 'fecha_registro', width: 100},
-            {name: 'Valor', prop: 'valor_total', width: 100},
-            {name: 'Saldo', prop: 'saldo', width: 100},
-            {name: 'inhabil. despacho', width: 50},
-            {name: 'Opc', width: 40},
-            {name: 'FI', width: 50},
-            {name: 'Dian', width: 50},
+            {name: 'Valor', width: 80, val: (row)=> this.texto.price(row.valor_total)},
+            {name: 'Saldo', width: 80, val: (row)=> this.texto.price(row.saldo)},
+            {name: 'inhabil.', width: 20},
+            {name: 'Opc', width: 20},
+            {name: 'FI', width: 80},
+            {name: 'Dian', width: 80},
         ];
         this.columnas.cols = columns;
         this.columnas.allColumns = columns;
+    }
+
+
+
+    /**
+      * +Descripcion: Al dar click en el checkbox valida si esta checked para saber si debe agregarlo a objeto
+      * Se dicide hacerlo mediante un array ya que se puede verificar rapidamente si existe y no es necesario estar haciendo iteraciones
+      * En el anterior tambien se usaba la funcin buscarSeleccion, pero en esta no lo considere necesario
+      * @param {event} event : el evento para poder identificar si esta checked
+      * @param {row} object : obj del pedido en listado de solcitudes
+      * @returns {void}
+    */
+      onFacturaSeleccionada(event, row, objeto){
+        if(!this.texto.prefijosFaturacion.includes(row.prefijo)){
+            return false;
+        }
+        let doc = `${row.prefijo}-${row.factura_fiscal}`;
+        let pedido = this[objeto][doc];
+        if(event.checked && !(pedido || {})?.prefijo){
+            this[objeto][doc] = {facturaFiscal: row.factura_fiscal, prefijo: row.prefijo, tipoIdTercero: row.tipo_id_tercero, terceroId: row.tercero_id};
+        }else if(!event.checked){
+            delete this[objeto][doc];
+        }
     }
 
     /**
@@ -189,11 +215,52 @@ export class FacturasGeneradasComponent implements OnInit {
         if(!this.texto.prefijosFaturacion.includes(row.prefijo)){
             this._snackBar.open(`El prefijo ${row.prefijo} no esta disponible para sinconizar con la DIAN`)
         } else { 
-            let reporte = await this.srvc.post('generarSincronizacionDianIndividual', {facturaFiscal: row.factura_fiscal, prefijo: row.prefijo, tipoIdTercero: row.tipo_id_tercero, terceroId: row.tercero_id}, {loader: true});
+            let reporte = await this.srvc.post('generarSincronizacionDian', {facturas: [{facturaFiscal: row.factura_fiscal, prefijo: row.prefijo, tipoIdTercero: row.tipo_id_tercero, terceroId: row.tercero_id}], individual: true}, {loader: true});
             console.log('reporte.payload', reporte.payload);
             if(this._snackBar.valError(reporte)) return;
             this._snackBar.open(reporte.payload.msg)
         }
+    }
+
+
+    async generarSincronizacionDianMultiple(){
+        if(Object.keys(this.dian).length < 2){
+            this._snackBar.open('Debe seleccionar mas de una factura.', 'w')
+        } else { 
+            console.log('Object.values(this.dian) :........', Object.values(this.dian));
+            let response = await this.srvc.post('generarSincronizacionDian', {facturas: Object.values(this.dian)}, {loader: true});
+            console.log('reporte.payload', response.payload);
+            if(this._snackBar.valError(response)) return;
+            let dataParaDialogo:any = this.texto.convetirDataDialog(response.payload);
+            dataParaDialogo.proceso = 'Sincronización';
+            dataParaDialogo.descripcion = 'Factura';
+            if(dataParaDialogo.totalValidos > 0){
+                dataParaDialogo.resultado = `Facturas Sinronizadas: ${dataParaDialogo.validosKeys.join(',')}`
+            }
+            const dialogRef = this.dialog.open(DialogFacturacionGrupalComponent, {data: dataParaDialogo, height: 'auto', width: '40%',});
+        }
+    }
+
+    async generarSincronizacionFI(row){        
+        if(!this.texto.prefijosFaturacion.includes(row.prefijo)){
+            this._snackBar.open(`El prefijo ${row.prefijo} no esta disponible para sinconizar con la FI`)
+        } else { 
+            let reporte = await this.srvc.post('sincronizarDocumentos', {
+                documentos: [
+                    { facturaFiscal: row.factura_fiscal, prefijo: row.prefijo, tipoIdTercero: row.tipo_id_tercero, terceroId: row.tercero_id }
+                ],
+                servicio: SINCRONIZACION.SERVICIOS.FACT_CLIENTES,
+                individual: true,
+            }, {loader: true, route: 'sincronizacionDocumentos'});
+            console.log('reporte.payload', reporte.payload);
+            if(this._snackBar.valError(reporte)) return;
+            this._snackBar.open(reporte.payload.msg)
+        }
+    }
+
+    nada(){
+        console.log('NADA, NO HAY, NO EXISTE');
+        
     }
 
 

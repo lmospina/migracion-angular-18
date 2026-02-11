@@ -633,8 +633,9 @@ const ApiRoutes = {
         guardarFirma: ruta('guardarFirma',facturacionDespachos),
         generarReporteFacturaGeneradaDian: ruta('generarReporteFacturaGeneradaDian',facturacionDespachos),
         generarReporteFacturaGenerada: ruta('generarReporteFacturaGenerada',facturacionDespachos),
-        generarSincronizacionDianIndividual: ruta('generarSincronizacionDianIndividual',facturacionDespachos),
-        generarSincronizacionDianMultiple: ruta('generarSincronizacionDianMultiple',facturacionDespachos),
+        // generarSincronizacionDianIndividual: ruta('generarSincronizacionDianIndividual',facturacionDespachos),
+        // generarSincronizacionDianMultiple: ruta('generarSincronizacionDianMultiple',facturacionDespachos),
+        generarSincronizacionDian: ruta('generarSincronizacionDian',facturacionDespachos),
         generarSincronizacionDianGrupoConsumo: ruta('generarSincronizacionDianGrupoConsumo',facturacionDespachos),
 
 

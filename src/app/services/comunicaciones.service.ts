@@ -85,6 +85,8 @@ export default class ComunicacionesService {
 
 
     async makeRequest(urlString: string, parametros: any, empresa = undefined, idParam = undefined, method: string = 'GET') {
+        console.log('urlString :::::::::::::::::::::', urlString);
+        
         var usarObjeto = false
 
         if (urlString == ApiRoutes.ordenesCompra.cargarArchivoNovedades) {

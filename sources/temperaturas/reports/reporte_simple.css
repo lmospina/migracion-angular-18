@@ -1,0 +1,129 @@
+
+@media print {
+    @page {
+        size: landscape;
+        margin: 1cm;
+    }
+
+    body {
+        -webkit-print-color-adjust: exact;
+        font-family: sans-serif, Verdana, helvetica, Arial;
+        margin: 0; /* Margin se controla en @page */
+    }
+
+    /* --- SOLUCIÓN TABLAS --- */
+    table {
+        page-break-inside: auto;
+    }
+    tr {
+        /* Evita que una fila se corte por la mitad */
+        page-break-inside: avoid;
+        page-break-after: auto;
+    }
+    thead {
+        /* Repite el encabezado en cada página nueva */
+        display: table-header-group;
+    }
+    tfoot {
+        display: table-footer-group;
+    }
+
+    /* --- SOLUCIÓN GRÁFICO --- */
+    .chart-container {
+        /* Si el gráfico no cabe al final, salta a la sgte página completo */
+        page-break-inside: avoid;
+        break-inside: avoid;
+
+        width: 100%;
+        height: 250px;
+        margin: 20px auto;
+        position: relative;
+        border: 1px solid #ccc;
+    }
+
+    /* ... TUS ESTILOS ANTERIORES ... */
+    .title-table {
+        width: 100%;
+        margin-bottom: 20px;
+        border-collapse: collapse;
+        font-size: 9px;
+    }
+    .title-table td {
+        border: 1px solid black;
+        text-align: center;
+        padding: 4px;
+        vertical-align: middle;
+    }
+    .title-table .left {
+        width: 25%;
+    }
+    .title-table .center {
+        width: 55%;
+    }
+    .title-table .right {
+        width: 20%;
+    }
+    .title-table img {
+        max-width: 100%;
+        max-height: 60px;
+    }
+
+    .info-reporte {
+        background: #f8f9fa;
+        padding: 6px 8px;
+        border-radius: 3px;
+        margin-bottom: 10px;
+        font-size: 8px;
+    }
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+    }
+    .info-item {
+        display: flex;
+        flex-direction: column;
+    }
+    .info-label {
+        font-weight: bold;
+        color: #2c3e50;
+        font-size: 7px;
+        margin-bottom: 1px;
+    }
+    .info-value {
+        color: #000;
+        font-size: 8px;
+    }
+
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+        font-size: 8px;
+        /* Asegura salto de página limpio */
+        page-break-inside: auto;
+    }
+    .data-table th,
+    .data-table td {
+        border: 1px solid black;
+        padding: 4px;
+        text-align: left;
+    }
+    .data-table th {
+        background-color: #f2f2f2;
+        font-weight: bold;
+    }
+    .fuera-rango {
+        color: #d63031;
+        font-weight: bold;
+    }
+    .warning-icon {
+        font-size: 6px;
+        margin-left: 1px;
+    }
+}
+
+body {
+    font-family: sans-serif;
+    margin: 15px;
+}

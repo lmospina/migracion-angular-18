@@ -184,6 +184,26 @@ export default class Texto {
           event.preventDefault()
         }
     }
+
+
+
+    convetirDataDialog(response:any) {
+        let responseData = response;
+        responseData.validos = responseData.validos ?? {};
+        const validosKeys = Object.keys(responseData.validos);
+        const totalValidos = validosKeys.length;
+        const totalInvalidos = Object.keys(responseData.invalidos).length;
+
+        let dataParaDialogo: any = {
+            ...responseData,
+            validosKeys,
+            totalValidos: totalValidos,
+            totalInvalidos: totalInvalidos,
+        };
+        return dataParaDialogo;
+    }
+
+
     /*
     moneyPunto(numberComplete, decimalsNeeded = 2) {
         numberComplete = G..decimals(numberComplete, decimalsNeeded);

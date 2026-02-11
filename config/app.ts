@@ -59,6 +59,7 @@ import E017Controller from '../routes/documentosBodegas/E017.routes';
 import EOO3Controller from '../routes/documentosBodegas/E003.routes';
 import IOO3Controller from '../routes/documentosBodegas/I003.routes';
 import T001Controller from '../routes/documentosBodegas/T001.routes';
+import { z } from "zod"
 
 //controller
 import AuthenticationController from '../sources/authentication/authentication.controller';
@@ -85,7 +86,7 @@ export class App {
         this.setAuthentication();
         this.configurarDecimal();
         this.routes();
-
+        this.configurarZodGlobal();
         //estructura lib/Hosts
         //const Hosts = ['localhost', /*Host local a permitir*//];
         //export default Hosts;
@@ -178,6 +179,61 @@ export class App {
 
 
 
+    }
+
+
+    private configurarZodGlobal() {
+        const errorMapPersonalizado = (issue: any, ctx: any) => {
+
+            if (issue.message && issue.message !== ctx.defaultError) {
+                return { message: issue.message };
+            }
+            switch (issue.code) {
+                case 'invalid_type':
+                    if (issue.received === 'undefined' || issue.received === 'null') {
+                        return { message: 'Este campo es obligatorio' };
+                    }
+                    return { message: `Se esperaba ${issue.expected}, pero se recibió ${issue.received}` };
+
+                case 'invalid_date':
+                    return { message: 'La fecha proporcionada no es válida' };
+
+                case 'too_small':
+                    if (issue.type === 'array') {
+                        return { message: `La lista debe tener al menos ${issue.minimum} elemento(s)` };
+                    }
+                    if (issue.type === 'string') {
+                        return { message: `Debe tener al menos ${issue.minimum} caracter(es)` };
+                    }
+                    if (issue.type === 'number') {
+                        return { message: `El valor debe ser mayor o igual a ${issue.minimum}` };
+                    }
+                    break;
+
+                case 'too_big':
+                    if (issue.type === 'string') {
+                        return { message: `No puede tener más de ${issue.maximum} caracter(es)` };
+                    }
+                    if (issue.type === 'number') {
+                        return { message: `El valor debe ser menor o igual a ${issue.maximum}` };
+                    }
+                    break;
+
+                case 'invalid_string':
+                    if (issue.validation === 'email') return { message: 'Correo electrónico inválido' };
+                    if (issue.validation === 'url') return { message: 'Enlace (URL) inválido' };
+                    if (issue.validation === 'uuid') return { message: 'Identificador UUID inválido' };
+                    break;
+
+                case 'invalid_enum_value':
+                    return { message: `Valor inválido. Se esperaba: ${issue.options.join(', ')}` };
+            }
+
+            return { message: ctx?.defaultError ?? "Entrada inválida" };
+        };
+
+        // Cast amigable para que Zod lo acepte sin chistar
+        z.setErrorMap(errorMapPersonalizado as any);
     }
 
     configurarDecimal(){

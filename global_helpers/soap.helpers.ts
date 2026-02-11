@@ -150,10 +150,12 @@ class Soap {
                             console.log("Datos enviados:", data);
                             console.log("Última petición SOAP XML >>>\n", client.lastRequest);
                             console.log("Resultado >>>", result);
-                            if (err) reject({ msg: `Error al llamar a la función del servicio web SOAP [${metodo}]` });
+                            console.log("Resultado >>>", err);
+                            if (err) reject({ msg: `Error al llamar el servicio web SOAP [${metodo}]` });
                             else resolve(result);
                         });
                     } catch (error: any) {
+                        console.log('error ::::::::::::::::::', error);
                         reject({ msg: error.msg ? error.msg : `Error en la llamada SOAP [${metodo}]` });
                     }
                 }

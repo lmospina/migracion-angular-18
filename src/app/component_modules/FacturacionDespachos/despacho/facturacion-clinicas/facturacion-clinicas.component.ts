@@ -133,7 +133,7 @@ export class FacturacionClinicasComponent implements OnInit {
         if(result){
             let response = await this.srvc.post('generarSincronizacionDianGrupoConsumo', {grupalId: row.grupal_id}, {loader: true})
             if(this._snackBar.valError(response)) return;
-            let dataParaDialogo:any = this.convetirDataDialog(response.payload);
+            let dataParaDialogo:any = this.texto.convetirDataDialog(response.payload);
             dataParaDialogo.proceso = 'Sincronización';
             dataParaDialogo.descripcion = 'Factura';
             if(dataParaDialogo.totalValidos > 0){
@@ -189,7 +189,7 @@ export class FacturacionClinicasComponent implements OnInit {
                 this.IrAListar(response);
             })
         } else {
-            let dataParaDialogo:any = this.convetirDataDialog(response);
+            let dataParaDialogo:any = this.texto.convetirDataDialog(response);
             dataParaDialogo.proceso = 'Facturación';
             dataParaDialogo.descripcion = 'Grupo';
             // Si hay facturas, calcula el rango para el mensaje final
@@ -215,21 +215,7 @@ export class FacturacionClinicasComponent implements OnInit {
     }
     
 
-    convetirDataDialog(response:any) {
-        let responseData = response;
-        responseData.validos = responseData.validos ?? {};
-        const validosKeys = Object.keys(responseData.validos);
-        const totalValidos = validosKeys.length;
-        const totalInvalidos = Object.keys(responseData.invalidos).length;
-
-        let dataParaDialogo: any = {
-            ...responseData,
-            validosKeys,
-            totalValidos: totalValidos,
-            totalInvalidos: totalInvalidos,
-        };
-        return dataParaDialogo;
-    }
+    
 
     async openUploadFile(facturacionIndcividual = true) {
         let columnas = [];
@@ -355,7 +341,7 @@ export class FacturacionClinicasComponent implements OnInit {
             this.srvc.csSrvc.hideLoader();
             console.log('payload ::::::::::::::::::::::::', response);
             if(response?.payload?.invalidos && Object.keys(response.payload.invalidos).length){
-                let dataParaDialogo:any = this.convetirDataDialog(response.payload);
+                let dataParaDialogo:any = this.texto.convetirDataDialog(response.payload);
                 dataParaDialogo.proceso = 'Cargue Plano';
                 dataParaDialogo.descripcion = 'Codigo';
                 dataParaDialogo.mostrarValidos = false;

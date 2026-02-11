@@ -23,6 +23,9 @@ import crypto from 'crypto';
 import dotenv from 'dotenv';
 import { PDFDocument } from 'pdf-lib';
 import puppeteer from 'puppeteer';
+import { pathToFileURL } from 'url';
+import path from 'path';
+import { z } from 'zod';
 
 dotenv.config(); // Cargar variables de entorno
 const SECRET_KEY = process.env.SECRET_KEY || '3b6f9e8a1c2d4f5a7e9b0c1d2e3f4a5b'; // 32 caracteres
@@ -49,6 +52,8 @@ class Global {
     format4: string = 'yyyy-MM-dd HH:mm:ss';
     format5: string = 'yyyy-MM-dd';
     format6: string = 'HH:mm:ss';
+    format7: string = 'dd/MM/yyyy';
+    
     hd: Holidays;
     format_date = format_date;
 
@@ -450,245 +455,131 @@ class Global {
     async generateBrowser(){
         const browser = await puppeteer.launch({
             headless: true,
-            args: ['--no-sandbox', '--disable-setuid-sandbox']
+            args: ['--no-sandbox', '--disable-setuid-sandbox', '--allow-file-access-from-files']
         });
         return browser;
     }
+    
 
+
+    
+
+    
 
     async generatePdfNew(obj: any, options: any = {}, browserExterno = null) {
-
         let browser = browserExterno;
-        console.log("BROWSER", browser)
-
         let htmlSuccess = false;
-
         let pdfSuccess = false;
-
         let pdfBuffer: Buffer | null = null;
 
-
+        // Ruta donde guardaremos el HTML (temporal o permanente)
+        const pathHtml = `${Settings.rutaAssets}/documents_generated/generals/${obj.name}.html`;
 
         try {
-
             const data = obj.data.info;
-
             const htmlUrl = obj.html;
-
             const namePdf = obj.name;
-
             const helpers = obj.helpers;
 
-
-
-            // 1. Renderizar el HTML con JSRender (igual que antes)
-
-            // Nota: Asegúrate de que las rutas a imágenes en el HTML sean absolutas o base64
-
-            // para que Puppeteer las cargue bien.
-
+            // 1. Renderizar el HTML con JSRender
             const htmlContent = this.jsrender.templates(htmlUrl).render(data, helpers);
 
-
-
-            // 2. Tarea 1: Guardar HTML en disco (si makeHtml es true)
-
-            const saveHtmlTask = async () => {
-
-                if (!obj.makeHtml) return;
-
-                const pathHtml = `${Settings.rutaAssets}/documents_generated/generals/${namePdf}.html`;
-
-                await fs.promises.writeFile(pathHtml, htmlContent);
-
-                htmlSuccess = true;
-
-            };
-
-
-
-            // 3. Tarea 2: Generar PDF con Puppeteer
-
-            const generatePdfTask = async () => {
-
-                // Lanzamos el navegador
-                if (!browser) {
-                    browser = await puppeteer.launch({
-
-                        headless: true, // o 'new' dependiendo de la versión de puppeteer
-
-                        args: ['--no-sandbox', '--disable-setuid-sandbox'] // Necesario para entornos server/docker
-
-                    });
-                    console.log('SI IINICIOOOO BROWAWE::::::::::::::::::::::::::::::::::::::::::::::');
-                } else {
-                    console.log('NO IINICIOOOO BROWAWE::::::::::::::::::::::::::::::::::::::::::::::');
-
-                }
-
-
-
-                const page = await browser.newPage();
-
-
-
-                // Setear el contenido HTML
-
-                // waitUntil: 'networkidle0' espera a que carguen imágenes y fuentes
-
-                await page.setContent(htmlContent, { waitUntil: 'networkidle0' });
-
-
-
-                // Mapeo de estilos y opciones para Puppeteer
-
-                // html-pdf usaba opciones diferentes a puppeteer. Aquí adaptamos las básicas.
-
-                const puppeteerOptions: any = {
-
-                    format: 'A4', // O 'Letter'
-
-                    printBackground: true, // Para que salgan los colores de fondo
-
-                    margin: {
-
-                        top: obj.margin || '10px',
-
-                        bottom: obj.margin || '10px',
-
-                        left: obj.margin || '10px',
-
-                        right: obj.margin || '10px',
-
-                    }
-
-                };
-
-
-
-                // Manejo de Header y Footer
-
-                // Puppeteer es estricto: el header/footer NO hereda el CSS del body.
-
-                // Debes inyectar estilos inline dentro del template del footer si quieres diseño.
-
-                if (obj.header || obj.footer) {
-
-                    puppeteerOptions.displayHeaderFooter = true;
-
-
-
-                    // Mapeo del footer de html-pdf a puppeteer
-
-                    if (obj.footer && obj.footer.contents && obj.footer.contents.default) {
-
-                        // Puppeteer usa clases especiales para inyectar números de página:
-
-                        // <span class="pageNumber"></span>
-
-                        // <span class="totalPages"></span>
-
-                        // Tu código original usaba {{page}}/{{pages}}, hay que reemplazarlo
-
-                        let footerTpl = obj.footer.contents.default
-
-                            .replace('{{page}}', '<span class="pageNumber"></span>')
-
-                            .replace('{{pages}}', '<span class="totalPages"></span>');
-
-
-
-                        puppeteerOptions.footerTemplate = footerTpl;
-
-                    } else {
-
-                        puppeteerOptions.footerTemplate = '<div></div>';
-
-                    }
-
-
-
-                    // Header template (si existe)
-
-                    puppeteerOptions.headerTemplate = '<div></div>';
-
-                }
-
-
-
-                // Generar el Buffer
-
-                const buffer = await page.pdf(puppeteerOptions);
-
-                pdfBuffer = Buffer.from(buffer);
-
-                pdfSuccess = true;
-
-
-
-                // Guardar en disco
-
-                const pathPdf = `${Settings.rutaAssets}/documents_generated/generals/${namePdf}.pdf`;
-
-                await fs.promises.writeFile(pathPdf, pdfBuffer);
-
-            };
-
-
-
-            // Ejecutamos ambas tareas (Guardar HTML y Generar PDF)
-
-            // Usamos Promise.allSettled para que si falla el HTML no detenga el PDF y viceversa
-
-            await Promise.allSettled([saveHtmlTask(), generatePdfTask()]);
-
-
-
-            if (htmlSuccess || pdfSuccess) {
-
-                const pdfBase64 = pdfBuffer ? await pdfBuffer.toString('base64') : null;
-
-                return {
-
-                    error: false,
-
-                    payload: {
-
-                        namePdf: obj.name + '.pdf',
-
-                        base64: pdfBase64,
-
-                    },
-
-                };
-
+            // -----------------------------------------------------------------------
+            // CAMBIO 1: Guardar el HTML FÍSICAMENTE antes de lanzar Puppeteer
+            // Puppeteer necesita que el archivo exista para cargar las imágenes relativas
+            // -----------------------------------------------------------------------
+            await fs.promises.writeFile(pathHtml, htmlContent);
+            htmlSuccess = true;
+
+            // -----------------------------------------------------------------------
+            // CAMBIO 2: Lógica de Puppeteer Secuencial
+            // -----------------------------------------------------------------------
+            if (!browser) {
+                browser = await this.generateBrowser();
+                console.log('SI IINICIOOOO BROWAWE::::::::::::::::::::::::::::::::::::::::::::::');
             } else {
-
-                throw {msg:'Error generando tanto el HTML como el PDF'};
-
+                console.log('NO IINICIOOOO BROWAWE (Usando existente)::::::::::::::::::::::::::::::::::::::::::::::');
             }
 
+            const page = await browser.newPage();
 
+            // Convertimos la ruta del disco a una URL tipo file://
+            // Ejemplo: /var/www/archivo.html -> file:///var/www/archivo.html
+            const fileUrl = pathToFileURL(path.resolve(pathHtml)).href;
+
+            // Usamos goto en lugar de setContent para que reconozca el origen local
+            await page.goto(fileUrl, { waitUntil: 'networkidle0' });
+
+            const puppeteerOptions: any = {
+                format: 'A4',
+                printBackground: true,
+                margin: {
+                    top: obj.margin || '10px',
+                    bottom: obj.margin || '10px',
+                    left: obj.margin || '10px',
+                    right: obj.margin || '10px',
+                }
+            };
+
+            // Manejo de Header y Footer (Igual que tenías)
+            if (obj.header || obj.footer) {
+                puppeteerOptions.displayHeaderFooter = true;
+                if (obj.footer && obj.footer.contents && obj.footer.contents.default) {
+                    let footerTpl = obj.footer.contents.default
+                        .replace('{{page}}', '<span class="pageNumber"></span>')
+                        .replace('{{pages}}', '<span class="totalPages"></span>');
+                    puppeteerOptions.footerTemplate = footerTpl;
+                } else {
+                    puppeteerOptions.footerTemplate = '<div></div>';
+                }
+                puppeteerOptions.headerTemplate = '<div></div>';
+            }
+
+            // Generar el Buffer
+            const buffer = await page.pdf(puppeteerOptions);
+            pdfBuffer = Buffer.from(buffer);
+            pdfSuccess = true;
+
+            // Guardar el PDF en disco
+            const pathPdf = `${Settings.rutaAssets}/documents_generated/generals/${namePdf}.pdf`;
+            await fs.promises.writeFile(pathPdf, pdfBuffer);
+
+            // -----------------------------------------------------------------------
+            // CAMBIO 3: Limpieza (Si el usuario NO quería el HTML)
+            // -----------------------------------------------------------------------
+            // Como obligamos a crear el HTML para que Puppeteer leyera las imágenes,
+            // ahora lo borramos si obj.makeHtml era false.
+            if (!obj.makeHtml) {
+                await fs.promises.unlink(pathHtml).catch(err => console.log('No se pudo borrar temporal', err));
+                // Marcamos htmlSuccess false porque técnicamente no "quedó" el archivo, si eso es lo que espera tu lógica
+                htmlSuccess = false; 
+            }
+
+            // Retorno de respuesta
+            if (pdfSuccess) { // Priorizamos el éxito del PDF
+                const pdfBase64 = pdfBuffer ? await pdfBuffer.toString('base64') : null;
+                return {
+                    error: false,
+                    payload: {
+                        namePdf: obj.name + '.pdf',
+                        base64: pdfBase64,
+                    },
+                };
+            } else {
+                throw { msg: 'Error generando PDF' };
+            }
 
         } catch (error) {
-
             logger.error(`Error en generatePdf: ${error}`);
-
             throw error;
-
         } finally {
-
-            // MUY IMPORTANTE: Cerrar el navegador para no dejar procesos zombies
-
-            if (!browserExterno) {
+            // Cerrar navegador si fue creado aquí
+            if (!browserExterno && browser) {
                 console.log('cierrooo :::::::::::::::::::::::::::.');
                 await browser.close();
-
             }
-
         }
-
-    }
+    }  
 
     async generatePdf(obj: any, options = null) {
         // Establecer opciones por defecto
@@ -1237,6 +1128,16 @@ class Global {
         }
     }
 
+
+    /**
+        * +Descripcion: agrega valores al objecto del response
+        * @param {any} obj : el obj original
+        * @returns {Object} el objeto con los campos agregados
+    */
+    p(payload: any) {
+        return this.r({payload})
+    }
+
     /**
         * +Descripcion: agrega valores al objecto del response
         * @param {any} obj : el obj original
@@ -1341,6 +1242,22 @@ class Global {
     validacionCampos(data: any, campos: any[]) {
         let validacion = this.validarCampos(data, campos)
         if(validacion) throw {msg: validacion}
+    }
+
+
+    validarEsquema(schema: any, data: any) {
+        const resultado = schema.safeParse(data);
+
+        if (resultado.success === false) {
+            const issues = resultado.error.issues || (resultado.error as any).errors;
+            
+            const primerError = issues[0];
+            const path = primerError.path.join('.') || 'campo';
+            
+            const mensaje = `${path}: ${primerError.message}`;
+            throw { msg: mensaje };
+        }
+        return resultado.data;
     }
 
     /**
@@ -1579,13 +1496,54 @@ class Global {
         return fnsFormat(date, this.format6)
     }
 
+    public dateFrmt7(date: any) {
+        return fnsFormat(date, this.format7)
+    }
+
 
     public frmt2(date: string) {
         return fnsFormat(parseISO(date), this.format2)
     }
 
+    //..............................
+    //OBJETOS
+    //..............................
+    //Valida si key esta dentro de obj
+    // pushToObj(obj, key, data){
+    //     (obj[key] ||= []).push(data);
+    // }
 
-    async jsonToCsv(data: any, opts: any) {
+    aObj(obj){
+        return Object.fromEntries(obj.data.map(a => [obj.keyFn(a), a]));
+    }
+
+    agruparAObj(config) {
+        const { data, keyFn, mapFn } = config;    
+        return data.reduce((acc, item) => {
+            const key = keyFn(item);
+            //esto es para ejecutar alguna modificacio en especifico
+            const value = mapFn ? mapFn(item) : item; 
+            (acc[key] ||= []).push(value);
+            return acc;
+        }, {});
+
+        //PDTA en caso de necesitar enviar información adicional para mapFn esta es la mejor forma
+        // ...
+        // mapFn: (p) => {
+        //     return {
+        //         ...p, // Copiamos todo lo del item original
+        //         valorAjustado: p.valor * tasaCambio, // Usamos variable externa
+        //         editadoPor: usuarioActual
+        //     };
+        // }
+    }
+
+    //..............................
+    //OBJETOS
+    //..............................
+
+
+     jsonToCsv(data: any, opts: any) {
         let fileName: string = `${this.ramdom(10)}-${opts.fileName}`;
         try {
             const csv = parse(data, opts);

@@ -35,7 +35,7 @@ export class BaseApiService {
     }
 
     async post(api: string, obj: any, adic = null) {
-        const url = (adic.route ? ApiRoutes[adic.route] : this.apiRoutes)[api];
+        const url = (adic?.route ? ApiRoutes[adic.route] : this.apiRoutes)[api];
         if(adic?.loader) this.csSrvc.showLoader();
         const result = await this.csSrvc.postRequest(url, obj, this.emp);
         if(adic?.loader) this.csSrvc.hideLoader();

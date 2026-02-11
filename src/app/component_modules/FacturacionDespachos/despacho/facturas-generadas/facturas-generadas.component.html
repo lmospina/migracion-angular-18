@@ -18,6 +18,14 @@
         <mat-label>Nombre Tercero</mat-label>
         <input matInput placeholder="Buscar" (keypress)="buscadorFacturas($event)" [(ngModel)]="nombreTercero">
     </mat-form-field> -->
+    <span style="width: calc(50% - 5px);display: inline-block; text-align: right" class="dft_row" >
+        <button mat-button class="_bg_primary _color_white" (click)="listarFacturas()">
+            Sincronizar FI
+        </button>
+        <button mat-button class="_bg_success _color_white" (click)="generarSincronizacionDianMultiple()">
+            Sincronizar DIAN
+        </button>
+    </span>
 </div>
 <div>
     <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
@@ -38,7 +46,7 @@
     >
         <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width div_center" [name]="col.name" [width]="col.width" >
         <ng-template ngx-datatable-cell-template let-row='row' let-rowIndex='rowIndex' let-value='value'>
-            <div class="div_center" *ngIf="(col.name == 'inhabil. despacho')">
+            <div class="div_center" *ngIf="(col.name == 'inhabil.')">
                 <mat-slide-toggle style="width: 12%; margin-left: 5px;" color="primary" [(ngModel)]="row.inhabilitarFactura" [disabled]="row.firmaUrl" (change)="inahilitarDespachoFactura($event, row)"></mat-slide-toggle>
             </div>
             <div class="div_center" *ngIf="(col.name == 'Opc')">
@@ -55,20 +63,29 @@
                 </mat-menu>
             </div>
             <div class="div_center" *ngIf="(col.name == 'FI')">
-                <button mat-button [class]="row.estado_fi ? '_bg_info _color_white dft_mr_right_5' : '_bg_warning _color_white dft_mr_right_5'" (click)="row.estado_fi ? null : generarSincronizacionDianIndividual(row)">
-                    {{row.estado_fi ? 'Sincronizado' : 'Sincronizar FI'}}
+                <button mat-button 
+                    class="btn-mini dft_mr_right_5 _color_white" 
+                    [class._bg_info]="row.estado_fi"
+                    [class._bg_warning]="!row.estado_fi"
+                    (click)="row.estado_fi ? null : generarSincronizacionFI(row)">
+                    
+                    {{row.estado_fi ? 'Sincdo' : 'Sinc. FI'}}
                 </button>
+                <mat-slide-toggle style="width: 12%; margin-left: 5px;" color="primary" [(ngModel)]="row.grupalFI" [disabled]="row.estado_fi || !texto.prefijosFaturacion.includes(row.prefijo)" (change)="onFacturaSeleccionada($event, row, 'fianaciero')"></mat-slide-toggle>
             </div>
-            <div class="div_center" *ngIf="(col.name == 'Dian')">
-                <!-- <button mat-button *ngIf="(row.mes_actual == 1 || row.estado_dian != '0')"  [class]="row.estado_dian != '0' ? '_bg_success _color_white dft_mr_right_5' : '_bg_primary _color_white dft_mr_right_5'" (click)="(row.mes_actual == 1 || row.estado_dian != '0') ? null : generarSincronizacionDianIndividual(row)">
-                    {{row.estado_dian != '0' ? 'Sincronizado' : 'Sincronizar DIAN'}}
-                </button> -->
-                <button mat-button *ngIf="(row.mes_actual == 1 || row.estado_dian != '0')"  [class]="row.estado_dian != '0' ? '_bg_success _color_white dft_mr_right_5' : '_bg_primary _color_white dft_mr_right_5'" (click)="generarSincronizacionDianIndividual(row)">
-                    {{row.estado_dian != '0' ? 'Sincronizado' : 'Sincronizar DIAN'}}
+            <div class="" *ngIf="(col.name == 'Dian')">
+                <button mat-button 
+                    class="btn-mini dft_mr_right_5 _color_white" 
+                    *ngIf="(row.mes_actual == 1 || row.estado_dian != '0')"  
+                    [class._bg_success]="row.estado_fi"
+                    [class._bg_primary]="!row.estado_fi"
+                    (click)="(row.mes_actual == 1 && row.estado_dian == '0') ? generarSincronizacionDianIndividual(row) : nada()">
+                    {{row.estado_dian != '0' ? 'Sincdo' : 'Sinc. DIAN'}}
                 </button>
-                <button mat-button *ngIf="!(row.mes_actual == 1 || row.estado_dian != '0')"  class="_bg_danger _color_white dft_mr_right_5">
-                    Mes Pasado
+                <button mat-button *ngIf="!(row.mes_actual == 1 || row.estado_dian != '0')"  class="_bg_danger _color_white dft_mr_right_5 btn-mini">
+                    Mes Ant.
                 </button>
+                <mat-slide-toggle style="width: 12%; margin-left: 5px;" color="primary" [(ngModel)]="row.grupalDian" [disabled]="!(row.mes_actual == 1 && row.estado_dian == '0') || !texto.prefijosFaturacion.includes(row.prefijo)" (change)="onFacturaSeleccionada($event, row, 'dian')"></mat-slide-toggle>
             </div>
             <span>  {{ col.val ? col.val(row) : row[col.prop] }}  </span>
         </ng-template>

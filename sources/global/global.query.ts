@@ -2,7 +2,10 @@ import { string } from 'sql-formatter/lib/src/lexer/regexFactory';
 import knex from '../../config/db_connection';
 import Global from '../../global_helpers/global.helpers';
 // import Stns from '../../lib/Settings';
-import Cnts from '../../lib/Constants'
+import Cnts from '../../lib/Constants';
+
+
+
 
 
 export default class GlobalQry {
@@ -14,18 +17,35 @@ export default class GlobalQry {
         this.Glb = new Global();
     }
 
+
     async obtenerVariableSystemTmp(obj) {
         return await this.obtenerVariableSystem(obj.var, obj.modulo, obj.validar || true);
     }
 
-    async obtenerVariableSystem(variable:string, modulo:string|number = null, validar:boolean = true) {
-        var sql = "a.valor FROM system_modulos_variables as a ";
+    async obtenerVariablesSystem(variable:any[], modulo:string|number = null, obj:any = {}) {
+        let variables = await this.obtenerVariableSystem(variable, modulo, obj)          
+        let retorno = {}
+        console.log('variables ::::::::::::::::::', variables);
+        variables.forEach(item => {
+            retorno[item.variable] = item.valor;
+        })
+        return retorno;
+    }
+
+    async obtenerVariableSystem(variable:any, modulo:string|number = null, obj:any = {}) {
+        var sql = "a.valor, a.variable FROM system_modulos_variables as a ";
         var query = knex.select(knex.raw(sql));
-        query.where('a.variable', variable);
+        query.where(knex.raw(`a.variable ` + (Array.isArray(variable) ? `in (${variable.map(item => "'" + item + "'" ).join(',')})` :` = '${variable}'`)));
         if(modulo) query.andWhere('a.modulo', modulo)
         // console.log("Query de obtenerVariableSystem", query.toString());
         let result = await this.Glb.builderSelectResponse(query);
-        return this.Glb.checkQueryAll(result, validar ? 'Error al obtener la variable del sistema' : null, 'valor');
+        return this.Glb.checkQueryAll(result, obj.validar !== false ? 'Error al obtener la variable del sistema' : null, Array.isArray(variable) ? null : 'valor');
+    }
+
+    async consultarParametrosRetencionObj(obj:any) {
+        let data = await this.consultarParametrosRetencion(obj);
+        console.log('consultarParametrosRetencionObj :::::::::::::::', data);
+        return obj.anios || obj.varios ? this.Glb.aObj({ data, keyFn: obj.keyFn ? obj.keyFn : i => i.anio }) : data;
     }
 
     async consultarParametrosRetencion(obj:any) {
@@ -33,14 +53,24 @@ export default class GlobalQry {
         .from('vnts_bases_retenciones')
         .where(function () {
             this.andWhere("estado", '1')
-                .andWhere(knex.raw("anio = TO_CHAR(NOW(),'YYYY')"))
                 .andWhere("empresa_id", obj.empresaId);
+            
+            
+            if(obj.anios){
+                this.andWhere(knex.raw(`anio in (${obj.anios.map(item => `'${item}'`).join(',')})`))
+            } else if(obj.varios){
+                this.whereRaw("CAST(anio AS INTEGER) >= (CAST(TO_CHAR(NOW(), 'YYYY') AS INTEGER) - ?)", [obj.varios]);
+            } else if(obj.anio){
+                this.andWhere('anio', knex.raw(obj.anio));
+            } else {
+                this.andWhere(knex.raw("anio = TO_CHAR(NOW(),'YYYY')")) 
+            }
         });
         // console.log("Query de consultarParametrosRetencion", query.toString());
         let result = await this.Glb.builderSelectResponse(query);
-        return this.Glb.checkQueryAll(result, 'Error al consultar parametros retención', true);
+        return this.Glb.checkQueryAll(result, 'Error al consultar parametros retención', obj.anios || obj.varios ? null : true);
     }
-
+    
     async listarCentrosUtilidadbodega(obj:any){
         let where = ""
         let parametros = {}
@@ -70,6 +100,34 @@ export default class GlobalQry {
         // console.log("Query de listarCentrosUtilidadbodega ---------------------- ", query.toString());
         let result = await this.Glb.builderSelectResponse(query);
         return this.Glb.checkQueryAll(result);
+    }
+
+
+    /**
+        * +Descripcion: consulta del listado de empresas (o bodegas) que son las permitidas para pedidos multiple
+        * @param {obj} {}any : {sw_modulo: '0-modulo farmacia 1-modulo cliente'}
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async listarBodegasPedidos(obj:any){
+        let estado = '1';
+        let columnas = [
+            "a.empresa_id",
+            "a.centro_utilidad as centro_utilidad_id",
+            "a.bodega as bodega_id",
+            "a.orden",
+            "a.tercero_id",
+            "a.codigo_unidad_negocio",
+            "a.codigo_proveedor_id",
+            "a.bodegas_doc_id"
+        ];
+        let query =  knex.column(columnas).
+            from("bodegas_pedidos as a").
+            where("a.estado", estado).
+            andWhere("a.sw_modulo", obj.sw_modulo).
+            orderByRaw("orden asc");
+
+        let result =  await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result, 'No hay bodegas pedidos parametrizados');
     }
 
     async listarFarmaciasTerceros(obj:any){

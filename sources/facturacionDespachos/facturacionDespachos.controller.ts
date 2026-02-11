@@ -1,5 +1,6 @@
 import {Request, Response, NextFunction} from 'express';
 import FacturacionDespachosHlp from './facturacionDespachos.helpers';
+import { z } from 'zod';
 
 export default class FacturacionDespachosController {
     fncsHlp: FacturacionDespachosHlp;
@@ -286,8 +287,13 @@ export default class FacturacionDespachosController {
         let data:any = req.query;
         console.log('data --------------------::::::::::::::::::=>', data);
         if(!data.terceroId && !data.pedidoClienteId && !data.facturaFiscal && !data.nombreTercero) throw {msg: 'Debe diligenciar un criterio de busqueda'}
-        this.fncsHlp.fndsQry.Glb.validacionCampos(data, [{op: 'empresaId', txt: 'empresa origen'}, {op: 'pagina', txt: 'pagina'},]);
-        let payload = await this.fncsHlp.fndsQry.listarFacturasGeneradas(data);
+        this.fncsHlp.fndsQry.Glb.validarEsquema(z.object({
+            empresaId: z.string(),
+            pagina: z.coerce.number()
+        }), data);
+        // this.fncsHlp.fndsQry.Glb.validacionCampos(data, [{op: 'empresaId', txt: 'empresa origen'}, {op: 'pagina', txt: 'pagina'},]);
+        //quitar
+        let payload = await this.fncsHlp.fndsQry.listarFacturasGeneradas({...data, infoAdicional: true});
         res.send(this.fncsHlp.fndsQry.Glb.r({payload}));
     }
 
@@ -484,24 +490,24 @@ export default class FacturacionDespachosController {
     }
 
 
-    /**
-        * +Descripcion: Obtiene la lista de terceros de acuerdo al criterio de busqueda
-        * @returns {response {error: bool, payload: any[]}}
-    */
-    async generarSincronizacionDianIndividual(req:Request, res:Response){
-        let data = req.body;
-        this.fncsHlp.fndsQry.Glb.validacionCampos(data, [{op: 'empresaId', txt: 'empresa'}, {op: 'facturaFiscal', txt: 'factura fiscal'}, {op: 'prefijo', txt: 'prefijo'}, {op: 'tipoIdTercero', txt: 'tipo tercero'}, {op: 'terceroId', txt: 'tercero'}]);
-        data.serverUrl = this.fncsHlp.fndsQry.Glb.getReqReferer(req);
-        let payload = await this.fncsHlp.generarSincronizacionDianIndividual(data);
-        res.send(this.fncsHlp.fndsQry.Glb.r({payload}));
-    }
+    // /**
+    //     * +Descripcion: Obtiene la lista de terceros de acuerdo al criterio de busqueda
+    //     * @returns {response {error: bool, payload: any[]}}
+    // */
+    // async generarSincronizacionDianIndividual(req:Request, res:Response){
+    //     let data = req.body;
+    //     this.fncsHlp.fndsQry.Glb.validacionCampos(data, [{op: 'empresaId', txt: 'empresa'}, {op: 'facturaFiscal', txt: 'factura fiscal'}, {op: 'prefijo', txt: 'prefijo'}, {op: 'tipoIdTercero', txt: 'tipo tercero'}, {op: 'terceroId', txt: 'tercero'}]);
+    //     data.serverUrl = this.fncsHlp.fndsQry.Glb.getReqReferer(req);
+    //     let payload = await this.fncsHlp.generarSincronizacionDianIndividual(data);
+    //     res.send(this.fncsHlp.fndsQry.Glb.r({payload}));
+    // }
 
 
-    async generarSincronizacionDianMultiple(req:Request, res:Response){
+    async generarSincronizacionDian(req:Request, res:Response){
         let data = req.body;
         this.fncsHlp.fndsQry.Glb.validacionCampos(data, [{op: 'empresaId', txt: 'empresa'}, {op: 'facturas', txt: 'facturas', array: true}]);
         data.serverUrl = this.fncsHlp.fndsQry.Glb.getReqReferer(req);
-        let payload = await this.fncsHlp.generarSincronizacionDianMultiple(data);
+        let payload = await this.fncsHlp.generarSincronizacionDian(data);
         res.send(this.fncsHlp.fndsQry.Glb.r({payload}));
     }
 

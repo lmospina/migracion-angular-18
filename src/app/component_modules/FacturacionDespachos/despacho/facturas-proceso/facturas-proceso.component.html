@@ -46,7 +46,7 @@
                 </mat-menu>
             </div>
             <div *ngIf="(col.name == 'Estado facturacion')" style="text-align: center;">
-                <button mat-flat-button  style="width: 80%; line-height: 27px;"  class=" _color_white" [ngClass]="{'_bg_primary' : row.estado == '1', '_bg_danger' :  row.estado == '2', '_bg_success' :  row.estado == '3', '_bg_warning' :  row.estado == '4' }">
+                <button mat-flat-button  style="width: 80%; line-height: 27px;"  class=" _color_white btn-mini" [ngClass]="{'_bg_primary' : row.estado == '1', '_bg_danger' :  row.estado == '2', '_bg_success' :  row.estado == '3', '_bg_warning' :  row.estado == '4' }">
                     {{ row.descripcion_estado_facturacion }}
                     <mat-icon *ngIf="(row.estado == '1')">av_timer</mat-icon>
                     <mat-icon *ngIf="(row.estado == '2')">cancel</mat-icon>

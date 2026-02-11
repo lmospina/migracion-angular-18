@@ -3,6 +3,14 @@ const Cnts = {
 }
 
 
+export const SINCRONIZACION = {
+    SERVICIOS: {
+        FACT_CLIENTES: 1,
+        FACT_PROVEEDORES: 11
+    }
+}
+
+
 export const CLIENTES_ESPECIALES_SINCRONIZACION = {
     'CC-5515511': { 
         valida: '1', 

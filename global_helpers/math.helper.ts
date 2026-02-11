@@ -4,6 +4,7 @@ import Decimal from 'decimal.js';
 export class SafeNum {
     // Aquí se guarda la instancia real de la librería
     private _value: Decimal;
+    static ROUND_CEIL = Decimal.ROUND_CEIL;
 
     constructor(value: any) {
         if (value instanceof SafeNum) {
@@ -62,6 +63,10 @@ export class SafeNum {
 
     redondeoMonetario(): number {
         return this._value.toDecimalPlaces(2).toNumber()
+    }
+
+    raw(): Decimal {
+        return this._value;
     }
 
     /**

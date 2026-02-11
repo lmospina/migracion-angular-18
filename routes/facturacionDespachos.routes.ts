@@ -115,11 +115,11 @@ router.route('/generarReporteFacturaGeneradaDian')
 router.route('/generarReporteFacturaGenerada')
     .get((req:any, res:any) => tcWrapper(facturacionDespachos.generarReporteFacturaGenerada, wrap, req, res)());
 
-router.route('/generarSincronizacionDianIndividual')
-    .post((req:any, res:any) => tcWrapper(facturacionDespachos.generarSincronizacionDianIndividual, wrap, req, res)());
+// router.route('/generarSincronizacionDianIndividual')
+//     .post((req:any, res:any) => tcWrapper(facturacionDespachos.generarSincronizacionDianIndividual, wrap, req, res)());
 
-router.route('/generarSincronizacionDianMultiple')
-    .post((req:any, res:any) => tcWrapper(facturacionDespachos.generarSincronizacionDianMultiple, wrap, req, res)());
+router.route('/generarSincronizacionDian')
+    .post((req:any, res:any) => tcWrapper(facturacionDespachos.generarSincronizacionDian, wrap, req, res)());
 
 router.route('/generarSincronizacionDianGrupoConsumo')
     .post((req:any, res:any) => tcWrapper(facturacionDespachos.generarSincronizacionDianGrupoConsumo, wrap, req, res)());

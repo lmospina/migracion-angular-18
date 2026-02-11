@@ -11,6 +11,9 @@ export default class FacturacionDespachosQry {
     knex: any = knex;
     Cnts = Cnts;
     Stns = Stns;
+    readonly FACTDESP = '0'
+    readonly FACTAGRU = '1'
+    readonly FACTSERV = '2'
 
     constructor() {
         this.Glb = new Global();
@@ -722,14 +725,19 @@ export default class FacturacionDespachosQry {
             "a.tipo_cliente",
             "a.cuenta_contable",
             knex.raw(retenciones),
-            knex.raw(`CASE WHEN c.condiciones_cliente IS NOT NULL THEN c.condiciones_cliente WHEN d.condiciones_cliente IS NOT NULL THEN d.condiciones_cliente
-            ELSE (SELECT condiciones_cliente FROM vnts_contratos_clientes WHERE estado = '1' and contrato_generico = '1' ) END as condiciones_cliente`),
-            knex.raw(`CASE WHEN c.contrato_cliente_id IS NOT NULL THEN c.contrato_cliente_id WHEN d.contrato_cliente_id IS NOT NULL THEN d.contrato_cliente_id
-            ELSE (SELECT contrato_cliente_id FROM vnts_contratos_clientes WHERE estado = '1' and contrato_generico = '1')  END as contrato`),
-            knex.raw(`CASE WHEN c.contrato_cliente_id IS NOT NULL THEN 'Contrato: <b>TERCERO - CLIENTE</b>' WHEN d.contrato_cliente_id IS NOT NULL
-            THEN 'Contrato: UNIDAD DE NEGOCIO: <b>'||b.descripcion||'</b>' ELSE 'Contrato: <b>GENERICO</b>' END as tipo_contrato`),
-            knex.raw(`CASE WHEN c.vendedor_id IS NOT NULL THEN c.tipo_id_vendedor||'@'||c.vendedor_id WHEN d.vendedor_id IS NOT NULL
-            THEN d.tipo_id_vendedor||'@'||d.vendedor_id END as vendedor_id`),
+            // knex.raw(`CASE WHEN c.condiciones_cliente IS NOT NULL THEN c.condiciones_cliente 
+            //     WHEN d.condiciones_cliente IS NOT NULL THEN d.condiciones_cliente
+            //     ELSE (SELECT condiciones_cliente FROM vnts_contratos_clientes WHERE estado = '1' and contrato_generico = '1' ) END as condiciones_cliente`),
+            // knex.raw(`CASE WHEN c.contrato_cliente_id IS NOT NULL THEN c.contrato_cliente_id 
+            //     WHEN d.contrato_cliente_id IS NOT NULL THEN d.contrato_cliente_id
+            //     ELSE (SELECT contrato_cliente_id FROM vnts_contratos_clientes WHERE estado = '1' and contrato_generico = '1')  END as contrato`),
+            // knex.raw(`CASE WHEN c.contrato_cliente_id IS NOT NULL THEN 'Contrato: <b>TERCERO - CLIENTE</b>' 
+            //     WHEN d.contrato_cliente_id IS NOT NULLTHEN 'Contrato: UNIDAD DE NEGOCIO: <b>'||b.descripcion||'</b>' 
+            //     ELSE 'Contrato: <b>GENERICO</b>' END as tipo_contrato`),
+            // knex.raw(`CASE WHEN c.vendedor_id IS NOT NULL THEN c.tipo_id_vendedor||'@'||c.vendedor_id 
+            //     WHEN d.vendedor_id IS NOT NULL THEN d.tipo_id_vendedor||'@'||d.vendedor_id END as vendedor_id`),
+            knex.raw(`CASE WHEN c.condiciones_cliente IS NOT NULL THEN c.condiciones_cliente 
+                ELSE (SELECT condiciones_cliente FROM vnts_contratos_clientes WHERE estado = '1' and contrato_generico = '1' ) END as condiciones_cliente`),
             "c.facturar_iva"
         ];
 
@@ -740,22 +748,30 @@ export default class FacturacionDespachosQry {
             }).leftJoin("vnts_contratos_clientes as c", function () {
                 this.on("a.tipo_id_tercero", "c.tipo_id_tercero")
                     .on("a.tercero_id", "c.tercero_id")
-                    .on(knex.raw(`a.empresa_id = '${obj.empresaId}'`))// + obj.empresaId
+                    .on(knex.raw(`c.empresa_id = '${obj.empresaId}'`))// + obj.empresaId
                     .on(knex.raw("c.estado = '1'"));
-            }).leftJoin("vnts_contratos_clientes as d", function () {
-                this.on("a.codigo_unidad_negocio", "d.codigo_unidad_negocio")
-                    .on(knex.raw(`d.empresa_id = '${obj.empresaId}'`))//+ obj.empresaId
-                    .on(knex.raw("d.estado = '1'"));
-            }).join("terceros as e", function () {
+            })
+            // .leftJoin("vnts_contratos_clientes as d", function () {
+            //     this.on("a.codigo_unidad_negocio", "d.codigo_unidad_negocio")
+            //         .on(knex.raw(`d.empresa_id = '${obj.empresaId}'`))//+ obj.empresaId
+            //         .on(knex.raw("d.estado = '1'"));
+            // })
+            .join("terceros as e", function () {
                 this.on("a.tipo_id_tercero", "e.tipo_id_tercero")
                     .on(knex.raw(`a.empresa_id = '${obj.empresaId}'`))//
                     .on("a.tercero_id", "e.tercero_id");
             }).where(function () {
-                this.andWhere("a.tipo_id_tercero", obj.tipoIdTercero)
-                    .andWhere("a.tercero_id", obj.terceroId);
+                if(obj.terceros){
+                    this.andWhere(knex.raw(`(a.tipo_id_tercero, a.tercero_id) in (` + (obj.terceros.map(item => `('${item.tipoIdTercero}', '${item.terceroId}')`).join(',')) + `)`));
+                } else {
+                    this.andWhere("a.tipo_id_tercero", obj.tipoIdTercero)
+                        .andWhere("a.tercero_id", obj.terceroId);
+                } 
             });
+        console.log('consultarTerceroContrato :::::::::::::::::::::::', query.toString());
+        
         let result = await this.Glb.builderSelectResponse(query);
-        return this.Glb.checkQueryAll(result, 'Error al consultar tercero contrato', true);
+        return this.Glb.checkQueryAll(result, 'Error al consultar tercero contrato', obj.terceros ? null : true);
     }
 
 
@@ -1416,6 +1432,7 @@ export default class FacturacionDespachosQry {
 
     async listarFacturasGeneradas(filtro){
 
+        //CAMPOS FINALES DE LA CONSULTA
         let campos = [
             "a.*",
             //SE COMENTA ESTE BLOQUE POR QUUE SE AGREGA AL LEFT
@@ -1449,7 +1466,7 @@ export default class FacturacionDespachosQry {
             "c.sw_persona_juridica",
 
         ];
-        //NUEVO: se mete aqui por que es información que solo se requiere por el momento para IMPRIMIR o SINC DIAN
+        //NUEVO: filtro.infoAdicional se mete aqui por que es información que solo se requiere por el momento para IMPRIMIR o SINC DIAN
         if(filtro.infoAdicional){
             campos = campos.concat([
                 "k.nombre",
@@ -1472,6 +1489,8 @@ export default class FacturacionDespachosQry {
                 // knex.raw("l.pais as pais_empresa"),
                 // knex.raw("k.departamento as departamento_empresa"),
                 // knex.raw("j.municipio as municipio_empresa"),
+                "m.descripcion as tipo_pago",
+                knex.raw(`CASE WHEN a.tipo_pago_id = 0  THEN 'CONTADO' ELSE 'CREDITO' END AS medio_pago`),
             ]);
         }
 
@@ -1501,36 +1520,60 @@ export default class FacturacionDespachosQry {
         };
 
 
+        const colSubQuery = (tipoFact=this.FACTDESP) => {
+            return [
+                "a.empresa_id",
+                "a.prefijo",
+                "a.factura_fiscal",
+                "a.tipo_pago_id",
+                tipoFact == this.FACTSERV ? knex.raw("NULL as firmaUrl") : "a.firmaUrl",
+                tipoFact == this.FACTSERV ? knex.raw("NULL as fechaFirma") : "a.fechaFirma",
+                "a.tipo_id_tercero",
+                "a.tercero_id",
+                "a.usuario_id",
+                "a.documento_id",
+                "a.fecha_registro",
+                tipoFact == this.FACTSERV ? knex.raw("a.total_factura as valor_total") : "a.valor_total",
+                "a.saldo",
+                tipoFact == this.FACTSERV ? knex.raw("NULL as observaciones") : "a.observaciones",
+                "a.fecha_vencimiento_factura",
+                "a.porcentaje_rtf",
+                "a.porcentaje_ica",
+                "a.porcentaje_reteiva",
+                tipoFact == this.FACTSERV ? knex.raw("false as inhabilitarFactura") : "a.inhabilitarFactura",
+                knex.raw("case when TO_CHAR(a.fecha_registro, 'YYYY-MM') = TO_CHAR(CURRENT_TIMESTAMP, 'YYYY-MM') then 1 else 0 end as mes_actual"),
+                tipoFact == this.FACTSERV ? knex.raw(`
+                    jsonb_build_object(
+                        'fecha_inicio', TO_CHAR(a.fecha_inicio, 'YYYY-MM-DD'),
+                        'fecha_fin', TO_CHAR(a.fecha_fin, 'YYYY-MM-DD')
+                    ) as info
+                `) : knex.raw("NULL::jsonb as info"), 
+            ]
+        };
+        //CAMPOS GENERALES ENTRE TABLAS DE FACTURAS
         
-        const colSubQuery = [
-            "a.empresa_id",
-            "a.prefijo",
-            "a.factura_fiscal",
-            "a.tipo_pago_id",
-            "a.firmaUrl",
-            "a.fechaFirma",
-            "a.tipo_id_tercero",
-            "a.tercero_id",
-            "a.usuario_id",
-            "a.documento_id",
-            "a.fecha_registro",
-            "a.valor_total",
-            "a.saldo",
-            "a.observaciones",
-            "a.fecha_vencimiento_factura",
-            "a.porcentaje_rtf",
-            "a.porcentaje_ica",
-            "a.porcentaje_reteiva",
-            "a.inhabilitarFactura as inhabilitarFactura",
-            knex.raw("case when TO_CHAR(a.fecha_registro, 'YYYY-MM') = TO_CHAR(CURRENT_TIMESTAMP, 'YYYY-MM') then 1 else 0 end as mes_actual"),
-            "a.inhabilitarFactura as inhabilitarFactura",
-        ];
 
+        
+
+
+        //ESTRUCTURA COLUMNAS DE LA SUBCONSULTA
+        // 1 - campos diferentes entre tablas
+        // 2 - generales colSubQuery
+        // 3 - filtro.infoAdicional == true
+        // 4 - campos direntes entre tablas pero por funciones de agrupacióion , lo del agrup van en la var facturasAgrupadas, para que no los tome el group
+
+        const colSubQueryGrop = [
+            knex.raw("SUM((valor_unitario*cantidad)) as subtotal"),
+            knex.raw("SUM(((valor_unitario*cantidad)*(porc_iva/100))) as iva_total")
+        ]
+        //-----------------------------------------
+        //FACTURAS DESPACHO
+        //-----------------------------------------
         const colSubQueryDesp = [
-            knex.raw("'0' as factura_agrupada"),
+            knex.raw(`'${this.FACTDESP}' as tipo_fact`),
             "a.pedido_cliente_id",
             // "a.fecha_registro as fecha_registro_pedido"
-        ].concat(colSubQuery, 
+        ].concat(colSubQuery(), 
             filtro.infoAdicional == true ? [
                 knex.raw(`
                 (pedi.observacion || '' || (
@@ -1545,28 +1588,6 @@ export default class FacturacionDespachosQry {
                 "a.vendedor_id",
             ]
         );
-
-        const colSubQueryAgrup = [
-            knex.raw("'1' as factura_agrupada"),
-            knex.raw("0 as pedido_cliente_id"),
-            // knex.raw("'0001-01-01' as fecha_registro_pedido")
-        ].concat(colSubQuery, 
-            filtro.infoAdicional == true ? [
-                knex.raw("'' as observacion"),
-            ] : []
-        );
-
-        //ESTRUCTURA COLUMNAS DE LA SUBCONSULTA
-        // 1 - campos diferentes entre tablas
-        // 2 - generales colSubQuery
-        // 3 - filtro.infoAdicional == true
-        // 4 - campos direntes entre tablas pero por funciones de agrupacióion , lo del agrup van en la var facturasAgrupadas, para que no los tome el group
-        
-
-        const colSubQueryGrop = [
-            knex.raw("SUM((valor_unitario*cantidad)) as subtotal"),
-            knex.raw("SUM(((valor_unitario*cantidad)*(porc_iva/100))) as iva_total")
-        ]
         const facturasDesp = knex.column(colSubQueryDesp.concat(colSubQueryGrop))
             .select()
             .from("inv_facturas_despacho as a")
@@ -1591,7 +1612,18 @@ export default class FacturacionDespachosQry {
             facturasDesp.andWhere('a.pedido_cliente_id', filtro.pedidoClienteId);
 
 
-        
+        //-----------------------------------------
+        //FACTURAS AGRUPADAS
+        //-----------------------------------------
+        const colSubQueryAgrup = [
+            knex.raw(`'${this.FACTAGRU}' as tipo_fact`),
+            knex.raw("0 as pedido_cliente_id"),
+            // knex.raw("'0001-01-01' as fecha_registro_pedido")
+        ].concat(colSubQuery(), 
+            filtro.infoAdicional == true ? [
+                knex.raw("'' as observacion"),
+            ] : []
+        );
         const facturasAgrupadas = knex.column(colSubQueryAgrup.concat([
                 knex.raw('(ARRAY_AGG(b.tipo_id_vendedor ORDER BY b.pedido_cliente_id ASC))[1] as tipo_id_vendedor'),
                 knex.raw('(ARRAY_AGG(b.vendedor_id ORDER BY b.pedido_cliente_id ASC))[1] as vendedor_id')
@@ -1609,6 +1641,7 @@ export default class FacturacionDespachosQry {
             .modify(qb => whereComun(qb, filtro))
             .groupBy(this.Glb.generarArrayNumerico(colSubQueryAgrup.length));
 
+        //Solo en caso de que el filtro sea por pedidos ya que el pedido en fact agrup esta en el detalle
         if(filtro.pedidoClienteId){
             facturasAgrupadas.where(function() {
                 this.whereExists(function() {
@@ -1623,11 +1656,53 @@ export default class FacturacionDespachosQry {
             });
         }
 
+
+        //-----------------------------------------
+        //FACTURAS SERVICIO - OPCIONAL - SOLO PARA FACT DIAN
+        //-----------------------------------------
+        let facturasServicio;
+        if(filtro.infoAdicional){
+            const colSubQueryServicio = [
+                knex.raw(`'${this.FACTSERV}' as tipo_fact`),
+                knex.raw("0 as pedido_cliente_id"),
+                // knex.raw("'0001-01-01' as fecha_registro_pedido")
+            ].concat(colSubQuery(this.FACTSERV), 
+                filtro.infoAdicional == true ? [
+                    knex.raw("'' as observacion"),
+                ] : []
+            );
+            facturasServicio = knex.column(colSubQueryServicio.concat([
+                knex.raw("'NIT' as tipo_id_vendedor"),
+                knex.raw("'830080649' as vendedor_id"),
+                knex.raw("SUM(((b.precio - b.valor_gravamen)*cantidad)) as subtotal"),
+                knex.raw("SUM((b.valor_gravamen*cantidad)) as iva_total")
+        
+            ])).select()
+            .from("fac_facturas as a")
+            .join('fac_facturas_conceptos as b', function () {
+                this.on("b.empresa_id", "a.empresa_id")
+                    .on("b.prefijo", "a.prefijo")
+                    .on("b.factura_fiscal", "a.factura_fiscal");
+            })
+            // .join('terceros as c', function () {
+            //         this.on("a.tipo_id_tercero", "c.tipo_id_tercero")
+            //             .on("a.tercero_id", "c.tercero_id");
+            // })
+            .modify(qb => whereComun(qb, filtro))
+            .groupBy(this.Glb.generarArrayNumerico(colSubQueryServicio.length));
+        }
+
+
+        let consultas = [facturasDesp, facturasAgrupadas];
+        if(filtro.infoAdicional)
+            consultas.push(facturasServicio);
+        
+
         //no se agrego esm_facturacion
 
         const subQueryPaginada = knex
         .select('*')
-        .from(knex.raw('((?) UNION ALL (?)) as union_base', [facturasDesp, facturasAgrupadas]))
+        .from(knex.raw(`(${consultas.map(() => '(?)').join(' UNION ALL ')}) as union_base`, consultas))
         .orderBy('fecha_registro', 'desc'); // Importante ordenar antes de limitar
         if (filtro.pagina) {
             subQueryPaginada.limit(Stns.limit).offset((filtro.pagina - 1) * Stns.limit);
@@ -1687,7 +1762,10 @@ export default class FacturacionDespachosQry {
             }).leftJoin('resolucion_parametros as l', function () {
                 this.on("a.prefijo", "l.prefijo")
                     .on(knex.raw(`l.numeracion_desde <= a.factura_fiscal `))
-                    .on(knex.raw(`l.numeracion_hasta >= a.factura_fiscal `));
+                    .on(knex.raw(`l.numeracion_hasta >= a.factura_fiscal `))
+                    .on(knex.raw(`l.estado = '1'`));
+            }).leftJoin('tipo_pago as m', function () {
+                this.on("a.tipo_pago_id", "m.tipo_pago_id")
             })
             //NUEVO: por el momento se comenta ya que no se usa y cuando se va a hacer sincrnozación DIAN usa litarEmpresas para traer esta info de la empresa
             // .join('tipo_mpios as j', function () {
@@ -2367,6 +2445,8 @@ export default class FacturacionDespachosQry {
         // }
         // obj.fechaFactura = this.Glb.dateFrmt4(new Date(obj.fechaFactura));
         // obj.fechaCambio = '2025-01-17 23:59:59';
+
+        
         const groupBy = this.sqlGroupByFacturaGenerada({});
         // const groupBy2 = (groupBy).concat(['c.observacion']);
         const columnas = this.sqlSelectFacturaGenerada(obj);
@@ -2400,7 +2480,7 @@ export default class FacturacionDespachosQry {
         if(obj.facturas){
                prefijo = `NULL`;
                facturaFiscal = `NULL`;
-               jsonFacts = JSON.stringify(obj.facturas);
+               jsonFacts = JSON.stringify(obj.facturas.map(item => { return {p: item.prefijo, n: item.facturaFiscal}}));
         } else {
             query.andWhere('a.factura_fiscal', facturaFiscal)
             .andWhere('a.prefijo', obj.prefijo);
@@ -2411,7 +2491,7 @@ export default class FacturacionDespachosQry {
         // ))
         // .innerJoin(knex.raw(
         query.from(knex.raw(
-            `(SELECT * FROM detallefacturasnew(NULL, NULL, NULL, NULL, ${prefijo}, ${facturaFiscal}, '${empresaId}', ${obj.sincronizar_fi === false ? false : true}, ${jsonFacts ? "'"  + jsonFacts + "'::jsonb" : 'NULL'})) as a`
+            `(SELECT * FROM detallefacturasnewagrup(NULL, NULL, NULL, NULL, ${prefijo}, ${facturaFiscal}, '${empresaId}', ${obj.sincronizarFi === false ? false : true}, ${jsonFacts ? "'"  + jsonFacts + "'::jsonb" : 'NULL'})) as a`
         ), knex.raw(`COALESCE(a.pedido_cliente_id, 1)`), knex.raw(`COALESCE(a.pedido_cliente_id, 1)`))
         .leftJoin('ventas_ordenes_pedidos as c', function () {
             this.on('c.pedido_cliente_id', 'a.pedido_cliente_id')
@@ -2430,7 +2510,7 @@ export default class FacturacionDespachosQry {
         .where('a.empresa_id', empresaId);
 
         // if (groupBy && groupBy.length) {
-        //     query1.groupBy(groupBy);
+        //     query.groupBy(groupBy);
         //     query2.groupBy(groupBy2);
         // }
         console.log('query __consultaDetalleFacturaGenerada ::::::::::::::::::::::::', this.Glb.sql(query))
@@ -2443,6 +2523,230 @@ export default class FacturacionDespachosQry {
         .from(knex.raw(`encabezadofacturasnew(1,NULL,NULL,NULL,'${obj.prefijo}',${obj.facturaFiscal},NULL)`));
         let result = await this.Glb.builderSelectResponse(query);
         return this.Glb.checkQueryAll(result, 'Error al conseguir encabezado de la factura!', true);
+    }
+
+    async consultaEncabezadoFactura(obj){
+        const aplicarFiltros = (builder) => {
+            builder.andWhere('ifd.empresa_id', obj.empresaId);
+            if (obj.facturaFiscal) builder.andWhere('ifd.factura_fiscal', obj.facturaFiscal);
+            if (obj.prefijo) builder.andWhere('ifd.prefijo', obj.prefijo);
+            if(obj.facturas) builder.andWhere(knex.raw(`(ifd.prefijo, ifd.factura_fiscal) in (` + (obj.facturas.map(item => `('${item.prefijo}', ${item.facturaFiscal})`).join(',')) + `)`));
+            
+        };
+
+        const colsComunes = [
+            "ifd.factura_fiscal",
+            "ifd.prefijo",
+            "ifd.tipo_id_tercero",
+            "ifd.tercero_id",
+            knex.raw("CAST(ifd.fecha_registro AS date) as fecha_registro"),
+            "ifd.saldo",
+            "ifd.porcentaje_rtf",
+            "ifd.porcentaje_ica",
+            "ifd.porcentaje_reteiva as porc_rtiva",
+            "ifd.empresa_id"
+        ];
+
+        const queryA = knex.select(
+                knex.raw("distinct ON (ifd.empresa_id, ifd.factura_fiscal, ifd.prefijo) " + colsComunes.join(',')+ ", ifd.observaciones"),
+                knex.raw("0 as tipo_factura"),
+                knex.raw("false as factura_de_servicio"),
+                "ifd.valor_total",
+                "ibmdc.empresa_id AS empresa_id_devolucion",
+                "ibmdc.prefijo AS prefijo_devolucion"
+            )
+            .from('inv_facturas_despacho as ifd')
+            .leftOuterJoin('inv_bodegas_movimiento_devolucion_cliente as ibmdc', function() {
+                this.on("ibmdc.empresa_id", "ifd.empresa_id")
+                    .on("ibmdc.numero_doc_cliente", "ifd.factura_fiscal")
+                    .on("ibmdc.prefijo_doc_cliente", "ifd.prefijo");
+            })
+            .where(b => aplicarFiltros(b));
+
+        const queryB = knex.select(
+                knex.raw("distinct ON (ifd.empresa_id, ifd.factura_fiscal, ifd.prefijo) " + colsComunes.join(',') + ", ifd.observaciones"),
+                knex.raw("1 as tipo_factura"),
+                knex.raw("false as factura_de_servicio"),
+                "ifd.valor_total",
+                "ibmdc.empresa_id AS empresa_id_devolucion",
+                "ibmdc.prefijo AS prefijo_devolucion"
+            )
+            .from('inv_facturas_agrupadas_despacho as ifd')
+            .leftOuterJoin('inv_bodegas_movimiento_devolucion_cliente as ibmdc', function() {
+                this.on("ibmdc.empresa_id", "ifd.empresa_id")
+                    .on("ibmdc.numero_doc_cliente", "ifd.factura_fiscal")
+                    .on("ibmdc.prefijo_doc_cliente", "ifd.prefijo");
+            })
+            .where(b => aplicarFiltros(b));
+
+        const queryC = knex.select(
+                knex.raw("distinct ON (ifd.empresa_id, ifd.factura_fiscal, ifd.prefijo) " + colsComunes.join(',') + ", COALESCE(ifd.concepto || ', ', '') || COALESCE(ifd.rango, '') as observaciones"),
+                knex.raw("1 as tipo_factura"),
+                knex.raw("true as factura_de_servicio"),
+                "ifd.total_factura as valor_total", 
+                knex.raw("NULL as empresa_id_devolucion"),
+                knex.raw("NULL as prefijo_devolucion")
+            )
+            .from('fac_facturas as ifd')
+            .innerJoin('fac_facturas_conceptos as xa', function() {
+                this.on("ifd.empresa_id", "xa.empresa_id")
+                    .on("ifd.prefijo", "xa.prefijo")
+                    .on("ifd.factura_fiscal", "xa.factura_fiscal");
+            })
+            .where(b => aplicarFiltros(b));
+
+        const mainQuery = knex
+            .from(knex.raw('((?) UNION ALL (?) UNION ALL (?)) as facturas_unidas', [queryA, queryB, queryC]))
+            .innerJoin('terceros as t', function() {
+                this.on("t.tipo_id_tercero", "facturas_unidas.tipo_id_tercero")
+                    .on("t.tercero_id", "facturas_unidas.tercero_id");
+            })
+            .select(
+                "facturas_unidas.*",
+                // knex.raw("CAST(facturas_unidas.fecha_registro AS date) AS fecha_registro_date"),
+                knex.raw("to_char(facturas_unidas.fecha_registro, 'dd/mm/yyyy') AS fecha_factura"),
+                knex.raw("to_char(facturas_unidas.fecha_registro, 'yyyy') as anio_factura"),
+                "t.nombre_tercero",
+        );
+        console.log("Query de obtener_prefijo_fi ->   ", mainQuery.toString());
+        let result = await this.Glb.builderSelectResponse(mainQuery);
+        return this.Glb.checkQueryAll(result, 'Error al consultar encabezado factura.', obj.facturas ? null : true);
+
+    }
+
+    async consultaEncabezadoFacturaOld(obj){
+        const columna_a = [
+            "ifd.factura_fiscal",
+            "ifd.prefijo",
+            "t.tipo_id_tercero",
+            // knex.raw(`CASE WHEN t.tipo_id_tercero = 'NIT' THEN t.tercero_id ELSE '' END as tercero_id`),
+            "t.tercero_id",
+            "t.nombre_tercero",
+            knex.raw("0 as tipo_factura"),
+            knex.raw(`'false' as factura_de_servicio`),
+            knex.raw("CAST(ifd.fecha_registro AS date) AS fecha_registro"),
+            knex.raw("to_char(ifd.fecha_registro, 'dd/mm/yyyy')  AS fecha_factura"),
+            "ifd.observaciones",
+            "ifd.valor_total",
+            "ifd.saldo",
+            "ibmdc.empresa_id AS empresa_id_devolucion",
+            "ibmdc.prefijo AS prefijo_devolucion",
+            knex.raw("to_char(ifd.fecha_registro, 'yyyy') as anio_factura"),
+            "ifd.porcentaje_rtf",
+            "ifd.porcentaje_ica",
+            "ifd.porcentaje_reteiva as porc_rtiva",
+            "ifd.empresa_id",
+        ];
+
+        const columna_b = [
+            "ifd.factura_fiscal",
+            "ifd.prefijo",
+            "t.tipo_id_tercero",
+            // knex.raw(`CASE WHEN t.tipo_id_tercero = 'NIT' THEN t.tercero_id ELSE '' END as tercero_id`),
+            "t.tercero_id",
+            "t.nombre_tercero",
+            knex.raw("1 as tipo_factura"),
+            knex.raw(`'false' as factura_de_servicio`),
+            knex.raw("CAST(ifd.fecha_registro AS date) AS fecha_registro"),
+            knex.raw("to_char(ifd.fecha_registro, 'dd/mm/yyyy') AS fecha_factura"),
+            "ifd.observaciones",
+            "ifd.valor_total",
+            "ifd.saldo",
+            "ibmdc.empresa_id AS empresa_id_devolucion",
+            "ibmdc.prefijo AS prefijo_devolucion",
+            knex.raw("to_char(ifd.fecha_registro, 'yyyy') as anio_factura"),
+            "ifd.porcentaje_rtf",
+            "ifd.porcentaje_ica",
+            "ifd.porcentaje_reteiva as porc_rtiva",
+            "ifd.empresa_id",
+        ];
+
+        const columna_c = [
+            "ifd.factura_fiscal",
+            "ifd.prefijo",
+            "t.tipo_id_tercero",
+            // knex.raw(`CASE WHEN t.tipo_id_tercero = 'NIT' THEN t.tercero_id ELSE '' END as tercero_id`),
+            "t.tercero_id",
+            "t.nombre_tercero",
+            knex.raw("1 as tipo_factura"),
+            knex.raw(`'true' as factura_de_servicio`),
+            knex.raw("CAST(ifd.fecha_registro AS date) AS fecha_registro"),
+            knex.raw("to_char(ifd.fecha_registro, 'dd/mm/yyyy') AS fecha_factura"),
+            knex.raw(`COALESCE(ifd.concepto || ', ', '') || COALESCE(ifd.rango, '') as observaciones`),
+            "ifd.total_factura as valor_total",
+            "ifd.saldo",
+            knex.raw(`NULL AS empresa_id_devolucion`),
+            knex.raw(`NULL AS prefijo_devolucion`),
+            knex.raw(`to_char(ifd.fecha_registro, 'yyyy') as anio_factura`),
+            "ifd.porcentaje_rtf",
+            "ifd.porcentaje_ica",
+            "ifd.porcentaje_reteiva as porc_rtiva",
+            "ifd.empresa_id",
+        ];
+
+
+        const query = knex.select(knex.raw("distinct ON (ifd.empresa_id, ifd.factura_fiscal, ifd.prefijo)" + columna_a))
+            .from('inv_facturas_despacho as ifd')
+            .innerJoin('terceros as t', function () {
+                this.on("t.tipo_id_tercero", "ifd.tipo_id_tercero")
+                    .on("t.tercero_id", "ifd.tercero_id");
+            })
+            .leftOuterJoin('inv_bodegas_movimiento_devolucion_cliente as ibmdc', function () {
+                this.on("ibmdc.empresa_id", "ifd.empresa_id")
+                    .on("ibmdc.numero_doc_cliente", "ifd.factura_fiscal")
+                    .on("ibmdc.prefijo_doc_cliente", "ifd.prefijo");
+            })
+            .leftOuterJoin('inv_bodegas_movimiento as ibm', function () {
+                this.on("ibm.empresa_id", "ibmdc.empresa_id")
+                    .on("ibm.prefijo", "ibmdc.prefijo_doc_cliente")
+                    .on("ibm.numero", "ibmdc.numero_doc_cliente");
+            })
+            .where(function () {
+                if (obj.empresaId !== undefined) { this.andWhere('ifd.empresa_id ', obj.empresaId); }
+                if (obj.facturaFiscal !== 'undefined') { this.andWhere('ifd.factura_fiscal', obj.facturaFiscal); }
+                if (obj.prefijo !== 'seleccionar') { this.andWhere('ifd.prefijo', obj.prefijo); }
+            });
+
+        query.unionAll(function () {
+            this.select(knex.raw("distinct ON (ifd.empresa_id, ifd.factura_fiscal, ifd.prefijo)" + columna_b))
+                .from('inv_facturas_agrupadas_despacho as ifd')
+                .innerJoin('terceros as t', function () {
+                    this.on("t.tipo_id_tercero", "ifd.tipo_id_tercero")
+                        .on("t.tercero_id", "ifd.tercero_id");
+                })
+                .leftOuterJoin('inv_bodegas_movimiento_devolucion_cliente as ibmdc', function () {
+                    this.on("ibmdc.empresa_id", "ifd.empresa_id")
+                        .on("ibmdc.numero_doc_cliente", "ifd.factura_fiscal")
+                        .on("ibmdc.prefijo_doc_cliente", "ifd.prefijo");
+                })
+                .leftOuterJoin('inv_bodegas_movimiento as ibm', function () {
+                    this.on("ibm.empresa_id", "ibmdc.empresa_id")
+                        .on("ibm.prefijo", "ibmdc.prefijo_doc_cliente")
+                        .on("ibm.numero", "ibmdc.numero_doc_cliente");
+                })
+                .where(function () {
+                    if (obj.empresaId !== undefined) { this.andWhere('ifd.empresa_id ', obj.empresaId); }
+                    if (obj.facturaFiscal !== 'undefined') { this.andWhere('ifd.factura_fiscal', obj.facturaFiscal); }
+                    if (obj.prefijo !== 'seleccionar') { this.andWhere('ifd.prefijo', obj.prefijo); }
+                });
+        });
+
+        query.unionAll(function () {
+            this.select(knex.raw("distinct ON (ifd.empresa_id, ifd.factura_fiscal, ifd.prefijo)" + columna_c))
+                .from('fac_facturas as ifd')
+                .innerJoin('terceros as t', function () {
+                    this.on("t.tipo_id_tercero", "ifd.tipo_id_tercero")
+                        .on("t.tercero_id", "ifd.tercero_id");
+                })
+                .where(function () {
+                    if (obj.empresaId !== undefined) { this.andWhere('ifd.empresa_id ', obj.empresaId); }
+                    if (obj.facturaFiscal !== 'undefined') { this.andWhere('ifd.factura_fiscal', obj.facturaFiscal); }
+                    if (obj.prefijo !== 'seleccionar') { this.andWhere('ifd.prefijo', obj.prefijo); }
+                });
+        });
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result, 'Error al consultar encabezado factura.', true);
+
     }
 
 
@@ -2508,7 +2812,7 @@ export default class FacturacionDespachosQry {
     }
 
     sqlSelectFacturaGenerada(parametros) {
-        console.log("C_Metodo************************************************sqlSelectFacturaGenerada");
+        console.log("C_Metodo************************************************ sqlSelectFacturaGenerad");
         /*
 
         let columnas = [
@@ -2719,19 +3023,27 @@ export default class FacturacionDespachosQry {
             knex.raw(`a.valor_unitario as valor_unitario1`),
             knex.raw(`a.valor_unitario as valor_unitario2`),
             knex.raw(`trunc(a.valor_unitario, 2) as valor_unitario_redondeado`),
-            knex.raw(
-                `(SELECT codigo_invima FROM inventarios_productos WHERE codigo_producto=a.codigo_producto) as codigo_invima`),
-            knex.raw(
-                `(SELECT codigo_cum FROM inventarios_productos WHERE codigo_producto=a.codigo_producto) AS codigo_cum`),
-            knex.raw(`fc_descripcion_producto(a.codigo_producto) as descripcion`),
+            // knex.raw(
+            //     `(SELECT codigo_invima FROM inventarios_productos WHERE codigo_producto=a.codigo_producto) as codigo_invima`),
+            'd.codigo_invima',
+            // knex.raw(
+            //     `(SELECT codigo_cum FROM inventarios_productos WHERE codigo_producto=a.codigo_producto) AS codigo_cum`),
+            'd.codigo_cum',
+            knex.raw(`a.descripcion`),
             knex.raw(`fc_descripcion_producto(a.codigo_producto) as descripcion_producto`),
             knex.raw(`${parametros.campo} as campo`),
-            'a.empresa_id', 'a.prefijo', 'a.factura_fiscal', 'e.sw_medicamento',
-            'e.sw_insumos', 'a.item_id', 'a.cantidad', 'a.total_costo as costo',
+            'a.empresa_id', 
+            'a.prefijo', 
+            'a.factura_fiscal', 
+            'e.sw_medicamento',
+            'e.sw_insumos', 
+            //'a.item_id', 
+            'a.cantidad', 
+            'a.total_costo as costo',
             knex.raw(`round(a.porc_iva, 2) as porc_iva`),
             knex.raw(`(a.valor_unitario * a.cantidad) as subtotal`),
             knex.raw(`(a.valor_unitario * a.cantidad) as subtotal2`),
-            knex.raw(`(a.valor_unitario * a.cantidad) as subtotal_detalle`),
+            //knex.raw(`(a.valor_unitario * a.cantidad) as subtotal_detalle`),
             knex.raw(`trunc(a.valor_unitario * a.cantidad, 2) as subtotal_redondeado`),
             knex.raw(`(a.valor_unitario * a.cantidad) as subtotal_factura`),
             knex.raw(`to_char((
@@ -2752,12 +3064,16 @@ export default class FacturacionDespachosQry {
 
             //NUEVO: SE COMENTA
             //COLUMNAS AÑADIDAD RETENCIONES
-            // "b.porcentaje_ica",
-            // knex.raw(`((a.valor_unitario * ((b.porcentaje_ica/100)+0)) * a.cantidad) as ica_total`),
-            // "b.porcentaje_rtf",
-            // knex.raw(`((a.valor_unitario * ((b.porcentaje_rtf/100)+0)) * a.cantidad) as rtf_total`),
-            // "b.porcentaje_reteiva",
-            // knex.raw(`(   (((a.valor_unitario * ((a.porc_iva/100)+0)) * a.cantidad) * ((b.porcentaje_reteiva/100)+0))  ) as rtiva_total`)
+            "a.porcentaje_ica",
+            knex.raw(`((a.valor_unitario * ((a.porcentaje_ica/100)+0)) * a.cantidad) as ica_total`),
+            "a.porcentaje_rtf",
+            knex.raw(`((a.valor_unitario * ((a.porcentaje_rtf/100)+0)) * a.cantidad) as rtf_total`),
+            "a.porcentaje_reteiva",
+            knex.raw(`(   (((a.valor_unitario * ((a.porc_iva/100)+0)) * a.cantidad) * ((a.porcentaje_reteiva/100)+0))  ) as rtiva_total`),
+            "a.porcentaje_rtf as porc_rtf",
+            "a.porcentaje_ica as porc_ica",
+            "a.porcentaje_cree as porc_cree",
+            "a.porcentaje_reteiva as porc_rtiva",
             
         ];
         return columnas;
@@ -2886,6 +3202,47 @@ export default class FacturacionDespachosQry {
         const query = knex('responsabilidades_fiscales as tr').select()
         let result = await this.Glb.builderSelectResponse(query);
         return this.Glb.checkQueryAll(result, 'No hay responsabilidades registradas el el sistema');
+    }
+
+
+    async obtenerConceptoFactServicio(obj){
+        const sql = `
+            SELECT
+            a.prefijo,
+            a.factura_fiscal,
+            c.descripcion as desconcepto,
+            c.concepto_id,
+            c.centro_utilidad as centro_utilidad_asiento, 
+            c.centro_costo as centro_costos_asientos,  
+            c.linea_costo as cod_linea_costo_asiento 
+            from
+                fac_facturas_conceptos as a
+            inner join
+                fac_facturas_conceptos_dc as b 
+                    on a.fac_factura_concepto_id = b.fac_factura_concepto_id 
+            inner join
+                conceptos_caja_conceptos as c 
+                    on b.concepto_id = c.concepto_id 
+                    and b.grupo_concepto = c.grupo_concepto 
+                    and b.empresa_id = c.empresa_id 
+            inner join
+                fac_facturas as d 
+                    on a.prefijo = d.prefijo 
+                    and a.factura_fiscal = d.factura_fiscal 
+                    and a.empresa_id = d.empresa_id
+            where
+                (` + ( obj.facturas ?
+                    `(a.prefijo,a.factura_fiscal) in (${obj.facturas.map(el => `('${el.prefijo}', ${el.facturaFiscal})`).join(',')})`
+                    : `a.prefijo = '${obj.prefijo}'  and a.factura_fiscal = ${obj.facturaFiscal}`
+                ) + `) 
+            and a.empresa_id = '${obj.empresaId}'    
+        `;
+
+        const query = knex.raw(sql);
+        console.log("Query de obtenerConceptoFactServicio ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query);
+        // return this.Glb.query({ result, transaccion });
+        return this.Glb.checkQueryAll(result, 'No se encontro el prefijo FI de la factura!', null);
     }
 
 

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+        <meta name="description" content="" />
+        <meta name="author" content="" />
+        <title>FACTURA DE VENTA</title>        
+        <link href='http://fonts.googleapis.com/css?family=Open+Sans:400,700,300' rel='stylesheet' type='text/css' />    
+        <style>       
+
+            p {margin-top:0; margin-bottom:0;line-height: 75%; }
+            .letra_factura{font: 100% sans-serif;
+                            display: flex;
+                            justify-content: center;
+                            align-content: center;
+                            flex-direction: column;}
+            .letra_factura2{font: 100% sans-serif;margin-top:8px;   position: absolute;
+                            top: 13px;}
+            .imgQr{
+/*                                  position: absolute;*/
+                top: 20px;
+                margin:20px;
+/*                                  display:block; */
+            }
+            .letra_factura_info{font: 70% sans-serif;text-align: center;}
+            .letra_factura_info_ctr{font: 40% sans-serif; text-align: center;}
+            .letra_factura_info_jst{font: 40% sans-serif; text-align: justify; text-justify: inter-word;}
+            .letra_factura_info_40{font: 40% sans-serif;text-align: center;}
+            .letra_factura_info_40_jt{font: 40% sans-serif;text-align: justify;}    
+
+            tr td p {
+                font-size: 14px;
+            }
+
+            body {
+                font-family: 'Open Sans', sans-serif;
+                font-size:8px;
+                line-height:15px;
+            }
+            .pad-top-botm {
+                padding-bottom:0px;
+                padding-top:10px;
+            }
+            h4 {
+                text-transform:uppercase;
+            }
+
+            .contact-info span {
+                /*font-size:10px;*/
+                padding:0px 50px 0px 50px;
+            }
+
+            .contact-info hr {
+                margin-top: 0px;
+                margin-bottom: 0px;
+            }
+
+            .client-info {
+                /*font-size:10px;*/
+            }
+
+            .footer-info {
+                font-size:8px;
+            }
+
+            .ttl-amts {
+                text-align:right;
+                padding-right:50px;
+            }
+            .box {
+                float: left;
+                width: 300px;
+                height: 50px;
+                /*margin: 1em;*/
+            }
+/*            table, th, td {
+                border: 0px solid black;                
+                border-collapse: collapse;                
+            }*/
+            td {
+                font-size: 8px;
+            }
+        </style>
+    </head>
+    <body>
+        <div id="pageHeader">
+            <table border='0' style="width: 100%; font-size: 12px !important;">
+                <tr>
+                    <td align="center" width='40%'>        
+                        <p><img src="{{: serverUrl }}images/logocliente.png" border='0' style="display:block; width: 100%;"/></p>
+                        <p class="letra_factura_info">{{:cabecera.tipo_id_empresa}}: {{:cabecera.id}} - {{:cabecera.digito_verificacion}}</p>
+                        <p class="letra_factura_info">{{:cabecera.direccion_empresa}} TELEFONO : {{:cabecera.telefono_empresa}}</p>
+                        <p class="letra_factura_info">{{:cabecera.pais_empresa}} - {{:cabecera.departamento_empresa}} - {{:cabecera.municipio_empresa}}</p>
+                    </td>
+                    <td width='25%'>
+                        
+                    </td>
+                    <td width='35%' valign="top">
+                    </td>
+                </tr>
+            </table>
+        </div>
+        
+        <hr noshade="noshade"  />
+
+        <table class="table table-striped" width='100%' style="font-size: 8px; line-height: 1;" align="center" >
+            <tr>
+                <td>
+                    <p style="font-size: 5px; line-height: 2;">{{:cabecera.texto3}} {{:cabecera.texto1}}, {{:textoFactura}}</p>
+                </td>
+            </tr>
+        </table>
+
+        <hr noshade="noshade"  />
+        <table class="table table-striped" width='100%' style="font-size: 8px; line-height: 1;" align="center" >
+            <tr>
+                <td>{{:tituloFactura}}</td>
+                <td><b>{{:cabecera.prefijo}} {{:cabecera.factura_fiscal}}</b></td>
+            </tr>
+            <tr>
+                <td>Fecha Regitro:</td>
+                <td>{{:cabecera.fecha_registro}}</td>
+            </tr>
+            <tr>
+                <td>Tipo de pago:</td>
+                <td>{{:cabecera.tipo_pago}}</td>
+            </tr>
+            <tr>
+                <td>Medio de pago:</td>
+                <td>{{:cabecera.medio_pago}}</td>
+            </tr>
+            <tr>
+                <td colspan='1' >Cliente: </td>
+                <td colspan='1' >{{:cabecera.nombre_tercero}} </td>
+                <td colspan='2'>{{:cabecera.tipo_id_tercero}} {{:cabecera.tercero_id}} </td>
+            </tr>
+            <tr>
+                <td>Dirección: </td>
+                <td>{{:cabecera.direccion}} </td>
+                <td>Telefono:  </td>
+                <td>{{:cabecera.telefono}} </td>
+            </tr>    
+            
+            <tr>
+                <td>Fecha inicio Periodo:  </td>
+                <td>{{:cabecera.info.fecha_inicio}} </td>
+            </tr>    
+            <tr>
+                <td>Fecha Fin periodo:  </td>
+                <td>{{:cabecera.info.fecha_fin}} </td>
+            </tr>    
+        </table>
+
+        <hr noshade="noshade"  />
+        <table class="table table-striped" width='100%' style="font-size: 8px; line-height: 1;" align="center" >
+            <tr>
+            <td width='30%'><b>CARGOS DE FATURACIÓN</b></td>
+            <td width='60%'><b>DESCRIPCIÓN</b></td>
+            <td width='10%'><b>VALOR</b></td>
+            
+            </tr>
+            {{for productosPdf}}
+            <tr>
+            <td >{{:codigo_producto}}</td>
+            <td >{{:descripcion}}</td>
+            <td >{{:total_pdf}}</td>
+            </tr>
+            {{/for}}
+            
+        </table>
+        <hr noshade="noshade"  />
+        <br />
+        <table class="table table-striped" width='100%' style="font-size: 8px; line-height: 1;" align="center" >
+            <tr>
+                <td  align="center"><b>SUBTOTAL</b></td>
+                <td  align="center"><b>VALOR DESCUENTO</b></td>
+                <td  align="center"><b>IVA</b></td>
+                <td  align="center"><b>RETEFUENTE</b></td>
+                <td  align="center"><b>RETEICA</b></td>
+                <td  align="center"><b>RETEIVA</b></td>
+                <td  align="center"><b>TOTAL FACTURA</b></td>
+            </tr>
+            <tr>
+                <td align="center">${{:valores.valores}}</td>
+                <td align="center">${{:valores.valorTotalDescuento}}</td>
+                <td align="center">${{:valores.ivaTotal}}</td>
+                <td align="center">${{:valores.retencionFuente}}</td>
+                <td align="center">${{:valores.retencionIca}}</td>
+                <td align="center">${{:valores.retencionIva}}</td>
+                <td align="center">${{:valores.totalFactura}}</td>
+            </tr>
+        </table>
+        <br />
+        <br />
+        <table width="100%" align="center" style="border:0px solid #000000;font-size:7px" >
+            <tr>
+                <td width="31.3%">
+                    <table align="center" width="100%" style="border:0px solid #000000;font-size:7px">
+                        <tr>
+                            <td align="left" style="font-size: 6px;">ATENTAMENTE : </td>
+                        </tr>
+                        <tr>
+                            <td align="center">
+                                <hr width="100%"></hr>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+                <td width="31.3%">
+                    <table align="center" width="100%" class="modulo_list_claro" style="border:0px solid #000000;font-size:7px">
+                        <tr>
+                            <td align="left" style="font-size: 6px;">FIRMA Y SELLO DEL CLIENTE :  </td> 
+                        </tr>
+                        <tr>
+                            <td align="center">
+                                <hr width="100%">
+                            </td>
+                        </tr>
+                    </table>
+                    <td WIDTH="37.3%">
+                        <table align="center" width="100%" class="modulo_list_claro" style="border:0px solid #000000;font-size:7px">
+                            <tr>
+
+                                <td align="left">
+                                    <table align="center" width="100%" class="modulo_list_claro" style="border:0px solid #000000;">
+                                        <tr>
+                                            <td style="font-size: 6px; line-height: 6px;">NOMBRE QUIEN RECIBE : </td>
+                                        </tr>
+                                        <tr>
+                                            <td align="center">
+                                                <hr style="width: 100%; font-size: 8px; line-height: 6px;">
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td style="font-size: 6px; line-height: 6px;">NUMERO IDENTIFICACION :</td>
+                                        </tr>
+                                        <tr>
+                                            <td align="center" style="font-size: 5px; line-height: 6px;">
+                                                <hr style="width: 100%; font-size: 8px; line-height: 6px;">
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td style="font-size: 6px; line-height: 6px;"> FECHA - RECIBIDO : </td>
+                                        </tr>
+                                        <tr>
+                                            <td align="center" style="font-size: 5px;">
+                                                <hr style="width: 100%; font-size: 8px; line-height: 6px;">
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </td>
+            </tr>
+        </table>
+        <table border='0' style="width: 100%;">
+            <tr>
+                <td style="width: 100%;"><br>
+                    <p style="font-size: 8px; text-align: center;">
+                        Software: DUANA & CIA LTDA
+                    </p>
+                </td>
+            </tr>
+        </table>
+    </body>
+</html>

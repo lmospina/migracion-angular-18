@@ -2,7 +2,7 @@ import TemperaturasQuery from './temperaturas.query';
 import Global from '../../global_helpers/global.helpers';
 import fs from 'fs';
 import path from 'path';
-import LOGOS from '../../lib/base64';
+import { pathToFileURL } from 'url';
 
 class TemperaturasHelper {
     query: TemperaturasQuery;
@@ -71,9 +71,11 @@ class TemperaturasHelper {
             fechaInicial: obj.fechaInicial as string,
             fechaFinal: obj.fechaFinal as string,
         });
-
-        const logoDuana = LOGOS.logoDuanaInformes;
-        const logoCosmitet = LOGOS.logoCosmitetInformes;
+        // const logoDuana = LOGOS.logoDuanaInformes;
+        const logoDuana = pathToFileURL(path.resolve('./src/assets/img/logoDuanaInformes.png')).href;
+        const rutaCss = pathToFileURL(path.resolve('./sources/temperaturas/reports/reporte_simple.css')).href;
+        // const logoCosmitet = LOGOS.logoCosmitetInformes;
+        const logoCosmitet = pathToFileURL(path.resolve('./src/assets/img/logoCosmitetInformes.png')).href;
 
         const datosPdf = {
             archivoHtml: 'reporte_simple.html',
@@ -88,8 +90,9 @@ class TemperaturasHelper {
             registros: registros,
             totalRegistros: registros.length,
             // LOGOS
-            logoDuana: logoDuana,
-            logoCosmitet: logoCosmitet,
+            logoDuana,
+            logoCosmitet,
+            rutaCss
         };
 
         console.log('🔄 Generando PDF CON LOGOS...');
@@ -101,18 +104,18 @@ class TemperaturasHelper {
         console.log('📁 Iniciando generación de PDF...');
 
         // 1. VALIDACIONES INICIALES (Fail Fast)
-        const htmlPath = path.resolve(
-            './sources/temperaturas/reports/reporte_simple.html'
-        );
+        // const htmlPath = path.resolve(
+        //     './sources/temperaturas/reports/reporte_simple.html'
+        // );
 
-        if (!fs.existsSync(htmlPath)) {
-            console.error(`❌ NO SE ENCUENTRA EL ARCHIVO HTML: ${htmlPath}`);
-            throw new Error(`Template HTML no encontrado en: ${htmlPath}`);
-        }
+        // if (!fs.existsSync(htmlPath)) {
+        //     console.error(`❌ NO SE ENCUENTRA EL ARCHIVO HTML: ${htmlPath}`);
+        //     throw new Error(`Template HTML no encontrado en: ${htmlPath}`);
+        // }
 
         if (!datos.registros || datos.registros.length === 0) {
             console.warn('⚠️ No hay registros para generar PDF');
-            return { error: true, msg: 'No hay registros' };
+            throw { msg: 'No hay registros' };
         }
 
         // 2. PREPARACIÓN DE DATOS (Lógica de negocio)
@@ -199,17 +202,7 @@ class TemperaturasHelper {
 
         const chartConfigJSON = JSON.stringify(chartConfiguration);
 
-        // 3. CARGA DE RECURSOS EXTERNOS
-        console.log('🔄 Cargando recursos (logos)...');
-
-        const [logoDuana, logoCosmitet] = await Promise.all([
-            this.Glb.imgageToBase64(
-                process.cwd() + '/src/assets/img/logoDuanaInformes.png'
-            ),
-            this.Glb.imgageToBase64(
-                process.cwd() + '/src/assets/img/logoCosmitetInformes.png'
-            ),
-        ]);
+        
 
         // 4. ARMADO DEL OBJETO FINAL
         const info = {
@@ -247,8 +240,6 @@ class TemperaturasHelper {
             format: 'Letter',
             datos: {
                 ...datos,
-                logoDuana,
-                logoCosmitet,
                 chartLabels,
                 chartConfig: chartConfigJSON,
             },

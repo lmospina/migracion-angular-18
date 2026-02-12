@@ -126,12 +126,10 @@ class Query {
                     edmt.formula_id = a.formula_id
                 ) as total_medicamentos_tmp`),
             knex.raw(`
-                (select
-                    1
-                from
-                    inv_bodegas_movimiento_devoluciones_formula_medica dfm
-                where
-                    dfm.formula_id = a.formula_id
+                exists (
+                select 1
+                from inv_bodegas_movimiento_devoluciones_formula_medica dfm
+                where dfm.formula_id = a.formula_id
                     and dfm.formula_papel = a.formula_papel
                 ) as es_devolucion`)
         ];
@@ -1566,7 +1564,7 @@ class Query {
     async actualizarDireccionPacienteEnPlanes(obj, transaccion = null) {
         console.log("\n\n OBJ DE ACTUALIZAR  -------------------------------------------------------------->", obj)
         obj.telefono2 = ('telefono2' in obj) ? obj.telefono2 : null
-        var query =  knex("interfaces_planes." + obj.tabla_plan)
+        var query = knex("interfaces_planes." + obj.tabla_plan)
             .where('afiliado_tipo_id', obj.tipoIdPaciente)
             .andWhere('afiliado_id', obj.pacienteId);
 

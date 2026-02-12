@@ -233,10 +233,10 @@ export class I008Component implements OnInit {
 
     async ngOnInit(): Promise<void> {
         console.log("this.data in I008 >>> ", this.data);
-        this.buscarDocumentos()
         this.esTemporal = this.data.esTemporal ? this.data.esTemporal : this.esTemporal
         this.bodegas_doc_id = this.data.bodegas_doc_id
         this.doc_tmp_id = (this.data.doc_tmp_id != null && this.data.doc_tmp_id != "") ? this.data.doc_tmp_id : this.doc_tmp_id;
+        this.buscarDocumentos()
         if (this.data.doc_tmp_id != null && this.data.doc_tmp_id != "") {
             this.doc_tmp_id = this.data.doc_tmp_id
             this.observacion = this.data.observacion

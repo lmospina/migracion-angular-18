@@ -75,7 +75,7 @@ export class FormActaTecnicaRecepcionProductosComponent implements OnInit {
 
     ngOnInit() {
     
-
+        console.log('epa ::::::::::::::::::::::', this.ListarActasService.modulo.variables);
         let obj = {
             'ordenPedido': this.data.ordenDetalle,
             'codigoProducto': this.data.codigo_producto
@@ -141,6 +141,11 @@ export class FormActaTecnicaRecepcionProductosComponent implements OnInit {
 
     async guardarActa(firstFormGroup, secondFormGroup, thirdFormGroup) {
         let nuevoRegistroSanitario = '';
+        let variableModulo = global.modulo['variables']?.PersonaAprueba?.valor;
+        if(!variableModulo){
+            this._snackBar.open("Variable Sys PersonaAprueba no identificada",'e')
+            return;
+        }
         if(this.registro_sanitario != this.firstFormGroup.get('registroSanitario').value){
             nuevoRegistroSanitario = this.firstFormGroup.get('registroSanitario').value;
             nuevoRegistroSanitario = nuevoRegistroSanitario.trim();
@@ -162,6 +167,7 @@ export class FormActaTecnicaRecepcionProductosComponent implements OnInit {
             if (resultado == false)
                 nuevoRegistroSanitario = '';
         }
+        
         var obj = {
             firstFormGroup: firstFormGroup,
             secondFormGroup: secondFormGroup,
@@ -171,7 +177,7 @@ export class FormActaTecnicaRecepcionProductosComponent implements OnInit {
             codigo_producto: this.data.codigo_producto,
             fecha_vencimiento: this.fechaVencimiento,
             calidadSeleccionada: this.calidadSeleccionada,
-            variableModulo: global.modulo['variables'][0].valor,
+            variableModulo,
             estado_medicamente_seleccionado: this.estado_medicamente_seleccionado,
             iten_evalucionVisual: this.iten_evalucionVisual,
             nuevoRegistroSanitario

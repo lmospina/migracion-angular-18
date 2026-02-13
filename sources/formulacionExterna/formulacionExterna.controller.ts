@@ -513,6 +513,19 @@ export default class formulacionExternaController {
         res.send(this.Glb.r({ error: false, payload: response }));
     }
 
+    async consultarMedicamentoFormula(req: Request, res: Response) {
+        let data: any = req.query;
+        let campos = [
+            { op: 'codigo_medicamento', txt: 'Id medicamento' },
+            { op: 'numero_formula', txt: 'Id de la Formula' },
+        ];
+
+        let validacion = this.Glb.validarCampos(data, campos);
+        if (validacion) throw { msg: validacion };
+        let response = await this.FeHelper.FeQuery.consultarMedicamentoFormula(data);
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
+
     async eliminarDiagnosticoTmp(req: Request, res: Response) {
         let data: any = req.body;
         let campos = [

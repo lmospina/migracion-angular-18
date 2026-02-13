@@ -225,6 +225,9 @@ router.route('/obtenerPdfAutorizacion')
 router.route('/obtenerSubplanes')
     .get((req: any, res: any) => tcWrapper(formulacionExterna.obtenerSubplanes, wrap, req, res)());
 
+router.route('/consultarMedicamentoFormula')
+    .get((req: any, res: any) => tcWrapper(formulacionExterna.consultarMedicamentoFormula, wrap, req, res)());
+
 router.route('/insertarPaciente')
     .post((req: any, res: any) => tcWrapper(formulacionExterna.insertarPaciente, wrap, req, res)());
 
@@ -240,7 +243,7 @@ router.route('/uploadFile')
             { name: 'boucher', maxCount: 1 },
             { name: 'derechos', maxCount: 1 },
             { name: 'formula', maxCount: 1 },
-            { name: 'otro', maxCount: 1 }, 
+            { name: 'otro', maxCount: 1 },
         ]),
         (req: any, res: any) => tcWrapper(formulacionExterna.uploadFile, wrap, req, res)()
     );

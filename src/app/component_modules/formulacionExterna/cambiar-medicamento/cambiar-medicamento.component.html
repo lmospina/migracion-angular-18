@@ -8,7 +8,7 @@
                 <mat-chip style="width: max-content;
                             display: block;
                             text-align: center;">
-                    Autorizar despacho del medicamento</mat-chip>
+                    Cambiar medicamento</mat-chip>
             </mat-chip-list>
             <p></p>
         </div>
@@ -36,8 +36,8 @@
             <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value"  ngx-datatable-cell-template>
                 <span title="row[col.prop]" class="ng-star-inserted" style="padding:0px;" [ngStyle]="{'text-align': (col['name'] == 'Descripcion') ? 'right': 'center'}">
                     {{row[col['prop']]}}
-                </span> 
-                <button mat-icon-button style="color: #2a4fc6; text-align: center;  font-size: 16px !important;" *ngIf="col['name'] == 'opciones'" (click)="cambiarCodigoMedicamento(row)">
+                </span>
+                <button mat-icon-button style="color: #2a4fc6; text-align: center;  font-size: 16px !important;" *ngIf="col['name'] == 'opciones'" (click)="consultarMedicamentoDespachado(row)">
                     <i class="bi bi-arrow-left-right"></i>
                 </button>
             </ng-template>

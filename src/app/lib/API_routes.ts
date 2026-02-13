@@ -506,8 +506,8 @@ const ApiRoutes = {
         deleteDocTemp: ruta('deleteDocTemp', I013),
         getDocTemp: ruta('getDocTemp', I013),
         createDoc: ruta('createDoc', I013),
-        
-        
+
+
     },
     E017:{
         listarBodegas: ruta('listarBodegas', E017),
@@ -834,6 +834,7 @@ const ApiRoutes = {
         obtenerTiposProfesionales: ruta('obtenerTiposProfesionales', formulacionExterna),
         obtenerEspecialidadesProfesional: ruta('obtenerEspecialidadesProfesional', formulacionExterna),
         obtenerPdfAutorizacion: ruta('obtenerPdfAutorizacion', formulacionExterna),
+        consultarMedicamentoFormula: ruta('consultarMedicamentoFormula', formulacionExterna),
         uploadFile: ruta('uploadFile', formulacionExterna)
     },
 

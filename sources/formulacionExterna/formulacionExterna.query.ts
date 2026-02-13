@@ -249,6 +249,20 @@ class Query {
 
     }
 
+    async consultarMedicamentoFormula(obj, transaccion = null){
+        var query = knex.select('codigo_producto')
+            .from('esm_formula_externa_medicamentos')
+            .where('codigo_producto', obj.codigo_medicamento)
+            .andWhere('formula_id', obj.numero_formula)
+
+        if (transaccion) query.transacting(transaccion);
+
+        console.log("\n\nQuery de consultarMedicamentoFormula ->   ", query.toString());
+
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({ result, transaccion });
+    }
+
     async obtenerDispensacionMedicamentosTmp(obj, transaccion = null) {
 
         var columnas = [

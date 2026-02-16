@@ -75,8 +75,10 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
             imprimir_actual: imprimir_actual,
             pagaCuotaModeradora: this.data.pagaCuotaModeradora
         }
-        let respuestaPdf = (await this.service.post('imprimirMedicamentosPendientesDispensados', obj)).payload
-        global.visualizarBASE64(respuestaPdf)
+        let respuestaPdf = await this.service.post('imprimirMedicamentosPendientesDispensados', obj)
+
+        if(this._snackBar.valError(respuestaPdf))return
+        global.visualizarBASE64(respuestaPdf.payload)
 
     }
 
@@ -87,9 +89,11 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
             sw_domicilio: sw_domicilio,
             valida_sms: valida_sms
         }
-        let respuestaPdf = (await this.service.post('imprimirMedicamentosPendientesPorDispensar', obj)).payload
-        if (respuestaPdf.sms && respuestaPdf.sms.error) this._snackBar.open("Error al enviar sms: " + respuestaPdf.sms.error.description, "w")
-        global.visualizarBASE64(respuestaPdf.pdf)
+        let respuestaPdf = await this.service.post('imprimirMedicamentosPendientesPorDispensar', obj)
+
+        if(this._snackBar.valError(respuestaPdf))return
+        if (respuestaPdf.payload.sms && respuestaPdf.payload.sms.error) this._snackBar.open("Error al enviar sms: " + respuestaPdf.payload.sms.error.description, "w")
+        global.visualizarBASE64(respuestaPdf.payload.pdf)
 
     }
 
@@ -98,8 +102,9 @@ export class DispensacionRealizarEntregaExternaComponent implements OnInit {
             formula_id: formula_id,
             imprimir_actual: imprimir_actual_o_todo,
         }
-        let respuestaPdf = (await this.service.post('imprimirMedicamentosDispensados', obj)).payload
-        global.visualizarBASE64(respuestaPdf)
+        let respuestaPdf = await this.service.post('imprimirMedicamentosDispensados', obj)
+        if(this._snackBar.valError(respuestaPdf))return
+        global.visualizarBASE64(respuestaPdf.payload)
 
     }
 

@@ -86,7 +86,7 @@ export default class ComunicacionesService {
 
     async makeRequest(urlString: string, parametros: any, empresa = undefined, idParam = undefined, method: string = 'GET') {
         console.log('urlString :::::::::::::::::::::', urlString);
-        
+
         var usarObjeto = false
 
         if (urlString == ApiRoutes.ordenesCompra.cargarArchivoNovedades) {
@@ -149,7 +149,7 @@ export default class ComunicacionesService {
                 response = await await this.http.get<any>(urlString, { params, observe: 'response', headers: Constants.headerRequest() }).toPromise();
             }
             const body = response.body;
-            console.log('response ::::::::::::::::::::..', response);
+            console.log('response ::::::::::::::::::::..............', response);
 
             if ((response.status >= 200 && response.status < 400) && !body.error) {
                 this.renovarToken(response.body.newToken);

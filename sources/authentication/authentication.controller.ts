@@ -442,7 +442,8 @@ export default class AuthenticationController {
                 const tokenRefresh: any = await this.AuthenticationHelper.generarTokenRefresh(token, verificarToken._id);
                 //console.log("resultado de tokenRefresh antes del next: ",tokenRefresh);
                 res.setHeader("newToken", tokenRefresh.payload);
-                glob.newToken = tokenRefresh.payload;
+                // glob.newToken = tokenRefresh.payload;
+                this.Global.setSValue('newToken', tokenRefresh.payload);
                 //console.log("el header traido desde el middleware : ",res.getHeader("newToken"));
                 // console.log('Epa **************************************************************************', this.Global.getRuta(url));
                 // console.log('base[1] :::::::::::::::::::::::', base[1]);
@@ -468,7 +469,7 @@ export default class AuthenticationController {
                     //     else
                     //         res.status(400).send(this.Global.r({ error: true, payload: 'la empresa no esta definida' }));
                     // } else {
-                        
+
                     //     res.status(400).send({ error: true, payload: 'Error al obtener la parametrizacion' });
                     // }
 

@@ -33,6 +33,7 @@ const IV_KEY = process.env.IV_KEY || '8f4e2d1c9b6a7f3e';
 
 interface IRequestContext {
     trx: any;
+    newToken?: string;
 }
 
 
@@ -53,7 +54,7 @@ class Global {
     format5: string = 'yyyy-MM-dd';
     format6: string = 'HH:mm:ss';
     format7: string = 'dd/MM/yyyy';
-    
+
     hd: Holidays;
     format_date = format_date;
 
@@ -254,9 +255,9 @@ class Global {
      * @param {string} b64Pdf2 - El segundo PDF en formato base64.
      * @returns Un string de los dos Base64 unidos
      */
-    async mergeBase64PDFs (b64Pdf1, b64Pdf2) {
+    async mergeBase64PDFs(b64Pdf1, b64Pdf2) {
         try {
-          // 1. Decodificar las cadenas base64 a buffers de bytes
+            // 1. Decodificar las cadenas base64 a buffers de bytes
 
             if (b64Pdf1 == null || b64Pdf1 == 'null') {
                 return b64Pdf2;
@@ -264,49 +265,49 @@ class Global {
                 return b64Pdf1;
             }
 
-          const pdfBytes1 = Buffer.from(b64Pdf1, 'base64');
-          const pdfBytes2 = Buffer.from(b64Pdf2, 'base64');
+            const pdfBytes1 = Buffer.from(b64Pdf1, 'base64');
+            const pdfBytes2 = Buffer.from(b64Pdf2, 'base64');
 
-          // 2. Cargar los documentos PDF desde los buffers
-          const pdfDoc1 = await PDFDocument.load(pdfBytes1);
-          const pdfDoc2 = await PDFDocument.load(pdfBytes2);
+            // 2. Cargar los documentos PDF desde los buffers
+            const pdfDoc1 = await PDFDocument.load(pdfBytes1);
+            const pdfDoc2 = await PDFDocument.load(pdfBytes2);
 
-          // 3. Crear un nuevo documento PDF donde se unirán los otros
-          const pdfDocUnido = await PDFDocument.create();
+            // 3. Crear un nuevo documento PDF donde se unirán los otros
+            const pdfDocUnido = await PDFDocument.create();
 
-          // 4. Copiar las páginas del primer PDF al documento unido
-          const paginas1 = await pdfDocUnido.copyPages(pdfDoc1, pdfDoc1.getPageIndices());
-          for (const pagina of paginas1) {
-            pdfDocUnido.addPage(pagina);
-          }
+            // 4. Copiar las páginas del primer PDF al documento unido
+            const paginas1 = await pdfDocUnido.copyPages(pdfDoc1, pdfDoc1.getPageIndices());
+            for (const pagina of paginas1) {
+                pdfDocUnido.addPage(pagina);
+            }
 
-          // 5. Copiar las páginas del segundo PDF al documento unido
-          const paginas2 = await pdfDocUnido.copyPages(pdfDoc2, pdfDoc2.getPageIndices());
-          for (const pagina of paginas2) {
-            pdfDocUnido.addPage(pagina);
-          }
+            // 5. Copiar las páginas del segundo PDF al documento unido
+            const paginas2 = await pdfDocUnido.copyPages(pdfDoc2, pdfDoc2.getPageIndices());
+            for (const pagina of paginas2) {
+                pdfDocUnido.addPage(pagina);
+            }
 
-          // 6. Guardar el resultado
-          // OPCIÓN A: Guardar el PDF unido en un archivo
-        //   const pdfUnidoBytes = await pdfDocUnido.save();
-        //   fs.writeFileSync('pdf-unido.pdf', pdfUnidoBytes);
-        //   console.log('¡PDF unido y guardado como "pdf-unido.pdf" exitosamente!');
+            // 6. Guardar el resultado
+            // OPCIÓN A: Guardar el PDF unido en un archivo
+            //   const pdfUnidoBytes = await pdfDocUnido.save();
+            //   fs.writeFileSync('pdf-unido.pdf', pdfUnidoBytes);
+            //   console.log('¡PDF unido y guardado como "pdf-unido.pdf" exitosamente!');
 
-          // OPCIÓN B: Convertir el PDF unido de vuelta a base64 (por si necesitas enviarlo en una API)
-          const pdfUnidoBase64 = await pdfDocUnido.saveAsBase64();
-          // console.log("\nPDF unido en formato base64:\n", pdfUnidoBase64);
+            // OPCIÓN B: Convertir el PDF unido de vuelta a base64 (por si necesitas enviarlo en una API)
+            const pdfUnidoBase64 = await pdfDocUnido.saveAsBase64();
+            // console.log("\nPDF unido en formato base64:\n", pdfUnidoBase64);
 
-          return pdfUnidoBase64;
+            return pdfUnidoBase64;
 
         } catch (error) {
-          console.error('Error al unir los PDFs:', error);
+            console.error('Error al unir los PDFs:', error);
         }
     }
 
 
-    async obtenerAutorizacionFact(paramFact){
+    async obtenerAutorizacionFact(paramFact) {
         let tokenData = await this.getRds('bdata-token');
-        if(tokenData){
+        if (tokenData) {
             let token = JSON.parse(tokenData);
             const fechaToken = parseISO(token.createdAt);
             if (differenceInMinutes(new Date(), fechaToken) < 55) {
@@ -324,11 +325,11 @@ class Global {
             "ENERO", "FEBRERO", "MARZO", "ABRIL", "MAYO", "JUNIO",
             "JULIO", "AGOSTO", "SEPTIEMBRE", "OCTUBRE", "NOVIEMBRE", "DICIEMBRE"
         ];
-        return meses[mesInput-1] || "";
+        return meses[mesInput - 1] || "";
     }
 
 
-    async fetchConsultaAutorizacionFact(paramFact){
+    async fetchConsultaAutorizacionFact(paramFact) {
         const body = {
             "grant_type": paramFact.grant_type,
             "scope": paramFact.scope_id,
@@ -344,7 +345,7 @@ class Global {
                 'Content-Type': 'application/json; charset=utf-8'
             }
         };
-        let data = await this.fetch(paramFact.url_auth, {options});
+        let data = await this.fetch(paramFact.url_auth, { options });
         data.createdAt = new Date().toISOString();
         await this.setRds('bdata-token', JSON.stringify(data));
         return data;
@@ -452,19 +453,19 @@ class Global {
     //     });
     // }
 
-    async generateBrowser(){
+    async generateBrowser() {
         const browser = await puppeteer.launch({
             headless: true,
             args: ['--no-sandbox', '--disable-setuid-sandbox', '--allow-file-access-from-files']
         });
         return browser;
     }
-    
 
 
-    
 
-    
+
+
+
 
     async generatePdfNew(obj: any, options: any = {}, browserExterno = null) {
         let browser = browserExterno;
@@ -552,7 +553,7 @@ class Global {
             if (!obj.makeHtml) {
                 await fs.promises.unlink(pathHtml).catch(err => console.log('No se pudo borrar temporal', err));
                 // Marcamos htmlSuccess false porque técnicamente no "quedó" el archivo, si eso es lo que espera tu lógica
-                htmlSuccess = false; 
+                htmlSuccess = false;
             }
 
             // Retorno de respuesta
@@ -579,7 +580,7 @@ class Global {
                 await browser.close();
             }
         }
-    }  
+    }
 
     async generatePdf(obj: any, options = null) {
         // Establecer opciones por defecto
@@ -642,29 +643,29 @@ class Global {
 
             return Promise.allSettled([promesa_1, promesa_2]);
         })
-        .then(results => {
-            // Si al menos uno tuvo éxito, retornar respuesta exitosa
-            if (htmlSuccess || pdfSuccess) {
-                const pdfBase64 = pdfBuffer ? pdfBuffer.toString('base64') : null;
+            .then(results => {
+                // Si al menos uno tuvo éxito, retornar respuesta exitosa
+                if (htmlSuccess || pdfSuccess) {
+                    const pdfBase64 = pdfBuffer ? pdfBuffer.toString('base64') : null;
 
-                // logger.info('Proceso de generación de PDF/HTML completado con éxito parcial');
+                    // logger.info('Proceso de generación de PDF/HTML completado con éxito parcial');
 
-                return {
-                    error: false,
-                    payload: {
-                        namePdf: obj.name + '.pdf',
-                        base64: pdfBase64,
-                    },
-                };
-            }
+                    return {
+                        error: false,
+                        payload: {
+                            namePdf: obj.name + '.pdf',
+                            base64: pdfBase64,
+                        },
+                    };
+                }
 
-            // Si ambos fallaron, lanzar error
-            throw new Error('Error en la generación del HTML y del PDF');
-        })
-        .catch(err => {
-            logger.error(`Error en generatePdf: ${err}`);
-            throw err;
-        });
+                // Si ambos fallaron, lanzar error
+                throw new Error('Error en la generación del HTML y del PDF');
+            })
+            .catch(err => {
+                logger.error(`Error en generatePdf: ${err}`);
+                throw err;
+            });
     }
 
 
@@ -987,30 +988,38 @@ class Global {
     }
 
 
-    setTrx(trx: any){
+    setTrx(trx: any) {
         this.setSValue('trx', trx);
     }
 
-    validarDetencionTrx(){
+    validarDetencionTrx() {
         let trx = this.getSValue('trx');
         // console.log('trx ::::::::::::::...', trx);
-        if(trx){
+        if (trx) {
             console.log('vamos biennnnnnnn ----------------------------------------------', trx.isCompleted());
             console.log('vamos biennnnnnnn ----------------------------------------------', trx.isCompleted());
             console.log('vamos biennnnnnnn ----------------------------------------------', trx.isCompleted());
             console.log('vamos biennnnnnnn ----------------------------------------------', trx.isCompleted());
-            if(!trx.isCompleted())
+            if (!trx.isCompleted())
                 trx.rollback();
         }
     }
 
-    validacionErrorLog(obj){
-        if(!obj.err.msg)
-            this.registrarLog({data:obj.err?.payload || obj.err, req: obj.req , archivo: obj.wrap.file , tipo:'e' });
+    setNewToken(token: string) {
+        this.setSValue('newToken', token);
     }
 
-    getResponse(obj){
-        return {error: true, status: obj.status, msg: obj.err?.msg ? obj.err.msg : (obj.err?.mssg ? obj.err.mssg : 'Se ha presentado un error.')};
+    getNewToken() {
+        return this.getSValue('newToken');
+    }
+
+    validacionErrorLog(obj) {
+        if (!obj.err.msg)
+            this.registrarLog({ data: obj.err?.payload || obj.err, req: obj.req, archivo: obj.wrap.file, tipo: 'e' });
+    }
+
+    getResponse(obj) {
+        return { error: true, status: obj.status, msg: obj.err?.msg ? obj.err.msg : (obj.err?.mssg ? obj.err.mssg : 'Se ha presentado un error.') };
     }
 
 
@@ -1019,7 +1028,7 @@ class Global {
         * @param {any} obj : {precio_regulado: 21, valor_unitario: 23.5, sw_regulado: '0'}
         * @returns {boolean}
     */
-    validacionRegulado(obj){
+    validacionRegulado(obj) {
         console.log('obj.codigo_producto ::::::::::::::::::::::::::::', obj.codigo_producto);
         console.log('obj.precio_regulado ::::::::::::::::::::::::::::', obj.precio_regulado);
         console.log('obj.valor_unitario ::::::::::::::::::::::::::::', obj.valor_unitario);
@@ -1029,7 +1038,7 @@ class Global {
         return (obj.sw_regulado == '1' && obj.precio_regulado <= 1) || (obj.sw_regulado == '0' && obj.precio_regulado > 0) || (obj.precio_regulado > 0 && obj.valor_unitario > obj.precio_regulado);
     }
 
-    validacionesError(obj){
+    validacionesError(obj) {
         this.validacionErrorLog(obj);
         // if(glob.trx && !glob.trx.isCompleted()){
         //     console.log('Tiene transacción ----------------------------------------------');
@@ -1041,8 +1050,8 @@ class Global {
         console.log('err ----------------------------------------------', !obj.err.msg);
         // let status = req.status ? req.status : 500;
         let status = obj.err.status ? obj.err.status : 500;
-        let response:any = this.getResponse({err: obj.err, status});
-        if(obj.err && obj.err?.payload) response.payload = obj.err.payload;
+        let response: any = this.getResponse({ err: obj.err, status });
+        if (obj.err && obj.err?.payload) response.payload = obj.err.payload;
         return response;
     }
 
@@ -1105,7 +1114,7 @@ class Global {
                 };
             }
             let logData: any = {
-                data : obj.data,
+                data: obj.data,
                 request: obj.req ? {
                     url: obj.req.originalUrl,
                     body: obj.req.body,
@@ -1135,7 +1144,7 @@ class Global {
         * @returns {Object} el objeto con los campos agregados
     */
     p(payload: any) {
-        return this.r({payload})
+        return this.r({ payload })
     }
 
     /**
@@ -1143,11 +1152,18 @@ class Global {
         * @param {any} obj : el obj original
         * @returns {Object} el objeto con los campos agregados
     */
+    // r(obj: any) {
+    //     obj.newToken = glob.newToken;
+    //     if (obj && !('error' in obj)) obj.error = false;
+    //     return obj;
+    // }
     r(obj: any) {
-        obj.newToken = glob.newToken;
+        const newToken = this.getSValue('newToken') || glob.newToken;
+        if (newToken) obj.newToken = newToken;
         if (obj && !('error' in obj)) obj.error = false;
         return obj;
     }
+
 
     /**
         * +Descripcion: verifica en el valor que llega como parametro se este vacio
@@ -1209,8 +1225,8 @@ class Global {
                 let str = 'strict' in item ? this.isEmpty(value, item.strict) : this.isEmpty(value);
                 if (str)
                     resp = text;
-                if(item.min){
-                    if((data[item.op] + '').length < item.min && str)
+                if (item.min) {
+                    if ((data[item.op] + '').length < item.min && str)
                         resp = `El campo '${item.txt}' debe tener al menos ${item.min}`;
                 }
             }
@@ -1241,7 +1257,7 @@ class Global {
 
     validacionCampos(data: any, campos: any[]) {
         let validacion = this.validarCampos(data, campos)
-        if(validacion) throw {msg: validacion}
+        if (validacion) throw { msg: validacion }
     }
 
 
@@ -1250,10 +1266,10 @@ class Global {
 
         if (resultado.success === false) {
             const issues = resultado.error.issues || (resultado.error as any).errors;
-            
+
             const primerError = issues[0];
             const path = primerError.path.join('.') || 'campo';
-            
+
             const mensaje = `${path}: ${primerError.message}`;
             throw { msg: mensaje };
         }
@@ -1352,7 +1368,7 @@ class Global {
      * @param {string} obj.options: json de la peticion
      * @param {string} obj.options: Estados permitidos para cuando no entre en el ok no de error ej: [400]
     */
-    async fetch(url, obj){
+    async fetch(url, obj) {
         try {
             const response = await fetch(url, obj.options);
             //--------------------------------------
@@ -1368,7 +1384,7 @@ class Global {
             if (!response.ok && !esEstadoPermitido) {
                 const errorData = await response.text();
                 // console.log('errorData ::::::::::::::::::');
-                throw {data: {error: `[fetch] Error ${response.status}: ${errorData}`, url, obj}};
+                throw { data: { error: `[fetch] Error ${response.status}: ${errorData}`, url, obj } };
             }
             const textData = await response.text();
             // console.log('textData ::::::::::::::::::', textData);
@@ -1377,7 +1393,7 @@ class Global {
 
         } catch (error) {
             console.log('error ::::::::::::::::::', error);
-            throw {mssg: 'Error al hacer la petición', data: {error, fetch: `[catch-fetch]`, url, obj}};
+            throw { mssg: 'Error al hacer la petición', data: { error, fetch: `[catch-fetch]`, url, obj } };
         }
     }
 
@@ -1513,16 +1529,16 @@ class Global {
     //     (obj[key] ||= []).push(data);
     // }
 
-    aObj(obj){
+    aObj(obj) {
         return Object.fromEntries(obj.data.map(a => [obj.keyFn(a), a]));
     }
 
     agruparAObj(config) {
-        const { data, keyFn, mapFn } = config;    
+        const { data, keyFn, mapFn } = config;
         return data.reduce((acc, item) => {
             const key = keyFn(item);
             //esto es para ejecutar alguna modificacio en especifico
-            const value = mapFn ? mapFn(item) : item; 
+            const value = mapFn ? mapFn(item) : item;
             (acc[key] ||= []).push(value);
             return acc;
         }, {});
@@ -1543,7 +1559,7 @@ class Global {
     //..............................
 
 
-     jsonToCsv(data: any, opts: any) {
+    jsonToCsv(data: any, opts: any) {
         let fileName: string = `${this.ramdom(10)}-${opts.fileName}`;
         try {
             const csv = parse(data, opts);
@@ -1636,7 +1652,7 @@ class Global {
     // }
 
 
-    async crearTrx(trxn = null){
+    async crearTrx(trxn = null) {
         let trx = trxn ? trxn : await knex.transaction();
         this.setTrx(trx);
         return trx;
@@ -1655,7 +1671,7 @@ class Global {
     //     }
     //     return estadoAnteriorPeds;
     // }
-    obtenerPrimerEstadoAnteriorValido(obj){
+    obtenerPrimerEstadoAnteriorValido(obj) {
         const estadoAnteriorPeds = {};
         for (const item of obj.estadosPedidos) {
             const numero = item.numero_pedido;
@@ -1664,12 +1680,12 @@ class Global {
             if (estadoAnteriorPeds[numero] === null && obj.estados.includes(item.estado))
                 estadoAnteriorPeds[numero] = item;
         }
-        if(obj.validar){
+        if (obj.validar) {
             obj.pedidos.forEach(item => {
-                if(estadoAnteriorPeds.hasOwnProperty(`´${item}`)) throw `Pedido ${item} no idneitifcado.`;
-                if(estadoAnteriorPeds[item] == null) throw {msg: `El estado anterior del pedido ${item} no idneitifcado.`};
-                if(obj.campoValidar){
-                    if(estadoAnteriorPeds[item]?.[obj.campoValidar] == null) throw {msg: `El pedido ${item} no contiene el campo requerido.`};
+                if (estadoAnteriorPeds.hasOwnProperty(`´${item}`)) throw `Pedido ${item} no idneitifcado.`;
+                if (estadoAnteriorPeds[item] == null) throw { msg: `El estado anterior del pedido ${item} no idneitifcado.` };
+                if (obj.campoValidar) {
+                    if (estadoAnteriorPeds[item]?.[obj.campoValidar] == null) throw { msg: `El pedido ${item} no contiene el campo requerido.` };
                 }
             });
         }
@@ -1677,7 +1693,7 @@ class Global {
     }
 
 
-    generarArrayNumerico(arraySize, startNumber=1){
+    generarArrayNumerico(arraySize, startNumber = 1) {
         if (arraySize <= 0) {
             return [];
         }
@@ -1689,24 +1705,24 @@ class Global {
 
     //FACTURACION
 
-    validacionDatosDian(valor: string | number, maxLength = 20){
+    validacionDatosDian(valor: string | number, maxLength = 20) {
         let dato = valor + '';
         if (dato.length > maxLength)
-            throw {msg: `tamaño no permitido (${dato.length})`};
+            throw { msg: `tamaño no permitido (${dato.length})` };
         if (!dato)
-            throw {msg: `debe tener un valor valido (${dato.length})`};
+            throw { msg: `debe tener un valor valido (${dato.length})` };
         // if (typeof dato === 'String')
         //     throw {msg: `tipo valor no  permitido (${typeof dato})`};
         return valor;
     }
 
-    validacionNumeroFactura(dato:any, isInteger = false){
+    validacionNumeroFactura(dato: any, isInteger = false) {
         if (typeof dato !== 'number' || !Number.isFinite(dato) || (dato % 1 != 0 && isInteger == true))
-            throw {msg: `tipo valor no permitido (${typeof dato})`};
+            throw { msg: `tipo valor no permitido (${typeof dato})` };
         if (dato.toString().length > 20)
-            throw {msg: `Tamaño no permitido (${dato.toString().length})`};
+            throw { msg: `Tamaño no permitido (${dato.toString().length})` };
         if (!dato || dato < 0)
-        throw {msg: `Debe tener un valor valido (${dato.toString().length})`};
+            throw { msg: `Debe tener un valor valido (${dato.toString().length})` };
         return dato;
     }
 

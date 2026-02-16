@@ -33,7 +33,6 @@ export class DftSelectSrchNgxComponent implements OnInit, AfterViewInit, OnDestr
         console.log('value', value);
         this.selectedItem = '';
         if(value){
-            console.log('yesssssssssssssssssssssssss', value);
             this.selectedItem = value.descripcion || '';
             console.log('this.selectedItem', this.selectedItem);
         }

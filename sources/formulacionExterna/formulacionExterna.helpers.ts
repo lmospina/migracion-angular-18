@@ -359,6 +359,7 @@ class formulacionExternaHelper {
             ("0" + date.getMinutes()).slice(-2) + ':' +
             ("0" + date.getSeconds()).slice(-2) + ')';
         tmp.firma = { documentoFirmado: false, dataurl: null };
+        tmp.firmaPendiente = { documentoFirmado: false, dataurl: null };
         try {
             const cab = await this.FeQuery.obtenerCabeceraFormula(args.formula_id);
             tmp.formula = cab[0];
@@ -410,14 +411,21 @@ class formulacionExternaHelper {
                 });
                 tmp.firma.documentoFirmado = (firma.length > 0) ? true : tmp.firma.documentoFirmado;
                 tmp.firma.dataurl = (firma.length > 0) ? firma[0].dataurl : tmp.firma.dataurl;
-            } else if (tmp.tieneMedicamentosPendientesDispensados == true) {
+            } 
+            if (tmp.tieneMedicamentosPendientesDispensados == true) {
+                /**
+                 * obtenemos el ultimo registo que deberia ser la ultima dispensacion
+                 * con este obtenemos la ultima firma
+                 */
+                const ultimoRegistro = tmp.pendientesDispensados.at(-1);
+
                 const firma = await this.FeQuery.firmaPaciente({
                     formula_id: args.formula_id,
-                    bodegasDocId: tmp.pendientesDispensados[0].bodegas_doc_id,
-                    numeracion: tmp.pendientesDispensados[0].numeracion,
+                    bodegasDocId: ultimoRegistro.bodegas_doc_id,
+                    numeracion: ultimoRegistro.numeracion,
                 });
-                tmp.firma.documentoFirmado = (firma.length > 0) ? true : tmp.firma.documentoFirmado;
-                tmp.firma.dataurl = (firma.length > 0) ? firma[0].dataurl : tmp.firma.dataurl;
+                tmp.firmaPendiente.documentoFirmado = (firma.length > 0) ? true : tmp.firma.documentoFirmado;
+                tmp.firmaPendiente.dataurl = (firma.length > 0) ? firma[0].dataurl : tmp.firma.dataurl;
             }
 
             // 6) PDF (tu implementarás __generarPdf)
@@ -429,6 +437,7 @@ class formulacionExternaHelper {
                 dispensados: tmp.dispensados,
                 pendientesDispensados: tmp.pendientesDispensados,
                 firma: tmp.firma,
+                firmaPendiente: tmp.firmaPendiente,
                 firmaDispensados: tmp.firma.dataurl,
                 diagnosticos: tmp.diagnosticos,
                 fecha_impresion: tmp.fecha_impresion,

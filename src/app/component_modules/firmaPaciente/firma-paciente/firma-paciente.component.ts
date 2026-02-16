@@ -50,6 +50,8 @@ export class FirmaPacienteComponent implements  OnInit, AfterViewInit {
   tipoBusqueda: any = this.tiposBusqueda[0];
   documento_paciente: string = "";
   tipoDocumento: string = "";
+  entrega: any = [];
+  lista_entrega: any = [];
 
   formula: any = [];
   Documento: any = '';
@@ -57,6 +59,7 @@ export class FirmaPacienteComponent implements  OnInit, AfterViewInit {
   fecha_registro: any = '';
   fecha_formula: any = '';
   evolucion: any = '';
+  formula_papel: any = '';
   existe_firma: any = '';
   ciudad: any = '';
   nombre_farmacia: any = '';
@@ -100,13 +103,14 @@ export class FirmaPacienteComponent implements  OnInit, AfterViewInit {
     this.listaTipoDocumento = lista_TipoDocumento.payload;
     
   }
-  async busquedaOnclick(filtro) {
+  async busquedaOnclick(BuscarEntrega) {
 
 
 
     this.service.comunicacionesService.showLoader();
     this.existe_firma = false;
     this.limipiarFirma();
+    this.entrega = (BuscarEntrega)?this.entrega:[]
     
     var obj = {
       tipoBusqueda: this.tipoBusqueda.id,
@@ -116,6 +120,7 @@ export class FirmaPacienteComponent implements  OnInit, AfterViewInit {
       paciente_id: this.documento_paciente,
       // domicilio: false,
       // citas: false
+      entrega:JSON.stringify(this.entrega)
     }
 
 
@@ -129,6 +134,7 @@ export class FirmaPacienteComponent implements  OnInit, AfterViewInit {
     this.Documento = this.formula.cabecera['paciente_id'];
     this.paciente =  this.formula.cabecera.nombres+ " "+this.formula.cabecera.apellidos;
     this.evolucion = this.formula.cabecera['evolucion_id'];
+    this.formula_papel = this.formula.cabecera['formula_papel'];
     this.necesita_autorizacion = this.formula.mostrarFormAutorizacion;
     console.log("necesita_autorizacion >>>>>>>>>>>>>>>>> ", this.necesita_autorizacion);
     
@@ -143,6 +149,11 @@ export class FirmaPacienteComponent implements  OnInit, AfterViewInit {
     this.existe_firma = (this.formula.cabecera.dataurl !== null)? true: false;
     if (this.existe_firma) {
       this.signaturePad.fromDataURL(this.formula.cabecera.dataurl);
+    }
+
+    if (this.entrega.length === 0) {
+      this.lista_entrega = this.formula.lista_entregas;
+      this.entrega = this.lista_entrega[0];
     }
 
     await this.inicializarTabla();
@@ -232,6 +243,8 @@ export class FirmaPacienteComponent implements  OnInit, AfterViewInit {
       nombre_representante: null,
       parentesco_representante: null,
       identificacion_representante: null,
+
+      entrega: this.entrega
     };
 
     if (this.necesita_autorizacion == true){

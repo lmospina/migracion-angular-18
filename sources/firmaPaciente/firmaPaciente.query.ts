@@ -240,19 +240,25 @@ class Query {
     async validarFirma (obj, transaccion = null)
     {  
         console.log("obj >>>>>>> ", obj);
-        
-        
-        let query = knex.select()
-        .where('bodegas_doc_id', obj.bodegas_doc_id)
-        .where('numeracion', obj.numeracion);
 
-        if ((obj.tipo_formula_hc == true)) {
-            query.from('firma_paciente')
-            .where('evolucion_id', obj.evolucion_id)
-        }else {
-            query.from('esm_firma_paciente')
-            .where('formula_id', obj.formula_id);
-        }
+        const isFE = !(obj.tipo_formula_hc == true);
+        const searchField = isFE ? "formula_id" : "evolucion_id";
+        const searchValue = isFE ? obj.formula_id : obj.evolucion_id;
+        const tablePrefix = isFE ? "esm_" : "";
+
+        let query = knex.select()
+        .from(`${tablePrefix}firma_paciente`)
+        .where('bodegas_doc_id', obj.bodegas_doc_id)
+        .where('numeracion', obj.numeracion)
+        .where(searchField,searchValue);
+
+        // if ((obj.tipo_formula_hc == true)) {
+        //     query.from('firma_paciente')
+        //     .where('evolucion_id', obj.evolucion_id)
+        // }else {
+        //     query.from('esm_firma_paciente')
+        //     .where('formula_id', obj.formula_id);
+        // }
 
         if (transaccion) query.transacting(transaccion);
         console.log("Query de validarFirma >>> ", query.toString());
@@ -375,6 +381,212 @@ class Query {
         return this.Glb.checkQueryAll(result, 'Error al ingresar las novedades.', null, null, transaccion);
     }
 
+    async listar_entregas(obj, transaccion = null) {
+
+        var subCampos = [
+            "bodegas_doc_id",
+            "numeracion",
+            "evolucion_id",
+            knex.raw(`ROW_NUMBER() OVER () AS num_entrega`),
+        ];
+
+        var columnas = [
+            "hfd.evolucion_id",
+            "bd.bodegas_doc_id",
+            "bd.numeracion",
+            knex.raw(`CONCAT(hfd.tipo_dispensacion,': #',hfd.num_entrega, ' - fecha entrega: ', bd.fecha_registro::date, ' - firma: ', CASE WHEN fp.dataurl IS NOT NULL THEN 'SÍ' ELSE 'NO' END) AS descripcion`),
+            knex.raw(`(fp.dataurl IS NOT NULL) AS estaFirmado`),
+        ];
+
+        var subquery = knex.select([...subCampos, knex.raw(`'Pendiente' as tipo_dispensacion`)]).from("hc_formulacion_despachos_medicamentos_pendientes").where("evolucion_id", obj.evolucion_id)
+            .union(function () {
+                this.select([...subCampos, knex.raw(`'Entrega' as tipo_dispensacion`)]).from("hc_formulacion_despachos_medicamentos").where("evolucion_id", obj.evolucion_id)
+            }).as("hfd")
+
+        var query = knex.column(columnas).from(subquery)
+            .innerJoin("bodegas_documentos AS bd", function () {
+                this.on("bd.bodegas_doc_id", "hfd.bodegas_doc_id").andOn("bd.numeracion", "hfd.numeracion");
+            })
+            .leftJoin("firma_paciente AS fp", function () {
+                this.on("fp.bodegas_doc_id", "hfd.bodegas_doc_id").andOn("fp.numeracion", "hfd.numeracion");
+            })
+
+            // if (obj.entrega_especifica) {
+            //     query.where("bd.bodegas_doc_id", obj.bodegas_doc_id)
+            //     query.where("bd.numeracion", obj.numeracion)
+            // }
+
+        console.log("Query de listar_entregas ", this.Glb.sql(query));
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        // return this.Glb.checkQueryAll(result, 'Error al listar las entregas.', null, null, transaccion);
+        return this.Glb.checkQueryAll(result);
+    }
+
+    
+    async listar_entregas_formulacion_externa(obj, transaccion = null) {
+
+        var subCampos = [
+            "bodegas_doc_id",
+            "numeracion",
+            "formula_id",
+            knex.raw(`ROW_NUMBER() OVER () AS num_entrega`),
+        ];
+
+        var columnas = [
+            "efdmt.formula_id",
+            "bd.bodegas_doc_id",
+            "bd.numeracion",
+            knex.raw(`CONCAT(efdmt.tipo_dispensacion,': #',efdmt.num_entrega, ' - fecha entrega: ', bd.fecha_registro::date, ' - firma: ', CASE WHEN efp.dataurl IS NOT NULL THEN 'SÍ' ELSE 'NO' END) AS descripcion`),
+            knex.raw(`(efp.dataurl IS NOT NULL) AS estaFirmado`),
+            "bd.fecha_registro"
+        ];
+
+        var subquery = knex.select([...subCampos, knex.raw(`'pendiente' as tipo_dispensacion`)]).from("esm_formulacion_despachos_medicamentos_pendientes").where("formula_id", obj.formula_id)
+            .union(function () {
+                this.select([...subCampos, knex.raw(`'entrega' as tipo_dispensacion`)]).from("esm_formulacion_despachos_medicamentos").where("formula_id", obj.formula_id)
+            }).as("efdmt")
+
+        var query = knex.column(columnas).from(subquery)
+            .innerJoin("bodegas_documentos AS bd", function () {
+                this.on("bd.bodegas_doc_id", "efdmt.bodegas_doc_id").andOn("bd.numeracion", "efdmt.numeracion");
+            })
+            .leftJoin("esm_firma_paciente AS efp", function () {
+                this.on("efp.bodegas_doc_id", "efdmt.bodegas_doc_id").andOn("efp.numeracion", "efdmt.numeracion");
+            }).orderBy("bd.fecha_registro", "desc");
+
+        console.log("Query de listar_entregas_formulacion_externa ", this.Glb.sql(query));
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        // return this.Glb.checkQueryAll(result, 'Error al listar las entregas.', null, null, transaccion);
+        return this.Glb.checkQueryAll(result);
+    }
+
+    // async obtenerDetalleEntrega_old(obj, transaccion = null)
+    // {
+
+    //     var subCampos = [
+    //         "bodegas_doc_id",
+    //         "numeracion",
+    //     ];
+
+    //     var columnas = [
+    //         "bd.bodegas_doc_id",
+    //         "bd.numeracion",
+    //         "bdd.codigo_producto",
+    //         knex.raw(`fc_descripcion_producto_alterno (bdd.codigo_producto) as descripcion_prod`),
+    //         "bdd.fecha_vencimiento",
+    //         "bdd.lote",
+    //         "bdd.sw_pactado",
+    //         "bdd.total_costo",
+    //         knex.raw(`round(bdd.cantidad) as numero_unidades`),
+    //         "query1.tipo_dispensacion",
+    //     ];
+
+    //     var subquery = null
+
+    //     if (obj.tipoBusqueda != 'FE') {
+    //         subquery = knex.select([...subCampos, knex.raw(`'Pendientes' as tipo_dispensacion`)]).from("hc_formulacion_despachos_medicamentos_pendientes").where("evolucion_id", obj.evolucion_id)
+    //         .union(function () {
+    //             this.select([...subCampos, knex.raw(`'entrega' as tipo_dispensacion`)]).from("hc_formulacion_despachos_medicamentos").where("evolucion_id", obj.evolucion_id)
+    //         }).as("query1");
+    //     } else {
+    //         subquery =  knex.select([...subCampos, knex.raw(`'pendiente' as tipo_dispensacion`)]).from("esm_formulacion_despachos_medicamentos_pendientes").where("formula_id", obj.formula_id)
+    //         .union(function () {
+    //             this.select([...subCampos, knex.raw(`'entrega' as tipo_dispensacion`)]).from("esm_formulacion_despachos_medicamentos").where("formula_id", obj.formula_id)
+    //         }).as("query1")
+    //     }
+
+    //         var query = knex.column(columnas).from(subquery)
+    //         .innerJoin("bodegas_documentos AS bd", function () {
+    //             this.on("bd.bodegas_doc_id", "query1.bodegas_doc_id").andOn("bd.numeracion", "query1.numeracion");
+    //         })
+    //         .innerJoin("bodegas_documentos_d AS bdd", function () {
+    //             this.on("bd.bodegas_doc_id", "bdd.bodegas_doc_id").andOn("bd.numeracion", "bdd.numeracion");
+    //         })
+    //         .innerJoin("inventarios_productos AS ip", function () {
+    //             this.on("ip.codigo_producto", "bdd.codigo_producto")
+    //         })
+    //         .leftJoin("medicamentos_entrega_anulados AS mea", function () {
+    //             this.on("bd.bodegas_doc_id", "mea.bodegas_doc_id")
+    //                 .andOn("bd.numeracion", "mea.numeracion")
+    //                 .on("mea.codigo_producto", "bdd.codigo_producto")
+    //                 .on("mea.lote", "bdd.lote")
+    //         }). where("bd.bodegas_doc_id", obj.bodegas_doc_id)
+    //             .andWhere("bd.numeracion", obj.numeracion)
+
+    //     console.log("Query de obtenerDetalleEntrega ", this.Glb.sql(query));
+    //     if (transaccion) query.transacting(transaccion);
+    //     let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+    //     // return this.Glb.checkQueryAll(result, 'Error al listar las entregas.', null, null, transaccion);
+    //     return this.Glb.checkQueryAll(result);
+    // }
+
+    async obtenerDetalleEntrega(obj, transaccion = null)
+    {// 1. Definición de configuración (fácil de extender)
+        const isFE = obj.tipoBusqueda === 'FE';
+        const searchField = isFE ? "formula_id" : "evolucion_id";
+        const searchValue = isFE ? obj.formula_id : obj.evolucion_id;
+        const tablePrefix = isFE ? "esm" : "hc";
+
+        const subCampos = ["bodegas_doc_id", "numeracion"];
+
+        // 2. Construcción dinámica del Subquery (evitamos repetir .union)
+        const subquery = knex
+            .select([...subCampos, knex.raw("'Pendientes' as tipo_dispensacion")])
+            .from(`${tablePrefix}_formulacion_despachos_medicamentos_pendientes`)
+            .where(searchField, searchValue)
+            .unionAll(function () {
+                this.select([...subCampos, knex.raw("'entrega' as tipo_dispensacion")])
+                    .from(`${tablePrefix}_formulacion_despachos_medicamentos`)
+                    .where(searchField, searchValue);
+            })
+            .as("query1");
+
+        // 3. Columnas principales (limpias)
+        const columnas = [
+            "bd.bodegas_doc_id",
+            "bd.numeracion",
+            "bdd.codigo_producto",
+            knex.raw("fc_descripcion_producto_alterno(bdd.codigo_producto) as descripcion_prod"),
+            "bdd.fecha_vencimiento",
+            "bdd.lote",
+            "bdd.sw_pactado",
+            "bdd.total_costo",
+            knex.raw("round(bdd.cantidad) as numero_unidades"),
+            "query1.tipo_dispensacion",
+        ];
+
+        // 4. Query Principal
+        const query = knex
+            .column(columnas)
+            .from(subquery)
+            .innerJoin("bodegas_documentos AS bd", (j) => {
+                j.on("bd.bodegas_doc_id", "query1.bodegas_doc_id")
+                    .andOn("bd.numeracion", "query1.numeracion");
+            })
+            .innerJoin("bodegas_documentos_d AS bdd", (j) => {
+                j.on("bd.bodegas_doc_id", "bdd.bodegas_doc_id")
+                    .andOn("bd.numeracion", "bdd.numeracion");
+            })
+            .innerJoin("inventarios_productos AS ip", "ip.codigo_producto", "bdd.codigo_producto")
+            .leftJoin("medicamentos_entrega_anulados AS mea", (j) => {
+                j.on("bd.bodegas_doc_id", "mea.bodegas_doc_id")
+                    .andOn("bd.numeracion", "mea.numeracion")
+                    .andOn("mea.codigo_producto", "bdd.codigo_producto")
+                    .andOn("mea.lote", "bdd.lote");
+            })
+            .where("bd.bodegas_doc_id", obj.bodegas_doc_id)
+            .andWhere("bd.numeracion", obj.numeracion);
+
+        // 5. Ejecución
+        if (transaccion) query.transacting(transaccion);
+
+        console.log("Query de obtenerDetalleEntrega ", this.Glb.sql(query));
+
+        const result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result);
+    }
 
 }
 

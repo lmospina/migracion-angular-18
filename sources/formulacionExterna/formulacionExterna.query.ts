@@ -3109,11 +3109,22 @@ class Query {
             "efp.dataurl"
         ];
 
+        // var query = knex.select(columnas)
+        //     .from('esm_firma_paciente as efp')
+        //     .where('efp.formula_id	', obj.formula_id)
+        //     .andWhere('efp.bodegas_doc_id', obj.bodegasDocId)
+        //     .andWhere('efp.numeracion	', obj.numeracion);
+
         var query = knex.select(columnas)
             .from('esm_firma_paciente as efp')
-            .where('efp.formula_id	', obj.formula_id)
-            .andWhere('efp.bodegas_doc_id', obj.bodegasDocId)
-            .andWhere('efp.numeracion	', obj.numeracion);
+            .where('efp.formula_id', obj.formula_id)
+            .orderByRaw('(efp.bodegas_doc_id = ? AND efp.numeracion = ?) DESC', [obj.bodegasDocId, obj.numeracion])
+            .orderBy('efp.fecha_registro', 'desc')
+            .orderBy('efp.id', 'desc')
+            .limit(1);
+
+            console.log("query en firmaPaciente >>>>>>>>>>>>>>> ",  query.toString());
+            
 
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);

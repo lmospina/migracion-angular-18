@@ -1983,6 +1983,18 @@ class dispensacionHCHelper {
                 lote: obj.lote,
             }
 
+            // const limpio = obj.observacion.trim();
+
+            // // 2. Reemplazamos secuencias de 3 o más caracteres idénticos por uno solo
+            // // Ejemplo: "........" -> "." o "aaaaaaa" -> "a"
+            // const sinRepeticiones = limpio.replace(/(.)\1{2,}/g, '$1');
+
+            // // 3. Validamos si lo que queda tiene sentido (mínimo 20 caracteres)
+            // // return sinRepeticiones.length >= 20;
+            // if (sinRepeticiones.length < 20) throw {msg: 'La observacion no es .'};
+
+
+
             var fecha_dispensacion = await this.hcQuery.obtener_fecha_dispensacion(parametros);
             console.log("fecha_dispensacion >>>> ", fecha_dispensacion);
 
@@ -2040,10 +2052,11 @@ class dispensacionHCHelper {
                 observacion: '',
                 usuario_id: obj.usuarioId,
 
-                // bodegas_doc_id_dispensacion: obj.bodegas_doc_id,
-                // numeracion_dispensacion: obj.numeracion,
+                bodegas_doc_id_dispensacion: obj.bodegas_doc_id,
+                numeracion_dispensacion: obj.numeracion,
             }
 
+            await this.hcQuery.ingresar_pref_ingreso_anularEntrega(params,trx);
             var productosDispensados = await this.hcQuery.listarUltimaDispensacionFormula({ evolucion_id: obj.evolucion_id, omitirAnulados: false });
 
             /**

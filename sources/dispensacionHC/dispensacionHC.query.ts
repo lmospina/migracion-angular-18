@@ -3921,14 +3921,13 @@ class Query {
     }
 
     
-    async ingresar_pref_ingreso_anularEntrega ( obj, transaccion=null)
-    {
+    async ingresar_pref_ingreso_anularEntrega(obj, transaccion = null) {
 
         var query = knex('medicamentos_entrega_anulados')
             .where({ evolucion_id: obj.evolucion_id })
             .where({ bodegas_doc_id: obj.bodegas_doc_id_dispensacion })
             .where({ numeracion: obj.numeracion_dispensacion })
-            .update({ bodegas_doc_id_ingreso: obj.prefijo, numeracion_ingreso: obj.numero  });
+            .update({ prefijo_ingreso: obj.prefijo, numeracion_ingreso: obj.numero });
 
         console.log("Query de ingresar_pref_ingreso_anularEntrega >>> ", query.toString());
         if (transaccion) query.transacting(transaccion);

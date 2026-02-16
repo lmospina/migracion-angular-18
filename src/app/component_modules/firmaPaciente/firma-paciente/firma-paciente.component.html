@@ -28,11 +28,16 @@
 
             <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
                 <mat-label>Buscar</mat-label>
-                <input matInput placeholder="Buscar"  [(ngModel)]="filtroBusqueda" (keydown.enter)="busquedaOnclick(filtroBusqueda)">
-                <mat-icon class="cursor-pointer" matSuffix (click)="busquedaOnclick(filtroBusqueda)" >search</mat-icon>
+                <input matInput placeholder="Buscar"  [(ngModel)]="filtroBusqueda" (keydown.enter)="busquedaOnclick(false)">
+                <mat-icon class="cursor-pointer" matSuffix (click)="busquedaOnclick(false)" >search</mat-icon>
             </mat-form-field>
         </div>
 
+    </div>
+
+    <div class="contenedor-firma-especifico" style="padding-top: 20px; width: 100%;">
+        <app-dft-select-srch-ngx [data]="lista_entrega" class="dft_mr_right_1" [value]="entrega" (valueChange)="asignar('entrega', $event); busquedaOnclick(true)" style="width: 100%;" >
+        </app-dft-select-srch-ngx>
     </div>
 
     <div style="width: 100%;"  style=" overflow-y: auto; margin-bottom: 2%;">
@@ -95,11 +100,19 @@
                     </mat-form-field>
                 </fieldset>
             </div>
-            <div class="quadrant mat-form-field">
+            <div class="quadrant mat-form-field" *ngIf="tipoBusqueda.id !== 'FE'">
                 <fieldset>
                     <mat-form-field class="dft_mr_right_5 dft_mr_top_0" _width="calc(100% - 5px)">
                         <mat-label>Evolucion:</mat-label>
                         <input matInput [(ngModel)]="evolucion" [disabled]="true"  style="color: #000" _width="calc(100% - 5px)">
+                    </mat-form-field>
+                </fieldset>
+            </div>
+            <div class="quadrant mat-form-field" *ngIf="tipoBusqueda.id == 'FE'">
+                <fieldset>
+                    <mat-form-field class="dft_mr_right_5 dft_mr_top_0" _width="calc(100% - 5px)">
+                        <mat-label>Numero formula:</mat-label>
+                        <input matInput [(ngModel)]="formula_papel" [disabled]="true"  style="color: #000" _width="calc(100% - 5px)">
                     </mat-form-field>
                 </fieldset>
             </div>
@@ -236,9 +249,9 @@
 
 
 
-    <div style="display: flex;flex-direction: column; margin:1px auto; max-width: 600px; padding: 1rem;">
+    <div style="display: flex;flex-direction: column; margin:1px auto; width:600px; max-width: 800px; padding: 1rem;">
         <div class="dft_mr_top_20" style="text-align: center;align-items: center;">
-            <canvas class="signature-pad" #signaturePad width="400" height="200"></canvas>
+            <canvas class="signature-pad" #signaturePad width="600px" height="200px"></canvas>
         </div>
         <div class="dft_mr_top_20" style="text-align: center;align-items: center;">
             <button mat-button class="_bg_primary _color_white dft_mr_right_5" [disabled]="formula == null" (click)="modalAgregarNovedad()">Agregar Novedad</button>

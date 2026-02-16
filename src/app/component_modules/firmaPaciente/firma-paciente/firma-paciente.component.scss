@@ -272,3 +272,16 @@ legend {
       transform: translate(1px, -2px) rotate(-1deg);
     }
   }
+
+/* Solo afectará al mat-form-field que esté dentro de .contenedor-firma-especifico */
+.contenedor-firma-especifico ::ng-deep mat-form-field {
+  width: 100% !important;
+  // font-size: 1.2rem; /* Por si quieres hacerlo más grande visualmente */
+}
+
+
+.signature-pad {
+  border: 2px solid #ccc; /* Establece el borde con el grosor y color deseados */
+  width: 600px; /* Ajusta el ancho según sea necesario */
+  height: 200px; /* Ajusta la altura según sea necesario */
+}

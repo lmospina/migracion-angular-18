@@ -299,11 +299,11 @@
     <table width="100%" class="label" >
         {{if datos.tieneMedicamentosPendientesDispensados}}
         <tr class="label" valign="bottom">
-            {{if datos.firma.documentoFirmado == false}}
+            {{if datos.firmaPendiente.documentoFirmado == false}}
             <td align="LEFT" height="50">________________________________________</td>
             {{else}}
 
-            <td align="LEFT" height="50"><img src={{:datos.firma.dataurl}} alt="" height="100"></td>
+            <td align="LEFT" height="50"><img src={{:datos.firmaPendiente.dataurl}} alt="" height="100"></td>
 
             {{/if}}
         </tr>

@@ -44,10 +44,11 @@ class firmaPacienteHelper {
     async buscarFormula (obj)
     {
         
-        try {
             let evolucion = null;
             let formula_id = null;
             let tipo_formula_hc = null;
+            let entrega = JSON.parse(obj.entrega);
+            let entrega_especifica = (entrega).length !== 0;
 
             var formula = await this.fpQuery.buscarFormula(obj);
             // console.log("formula >>>>>>>>> ", formula);
@@ -57,9 +58,22 @@ class firmaPacienteHelper {
             formula_id = formula[0].numero_formula;
             tipo_formula_hc = formula[0].tipo_formula_hc;
 
-            var productosDispensados =(obj.tipoBusqueda != 'FE')? await this.hcQuery.listarUltimaDispensacionFormula({ evolucion_id: evolucion, ultimoDespacho: true })
-                                                                :await this.__detalleFormulaExterna(formula[0]);
-            // console.log("productosDispensados >>>> ",productosDispensados);
+            var lista_entregas = (obj.tipoBusqueda != 'FE')? await this.fpQuery.listar_entregas({entrega_especifica, ...entrega, evolucion_id: evolucion})
+                                                            :await this.fpQuery.listar_entregas_formulacion_externa({entrega_especifica, ...entrega, formula_id: formula_id});
+
+            entrega = (entrega_especifica)? entrega: lista_entregas[0];
+
+            // var productosDispensados =(obj.tipoBusqueda != 'FE')? await this.hcQuery.listarUltimaDispensacionFormula({ evolucion_id: evolucion, ultimoDespacho: true })
+            //                                                     :await this.__detalleFormulaExterna(formula[0]);
+            
+            console.log("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n");
+            console.log(" obj >>>>>>>>>> ", obj);
+            console.log(" entrega >>>>>>>>>> ", entrega);
+            console.log(" entrega_especifica >>>>>>>>>> ", entrega_especifica);
+            console.log(" lista_entregas >>>>>>>>>> ", lista_entregas);
+            console.log("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n");
+            
+            var productosDispensados =await this.fpQuery.obtenerDetalleEntrega({tipoBusqueda: obj.tipoBusqueda, ...entrega});
             if (productosDispensados.length == 0) throw {msg: 'Consulta sin resultados.'};
 
 
@@ -74,15 +88,11 @@ class firmaPacienteHelper {
 
             return {
                 cabecera: {...formula[0], dataurl},
+                lista_entregas,
                 mostrarFormAutorizacion: formula[0].necesita_autorizacion,
                 detalle: productosDispensados
             }
 
-        } catch (error) {
-            console.log("error en buscarFormula === ", error);
-            // trx.rollback()
-            throw error;
-        }
     }
 
     async __detalleFormulaExterna (obj)
@@ -187,11 +197,37 @@ class firmaPacienteHelper {
     {
         try {
             
-            var productosDispensados = (obj.tipo_formula_hc) ? await this.hcQuery.listarUltimaDispensacionFormula({ evolucion_id: obj.evolucion_id, ultimoDespacho: true })
-                : await this.__detalleFormulaExterna({ numero_formula: obj.numero_formula });
-                
+            // var productosDispensados = (obj.tipo_formula_hc) ? await this.hcQuery.listarUltimaDispensacionFormula({ evolucion_id: obj.evolucion_id, ultimoDespacho: true })
+            //     : await this.__detalleFormulaExterna({ numero_formula: obj.numero_formula });
+            console.log("obj >>>>>>>>>>>>>>>>> ", obj);
+
+
+            const peso_firma = await this.__getBase64Size(obj.firma);
+              console.log(`Peso:`,peso_firma.kb );
+              console.log(`Peso:`,JSON.stringify(peso_firma) );
+
+            if (peso_firma.kb < 5) throw {msg: 'Por favor, escribe una observación coherente (no uses solo puntos o símbolos).'};
+
+            
+            // throw { msg: 'ALV!!!!!!!!!!!!!!!!!!!!' };
+
+
+            let tipoBusqueda = !(obj.tipo_formula_hc )?'FE':'EV';
+            let formulaRef =(obj.tipo_formula_hc)? obj.evolucion_id: obj.numero_formula;
+            let entrega = obj.entrega;
+            // let entrega_especifica = (entrega).length !== 0;
+            
+            // var lista_entregas = (obj.tipoBusqueda != 'FE')? await this.fpQuery.listar_entregas({entrega_especifica, ...entrega, evolucion_id: formulaRef})
+            //                                                 :await this.fpQuery.listar_entregas_formulacion_externa({entrega_especifica, ...entrega, formula_id: formulaRef});
+
+            // lista_entregas = 
+
+
+            var productosDispensados =await this.fpQuery.obtenerDetalleEntrega({tipoBusqueda, ...entrega});
+
             console.log("productosDispensados >>>>>>>>>>>>>>> ", productosDispensados);
             if (productosDispensados.length == 0) throw {msg: 'Consulta sin resultados.'};
+                
                 
             var bodegasDocId = productosDispensados[0].bodegas_doc_id;
             var numeracion = productosDispensados[0].numeracion;
@@ -200,13 +236,13 @@ class firmaPacienteHelper {
             console.log("before of obj >>>>>>>>>>> ", obj);
 
             var firma = await this.fpQuery.validarFirma({ 
-                formula_id: obj.numero_formula, 
-                evolucion_id: obj.evolucion_id,
+                formula_id: formulaRef, 
+                evolucion_id: formulaRef,
                 bodegas_doc_id:  bodegasDocId,
                 numeracion:  numeracion,
                 tipo_formula_hc: obj.tipo_formula_hc,
             });
-           
+            
             console.log("firma >>>>>>>>>>>>>>> ", firma);
 
             if (firma.length > 0) throw {msg: 'La dispensacion ya se encuentra firmada.'};
@@ -219,8 +255,6 @@ class firmaPacienteHelper {
 
             console.log("info >>>>>> ",info);
             
-
-
             var parametrosPdf = {
                 productosDispensados: productosDispensados,
                 serverUrl: obj.serverUrl,
@@ -239,6 +273,7 @@ class firmaPacienteHelper {
                 numeracion,
                 pdf_autorizacion: (obj.necesita_autorizacion == true)? pdf_autorizacion: null
             }
+            // throw { msg: 'ALV!!!!!!!!!!!!!!!!!!!!' };
             
             var guardarFirma = await this.fpQuery.guardarFirma(obj);
             console.log("guardarFirma >>>>>>>>>>>>>>>>>>>>>> ", guardarFirma);
@@ -308,6 +343,27 @@ class firmaPacienteHelper {
         const response = await this.Glb.generatePdf(obj);
         return response;
     }
+
+
+    async __getBase64Size(base64String) {
+        // Eliminamos el encabezado si existe (data:image/png;base64,...)
+        const stringWithoutHeader = base64String.split(',')[1] || base64String;
+        
+        // Calculamos la longitud real considerando el padding (=)
+        const padding = (stringWithoutHeader.endsWith('==')) ? 2 : (stringWithoutHeader.endsWith('=') ? 1 : 0);
+        const sizeInBytes = (stringWithoutHeader.length * (3 / 4)) - padding;
+        
+        return {
+          bytes: sizeInBytes,
+          kb: sizeInBytes / 1024,
+          mb: sizeInBytes / (1024 * 1024)
+        };
+      }
+      
+    //   // Uso:
+    //   const peso = getBase64Size("data:image/png;base64,iVBORw0KGgoAAAANSUh...");
+    //   console.log(`Peso: ${peso.kb.toFixed(2)} KB`);
+    
 
     
 

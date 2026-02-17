@@ -531,7 +531,8 @@ export default class ComunicacionesService {
     renovarToken(tokenRefresh: any) {
         //guarda el token de usuario en localstorage
         //   console.log("el token que había es:  _________________________",localStorage.getItem("userToken"))
-        localStorage.setItem('userToken', tokenRefresh);
+        if(tokenRefresh)
+            localStorage.setItem('userToken', tokenRefresh);
         //   console.log("se acaba de renovar el token, el nuevo token es _____________________ ");
         console.log(localStorage.getItem("userToken"));
     }

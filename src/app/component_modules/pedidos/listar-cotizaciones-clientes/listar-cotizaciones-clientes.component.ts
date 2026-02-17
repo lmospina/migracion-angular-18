@@ -2,7 +2,8 @@
 
 
 import { Component, OnInit, ViewChild, ElementRef, AfterViewInit   } from '@angular/core';
-import { ListarCotizacionesClientesService } from '../../../services/pedidos/listar-cotizaciones-clientes/listar-cotizaciones-clientes.service';
+// import { ListarCotizacionesClientesService } from '../../../services/pedidos/listar-cotizaciones-clientes/listar-cotizaciones-clientes.service';
+import { BaseApiService } from '../../../services/base-api.service'
 import { global } from '../../../helpers_g/global';
 import { MatDialog } from '@angular/material/dialog';
 import Fecha from '../../../helpers_g/fecha';
@@ -77,7 +78,8 @@ import { RowHeightCache } from '@swimlane/ngx-datatable';
     @ViewChild('my_table_', { static: false, read: ElementRef }) my_table_: ElementRef;
     opened_: any;
 
-    constructor(private service: ListarCotizacionesClientesService,
+    // constructor(private service: ListarCotizacionesClientesService,
+    constructor(private service: BaseApiService,
     // @Inject(MAT_DIALOG_DATA) public data: any,
     public dialog: MatDialog,
     private router: Router,
@@ -85,7 +87,9 @@ import { RowHeightCache } from '@swimlane/ngx-datatable';
     public form: Form,
     public fecha: Fecha,
     public tabla: Tabla,
-    public texto: Texto) { }
+    public texto: Texto) {
+        this.service.setRouteKey('getionarPedidosClientes'); 
+     }
 
 
     ngOnInit(): void {
@@ -169,7 +173,7 @@ import { RowHeightCache } from '@swimlane/ngx-datatable';
             pagina: this.page.number
         };
         this.loading = true;
-        const listado = await this.service.obtenerCotizaciones(obj);
+        const listado = await this.service.get('listarCotizaciones', obj);
         this.loading = false;
         if(this._snackBar.valError(listado)) return;
         this.listadoCotizaciones = listado.payload;
@@ -203,17 +207,12 @@ import { RowHeightCache } from '@swimlane/ngx-datatable';
 
     async activarCotizacion(cotizacion){
         // console.log('console.log', cotizacion)
-        let cambio = await this.cambiarEstadoCotizacion(cotizacion.numero_cotizacion, '1', cotizacion.tipo_id_tercero, cotizacion.tercero_id, cotizacion.tipo_producto, cotizacion.estado_multiple_pedido, cotizacion.estado);
+        this.service.csSrvc.showLoader();
+        let cambio = await this.service.post('modificarEstadoCotizacion', {numeroCotizacion: cotizacion.numero_cotizacion, estado: '1', tipoIdTercero: cotizacion.tipo_id_tercero, terceroId: cotizacion.tercero_id, tipoProducto: cotizacion.tipo_producto, tipoPedido: cotizacion.estado_multiple_pedido, estadoActual: cotizacion.estado || ''});
+        this.service.csSrvc.hideLoader();
         if(this._snackBar.valError(cambio)) return;
         this._snackBar.open(cambio.payload);
         this.listarCotizaciones();
-
-    }
-
-    async cambiarEstadoCotizacion(numeroCotizacion, estado, tipoIdTercero, terceroId, tipoProducto, tipoPedido, estadoActual = ''){
-        let result = await this.service.cambiarEstadoCotizacion({numeroCotizacion, estado, tipoIdTercero, terceroId, tipoProducto, tipoPedido, estadoActual});
-        // console.log('cambiarEstadoCotizacion ******************************', result);
-        return result;
 
     }
 
@@ -235,7 +234,7 @@ import { RowHeightCache } from '@swimlane/ngx-datatable';
             //En el dusoft viejo consultaba el
             // const estado = this.service.consultarEstadoCotizacion({numeroCotizacion: cotizacion.numero_cotizacion});
             // if(this._snackBar.valError(estado)) return;
-            // console.log('Yeison Mancilla', estado);
+            // console.log('Yeison', estado);
             //this.router.navigate([`/pedidos/#/${cotizacion.estado_multiple_pedido == '1' ? 'Cotizaciones': 'Cotizacion'}`, {numeroCotizacion: cotizacion.numero_cotizacion, cartera: true}]);
             this.router.navigateByUrl(`/pedidos/${cotizacion.estado_multiple_pedido == '1' ? 'Cotizaciones': 'Cotizacion'}`, { state: {numeroCotizacion: cotizacion.numero_cotizacion, cartera: true} });
 
@@ -263,11 +262,11 @@ import { RowHeightCache } from '@swimlane/ngx-datatable';
 
 
     async cambiarEstadoCotizacionAutorizacion(cotizacion){
-        let validcion = await this.service.validarDetalleCotizacion({numeroCotizacion:cotizacion.numero_cotizacion, tipoIdTercero: cotizacion.tipo_id_tercero, terceroId: cotizacion.tercero_id, tipoProducto: cotizacion.tipo_producto, tipoPedido: cotizacion.estado_multiple_pedido});
+        let validcion = await this.service.get('validarDetalleCotizacion', {numeroCotizacion:cotizacion.numero_cotizacion, tipoIdTercero: cotizacion.tipo_id_tercero, terceroId: cotizacion.tercero_id, tipoProducto: cotizacion.tipo_producto, tipoPedido: cotizacion.estado_multiple_pedido});
         // console.log('Vamonos', validcion);
         if(this._snackBar.valError(validcion)) return;
         if(validcion.payload){
-            await this.service.solicitarAutorizacion({numeroCotizacion:cotizacion.numero_cotizacion, estado: '6'});
+            await this.service.post('solicitarAutorizacion', {numeroCotizacion:cotizacion.numero_cotizacion, estado: '6'}, {loader: true});
             this._snackBar.open('Cotización enviada a autorización');
             this.listarCotizaciones();
         }
@@ -282,7 +281,7 @@ import { RowHeightCache } from '@swimlane/ngx-datatable';
     }
 
     subscribeOpenedMenu(){
-        this.service.cService.opened_.subscribe(opened_ => {
+        this.service.csSrvc.opened_.subscribe(opened_ => {
           this.opened_ = opened_;
           this.tabla.resizeTable(600);
         })

@@ -1,0 +1,21 @@
+<div layout="row" [style]="'padding-bottom: 5px;' +'text-align: center;position: relative;'">
+    <h1 class="mat-headline gray_title" style="margin-bottom:5px; display: inline;">Disponibilidad Lotes Producto</h1>
+    <div style=" float: right;" [mat-dialog-close]=""><mat-icon>close</mat-icon></div>
+    <hr [style]="'width: 100%;'" align="left" />
+    <!-- <mat-divider style="width: 50%;"></mat-divider> -->
+</div>
+
+<div class="dft_flex dft_column dft_mr_top_10">
+    <div style="width: 100%;">
+        <mat-list>
+            <mat-list-item 
+                *ngFor="let lote of producto?.lotes"
+                [ngClass]="{
+                    'vencimiento-critico': lote.meses_restantes <= 3,
+                    'vencimiento-alerta': lote.meses_restantes > 3 && lote.meses_restantes <= 6
+                }">
+                {{ lote.disponible | number:'1.0-0' }} - {{ lote.fecha_vencimiento }}  - {{ lote.lote }}   </mat-list-item>
+            </mat-list>
+    </div>
+</div>
+<

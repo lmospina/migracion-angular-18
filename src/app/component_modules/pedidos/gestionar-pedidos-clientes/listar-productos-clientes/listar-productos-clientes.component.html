@@ -59,7 +59,7 @@
                 <ng-template ngx-datatable-cell-template let-row="row" let-value="value">
                     <div *ngIf="(col['name'] == 'Código')">
                         <button class="buttonEstdos _color_white {{ obtenerTipoProdcucto(row.tipo_producto_id)?.class }}">{{ obtenerTipoProdcucto(row.tipo_producto_id)?.cod }}</button>
-                        {{ row.codigo_producto }}
+                        <a href="#" (click)="$event.preventDefault(); modalDispobilidad(row)">{{row.codigo_producto}}</a>
                         <i class="bi bi-lock-fill"style="height: 12px;color: #A93A42;"  *ngIf="(row.estado == '0')"></i>
                     </div>
                     <div *ngIf="(col['name'] == 'Bods')">

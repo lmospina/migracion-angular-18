@@ -2,10 +2,12 @@ import { Component, OnInit, Inject, ViewChild, ElementRef, AfterViewInit  } from
 import { global } from '../../../../helpers_g/global';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import Form from '../../../../helpers_g/form';
-import { ListarProductosClientesService } from '../../../../services/pedidos/gestionar-pedidos-clientes/listar-productos-clientes/listar-productos-clientes.service';
+// import { ListarProductosClientesService } from '../../../../services/pedidos/gestionar-pedidos-clientes/listar-productos-clientes/listar-productos-clientes.service';
+import { BaseApiService } from '../../../../services/base-api.service'
 import { SnackBarService } from '../../../../services/snackBar/snack-bar.service';
 import Tabla from '../../../../helpers_g/tabla';
 import Texto from '../../../../helpers_g/texto';
+import { ProductoDisponibilidadComponent } from './../producto-disponibilidad/producto-disponibilidad.component';
 
 export interface DialogData {
     cliente: any;
@@ -49,7 +51,7 @@ export class ListarProductosClientesComponent implements OnInit, AfterViewInit {
     busqAvanzada:any = {
         codigo: '',
         descripcion: '',
-        molecula: 'COMPLEJO B',
+        molecula: '',
         concentracion: '',
     }
     listaProductos:any[]  = [];
@@ -69,9 +71,9 @@ export class ListarProductosClientesComponent implements OnInit, AfterViewInit {
     tipoBusqueda:any = this.tiposBusqueda[0];
 
     permisos:any = {
-        crearCotizacion: global.obtenerPermiso(this.service.modulo.opciones, 'sw_crear_cotizacion'),
-        crearCotizacionMultiple: global.obtenerPermiso(this.service.modulo.opciones, 'sw_crear_cotizacion_multiple'),
-        modificarPedido: global.obtenerPermiso(this.service.modulo.opciones, 'sw_modificar_pedido'),
+        crearCotizacion: global.obtenerPermiso(this.srvc.modulo.opciones, 'sw_crear_cotizacion'),
+        crearCotizacionMultiple: global.obtenerPermiso(this.srvc.modulo.opciones, 'sw_crear_cotizacion_multiple'),
+        modificarPedido: global.obtenerPermiso(this.srvc.modulo.opciones, 'sw_modificar_pedido'),
     };
 
 
@@ -82,13 +84,14 @@ export class ListarProductosClientesComponent implements OnInit, AfterViewInit {
     constructor(
         public dialogRef: MatDialogRef<ListarProductosClientesComponent>,
         @Inject(MAT_DIALOG_DATA) public data: DialogData,
-        public service: ListarProductosClientesService,
+        private srvc: BaseApiService,
         private _snackBar: SnackBarService,
         public form: Form,
         public tabla: Tabla,
         public texto: Texto,
         public dialog: MatDialog,
     ) {
+        this.srvc.setRouteKey('getionarPedidosClientes'); 
         //Laboratorio seleccionado
         this.laboratorio = this.data.laboratorios[0];
         if(this.data.tipoProductoId){
@@ -139,7 +142,7 @@ export class ListarProductosClientesComponent implements OnInit, AfterViewInit {
     }
 
     subscribeOpenedMenu(){
-        this.service.cService.opened_.subscribe(opened_ => {
+        this.srvc.csSrvc.opened_.subscribe(opened_ => {
           this.opened_ = opened_;
           this.tabla.resizeTable(600);
         })
@@ -159,7 +162,7 @@ export class ListarProductosClientesComponent implements OnInit, AfterViewInit {
         this.loading = true;
         this.listaProductos = [];
         let obj = this.obtenerObjeto(tipoBusqueda);
-        let productosCLientes = await this.service.listarProductosClientes(obj);
+        let productosCLientes = await this.srvc.get('listarProductosClientes', obj);
         this.loading = false;
         //this.service.cService.hideLoader();
         if(this._snackBar.valError(productosCLientes)) {return;}
@@ -217,6 +220,21 @@ export class ListarProductosClientesComponent implements OnInit, AfterViewInit {
             }
         });
     }
+
+    async modalDispobilidad(row){
+        if(row.cantidad_disponible > 0){
+            let lotesProducto = await this.srvc.get('obtenerDisponibilidadLotes', {codigoProducto: row.codigo_producto, meses: true, activos: true, estadoAprobacion: '1'}, {loader: true});
+            if(this._snackBar.valError(lotesProducto)) {return;}
+            if(lotesProducto.payload?.length){
+                let obj:any = {laboratorios: this.data.laboratorios, busqueda: this.busqAvanzada};
+                this.dialog.open(ProductoDisponibilidadComponent, {
+                    data: {...row, lotes: lotesProducto.payload}, width: '100%', maxWidth: '35vw', maxHeight: '100vh', height: 'auto',
+                });
+            } else this._snackBar.open('No se encontraron lotes para el producto ' + row.codigo_producto, 'e')
+        } else this._snackBar.open('Canidad Disponible en 0 ', 'w')
+        
+    }
+    
 
     obtenerTipoProdcucto(id){
         console.log("obtenerTipoProdcucto ------------------ ",this.tiposProducto)
@@ -359,7 +377,7 @@ export class ListarProductosClientesComponent implements OnInit, AfterViewInit {
 
     async validarViabilidadProducto(producto) {
         let obj = this.obtenerObjProducto(producto);
-        let response = await this.service.validacionViabilidadProducto(obj);
+        let response = await this.srvc.get('validacionViabilidadProducto', obj);
         return response;
     }
 
@@ -448,7 +466,7 @@ export class ListarProductosClientesComponent implements OnInit, AfterViewInit {
     async insertarCaberceraCotizacion(){
         let obj = {... this.data};
         delete obj.laboratorios;
-        let insertar = await this.service.insertarCaberceraCotizacion(obj);
+        let insertar = await this.srvc.post('insertarCaberceraCotizacion', obj);
         console.log('insertarCaberceraCotizacion **********************', insertar);
         return insertar;
     }
@@ -457,7 +475,7 @@ export class ListarProductosClientesComponent implements OnInit, AfterViewInit {
     async insertarDetalleCotizacion(producto) {
         let obj: any = this.obtenerObjProducto(producto);
         obj.numeroCotizacion = this.data.numeroCotizacion;
-        let response = await this.service.insertarDetalleCotizacion(obj);
+        let response = await this.srvc.post('insertarDetalleCotizacion', obj);
         return response;
     }
 

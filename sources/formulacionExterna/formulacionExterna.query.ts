@@ -687,8 +687,7 @@ class Query {
                     this.orWhere('med.cod_principio_activo', obj.principio_activo)
                     this.orWhere('invp.subclase_id', obj.principio_activo)
                 })
-            }).limit(Stns.limit).
-            offset((obj.pagina - 1) * Stns.limit).orderBy('existencia', 'desc');
+            }).orderBy('existencia', 'desc');
 
 
         if (transaccion) query.transacting(transaccion);
@@ -3124,7 +3123,7 @@ class Query {
             .limit(1);
 
             console.log("query en firmaPaciente >>>>>>>>>>>>>>> ",  query.toString());
-            
+
 
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);

@@ -151,8 +151,10 @@ export default class ComunicacionesService {
             const body = response.body;
             console.log('response ::::::::::::::::::::..............', response);
 
-            if ((response.status >= 200 && response.status < 400) && !body.error) {
-                this.renovarToken(response.body.newToken);
+            if ((response.status >= 200 && response.status < 400) && !body.error && !(parametros.renovarToken) ) {
+                if (parametros?.renovarToken !== false) {
+                    this.renovarToken(response.body.newToken);
+                }
                 return response.body;
             } else throw response;
         } catch (error: any) {

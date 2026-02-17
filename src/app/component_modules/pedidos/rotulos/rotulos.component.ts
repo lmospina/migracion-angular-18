@@ -206,7 +206,7 @@ export class RotulosComponent implements OnInit {
 
     async obtenerBodegas(centroUtilidad){
         this.bodegas = []
-        let bodegas = await this.srvc.comunicacionesService.obtenerBodegasCentrosUtilidadEmpresa({empresa: this.farmacia.empresa_id, centroUtilidad: centroUtilidad.centro_utilidad_id});
+        let bodegas = await this.srvc.comunicacionesService.obtenerBodegasCentrosUtilidadEmpresa({empresa: this.farmacia.empresa_id, centroUtilidad: centroUtilidad.centro_utilidad_id, renovarToken: false});
         this.bodegas = bodegas.payload;
         this.bodega = undefined;
     }

@@ -44,7 +44,7 @@ export class FirmaFacturasComponent implements OnInit, AfterViewInit {
 
     ngOnInit(): void {
         const state:any = this.location.getState();
-        this.prefijosFactura = this.srvc.modulo.variables.find(el => el.nombre == 'Prefijos Facturación')?.valor || [];
+        this.prefijosFactura = this.srvc.modulo.variables['Prefijos Facturación']?.valor || [];
         // let tiposTerceros = this.srvc.modulo.variables.find(el => el.nombre == 'Tipos Identificación')?.valor || [];
         // this.tiposIdTercero = [...this.tiposIdTercero, ...tiposTerceros];
     }

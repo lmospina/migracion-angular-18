@@ -2271,7 +2271,8 @@ class Query {
                 numero_autorizacion: obj.numero_autorizacion,
                 mipres: obj.mipres,
                 valor_cuota_moderadora:
-                    obj.valor_cuota_moderadora != null
+                    obj.valor_cuota_moderadora !== '' &&
+                        obj.valor_cuota_moderadora != null
                         ? obj.valor_cuota_moderadora
                         : null,
                 numero_formula_hc: obj.numero_formula_hc
@@ -2309,7 +2310,8 @@ class Query {
                 numero_autorizacion: obj.numero_autorizacion,
                 mipres: obj.mipres,
                 valor_cuota_moderadora:
-                    obj.valor_cuota_moderadora != null
+                    obj.valor_cuota_moderadora !== '' &&
+                        obj.valor_cuota_moderadora != null
                         ? obj.valor_cuota_moderadora
                         : null,
                 numero_formula_hc: obj.numero_formula_hc

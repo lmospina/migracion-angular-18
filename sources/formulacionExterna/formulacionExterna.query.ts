@@ -2308,7 +2308,10 @@ class Query {
                 numero_recetario: obj.numero_recetario || null,
                 numero_autorizacion: obj.numero_autorizacion,
                 mipres: obj.mipres,
-                valor_cuota_moderadora: obj.valor_cuota_moderadora || null,
+                valor_cuota_moderadora:
+                    obj.valor_cuota_moderadora != null
+                        ? obj.valor_cuota_moderadora
+                        : null,
                 numero_formula_hc: obj.numero_formula_hc
             }).where('tmp_formula_id', obj.tmp_formula_id).returning('tmp_formula_id')
             .returning('tmp_formula_id');

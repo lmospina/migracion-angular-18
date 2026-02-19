@@ -26,7 +26,7 @@ export class I008Component implements OnInit {
     listaProductos: any = [];
     listaProductosValidados: any = [];
     documento: any = {};
-
+    procesandoProducto: boolean = false;
     config = { ctrl: this };
 
     _global: any = global
@@ -150,18 +150,29 @@ export class I008Component implements OnInit {
     }
 
     async validarProducto(producto) {
-        if (this.observacion && this.observacion !== '') {
+
+        if (this.procesandoProducto) return;
+
+        if (!this.observacion || this.observacion === '') {
+            this._snackBar.open("Por favor ingrese una observación.", "w");
+            return;
+        }
+
+        this.procesandoProducto = true;
+
+        try {
+
             if (this.doc_tmp_id == "00000" || this.doc_tmp_id == "") {
-                console.log(this.doc_tmp_id)
-                this.guardarNuevoTemporal(producto)
+                await this.guardarNuevoTemporal(producto);
             } else {
-                console.log(this.doc_tmp_id)
-                this.guardarProductoTemporal(producto)
+                await this.guardarProductoTemporal(producto);
             }
 
-        } else this._snackBar.open("Por favor ingrese una observación.", "w");
-
+        } finally {
+            this.procesandoProducto = false;
+        }
     }
+
 
     async crearDocumento() {
         if (this.listaProductos.length > 0) {
@@ -177,8 +188,9 @@ export class I008Component implements OnInit {
             docTempId: this.doc_tmp_id,
             sw_estado: 1,
         }
-
+        this.service.csSrvc.showLoader();
         let documento = await this.service.post('crearDocumento', obj)
+        this.service.csSrvc.hideLoader();
         if (this._snackBar.valError(documento)) return;
         this._snackBar.open(documento.payload.msg, "s")
 

@@ -16,13 +16,6 @@ export class CambiarMedicamentoComponent implements OnInit {
 
     productos: any = [];
     loading = false;
-
-    page = {
-        number: 1,
-        limit: 17,
-        count: 34,
-        offset: 0,
-    };
     constructor(
         public tabla: Tabla,
         private service: FormulacionExternaService,
@@ -38,7 +31,6 @@ export class CambiarMedicamentoComponent implements OnInit {
         this.loading = true;
         var obj = {
             principio_activo: this.data.medicamentoACambiar.principio_activo,
-            pagina: this.page.number,
         }
         let productosPorPrincipioActivo = await this.service.get('buscarProductosPorPrincipioActivo', obj);
         console.log(" productosPorPrincipioActivo >>>>> ", productosPorPrincipioActivo);
@@ -82,13 +74,6 @@ export class CambiarMedicamentoComponent implements OnInit {
         this.dialogRef.close(data);
     }
 
-    async cambiarPagina(event: any): Promise<void> {
-        if (this.page.number > event.offset + 1) this.page.count -= this.page.limit
-        else this.page.count += this.page.limit
-        this.page.number = event.offset + 1;
-        await this.buscarProductosPorPrincipioActivo();
-    }
-
     ngOnInit(): void {
         this.buscarProductosPorPrincipioActivo();
     }
@@ -99,9 +84,9 @@ export class CambiarMedicamentoComponent implements OnInit {
     inicializarTabla() {
         var columns = [
             { name: 'Codigo producto', prop: 'codigo_producto', width: 300 },
-            { name: 'Descripcion', prop: 'descripcion', width: 500 },
-            { name: 'Existencia', prop: 'existencia', width: 300 },
-            { name: 'Molecula', prop: 'molecula', width: 500 },
+            { name: 'Descripcion', prop: 'descripcion', width: 700 },
+            { name: 'Existencia', prop: 'existencia', width: 120 },
+            { name: 'Molecula', prop: 'molecula', width: 400 },
             { name: 'opciones', prop: '', width: 150 },
         ];
         this.colums.cols = columns;

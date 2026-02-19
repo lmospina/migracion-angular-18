@@ -3927,6 +3927,8 @@ class Query {
             .where({ evolucion_id: obj.evolucion_id })
             .where({ bodegas_doc_id: obj.bodegas_doc_id_dispensacion })
             .where({ numeracion: obj.numeracion_dispensacion })
+            .where({ codigo_producto: obj.codigo_producto })
+            .where({ lote: obj.lote })
             .update({ prefijo_ingreso: obj.prefijo, numeracion_ingreso: obj.numero });
 
         console.log("Query de ingresar_pref_ingreso_anularEntrega >>> ", query.toString());

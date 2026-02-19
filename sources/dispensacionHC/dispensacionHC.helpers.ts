@@ -2056,7 +2056,6 @@ class dispensacionHCHelper {
                 numeracion_dispensacion: obj.numeracion,
             }
 
-            await this.hcQuery.ingresar_pref_ingreso_anularEntrega(params,trx);
             var productosDispensados = await this.hcQuery.listarUltimaDispensacionFormula({ evolucion_id: obj.evolucion_id, omitirAnulados: false });
 
             /**
@@ -2069,6 +2068,8 @@ class dispensacionHCHelper {
                 && producto.lote == obj.lote);
 
             if (!producto) { throw { msg: 'No se encontro el medicamento dispensado para realizar el ingreso' } }
+            
+            await this.hcQuery.ingresar_pref_ingreso_anularEntrega({...params,...producto },trx);
 
             var paciente = await this.hcQuery.obtener_paciente(params, trx);
             params.observacion = `medicamento anulado - evolucion (formula): ${params.evolucion_id}, paciente: ${paciente[0].paciente}`;

@@ -67,7 +67,7 @@
                         </span> -->
                         <span *ngIf="(col['name'] === 'Validar')" style="padding:0px; text-align: center;">
                             <button mat-icon-button style="color: #2a4fc6; line-height: 100%;"
-                                (click)="validarProducto(row)">
+                                (click)="validarProducto(row)" [disabled]="procesandoProducto">
                                 <i class="bi bi-check-circle-fill"></i>
                             </button>
                         </span>

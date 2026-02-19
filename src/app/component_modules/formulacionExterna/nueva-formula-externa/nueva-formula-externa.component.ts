@@ -249,7 +249,7 @@ export class NuevaFormulaExternaComponent implements OnInit {
             errores.push("El campo 'Número de Autorización' es obligatorio cuando Mipress está activado.");
         }
 
-        if (this.swMipress && !this.nuevaCuotaModeradora) {
+        if (this.swMipress && (this.nuevaCuotaModeradora === null || this.nuevaCuotaModeradora === undefined)) {
             errores.push("Diligencie el valor de la cuotra Mipress.");
         }
 

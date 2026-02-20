@@ -25,7 +25,8 @@ export interface DialogData {
 @Component({
   selector: 'app-listar-productos-clientes',
   templateUrl: './listar-productos-clientes.component.html',
-  styleUrls: ['./listar-productos-clientes.component.scss']
+  styleUrls: ['./listar-productos-clientes.component.scss'],
+  providers: [BaseApiService]
 })
 export class ListarProductosClientesComponent implements OnInit, AfterViewInit {
 
@@ -223,12 +224,22 @@ export class ListarProductosClientesComponent implements OnInit, AfterViewInit {
 
     async modalDispobilidad(row){
         if(row.cantidad_disponible > 0){
-            let lotesProducto = await this.srvc.get('obtenerDisponibilidadLotes', {codigoProducto: row.codigo_producto, meses: true, activos: true, estadoAprobacion: '1'}, {loader: true});
+            let lotesProducto = await this.srvc.get('obtenerDisponibilidadLotes', {
+                empresa: row.empresa_id,
+                centroUtilidad: row.centro_utilidad,
+                bodega: row.bodega,
+                codigoProducto: row.codigo_producto, 
+                meses: true,
+                activos: true,
+                dispobibilidad: true,
+                estadoAprobacion: '1'}, {loader: true});
             if(this._snackBar.valError(lotesProducto)) {return;}
-            if(lotesProducto.payload?.length){
+            if(lotesProducto.payload?.lotes?.length){
+                if(lotesProducto.payload?.cantidadPpendiente == 0 && row.cantidad_total_pendiente > 0)
+                    this._snackBar.open('No se encontraron pendientes del producto ' + row.codigo_producto, 'w')
                 let obj:any = {laboratorios: this.data.laboratorios, busqueda: this.busqAvanzada};
                 this.dialog.open(ProductoDisponibilidadComponent, {
-                    data: {...row, lotes: lotesProducto.payload}, width: '100%', maxWidth: '35vw', maxHeight: '100vh', height: 'auto',
+                    data: {...row, lotes: lotesProducto.payload.lotes}, width: '100%', maxWidth: '35vw', maxHeight: '100vh', height: 'auto',
                 });
             } else this._snackBar.open('No se encontraron lotes para el producto ' + row.codigo_producto, 'e')
         } else this._snackBar.open('Canidad Disponible en 0 ', 'w')
@@ -237,7 +248,7 @@ export class ListarProductosClientesComponent implements OnInit, AfterViewInit {
     
 
     obtenerTipoProdcucto(id){
-        console.log("obtenerTipoProdcucto ------------------ ",this.tiposProducto)
+        // console.log("obtenerTipoProdcucto ------------------ ",this.tiposProducto)
         return this.tiposProducto.find((item) => item.id == id);
     }
 
@@ -466,7 +477,7 @@ export class ListarProductosClientesComponent implements OnInit, AfterViewInit {
     async insertarCaberceraCotizacion(){
         let obj = {... this.data};
         delete obj.laboratorios;
-        let insertar = await this.srvc.post('insertarCaberceraCotizacion', obj);
+        let insertar = await this.srvc.post('insertarCotizacion', obj);
         console.log('insertarCaberceraCotizacion **********************', insertar);
         return insertar;
     }

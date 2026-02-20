@@ -725,92 +725,7 @@ class Query {
             ) g
                 on c.codigo_producto = g.codigo_producto
                 left join (\
-                    select aa.empresa_id, aa.codigo_producto, sum(aa.cantidad_total_pendiente) as cantidad_total_pendiente\
-                            from(\
-                                  select a.empresa_destino as empresa_id,  b.codigo_producto, SUM( b.cantidad_pendiente) AS cantidad_total_pendiente\
-                                  from inventarios_productos as xa\
-                                  inner join\
-                                  solicitud_productos_a_bodega_principal_detalle b \
-                                  on xa.codigo_producto = b.codigo_producto\
-                                  INNER JOIN\
-                                  solicitud_productos_a_bodega_principal a\
-                                  ON a.solicitud_prod_a_bod_ppal_id = b.solicitud_prod_a_bod_ppal_id\
-                                  left join autorizaciones_productos_pedidos app on a.solicitud_prod_a_bod_ppal_id  = app.pedido_id  and app.tipo_pedido = '1' and b.codigo_producto  = app.codigo_producto and app.estado = '2'\
-                                  where b.cantidad_pendiente > 0  and a.bodega_destino = :3 AND 	autorizaciones_productos_pedidos_id	 is null
-                                   ${sql_filtro_2}
-                                  group by 1, 2\
-                                  union all\
-                                  SELECT\
-                                  a.empresa_id, b.codigo_producto, SUM((b.numero_unidades - b.cantidad_despachada)) as cantidad_total_pendiente\
-                                  FROM ventas_ordenes_pedidos a\
-                                  inner join ventas_ordenes_pedidos_d b ON a.pedido_cliente_id = b.pedido_cliente_id\
-                                  left join autorizaciones_productos_pedidos app on a.pedido_cliente_id  = app.pedido_id  and app.tipo_pedido = '0' and b.codigo_producto  = app.codigo_producto and app.estado = '2'\
-                                  where (b.numero_unidades - b.cantidad_despachada) > 0 and (a.estado = '1' or a.estado = '4') and a.bodega_destino = :3 AND autorizaciones_productos_pedidos_id	 is null\
-                                  GROUP BY 1, 2\
-                                  \
-                                  \
-                                  union all\
-                                  \
-                                  \
-                                  \
-                                  select\
-                                          b.empresa_origen_producto as empresa_id,\
-                                          b.codigo_producto,\
-                                          SUM( b.cantidad_solic) AS cantidad_total_pendiente \
-                                          from\
-                                          inventarios_productos as xa                  \
-                                          inner join\
-                                          solicitud_pro_a_bod_prpal_tmp b \
-                                          on xa.codigo_producto = b.codigo_producto \
-                                          where \
-                                          b.cantidad_solic > 0  \
-                                          and b.bodega_origen_producto = :3
-                                          ${sql_filtro_2}
-                                          group by\
-                                          1,\
-                                          2   \
-                                          \
-                                          \
-                                          \
-                                          \
-                                          \
-                                  union all\
-                                  \
-                                  \
-                                  \
-                                  \
-                                  select\
-                                          b.empresa_origen_producto as empresa_id,\
-                                          b.codigo_producto,\
-                                          SUM( b.numero_unidades) AS cantidad_total_pendiente \
-                                          from\
-                                          inventarios_productos as xa\
-                                          inner join\
-                                          ventas_ordenes_pedidos_d_tmp b\
-                                          on xa.codigo_producto = b.codigo_producto\
-                                          inner join ventas_ordenes_pedidos_tmp as vopt on
-                                                vopt.pedido_cliente_id_tmp = b.pedido_cliente_id_tmp and
-                                                vopt.estado not in ('0', '2', '4', '5', '3')
-                                          where\
-
-                                          b.sw_cotizacion_destino = 0 and\
-                                          b.numero_unidades > 0  \
-                                          and b.bodega_origen_producto = :3
-                                          ${sql_filtro_2}
-                                          group by\
-                                          1,\
-                                          2   \
-                                          \
-                                          \
-                                          \
-                                          \
-                                          \
-                                          \
-                                          \
-                                          \
-                                          \
-                                          \
-                               ) aa group by 1,2\
+                    ${this.qryDisponibilidad(sql_filtro_2)}
                 ) h on (a.empresa_id = h.empresa_id) and c.codigo_producto = h.codigo_producto\
             LEFT JOIN
             (
@@ -873,8 +788,115 @@ class Query {
 
 
         let query = knex.raw(sql, parametros);
-        //console.log('listarProductosClientes', this.Glb.sql(query));
+        console.log('listarProductosClientes', this.Glb.sql(query));
         return await this.Glb.rawSelectResponse(query);
+    }
+
+    qryDisponibilidad(sqlFiltro2){
+        return `
+            select aa.empresa_id, aa.codigo_producto, sum(aa.cantidad_total_pendiente) as cantidad_total_pendiente\
+                            from(\
+                                  select a.empresa_destino as empresa_id,  b.codigo_producto, SUM( b.cantidad_pendiente) AS cantidad_total_pendiente\
+                                  from inventarios_productos as xa\
+                                  inner join\
+                                  solicitud_productos_a_bodega_principal_detalle b \
+                                  on xa.codigo_producto = b.codigo_producto\
+                                  INNER JOIN\
+                                  solicitud_productos_a_bodega_principal a\
+                                  ON a.solicitud_prod_a_bod_ppal_id = b.solicitud_prod_a_bod_ppal_id\
+                                  left join autorizaciones_productos_pedidos app on a.solicitud_prod_a_bod_ppal_id  = app.pedido_id  and app.tipo_pedido = '1' and b.codigo_producto  = app.codigo_producto and app.estado = '2'\
+                                  where b.cantidad_pendiente > 0  and a.bodega_destino = :3 AND 	autorizaciones_productos_pedidos_id	 is null
+                                 ${sqlFiltro2}
+                                  group by 1, 2\
+                                  union all\
+                                  SELECT\
+                                  a.empresa_id, b.codigo_producto, SUM((b.numero_unidades - b.cantidad_despachada)) as cantidad_total_pendiente\
+                                  FROM ventas_ordenes_pedidos a\
+                                  inner join ventas_ordenes_pedidos_d b ON a.pedido_cliente_id = b.pedido_cliente_id\
+                                  inner join  inventarios_productos as xa ON xa.codigo_producto = b.codigo_producto
+                                  left join autorizaciones_productos_pedidos app on a.pedido_cliente_id  = app.pedido_id  and app.tipo_pedido = '0' and b.codigo_producto  = app.codigo_producto and app.estado = '2'\
+                                  where (b.numero_unidades - b.cantidad_despachada) > 0 and (a.estado = '1' or a.estado = '4') and a.bodega_destino = :3 AND autorizaciones_productos_pedidos_id	 is null\
+                                  ${sqlFiltro2}
+                                  GROUP BY 1, 2\
+                                  \
+                                  \
+                                  union all\
+                                  \
+                                  \
+                                  \
+                                  select\
+                                          b.empresa_origen_producto as empresa_id,\
+                                          b.codigo_producto,\
+                                          SUM( b.cantidad_solic) AS cantidad_total_pendiente \
+                                          from\
+                                          inventarios_productos as xa                  \
+                                          inner join\
+                                          solicitud_pro_a_bod_prpal_tmp b \
+                                          on xa.codigo_producto = b.codigo_producto \
+                                          where \
+                                          b.cantidad_solic > 0  \
+                                          and b.bodega_origen_producto = :3
+                                          ${sqlFiltro2}
+                                          group by\
+                                          1,\
+                                          2   \
+                                          \
+                                          \
+                                          \
+                                          \
+                                          \
+                                  union all\
+                                  \
+                                  \
+                                  \
+                                  \
+                                  select\
+                                          b.empresa_origen_producto as empresa_id,\
+                                          b.codigo_producto,\
+                                          SUM( b.numero_unidades) AS cantidad_total_pendiente \
+                                          from\
+                                          inventarios_productos as xa\
+                                          inner join\
+                                          ventas_ordenes_pedidos_d_tmp b\
+                                          on xa.codigo_producto = b.codigo_producto\
+                                          inner join ventas_ordenes_pedidos_tmp as vopt on
+                                                vopt.pedido_cliente_id_tmp = b.pedido_cliente_id_tmp and
+                                                vopt.estado not in ('0', '2', '4', '5', '3')
+                                          where\
+
+                                          b.sw_cotizacion_destino = 0 and\
+                                          b.numero_unidades > 0  \
+                                          and b.bodega_origen_producto = :3
+                                          ${sqlFiltro2}
+                                          group by\
+                                          1,\
+                                          2   \
+                                          \
+                                          \
+                                          \
+                                          \
+                                          \
+                                          \
+                                          \
+                                          \
+                                          \
+                                          \
+                               ) aa group by 1,2\
+        `;
+    }
+
+    async listarProductoDisponibilidad(obj){
+        let str = ''
+        if(obj.codigoProducto)
+            str = `(xa.codigo_producto = '${obj.codigoProducto}')`;
+        if(obj.codigos)
+            str = `xa.codigo_producto  in (${obj.codigos.map(el => `'${el.codigoProducto}'`).join(',')})`;
+        let query = knex.select('*')
+        .from(knex.raw(`(${this.qryDisponibilidad(`AND ${str}`)}) AS xa`, { 3: obj.bodega }))
+        .where(knex.raw(str))
+        .where('xa.empresa_id', obj.empresa);
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result, obj.cero ? obj.cero : null, obj.codigoProducto ? true : null);
     }
 
     /**

@@ -64,6 +64,7 @@ import { GestionarMensajesComponent } from './component_modules/mensajeria/gesti
 import { ChatDusoftComponent } from './component_modules/chat/chat-dusoft/chat-dusoft.component';
 import { ListarCodificacionProductosComponent } from './component_modules/ordenescompra/listar-codificacion-productos/listar-codificacion-productos.component'
 import { ListarProductosCPComponent } from './component_modules/ordenescompra/listar-codificacion-productos/productos/listar-productos.component'
+import { PqrsComponent } from './component_modules/pqrs/pqrs/pqrs.component';
 
 import { EquiposIpComponent } from './component_modules/DireccionIp/equipos-ip/equipos-ip.component';
 import { EquiposComponent } from './component_modules/GestionEquipos/equipos/equipos.component';
@@ -130,6 +131,7 @@ const routes: Routes = [
   { path: 'planillasdespacho/GestionarPlanillas', canActivate: [AuthGuard], component: GestionarPlanillasComponent, pathMatch: 'full' },
   { path: 'ordenescompra/ListarRecepciones', canActivate: [AuthGuard], component: ListarRecepcionesComponent, pathMatch: 'full' },
   { path: 'parametrizacion/OperariosBodega', canActivate: [AuthGuard], component: OperariosBodegaComponent, pathMatch: 'full' },
+  { path: 'pqrs/Gestionpqrs', canActivate: [AuthGuard], component: PqrsComponent, pathMatch: 'full' },
   // { path: 'kardex/ConsultarExistencias', canActivate: [AuthGuard], component: ConsultarExistenciasComponent, pathMatch: 'full' },
   { path: 'pedidos/SeparacionPedidos', canActivate: [AuthGuard], component: SeparacionPedidosComponent, pathMatch: 'full' },
   { path: 'ordenescompra/ListarOrdenes', canActivate: [AuthGuard], component: ListarOrdenesComponent, pathMatch: 'full' },

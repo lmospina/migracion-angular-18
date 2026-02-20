@@ -1,0 +1,176 @@
+div.selectSearchModal {
+    width: 32%;
+}
+
+// .ngx-datatable.material{
+//     box-shadow: 0 0px 0px -3px rgba(0, 0, 0, 0.2), 0 0px 0px 1px rgba(0, 0, 0, 0.14), 0 0px 0px 2px rgba(0, 0, 0, 0.12);
+// }
+.dsp-none {
+    display: none !important;
+}
+
+.centrarVerticalSpanText {
+    margin-top: 1.1em;
+}
+
+table {
+    width: 100%;
+}
+
+.hr-totales {
+    width: 20pc;
+    float: right;
+    margin-top: 50px;
+}
+
+.hr-totales2 {
+    width: 20pc;
+    float: right;
+    margin-top: 15px;
+}
+
+.example-button-row button,
+.example-button-row a {
+    margin-right: 8px;
+}
+
+.container {
+    width: 400px;
+    height: 120px;
+    padding: 2rem;
+    text-align: center;
+    border: dashed 1px #979797;
+    position: relative;
+    margin: 0 auto;
+
+    input {
+        opacity: 0;
+        position: absolute;
+        z-index: 2;
+        width: 100%;
+        height: 100%;
+        top: 0;
+        left: 0;
+    }
+
+    label {
+        color: white;
+        width: 183px;
+        height: 44px;
+        border-radius: 21.5px;
+        background-color: #3f6ecb;
+        padding: 8px 16px;
+    }
+
+    h3 {
+        font-size: 20px;
+        font-weight: 600;
+        color: #38424c;
+    }
+}
+
+.fileItem {
+    width: calc(25% - 6px);
+    overflow: hidden;
+    height: fit-content;
+    margin: 0px;
+    padding: 25px;
+    display: block;
+    position: relative;
+    border: 2px dashed #778899;
+    border-radius: 5px;
+    transition: .3s ease;
+}
+
+.fileItem:hover {
+    border: 2px solid #c33838;
+    background-color: #c33838bf;
+}
+
+.fileItem:hover .fileItemIcon::before {
+    content: "\f00d";
+    color: whitesmoke;
+}
+
+.fileItem:hover .fileItemText {
+    color: whitesmoke;
+}
+
+.fileItemIconDiv {
+    text-align: center;
+}
+
+.fileItemIcon::before {
+    font-style: normal;
+    color: #778899;
+    font-family: "Font Awesome 5 Free";
+    font-weight: 900;
+    content: "\f15b";
+}
+
+.fileItemText {
+    text-align: center;
+    margin-top: 10px;
+    height: 40px;
+}
+
+.container.compact {
+    margin-top: 12px;
+    padding: 12px;
+    border: 2px dashed #cbd5e1;
+    border-radius: 10px;
+    min-height: 80px;
+}
+
+.fileInfo {
+    margin-top: 10px;
+    padding-top: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+:host ::ng-deep .mat-horizontal-stepper-header-container {
+    display: none !important;
+}
+
+.btn-delete {
+    background-color: #e53935;
+    /* rojo material */
+    color: #fff !important;
+    border-radius: 8px;
+    height: 30px;
+    line-height: 30px;
+    padding: 0 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    z-index: 5;
+}
+
+.btn-delete:hover {
+    background-color: #c62828;
+}
+
+.container.compact {
+    position: relative;
+}
+
+.container.compact input[type="file"] {
+    display: none;
+}
+
+.fileInfo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    max-width: 100%;
+}
+
+.fileName {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}

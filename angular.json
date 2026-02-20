@@ -28,7 +28,8 @@
               "src/assets/documents_generated",
               "src/assets/img",
               "src/assets/stylesheets",
-              "src/assets/favicon.ico"
+              "src/assets/favicon.ico",
+              "src/assets"
             ],
             "styles": [
               "node_modules/@angular/material/prebuilt-themes/indigo-pink.css",

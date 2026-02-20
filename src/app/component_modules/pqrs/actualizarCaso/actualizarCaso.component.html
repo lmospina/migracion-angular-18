@@ -1,0 +1,210 @@
+<div style="padding: 20px;">
+    <!-- Título principal -->
+    <div
+        style="text-align: center; padding-bottom: 20px; background-color: #0d47a1; color: white; padding: 15px; border-radius: 10px 10px 0 0;">
+        <h2 style="margin: 0; color: white;">ACTUALIZACIÓN DE CASO - PQRS</h2>
+    </div>
+
+    <div style="text-align: center; padding-bottom: 20px;">
+        <p><strong>No. CASO:</strong> {{ caso_id }}</p>
+        <hr style="width: 80%; margin: 20px auto; border: 1px solid #dcdcdc;" />
+    </div>
+
+    <!-- Loader mientras carga -->
+    <div *ngIf="loading" style="text-align: center; padding: 40px;">
+        <mat-spinner style="margin: 0 auto;"></mat-spinner>
+        <p style="margin-top: 20px;">Cargando información del caso...</p>
+    </div>
+
+    <!-- Contenido principal-->
+    <div *ngIf="!loading && datosCaso" style="max-width: 1200px; margin: 0 auto;">
+        <div *ngIf="datosCaso.responsable && datosCaso.responsable === 'Servicio al cliente'"
+            style="display: grid; gap: 15px 20px;">
+            <div style="border: solid 0.5px #dcdcdc; border-radius: 15px; padding: 20px; margin-bottom: 20px;">
+                <h3 style="margin-bottom: 20px; color: #0d47a1;">Información del Caso</h3>
+                <mat-form-field appearance="outline">
+                    <mat-label>Paciente</mat-label>
+                    <input matInput [value]="(datosCaso?.nombre_paciente ? datosCaso.nombre_paciente: '')" readonly>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Documento</mat-label>
+                    <input matInput
+                        [value]="(datosCaso?.tipo_id_paciente ? datosCaso.tipo_id_paciente: '') + '. ' + (datosCaso?.paciente_id ? datosCaso.paciente_id : '')"
+                        readonly>
+                </mat-form-field>
+            </div>
+        </div>
+
+        <!-- DATOS DEL PUNTO DE ATENCIÓN -->
+        <div *ngIf="!loading && datosCaso"
+            style="border: solid 0.5px #dcdcdc; border-radius: 15px; padding: 20px; margin-bottom: 20px;">
+            <div
+                style="text-align: center; margin-top: 10px; padding: 10px; background-color: #f5f5f5; border-radius: 5px;">
+                <strong>FARMACIAS DUANA</strong>
+            </div><br>
+            <h2 style="margin-bottom: 20px; color: #0d47a1; text-align: center;">Información del Caso</h2>
+            <h3 style="margin-bottom: 20px; color: #0d47a1;">Datos del Punto de Atención</h3>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px 20px;">
+                <mat-form-field appearance="outline">
+                    <mat-label>Cliente/Farmacia</mat-label>
+                    <input matInput [value]="datosCaso.farmacia || datosCaso.nombre_tercero || ''" readonly>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Responsable de Resolución del Caso</mat-label>
+                    <input matInput [value]="datosCaso.responsable || ''" readonly>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" *ngIf="esServicioAlCliente">
+                    <mat-label>Categoría</mat-label>
+                    <input matInput [value]="datosCaso.categoria || ''" readonly>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Estado</mat-label>
+                    <input matInput [value]="datosCaso.estado || ''" readonly>
+                </mat-form-field>
+            </div>
+        </div>
+
+        <!-- SEGUIMIENTO / OBSERVACIÓN -->
+        <div style="border: solid 0.5px #dcdcdc; border-radius: 15px; padding: 20px; margin-bottom: 20px;">
+            <!-- Productos en tabla HTML simple -->
+            <div *ngIf="!esServicioAlCliente && productos.length > 0">
+                <h3 style="margin-bottom: 20px;  text-align: center; color: #0d47a1;">Productos del Caso</h3>
+                <table class="productos-tabla">
+                    <thead>
+                        <tr>
+                            <th>Código Producto</th>
+                            <th>Descripción</th>
+                            <th>Cant. Despachada</th>
+                            <th>Cant. Recibida</th>
+                            <th>Categoría</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let producto of productos">
+                            <td>{{ producto.codigo_producto || '' }}</td>
+                            <td>{{ producto.producto_descripcion || '' }}</td>
+                            <td>{{ producto.cantidad_despachada || 0 }}</td>
+                            <td>{{ producto.cantidad_recibida || 0 }}</td>
+                            <td>{{ producto.categoria_nombre || '' }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <br>
+            <!-- Historial previo -->
+            <!--*ngIf="actualizaciones && actualizaciones.length > 0"       -->
+            <h3 style="margin-bottom: 20px;  text-align: center; color: #0d47a1;">Seguimiento / Observación</h3>
+            <div *ngIf="actualizaciones && actualizaciones.length > 0"
+                style="border: solid 0.5px #0d47a1; border-radius: 10px; padding: 20px; background-color: #f0f7ff;">
+                <div *ngFor="let act of actualizaciones; let i = index"
+                    style="border: solid 0.5px #dcdcdc; border-radius: 10px; padding: 15px; margin-bottom: 15px; background-color: #fafafa;">
+                    <div style="display: grid; grid-template-columns: 1fr auto auto; gap: 15px; align-items: start;">
+                        <div>
+                            <label
+                                style="font-weight: 500; color: #666; font-size: 12px; display: block; margin-bottom: 5px;">DETALLE</label>
+                            <p
+                                style="margin: 0; padding: 10px; background-color: white; border: 1px solid #e0e0e0; border-radius: 5px;">
+                                {{ act.observacion }}
+                            </p>
+                        </div>
+
+                        <div style="min-width: 150px;">
+                            <label
+                                style="font-weight: 500; color: #666; font-size: 12px; display: block; margin-bottom: 5px;">USUARIO</label>
+                            <p
+                                style="margin: 0; padding: 10px; background-color: white; border: 1px solid #e0e0e0; border-radius: 5px; text-align: center;">
+                                {{ act.usuario_actualizacion }}
+                            </p>
+                        </div>
+
+                        <div style="min-width: 180px;">
+                            <label
+                                style="font-weight: 500; color: #666; font-size: 12px; display: block; margin-bottom: 5px;">FECHA
+                                OBSERV.</label>
+                            <p
+                                style="margin: 0; padding: 10px; background-color: white; border: 1px solid #e0e0e0; border-radius: 5px; text-align: center;">
+                                {{ formatearFecha(act.fecha_actualizacion) }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <br>
+            <!-- Nueva respuesta -->
+            <div style="border: solid 0.5px #0d47a1; border-radius: 10px; padding: 20px; background-color: #f0f7ff;">
+                <h4 style="margin-bottom: 15px;  text-align: center; color: #0d47a1;">Nueva Respuesta</h4>
+
+                <div style="display: grid; grid-template-columns: 1fr; gap: 20px; align-items: stretch;">
+                    <mat-form-field appearance="outline" style="width: 100%;">
+                        <mat-label>Observación y/o seguimiento del caso</mat-label>
+                        <textarea matInput rows="5" [(ngModel)]="observacionActualizacion"
+                            placeholder="Ingrese la nueva observación o seguimiento del caso..."
+                            [disabled]="guardando || datosCaso.estado === 'Cerrado'">
+                    </textarea>
+                    </mat-form-field>
+                </div>
+            </div><br>
+            <div style="min-width: 100px;  text-align: center;">
+                <label
+                    style="font-weight: 500; color: #0d47a1; font-size: 14px; display: block; margin-bottom: 10px; text-align: center;">
+                    ¿Cerrar Caso?
+                </label>
+                <div
+                    style="text-align: center; padding: 15px; border: 1px solid #dcdcdc; border-radius: 5px; background-color: white;">
+                    <mat-checkbox [(ngModel)]="cerrarCaso" [disabled]="guardando || datosCaso.estado === 'Cerrado'"
+                        color="primary" style="margin-bottom: 15px;">
+                        CERRAR
+                    </mat-checkbox><br>
+
+                    <mat-form-field appearance="outline" style="width: 100%; max-width: 200px;">
+                        <mat-label>Calificación</mat-label>
+                        <mat-select [(ngModel)]="calificacionCaso" [disabled]="!cerrarCaso || guardando">
+                            <mat-option value="4">Excelente</mat-option>
+                            <mat-option value="3">Bueno</mat-option>
+                            <mat-option value="2">Regular</mat-option>
+                            <mat-option value="1">Malo</mat-option>
+                        </mat-select>
+                    </mat-form-field>
+                </div>
+            </div>
+
+            <!-- Badge pequeño SOLO en el último seguimiento -->
+            <div style="text-align: right; margin-top: 10px;">
+                <div style="min-width: 50px;  text-align: left;">
+                    <button mat-raised-button color="primary" (click)="generarPDF()">
+                        <mat-icon>print</mat-icon>
+                        Generar PDF
+                    </button>
+                </div>
+                <div *ngIf="datosCaso && datosCaso.estado === 'Cerrado' && datosCaso.calificacion"
+                    style="display: inline-flex; align-items: center; gap: 8px; background: #4caf50; color: white; padding: 6px 12px; border-radius: 16px; font-size: 12px; font-weight: 600;">
+                    <mat-icon style="font-size: 16px; width: 16px; height: 16px;">check_circle</mat-icon>
+                    <span>Caso Cerrado</span>
+                    <ng-container *ngIf="obtenerInfoCalificacion(datosCaso.calificacion) as info">
+                        <div [style.background-color]="info.color"
+                            style="color: white; padding: 4px 10px; border-radius: 12px;">
+                            {{ info.texto }}
+                        </div>
+                    </ng-container>
+                </div>
+            </div>
+        </div>
+
+        <!-- Botones -->
+        <div style="display: flex; justify-content: center; gap: 15px; margin-top: 30px;">
+            <button mat-raised-button color="primary" (click)="guardarActualizacion()"
+                [disabled]="guardando || datosCaso.estado === 'Cerrado'" style="min-width: 150px;">
+                <mat-spinner *ngIf="guardando" diameter="20"
+                    style="display: inline-block; margin-right: 10px;"></mat-spinner>
+                {{ guardando ? 'Actualizando...' : 'Actualizar' }}
+            </button>
+            <button mat-raised-button color="warn" (click)="volver()" [disabled]="guardando" style="min-width: 150px;">
+                Volver
+            </button>
+        </div>
+    </div>

@@ -124,7 +124,8 @@ class I008Query {
             .andWhere('bodega', obj.bodegaId)
             .andWhere('codigo_producto', obj.codProducto)
             .andWhere('lote', obj.lote)
-            .andWhere('fecha_vencimiento', obj.fechaVencimiento);
+            .andWhere('fecha_vencimiento', obj.fechaVencimiento)
+            .andWhere('item_id_compras', obj.item_id);
 
         let result = await this.Glb.builderSelectResponseTrx(query, transaccion);
         return this.Glb.query({ result, transaccion });
@@ -140,6 +141,7 @@ class I008Query {
             .andWhere('codigo_producto', obj.codProducto)
             .andWhere('lote', obj.lote)
             .andWhere('fecha_vencimiento', obj.fechaVencimiento)
+            .andWhere('item_id_compras', obj.item_id)
             .update('cantidad', obj.cantidad_enviada);
         let result = await this.Glb.builderSelectResponseTrx(query, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al actualizar la cantidad del producto.', null, null, transaccion);

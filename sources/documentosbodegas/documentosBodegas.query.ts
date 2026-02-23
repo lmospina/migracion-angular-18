@@ -50,10 +50,10 @@ class DocumentosBodegasQuery {
             tabla: 'inv_bodegas_movimiento_tmp_ingresos_traslados_farmacia', alias: 'it',
             cols: ['it.numero as numero_factura', 'it.prefijo as prefijo_idc'],
         },
-        
+
         'I002TMP': {
             tabla: 'inv_bodegas_movimiento_tmp_ordenes_compra', alias: 'oc',
-            cols: ['cop.codigo_proveedor_id', 'oc.orden_pedido_id as orden'], 
+            cols: ['cop.codigo_proveedor_id', 'oc.orden_pedido_id as orden'],
         },
         'I013TMP': {
             tabla: 'inv_bodegas_movimientos_tmp_devoluciones_formula_medica', alias: 'adc',
@@ -1312,6 +1312,7 @@ class DocumentosBodegasQuery {
         var sql = `select
             "a"."codigo_producto",
             "a"."lote",
+            "a"."movimiento_id",
             "a"."cantidad"::integer,
             "a"."cantidad_sistema"::integer,
             ABS(FLOOR("a"."cantidad_sistema" - "a"."cantidad")) AS diferencia,
@@ -1323,9 +1324,9 @@ class DocumentosBodegasQuery {
             "a"."observacion_cambio",
             "a"."porcentaje_gravamen",
             "a".valor_unitario * (("a".porcentaje_gravamen/100)+1) * "a".cantidad as valor_total_producto,
-            "ip"."descripcion",
+            "b"."descripcion",
             "clas"."descripcion" as laboratorio,
-            (coalesce(ip.contenido_unidad_venta, '') || ' ' || coalesce(uni.descripcion, '') || ' | ' || coalesce(ipre.descripcion, '') || ' X ' || coalesce(ip.cantidad, '')) as presentacion,
+            (coalesce(b.contenido_unidad_venta, '') || ' ' || coalesce(uni.descripcion, '') || ' | ' || coalesce(ipre.descripcion, '') || ' X ' || coalesce(b.cantidad, '')) as presentacion,
             STRING_AGG(param.torre, ', ') as torre,
             STRING_AGG(param.picking, ', ') as picking
         from
@@ -1339,17 +1340,14 @@ class DocumentosBodegasQuery {
                         on
             "param"."codigo_producto" = "a"."codigo_producto"
             and "param"."empresa_id" = "a"."empresa_id"
-        left join
-                    "inventarios_productos" as "ip" on
-            "ip"."codigo_producto" = "b"."codigo_producto"
         left join unidades uni on
-            (ip.unidad_id = uni.unidad_id)
+            (b.unidad_id = uni.unidad_id)
         left join inv_presentacioncomercial ipre on
-            (ip.presentacioncomercial_id = ipre.presentacioncomercial_id)
+            (b.presentacioncomercial_id = ipre.presentacioncomercial_id)
         join inv_subclases_inventarios subcla on
-            (ip.grupo_id = subcla.grupo_id)
-            and (ip.clase_id = subcla.clase_id)
-            and (ip.subclase_id = subcla.subclase_id)
+            (b.grupo_id = subcla.grupo_id)
+            and (b.clase_id = subcla.clase_id)
+            and (b.subclase_id = subcla.subclase_id)
         join inv_clases_inventarios clas on
             (subcla.grupo_id = clas.grupo_id)
             and (subcla.clase_id = clas.clase_id)
@@ -1369,12 +1367,13 @@ class DocumentosBodegasQuery {
             9,
             10,
             11,
+            12,
             valor_total_producto,
-            ip.descripcion,
-            ip.contenido_unidad_venta,
+            b.descripcion,
+            b.contenido_unidad_venta,
             uni.descripcion,
             ipre.descripcion,
-            ip.cantidad,
+            b.cantidad,
             clas.descripcion
         order by
            7, torre asc
@@ -2708,7 +2707,7 @@ class DocumentosBodegasQuery {
             })
             .join('tipos_doc_generales as c', 'b.tipo_doc_general_id', 'c.tipo_doc_general_id')
             .join('system_usuarios as su', 't.usuario_id', 'su.usuario_id')
-            
+
             // Filtros Nucleares
             .where({
                 'a.empresa_id': obj.empresaId,
@@ -2740,7 +2739,7 @@ class DocumentosBodegasQuery {
                 }
             })
             .orderBy('t.fecha_registro', 'desc');
-        
+
 
         let result = await this.Glb.builderSelectResponse(query);
         console.log("listarDocumetosTemporales Query ---------------------------------- ", this.Glb.sql(query));
@@ -3775,7 +3774,7 @@ class DocumentosBodegasQuery {
         return this.Glb.checkQueryAll(result, 'No se elimino ningun tempotal de bodega', null, null, transaccion);
     }
 
-    
+
 
     /**
         * Descripcion:  Actualizar bodegas_doc_id en documento temporal.

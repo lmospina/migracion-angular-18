@@ -155,7 +155,7 @@ class Query {
             })
 
             .where(function () {
-                this.whereNull("a.esm_tercero_id").whereIn('a.sw_estado', ['0','2']).andWhere(knex.raw("a.fecha_formula between '" + obj.fecha_inicial + "' and '" + obj.fecha_final + "'"));
+                this.whereNull("a.esm_tercero_id").whereIn('a.sw_estado', ['0', '2']).andWhere(knex.raw("a.fecha_formula between '" + obj.fecha_inicial + "' and '" + obj.fecha_final + "'"));
                 if (obj.nombre_paciente != '') {
                     this.whereRaw('b.primer_nombre || \' \' || b.segundo_nombre || \' \' || b.primer_apellido || \' \' || b.segundo_apellido ILIKE ?', '%' + obj.nombre_paciente + '%');
                 }
@@ -244,9 +244,8 @@ class Query {
             .groupBy("fe_medicamento_id", "codigo_medicamento", "sw_autorizado", "cod_principio_activo", "subclase_id", "esm_pendiente_dispensacion_id", "todo_pendiente", "valor_cuota_moderadora");
 
         console.log("Query de listarMedicamentosPendientesPorDispensar", query.toString());
-        let result = await this.Glb.builderSelectResponse(query);
-        return this.Glb.checkQueryAll(result, 'Error al listar los medicamentos pendientes por dispensar', null, null);
-
+        let result = await this.Glb.builderSelectResponse(query, true);
+        return this.Glb.query({ result });
     }
 
     async consultarMedicamentoFormula(obj, transaccion = null) {

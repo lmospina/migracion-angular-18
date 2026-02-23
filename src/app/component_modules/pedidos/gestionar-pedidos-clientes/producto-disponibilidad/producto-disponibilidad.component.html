@@ -14,7 +14,7 @@
                     'vencimiento-critico': lote.meses_restantes <= 3,
                     'vencimiento-alerta': lote.meses_restantes > 3 && lote.meses_restantes <= 6
                 }">
-                {{ lote.disponible | number:'1.0-0' }} - {{ lote.fecha_vencimiento }}  - {{ lote.lote }}   </mat-list-item>
+                {{ lote.disponible }} - {{ lote.fecha_vencimiento }}  - {{ lote.lote }}   </mat-list-item>
             </mat-list>
     </div>
 </div>

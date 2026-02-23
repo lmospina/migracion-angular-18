@@ -155,7 +155,7 @@ class Query {
             })
 
             .where(function () {
-                this.whereNull("a.esm_tercero_id").whereIn('a.sw_estado', ['0']).andWhere(knex.raw("a.fecha_formula between '" + obj.fecha_inicial + "' and '" + obj.fecha_final + "'"));
+                this.whereNull("a.esm_tercero_id").whereIn('a.sw_estado', ['0','2']).andWhere(knex.raw("a.fecha_formula between '" + obj.fecha_inicial + "' and '" + obj.fecha_final + "'"));
                 if (obj.nombre_paciente != '') {
                     this.whereRaw('b.primer_nombre || \' \' || b.segundo_nombre || \' \' || b.primer_apellido || \' \' || b.segundo_apellido ILIKE ?', '%' + obj.nombre_paciente + '%');
                 }

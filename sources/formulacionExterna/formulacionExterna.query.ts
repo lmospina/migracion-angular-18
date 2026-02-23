@@ -249,7 +249,7 @@ class Query {
 
     }
 
-    async consultarMedicamentoFormula(obj, transaccion = null){
+    async consultarMedicamentoFormula(obj, transaccion = null) {
         var query = knex.select('codigo_producto')
             .from('esm_formula_externa_medicamentos')
             .where('codigo_producto', obj.codigo_medicamento)
@@ -687,8 +687,7 @@ class Query {
                     this.orWhere('med.cod_principio_activo', obj.principio_activo)
                     this.orWhere('invp.subclase_id', obj.principio_activo)
                 })
-            }).limit(Stns.limit).
-            offset((obj.pagina - 1) * Stns.limit).orderBy('existencia', 'desc');
+            }).orderBy('existencia', 'desc');
 
 
         if (transaccion) query.transacting(transaccion);
@@ -2271,7 +2270,11 @@ class Query {
                 numero_recetario: obj.numero_recetario,
                 numero_autorizacion: obj.numero_autorizacion,
                 mipres: obj.mipres,
-                valor_cuota_moderadora: obj.valor_cuota_moderadora ? obj.valor_cuota_moderadora : null,
+                valor_cuota_moderadora:
+                    obj.valor_cuota_moderadora !== '' &&
+                        obj.valor_cuota_moderadora != null
+                        ? obj.valor_cuota_moderadora
+                        : null,
                 numero_formula_hc: obj.numero_formula_hc
             }).returning('tmp_formula_id');
 
@@ -2306,7 +2309,11 @@ class Query {
                 numero_recetario: obj.numero_recetario || null,
                 numero_autorizacion: obj.numero_autorizacion,
                 mipres: obj.mipres,
-                valor_cuota_moderadora: obj.valor_cuota_moderadora || null,
+                valor_cuota_moderadora:
+                    obj.valor_cuota_moderadora !== '' &&
+                        obj.valor_cuota_moderadora != null
+                        ? obj.valor_cuota_moderadora
+                        : null,
                 numero_formula_hc: obj.numero_formula_hc
             }).where('tmp_formula_id', obj.tmp_formula_id).returning('tmp_formula_id')
             .returning('tmp_formula_id');
@@ -3123,8 +3130,8 @@ class Query {
             .orderBy('efp.id', 'desc')
             .limit(1);
 
-            console.log("query en firmaPaciente >>>>>>>>>>>>>>> ",  query.toString());
-            
+        console.log("query en firmaPaciente >>>>>>>>>>>>>>> ", query.toString());
+
 
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);

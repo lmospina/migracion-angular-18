@@ -751,11 +751,49 @@ export class AprobacionDespachoComponent implements OnInit, AfterViewInit {
     return result
   }
 
-  convertirABase64(file: File): Promise<string> {
+  convertirABase64_old(file: File): Promise<string> {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.readAsDataURL(file);
       reader.onload = () => resolve(reader.result as string);
+      reader.onerror = error => reject(error);
+    });
+  }
+
+  convertirABase64(file: File): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      
+      reader.onload = (event) => {
+        const img = new Image();
+        img.src = event.target.result as string;
+        
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+  
+          // Configuración de compresión
+          const MAX_WIDTH = 1200; // Tamaño máximo de ancho
+          let width = img.width;
+          let height = img.height;
+  
+          if (width > MAX_WIDTH) {
+            height = (MAX_WIDTH / width) * height;
+            width = MAX_WIDTH;
+          }
+  
+          canvas.width = width;
+          canvas.height = height;
+          ctx.drawImage(img, 0, 0, width, height);
+  
+          // Aquí ocurre la magia: 0.7 es el 70% de calidad
+          // Puedes usar 'image/jpeg' o 'image/webp' para mayor ahorro
+          const compressedBase64 = canvas.toDataURL('image/jpeg', 0.7);
+          resolve(compressedBase64);
+        };
+      };
+      
       reader.onerror = error => reject(error);
     });
   }

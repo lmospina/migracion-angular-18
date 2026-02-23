@@ -140,7 +140,7 @@ class I008Query {
             .andWhere('codigo_producto', obj.codProducto)
             .andWhere('lote', obj.lote)
             .andWhere('fecha_vencimiento', obj.fechaVencimiento)
-            .update('cantidad', knex.raw('cantidad +' + obj.cantidad_enviada));
+            .update('cantidad', obj.cantidad_enviada);
         let result = await this.Glb.builderSelectResponseTrx(query, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al actualizar la cantidad del producto.', null, null, transaccion);
     }
@@ -162,7 +162,7 @@ class I008Query {
     async actualizarMovimientoD(obj, transaccion = null) {
         var query = knex("inv_bodegas_movimiento_d")
             .where('movimiento_id', obj.item_id)
-            .update('cantidad_recibida', knex.raw('cantidad_recibida +' + obj.cantidad_enviada));
+            .update('cantidad_recibida', obj.cantidad_enviada);
         let result = await this.Glb.builderSelectResponseTrx(query, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al actualizar el movimiento.', null, null, transaccion);
     }
@@ -180,7 +180,7 @@ class I008Query {
     async restarCantidadMovimientoD(obj, transaccion = null) {
         var query = knex("inv_bodegas_movimiento_d")
             .where('movimiento_id', obj.item_id_compras)
-            .update('cantidad_recibida', knex.raw('cantidad_recibida -' + obj.cantidad));
+            .update('cantidad_recibida', 0);
 
         let result = await this.Glb.builderSelectResponseTrx(query, transaccion);
         return this.Glb.checkQueryAll(result, 'Error en restarCantidadMovimiento.', null, null, transaccion);
@@ -233,7 +233,6 @@ class I008Query {
     }
 
     async consultarBodegaOrigen(obj, transaccion = null) {
-        console.log("AQUI FALLA", obj)
         var columnas = ["b.descripcion"];
         var join;
 

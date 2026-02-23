@@ -151,7 +151,7 @@ export default class ComunicacionesService {
             const body = response.body;
             console.log('response ::::::::::::::::::::..............', response);
 
-            if ((response.status >= 200 && response.status < 400) && !body.error && !(parametros.renovarToken) ) {
+            if ((response.status >= 200 && response.status < 400) && !body.error ) {
                 if (parametros?.renovarToken !== false) {
                     this.renovarToken(response.body.newToken);
                 }

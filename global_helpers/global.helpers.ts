@@ -490,6 +490,16 @@ class Global {
             // Puppeteer necesita que el archivo exista para cargar las imágenes relativas
             // -----------------------------------------------------------------------
             await fs.promises.writeFile(pathHtml, htmlContent);
+            if (obj.soloHtml === true) {
+                return {
+                    error: false,
+                    payload: {
+                        nameHtml: obj.name + '.html',
+                        path: pathHtml,
+                        content: htmlContent // Opcional: devolver el contenido
+                    },
+                };
+            }
             htmlSuccess = true;
 
             // -----------------------------------------------------------------------
@@ -514,9 +524,10 @@ class Global {
             const puppeteerOptions: any = {
                 format: 'A4',
                 printBackground: true,
+                landscape: options.landscape === true,
                 margin: {
                     top: obj.margin || '10px',
-                    bottom: obj.margin || '10px',
+                    bottom: (obj.footer) ? '40px' : (obj.margin || '10px'),
                     left: obj.margin || '10px',
                     right: obj.margin || '10px',
                 }
@@ -525,10 +536,12 @@ class Global {
             // Manejo de Header y Footer (Igual que tenías)
             if (obj.header || obj.footer) {
                 puppeteerOptions.displayHeaderFooter = true;
+                // Header vacío para que no pinte la fecha/url por defecto
+                puppeteerOptions.headerTemplate = '<div></div>';
                 if (obj.footer && obj.footer.contents && obj.footer.contents.default) {
                     let footerTpl = obj.footer.contents.default
-                        .replace('{{page}}', '<span class="pageNumber"></span>')
-                        .replace('{{pages}}', '<span class="totalPages"></span>');
+                        .replace(/{{page}}/g, '<span class="pageNumber"></span>')
+                        .replace(/{{pages}}/g, '<span class="totalPages"></span>');
                     puppeteerOptions.footerTemplate = footerTpl;
                 } else {
                     puppeteerOptions.footerTemplate = '<div></div>';

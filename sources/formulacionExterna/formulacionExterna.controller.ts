@@ -214,7 +214,6 @@ export default class formulacionExternaController {
         let data: any = req.query;
         let campos = [
             { op: 'principio_activo', txt: 'principio activo' },
-            { op: 'pagina', txt: 'pagina' },
         ];
 
         let validacion = this.Glb.validarCampos(data, campos);

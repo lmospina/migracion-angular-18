@@ -678,7 +678,7 @@ export default class FacturacionDespachosQry {
         console.log('query validarProductosReguladosPenitas', this.Glb.sql(query))
         let result = await this.Glb.builderSelectResponse(query);
         return this.Glb.checkQueryAll(result, 'Error al validar precio regulado consumo');
-    }
+    }   
 
 
     async listarPrefijosFacturas(obj:any){
@@ -687,7 +687,8 @@ export default class FacturacionDespachosQry {
             knex.raw('prefijo as descripcion'),
             "empresa_id",
         ]).from('documentos')
-        .where("tipo_doc_general_id", 'FV01');
+        .where("tipo_doc_general_id", 'FV01')
+        .orderBy('documento_id', 'DESC');
         if (obj.empresaId)
             query.andWhere("empresa_id", obj.empresaId);
         else

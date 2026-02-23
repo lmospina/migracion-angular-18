@@ -42,8 +42,13 @@ export default class PedidosController {
     async obtenerDisponibilidadLotesProducto(req:Request, res:Response){
         let data:any = req.query;
         console.log('consultarDisponibilidadProducto ==========>', data);
-        this.Glb.validacionCampos(data, [{op: 'empresaId', txt: 'empresa'},{op: 'centroUtilidadId', txt: 'centro utilidad'},{op: 'bodegaId', txt: 'bodega'}, {op: 'codigoProducto', txt: 'codigo producto'}]);
-        let payload = await this.psHlp.psQry.consultarExistenciasProducto(data.empresaId, data.centroUtilidadId, data.bodegaId, data.codigoProducto, data);
+        this.Glb.validacionCampos(data, [
+            {op: 'empresa', txt: 'empresa'},
+            {op: 'centroUtilidad', txt: 'centro utilidad'},
+            {op: 'bodega', txt: 'bodega'},
+            {op: 'codigoProducto', txt: 'codigo producto'}
+        ]);
+        let payload = await this.psHlp.obtenerDisponibilidadLotesProducto(data);
         res.send(this.Glb.r({payload}));
     }
 

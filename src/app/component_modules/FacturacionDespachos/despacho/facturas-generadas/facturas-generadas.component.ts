@@ -46,7 +46,7 @@ export class FacturasGeneradasComponent implements OnInit {
     ngOnInit(): void {
         const state:any = this.location.getState();
         this.getTiposIdTerceros();
-        this.prefijosFactura = this.srvc.modulo.variables.find(el => el.nombre == 'Prefijos Facturación')?.valor || [];
+        this.prefijosFactura = this.srvc.modulo.variables['Prefijos Facturación']?.valor || [];
         if(state.prefijo && state.facturaFiscal){
             let prefijo = this.prefijosFactura.find(el => el.descripcion === state.prefijo);
             if(prefijo){

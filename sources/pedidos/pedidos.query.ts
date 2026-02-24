@@ -427,6 +427,7 @@ class PedidosQuery {
                         to_char(now(), 'yyyy-mm-dd')::DATE as nowwww,
                         a.fecha_vencimiento::varchar as fb,
                         a.empresa_id,
+                        ${filtro?.meses ? '(EXTRACT(YEAR FROM age(a.fecha_vencimiento, CURRENT_DATE)) * 12 + EXTRACT(MONTH FROM age(a.fecha_vencimiento, CURRENT_DATE))) AS meses_restantes,' : ''}
                         a.centro_utilidad,
                         a.bodega as bodega_id,
                         a.codigo_producto,

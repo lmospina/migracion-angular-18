@@ -14,7 +14,7 @@ export class BaseApiService {
     protected apiRoutes: any;
 
     constructor(
-        protected csSrvc: ComunicacionesService,
+        public csSrvc: ComunicacionesService,
         @Optional() @Inject('BASE_ROUTE_KEY') private routeKey: keyof typeof ApiRoutes
     ) {
         this.apiRoutes = ApiRoutes[this.routeKey];

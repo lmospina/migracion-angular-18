@@ -18,6 +18,7 @@ class PedidosHelper {
 
 
     psfsCtl(): PedidosFarmaciasController { return new PedidosFarmaciasController(); }
+    pscsHlp(): PedidosClienteHelper { return new PedidosClienteHelper(); }
 
 
     async consultarLogs(obj:any){
@@ -25,13 +26,14 @@ class PedidosHelper {
         if(result.error) throw {error:true,  msg: 'Error al consultar autorizacion'};
         return result;
     }
-    async consultarDisponibilidadProducto(empresaId, centroUtilidadId, bodegaId, identificador, numeroPedido, codigoProducto){
-        let tipoPedido = (identificador === 'FM') ? 1 : 0;
-        let verificacionProduco = await this.psQry.listarVerificacionProductos(numeroPedido, codigoProducto, tipoPedido, true, 1);
-        let estadoAprobacion =  (verificacionProduco.length > 0)? verificacionProduco[0].estado : '1'
-        const existenciasProductos = await this.psQry.consultarExistenciasProducto(empresaId, centroUtilidadId, bodegaId, codigoProducto, {activos:true, estadoAprobacion})
+    async consultarDisponibilidadProducto(obj){
+        let tipoPedido = (obj.identificador === 'FM') ? 1 : 0;
+        let estadoAprobacion;
+        let verificacionProduco = await this.psQry.listarVerificacionProductos(obj.numeroPedido, obj.codigoProducto, tipoPedido, true, 1);
+        estadoAprobacion =  (verificacionProduco.length > 0)? verificacionProduco[0].estado : '1'
+        const existenciasProductos = await this.psQry.consultarExistenciasProducto(obj.empresaId, obj.centroUtilidadId, obj.bodegaId, obj.codigoProducto, {activos:true, estadoAprobacion})
         console.log('existenciasProductos ::::::::::::::', existenciasProductos);
-        let disponibilidad = await this.calcularDisponibilidadProducto(identificador, empresaId, bodegaId, numeroPedido, codigoProducto, estadoAprobacion);
+        let disponibilidad = await this.calcularDisponibilidadProducto(obj.identificador, obj.empresaId, obj.bodegaId, obj.numeroPedido, obj.codigoProducto, obj.estadoAprobacion);
         console.log('disponibilidad ::::::::::::::', disponibilidad);
         return {
             existenciasProductos,
@@ -39,6 +41,32 @@ class PedidosHelper {
             estado:disponibilidad.estado,
             stock:disponibilidad.stock
         };
+    }
+
+
+
+    async obtenerDisponibilidadLotesProducto(data){
+        let lotes = await this.psQry.consultarExistenciasProducto(data.empresa, data.centroUtilidad, data.bodega, data.codigoProducto, data);
+        console.log('lotes ::::::::::::::::::::::::::::', lotes);
+        let disp;
+        if(data.dispobibilidad){
+            disp = await this.pscsHlp().pscsQry.listarProductoDisponibilidad(data);
+            console.log('disp ::::::::::::::::::::::::::::', disp);
+            let pendiente = parseFloat(disp?.cantidad_total_pendiente);
+            lotes = lotes.map(lote => {
+                if (pendiente > 0) {
+                    let existencia = parseFloat(lote.existencia_actual) || 0;
+                    if (existencia > 0) {
+                        let aRestar = Math.min(existencia, pendiente);
+                        lote.disp = existencia - aRestar;
+                        pendiente -= aRestar;
+                    }
+                } else lote.disp = lote.existencia_actual;
+                
+                return lote;
+            });       
+        }
+        return {lotes, cantidadPpendiente: disp?.cantidad_total_pendiente || 0};
     }
 
 

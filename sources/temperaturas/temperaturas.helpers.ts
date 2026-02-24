@@ -65,9 +65,9 @@ class TemperaturasHelper {
         // Obtener datos
         const registros = await this.query.listarNeverasDashboard({
             validar: true,
-            empresaId: '03',
-            centroUtilidadId: '1 ',
-            bodegaId: '03',
+            empresaId: obj.empresaId,
+            centroUtilidadId: obj.centroUtilidadId,
+            bodegaId: obj.bodegaId,
             fechaInicial: obj.fechaInicial as string,
             fechaFinal: obj.fechaFinal as string,
         });

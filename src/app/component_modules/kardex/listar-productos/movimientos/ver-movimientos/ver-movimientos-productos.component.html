@@ -130,8 +130,8 @@
                             <b>TERCERO QUE DEVUELVE EL PRESTAMO:</b> {{row['detalle']['terceroprestamo']}}<br>
                         </div>
                         <div *ngIf="row['tipo_documento'] == 'I007' && row['prefijo'] != 'BONC'">
-                            <b>PROVEEDOR DEL PRESTAMO:</b> {{row['detalle']['proveedorprestamo']}}<br>
-                            <b>MOTIVO DEL PRESTAMO:</b> {{row['detalle']['motivoprestamo']}}<br>
+                            <b>PROVEEDOR DEL PRESTAMO:</b> {{ row?.detalle?.proveedorprestamo || '' }}<br>
+                            <b>MOTIVO DEL PRESTAMO:</b> {{ row?.detalle?.motivoprestamo || '' }}<br>
                         </div>
                         <div *ngIf="row['tipo_documento'] == 'I008'">
                             <b>DOCUMENTO DE DESPACHO:</b> {{row['detalle']['documentodespacha']}}<br>

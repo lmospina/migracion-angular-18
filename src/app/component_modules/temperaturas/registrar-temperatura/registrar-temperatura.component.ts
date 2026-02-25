@@ -175,7 +175,9 @@ export class RegistrarTemperaturaComponent implements OnInit {
             console.log('✅ PARÁMETROS CORREGIDOS:', filtros);
 
             // ✅ USA AWAIT CON LA PROMISE
+            this.srvc.csSrvc.showLoader();
             const response = await this.srvc.get('generarPdfTemperaturas',filtros);
+            this.srvc.csSrvc.hideLoader();
             if (this._snackBar.valError(response)) return;
             this._snackBar.open('PDF generado correctamente', 's');
 

@@ -2117,20 +2117,12 @@ class dispensacionHCHelper {
     }
 
     async listarDispensadosSincronizar(obj) {
-        try {
+        var formulasDispensadas = await this.hcQuery.formulasDispensadas({ ...obj, moduloSincronizar: true });
+        if (formulasDispensadas.length == 0) throw { msg: 'Error al consultar las formulas dispensadas' };
 
-            var formulas_dispensadas = await this.hcQuery.formulasDispensadas({ ...obj, moduloSincronizar: true });
-            if (formulas_dispensadas.length == 0) throw { msg: 'Error al consultar las formulas dispensadas' };
-
-            var pendientes_y_dispensados = await this.__CodificarFormulasDispensadas(formulas_dispensadas);
-            var formulas_ordenadas = await this.__generarCadaFormula(pendientes_y_dispensados, obj);
-            return formulas_ordenadas
-
-        } catch (error) {
-            console.log("error en __execCrearDocumentoAutomatico ", error);
-            // trx.rollback()
-            throw error
-        }
+        var pendientesYdispensados = await this.__CodificarFormulasDispensadas(formulasDispensadas);
+        var formulas_ordenadas = await this.__generarCadaFormula(pendientesYdispensados, obj);
+        return formulas_ordenadas
     }
 
 
@@ -2424,40 +2416,40 @@ class dispensacionHCHelper {
     }
 
     async __wsSincronizarFormulasDispensadas(obj) {
-        try {
+        var url = UrlsExternas.DISPENSACION_HC.FORMULAS_DISPENSADAS
 
-            var url = UrlsExternas.DISPENSACION_HC.FORMULAS_DISPENSADAS
+        var datos = {
+            param: JSON.stringify(obj)
+        };
+        // console.log("\n\n\n\n\n\n\n datos >>>>>>>>>>>>>>>>>>> ", JSON.stringify(datos));
+        console.log("url de cosmitet >>>>>", url);
+        console.log("Datos >>>>>", obj);
 
-            var datos = {
-                param: JSON.stringify(obj)
-            };
-            // console.log("\n\n\n\n\n\n\n datos >>>>>>>>>>>>>>>>>>> ", JSON.stringify(datos));
-            console.log("url de cosmitet >>>>>", url);
+        var ws_dispensation = {
+            login: 'duana_dispensacion',
+            password: 'duana_dispensacion',
+            trace: 1
+        };
 
-            var ws_dispensation = {
-                login: 'duana_dispensacion',
-                password: 'duana_dispensacion',
-                trace: 1
-            };
+        let respuestaWS: any = await this.soap.SOAPCall(url, `dispensacionFormulas`, datos, ws_dispensation);
+        console.log("respuestaWS >>> ", respuestaWS);
+        console.log("respuestaWS.return >>> ", respuestaWS.return);
+        console.log("respuestaWS.message >>> ", respuestaWS.return.message);
+        console.log("respuestaWS.return >>> ", respuestaWS.return.status);
+        console.log("respuestaWS.message >>> ", );
+        console.log("respuestaWS.return >>> ", respuestaWS.return.status['$value']);
+        var result_log = {
+            json_envio: JSON.stringify(obj),
+            json_respuesta: JSON.stringify(respuestaWS)
+        };
 
-            let respuestaWS: any = await this.soap.SOAPCall(url, `dispensacionFormulas`, datos, ws_dispensation);
-
-            console.log("respuestaWS >>> ", respuestaWS);
-
-            var result_log = {
-                json_envio: JSON.stringify(obj),
-                json_respuesta: JSON.stringify(respuestaWS)
-            };
-
-            await this.hcQuery.actualizar_logs_sincronizacion_dispensacion(result_log);
-            await this.hcQuery.actualizar_sw_sincronizacion_dispensacion2(obj, '1');
-            await this.hcQuery.actualizar_sw_sincronizacion_dispensacion3(obj, '1');
-
-            return respuestaWS;
-
-        } catch (error) {
-            throw error;
-        }
+        await this.hcQuery.actualizar_logs_sincronizacion_dispensacion(result_log);
+        await this.hcQuery.actualizar_sw_sincronizacion_dispensacion2(obj, '1');
+        await this.hcQuery.actualizar_sw_sincronizacion_dispensacion3(obj, '1');
+        let resonse = {msg: respuestaWS?.return?.message?.['$value'] || 'Se ha generado un error al sincronizar la dispensación.'}
+        if(respuestaWS?.return?.status?.['$value'] == '1'){
+            return {...resonse, sinc: true , status: '1'};    
+        } else return {...resonse, sinc: false , status: respuestaWS?.return?.status?.['$value'] || '0'};
     }
 
 }

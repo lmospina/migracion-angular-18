@@ -40,7 +40,7 @@ export class DispensarFormulaComponent implements OnInit, AfterViewInit {
   listaDispensadosSincronizaron: any = [];
   listaFarmaciasDuana: any = [];
   esUsuarioFarmaciaApoyo: boolean = false;
-  @ViewChild('my_table_1', { static: false, read: ElementRef }) my_table_1: ElementRef;
+  @ViewChild('my_table_', { static: false, read: ElementRef }) my_table_: ElementRef;
   ColumnMode = ColumnMode;
 
   tiposBusqueda = [
@@ -450,7 +450,7 @@ export class DispensarFormulaComponent implements OnInit, AfterViewInit {
     let formulaSincronizada = await this.service.post('SincronizarFormulaDispensada', obj);
     // console.log("SincronizarFormulaDispensada>>>> ", formulaSincronizada);
     if (this._snackBar.valError(formulaSincronizada)) return;
-    this._snackBar.open(formulaSincronizada.payload, 's');
+    this._snackBar.open(formulaSincronizada.payload.msg, 's');
 
   }
 
@@ -805,7 +805,7 @@ export class DispensarFormulaComponent implements OnInit, AfterViewInit {
   }
 
   ngAfterViewInit(): void {
-    const item = this.my_table_1.nativeElement;
+    const item = this.my_table_.nativeElement;
     new ResizeObserver((entries) => {
         this.colums.cols = this.tabla.responseTabla(this.colums.cols, entries);
     }).observe(item);

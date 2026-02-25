@@ -65,12 +65,19 @@ export default class validacionDespachosController {
     async registroEntrada(req:Request, res:Response){
         let trx = await this.Global.crearTrx();
         let data: any = req.body
-        let campos = [
+        if(!Object.values(data?.tipoEmpaque || {}).some(
+            valor => typeof valor === 'number' && !isNaN(valor) && valor > 0
+        )) throw {msg: 'Debe tener al menos un tipo empaque'}
+        this.Global.validacionCampos(data, [
+            {op: 'transportadoraId', txt: 'transportadora'},
+            {op: 'numero', txt: 'numero'},
+            {op: 'terceroId', txt: 'cliente'},
+            {op: 'operario_id', txt: 'operario'},
+            {op: 'prefijo', txt: 'prefijo'},
+            {op: 'transportadoraId', txt: 'transportadora'},
             {op: 'tipoEmpaque', txt: 'Tipo de empaque'},
             {op: 'numeroGuia', txt: 'Numero Guia'},
-        ]
-        let validacion = this.Global.validarCampos(data, campos)
-        if(validacion) throw {msg: validacion}
+        ])
         let payload = await this.vdQry.registroEntrada(data)
         trx.commit()
         res.send(this.Global.r({error:false, payload}))

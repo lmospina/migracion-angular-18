@@ -42,7 +42,8 @@ export class VentanaDispensacionComponent implements OnInit {
     
       default:
         break;
-    }    
+    }
+    this.tabla.resizeTable(200);    
     this.inicializarTablapendiente();
 
   }

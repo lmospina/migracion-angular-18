@@ -63,7 +63,7 @@ class dispensacionHCHelper {
 
             obj.fechaInicial = format(new Date(obj.fechaInicial), formato);
             obj.fechaFinal = format(new Date(obj.fechaFinal), formato);
-            
+
             obj.esUsuarioFarmaciaApoyo = userFarmaciaApoyo.length > 0 ? true : false;
             obj.farmacia_apoyo = (userFarmaciaApoyo.length > 0 ? userFarmaciaApoyo[0].farmacia_apoyo_id : null);
             obj.esListarSoloPendiente = ('esListarSoloPendiente' in obj && obj.esListarSoloPendiente === "true") ? true : false;
@@ -196,7 +196,7 @@ class dispensacionHCHelper {
         obj.esUsuarioFarmaciaApoyo = userFarmaciaApoyo.length > 0 ? true : false;
         obj.farmacia_apoyo = (userFarmaciaApoyo.length > 0 ? userFarmaciaApoyo[0].farmacia_apoyo_id : null);
         obj.movimientoFormulaPaciente = 1;
-        obj.esPendiente = ('esPendiente'  in obj)?obj.esPendiente:0;
+        obj.esPendiente = ('esPendiente' in obj) ? obj.esPendiente : 0;
         obj.fechaDia = this.Glb.dateFrmt3(fechaExtTicinco);
         obj.today = this.Glb.dateFrmt3(fechaToday);
 
@@ -298,7 +298,7 @@ class dispensacionHCHelper {
 
             // return { status: 204, habilitado, resultado: existencia };
 
-            return {status:204, habilitado, resultado: existencia, ultimoRegistro};
+            return { status: 204, habilitado, resultado: existencia, ultimoRegistro };
 
         } catch (error) {
             console.log("Error en validarTiempoDispensacion >>>> ", error);
@@ -1564,8 +1564,7 @@ class dispensacionHCHelper {
 
     }
 
-    async ajustarNumeroEntregaFormula(obj)
-    {
+    async ajustarNumeroEntregaFormula(obj) {
         // let trx = await this.hcQuery.knex.transaction();
 
         const formato = 'yyyy-MM-dd';
@@ -1586,7 +1585,7 @@ class dispensacionHCHelper {
             throw { msg: 'El usuario no tiene permisos para modificar' };
         }
         // var ultimnaEntrega = await this.hcQuery.estadoParametrizacionReformular({ variable: 'fecha_entrega_formula_hc' });
-        var diasHabiles = await this.__calcularMaximaFechaEntregaFormula({fecha_base: fechaEntrega, dias_vigencia: 15 });
+        var diasHabiles = await this.__calcularMaximaFechaEntregaFormula({ fecha_base: fechaEntrega, dias_vigencia: 15 });
 
         console.log("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
 
@@ -1603,7 +1602,7 @@ class dispensacionHCHelper {
         };
 
         // throw { msg: 'ALV!!!!!!!!!!!!!!.' };
-        var ultimnaEntrega =  await this.hcQuery.actualizarFechaMinimaMaxima(parametros);
+        var ultimnaEntrega = await this.hcQuery.actualizarFechaMinimaMaxima(parametros);
 
         // trx.commit();
         // trx.rollback();
@@ -1611,8 +1610,7 @@ class dispensacionHCHelper {
 
     }
 
-    async __calcularMaximaFechaEntregaFormula (parametros)
-    {
+    async __calcularMaximaFechaEntregaFormula(parametros) {
 
         var datos = {
             fecha_base: parametros.fecha_base,
@@ -1648,9 +1646,9 @@ class dispensacionHCHelper {
             estadoEntrega: 1,
             pendieteReal: true
         };
-        var ultimoRegistro = ('todos_Pendientes' in obj && obj.todos_Pendientes == 1)? false: true
+        var ultimoRegistro = ('todos_Pendientes' in obj && obj.todos_Pendientes == 1) ? false : true
 
-        var medicamentosPendientesPorDispensar = await this.hcQuery.listarMedicamentosPendientesPorDispensar({...parametros, ultimoRegistro});
+        var medicamentosPendientesPorDispensar = await this.hcQuery.listarMedicamentosPendientesPorDispensar({ ...parametros, ultimoRegistro });
         if (medicamentosPendientesPorDispensar.length == 0) { throw { msg: 'No hay pendientes por dispensar para mostrar por PDF' }; }
 
         productosPendientes = medicamentosPendientesPorDispensar;
@@ -1707,7 +1705,7 @@ class dispensacionHCHelper {
         let resultado = await this.pdQry.obtenerParametrosSms()
         let parametros = resultado[0];
 
-        await this.hcQuery.actualizarEstadoPendienteSms({evolucionId: parametrosSms.evolucion_id, estado, tipo_formula_hc: parametrosSms.tipo_formula_hc})
+        await this.hcQuery.actualizarEstadoPendienteSms({ evolucionId: parametrosSms.evolucion_id, estado, tipo_formula_hc: parametrosSms.tipo_formula_hc })
 
         let password = await this.Glb.decryptPassword(parametros.contrasena)
 
@@ -1834,7 +1832,7 @@ class dispensacionHCHelper {
 
 
         var listaTotalDispensacionesFormula = await this.hcQuery.listarTotalDispensacionesFormula(obj);
-        productosDispensados = await this.__listaEntregasFormulas(listaTotalDispensacionesFormula);
+        productosDispensados = await this.__listaEntregasFormulas(listaTotalDispensacionesFormula, obj.evolucion_id);
         // productosDispensados = obj.lista_total_dispensaciones;
 
         var profesional = await this.hcQuery.profesionalFormula(parametros);
@@ -1894,30 +1892,48 @@ class dispensacionHCHelper {
         const response = await this.Glb.generatePdf(obj);
         return response;
     }
-    async __listaEntregasFormulas(entregas) {
-        var listaEntregasFormulas = [];
+    async __listaEntregasFormulas(entregas, evolucionId) {
+        const map = new Map<any, { numeroEntrega: any; productos: any[]; firma: any }>();
 
         for (const entrega of entregas) {
-            var existe = false;
-            for (let i = 0; i < listaEntregasFormulas.length; i++) {
-                // existe =(listaEntregasFormulas[i]['numeroEntrega'] == entrega.entrega)?true:existe;
-                if (listaEntregasFormulas[i]['numeroEntrega'] == entrega.entrega) {
-                    existe = true;
-                    listaEntregasFormulas[i]['productos'].push(entrega);
-                }
+            const key = entrega.entrega;
 
+            if (!map.has(key)) {
+                map.set(key, {
+                    numeroEntrega: key,
+                    productos: [],
+                    firma: null,
+                });
             }
-            if (existe == false) {
-                var objeto =
-                {
-                    numeroEntrega: entrega.entrega,
-                    productos: [entrega]
-                }
 
-                listaEntregasFormulas.push(objeto)
-            }
+            map.get(key)!.productos.push(entrega);
         }
-        return listaEntregasFormulas;
+
+        const promesasFirmas = Array.from(map.values()).map(async (grupo) => {
+
+            const referencia = grupo.productos[0];
+
+            const objFirma = {
+                numeracion: referencia.numeracion,
+                bodegasDocId: referencia.bodegas_doc_id,
+                evolucion_id: evolucionId,
+            };
+
+            try {
+                const firmaResultado = await this.hcQuery.firmaPaciente(objFirma)
+                grupo.firma =
+                    (firmaResultado?.length > 0)
+                        ? firmaResultado[0].dataurl
+                        : null;
+
+            } catch (err) {
+                grupo.firma = null;
+            }
+        });
+
+        await Promise.all(promesasFirmas);
+
+        return Array.from(map.values());
     }
 
     async listarFormulaUtimaEntrega(obj) {
@@ -2068,8 +2084,8 @@ class dispensacionHCHelper {
                 && producto.lote == obj.lote);
 
             if (!producto) { throw { msg: 'No se encontro el medicamento dispensado para realizar el ingreso' } }
-            
-            await this.hcQuery.ingresar_pref_ingreso_anularEntrega({...params,...producto },trx);
+
+            await this.hcQuery.ingresar_pref_ingreso_anularEntrega({ ...params, ...producto }, trx);
 
             var paciente = await this.hcQuery.obtener_paciente(params, trx);
             params.observacion = `medicamento anulado - evolucion (formula): ${params.evolucion_id}, paciente: ${paciente[0].paciente}`;
@@ -2202,8 +2218,8 @@ class dispensacionHCHelper {
 
             const pdfDispensacion = await this.__agregarPDF({ ...formObject.cabecera, ...datosAdicionales });
 
-            var existe_pdf_autorizacion =(formObject.cabecera['pdf_autorizacion'] != undefined && formObject.cabecera['pdf_autorizacion'] != null && formObject.cabecera['pdf_autorizacion'] != 'null')?true:false;
-            var pdf_unidos = (existe_pdf_autorizacion) ? await this.Glb.mergeBase64PDFs(pdfDispensacion, formObject.cabecera['pdf_autorizacion'] ) :pdfDispensacion;
+            var existe_pdf_autorizacion = (formObject.cabecera['pdf_autorizacion'] != undefined && formObject.cabecera['pdf_autorizacion'] != null && formObject.cabecera['pdf_autorizacion'] != 'null') ? true : false;
+            var pdf_unidos = (existe_pdf_autorizacion) ? await this.Glb.mergeBase64PDFs(pdfDispensacion, formObject.cabecera['pdf_autorizacion']) : pdfDispensacion;
 
             delete formObject['cabecera'].esPendiente;
             delete formObject['cabecera'].pdf_autorizacion;
@@ -2436,7 +2452,7 @@ class dispensacionHCHelper {
         console.log("respuestaWS.return >>> ", respuestaWS.return);
         console.log("respuestaWS.message >>> ", respuestaWS.return.message);
         console.log("respuestaWS.return >>> ", respuestaWS.return.status);
-        console.log("respuestaWS.message >>> ", );
+        console.log("respuestaWS.message >>> ",);
         console.log("respuestaWS.return >>> ", respuestaWS.return.status['$value']);
         var result_log = {
             json_envio: JSON.stringify(obj),
@@ -2446,10 +2462,10 @@ class dispensacionHCHelper {
         await this.hcQuery.actualizar_logs_sincronizacion_dispensacion(result_log);
         await this.hcQuery.actualizar_sw_sincronizacion_dispensacion2(obj, '1');
         await this.hcQuery.actualizar_sw_sincronizacion_dispensacion3(obj, '1');
-        let resonse = {msg: respuestaWS?.return?.message?.['$value'] || 'Se ha generado un error al sincronizar la dispensación.'}
-        if(respuestaWS?.return?.status?.['$value'] == '1'){
-            return {...resonse, sinc: true , status: '1'};    
-        } else return {...resonse, sinc: false , status: respuestaWS?.return?.status?.['$value'] || '0'};
+        let resonse = { msg: respuestaWS?.return?.message?.['$value'] || 'Se ha generado un error al sincronizar la dispensación.' }
+        if (respuestaWS?.return?.status?.['$value'] == '1') {
+            return { ...resonse, sinc: true, status: '1' };
+        } else return { ...resonse, sinc: false, status: respuestaWS?.return?.status?.['$value'] || '0' };
     }
 
 }

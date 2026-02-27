@@ -18,21 +18,22 @@
 
     <!-- Contenido principal-->
     <div *ngIf="!loading && datosCaso" style="max-width: 1200px; margin: 0 auto;">
-        <div *ngIf="datosCaso.responsable && datosCaso.responsable === 'Servicio al cliente'"
-            style="display: grid; gap: 15px 20px;">
+        <div *ngIf="datosCaso.responsable && datosCaso.responsable === 'Servicio al cliente'">
             <div style="border: solid 0.5px #dcdcdc; border-radius: 15px; padding: 20px; margin-bottom: 20px;">
-                <h3 style="margin-bottom: 20px; color: #0d47a1;">Información del Caso</h3>
-                <mat-form-field appearance="outline">
-                    <mat-label>Paciente</mat-label>
-                    <input matInput [value]="(datosCaso?.nombre_paciente ? datosCaso.nombre_paciente: '')" readonly>
-                </mat-form-field>
+                <h3 style="margin-bottom: 20px; color: #0d47a1;">Datos del paciente/cliente</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px 20px;">
+                    <mat-form-field appearance="outline">
+                        <mat-label>Paciente</mat-label>
+                        <input matInput [value]="(datosCaso?.nombre_paciente ? datosCaso.nombre_paciente: '')" readonly>
+                    </mat-form-field>
 
-                <mat-form-field appearance="outline">
-                    <mat-label>Documento</mat-label>
-                    <input matInput
-                        [value]="(datosCaso?.tipo_id_paciente ? datosCaso.tipo_id_paciente: '') + '. ' + (datosCaso?.paciente_id ? datosCaso.paciente_id : '')"
-                        readonly>
-                </mat-form-field>
+                    <mat-form-field appearance="outline">
+                        <mat-label>Documento</mat-label>
+                        <input matInput
+                            [value]="(datosCaso?.tipo_id_paciente ? datosCaso.tipo_id_paciente: '') + '. ' + (datosCaso?.paciente_id ? datosCaso.paciente_id : '')"
+                            readonly>
+                    </mat-form-field>
+                </div>
             </div>
         </div>
 

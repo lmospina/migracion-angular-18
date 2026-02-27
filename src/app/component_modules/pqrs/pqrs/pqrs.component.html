@@ -1,43 +1,54 @@
 <app-dft-titulo-modulo>Gestión PQRS</app-dft-titulo-modulo>
-<div class="toolbar">
-    <div class="dft_flex dft_column dft_mr_top_10">
-        <div style="width: 100%; text-align: center;">
-            <button mat-raised-button color="primary" (click)="crearCaso()">
-                <mat-icon>add_circle</mat-icon>
-                Crear Caso
-            </button>
-
-            <app-dft-date-picker _width="20%" class="dft_mr_right_5 dft_mr_left_5" _typeFecha="I" _label="Fecha inicial"
-                (valueChange)="asignar('fechaInicial', $event)">
-            </app-dft-date-picker>
-
-            <app-dft-date-picker _width="20%" class="dft_mr_right_5 dft_mr_left_5" _typeFecha="A" _label="Fecha Final"
-                (valueChange)="asignar('fechaFinal', $event)">
-            </app-dft-date-picker>
-
-            <mat-form-field appearance="outline">
-                <mat-label>Busqueda por...</mat-label>
-                <mat-select [(ngModel)]="valueTipoBusqueda"
-                    (selectionChange)="asignar('valueTipoBusqueda', $event.value)">
-                    <mat-option *ngFor="let tipoBus of tiposBusqueda" [value]="tipoBus.value">
-                        {{ tipoBus.label }}
-                    </mat-option>
-                </mat-select>
-            </mat-form-field>
-
-            <mat-form-field appearance="outline" style="margin-bottom: 0px !important; width: 250px;">
-                <mat-label>Buscar</mat-label>
-                <input matInput placeholder="Ingrese búsqueda" [(ngModel)]="valorBusqueda"
-                    (keydown.enter)="buscarCasos()">
-                <mat-icon class="cursor-pointer" matSuffix (click)="buscarCasos()">search</mat-icon>
-            </mat-form-field>
-
-            <button mat-icon-button color="warn" (click)="limpiarFiltros()" title="Limpiar filtros"
-                style="margin-left: 10px;">
-                <mat-icon>clear</mat-icon>
-            </button>
-        </div>
+<div class="toolbar-container">
+    <app-dft-titulo-modulo>Gestión PQRS</app-dft-titulo-modulo>
+    <div class="filter-header dft_flex dft_align_center dft_mb_10">
+        <mat-icon color="primary" class="dft_mr_5">filter_list</mat-icon>
+        <span class="filter-title">Filtros de Búsqueda</span>
     </div>
+
+    <div class="filter-row">
+        <button mat-raised-button color="primary" (click)="crearCaso()" class="btn-main">
+            <mat-icon>add_circle</mat-icon>
+            Crear Caso
+        </button>
+
+        <app-dft-date-picker class="date-field" _typeFecha="I" _label="Fecha inicial"
+            (valueChange)="asignar('fechaInicial', $event)">
+        </app-dft-date-picker>
+
+        <app-dft-date-picker class="date-field" _typeFecha="A" _label="Fecha Final"
+            (valueChange)="asignar('fechaFinal', $event)">
+        </app-dft-date-picker>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="select-field">
+            <mat-label>Estado caso</mat-label>
+            <mat-select [(ngModel)]="valueEstado" (selectionChange)="asignar('estadoCodigo', $event.value)">
+                <mat-option *ngFor="let est of estados" [value]="est.value">
+                    {{ est.label }}
+                </mat-option>
+            </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="select-field">
+            <mat-label>Búsqueda por...</mat-label>
+            <mat-select [(ngModel)]="valueTipoBusqueda" (selectionChange)="asignar('valueTipoBusqueda', $event.value)">
+                <mat-option *ngFor="let tipoBus of tiposBusqueda" [value]="tipoBus.value">
+                    {{ tipoBus.label }}
+                </mat-option>
+            </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-field">
+            <mat-label>Buscar</mat-label>
+            <input matInput placeholder="Ingrese búsqueda" [(ngModel)]="valorBusqueda" (keydown.enter)="buscarCasos()">
+            <mat-icon class="cursor-pointer" matSuffix (click)="buscarCasos()">search</mat-icon>
+        </mat-form-field>
+
+        <button mat-icon-button color="warn" (click)="limpiarFiltros()" title="Limpiar filtros" class="btn-clear">
+            <mat-icon>clear</mat-icon>
+        </button>
+    </div>
+
     <br>
 </div>
 
@@ -64,7 +75,7 @@
                     'badge-abierto': value === 'Abierto',
                     'badge-proceso': value === 'En Proceso',
                     'badge-cerrado': value === 'Cerrado'
-                }" style="padding: 5px 10px; border-radius: 12px; font-size: 12px; font-weight: 500;">
+                }" style="padding: 5px 10px; border-radius: 12px; font-weight: 500;">
                         {{ value }}
                     </span>
                 </div>

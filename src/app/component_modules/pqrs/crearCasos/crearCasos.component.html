@@ -43,7 +43,7 @@
 
         <mat-form-field appearance="outline" *ngIf="responsableCaso?.descripcion === 'Logistica'">
             <mat-label>Número Documento</mat-label>
-            <input matInput type="number" [(ngModel)]="numDoc" (keyup.enter)="validarDocumentos()" placeholder="Ej: 1234"
+            <input matInput type="number" [(ngModel)]="numDoc" (keyup.enter)="validarDocumentos()" onkeypress="return event.charCode >= 48 && event.charCode <= 57" placeholder="Ej: 1234"
                 required>
             <mat-icon class="cursor-pointer" matSuffix (click)="validarDocumentos()">search</mat-icon>
         </mat-form-field>
@@ -175,32 +175,35 @@
             <table border="1" width="100%" style="border-collapse: collapse;">
                 <thead style="background: #0d47a1; color: white;">
                     <tr>
-                        <th style="padding: 10px;">PRODUCTO</th>
-                        <th style="padding: 10px;">CANTIDAD DESPACHADA</th>
-                        <th style="padding: 10px;">CANTIDAD RECIBIDA</th>
-                        <th style="padding: 10px;">NOVEDAD</th>
-                        <th style="padding: 10px;">ACCIONES</th>
+                        <th style="padding: 10px; width: 40%;">PRODUCTO</th>
+                        <th style="padding: 10px; width: 15%;">CANTIDAD DESPACHADA</th>
+                        <th style="padding: 10px; width: 15%;">CANTIDAD RECIBIDA</th>
+                        <th style="padding: 10px; width: 20%;">NOVEDAD</th>
+                        <th style="padding: 10px; width: 5%;">ACCIONES</th>
                     </tr>
                 </thead>
                 <tbody>
                     <!-- PRODUCTOS MANUALES -->
                     <tr *ngFor="let item of productos; let i = index">
-                        <td style="padding: 5px;">
-                            <app-dft-select-srch-ngx style="width: 200%;" [metodo]="listarProducto" [config]="config"
-                                [data]="productos" [(ngModel)]="productos[i].codigoProdcutoSel"
-                                class="producto-select-wide" (valueChange)="onProductoSeleccionado($event, i)"
-                                placeholder="Producto">
+
+                        <td style="width: 100%;">
+                            <app-dft-select-srch-ngx _width="90%" class="dft_mr_right_10" [metodo]="listarProducto" [config]="config" [data]="productos" placeholder="Producto"
+                            [(ngModel)]="productos[i].codigoProdcutoSel" (valueChange)="onProductoSeleccionado($event, i)">
                             </app-dft-select-srch-ngx>
                         </td>
 
                         <td style="padding: 5px;">
-                            <input type="number" [(ngModel)]="productos[i].cantidadDespachada" min="0" placeholder="0"
-                                style="width: 100%; padding: 5px; border: 1px solid #ccc; border-radius: 4px;" />
+                            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                                <mat-label>Cant. Despachada</mat-label>
+                                <input matInput type="number" [(ngModel)]="productos[i].cantidadDespachada" min="0" placeholder="0"/>
+                            </mat-form-field>
                         </td>
 
                         <td style="padding: 5px;">
-                            <input type="number" [(ngModel)]="productos[i].cantidadRecibida" min="0" placeholder="0"
-                                style="width: 100%; padding: 5px; border: 1px solid #ccc; border-radius: 4px;" />
+                            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                                <mat-label>Cant. Recibida</mat-label>
+                                <input matInput type="number" [(ngModel)]="productos[i].cantidadRecibida" min="0" placeholder="0"/>
+                            </mat-form-field>
                         </td>
 
                         <td style="padding: 5px;">
@@ -214,7 +217,7 @@
                             </mat-form-field>
                         </td>
 
-                        <td style="padding: 5px; text-align: center;">
+                        <td style="padding: 0px; text-align: center; vertical-align: middle;">
                             <button mat-icon-button color="warn" (click)="eliminarProducto(i, false)">
                                 <mat-icon>delete</mat-icon>
                             </button>
@@ -229,14 +232,17 @@
                         </td>
 
                         <td style="padding: 5px;">
-                            <input type="number" [(ngModel)]="producto.cantidadDespachada" min="0" step="1"
-                                placeholder="0"
-                                style="width: 100%; padding: 5px; border: 1px solid #ccc; border-radius: 4px;" />
+                            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                                <mat-label>Cant. Despachada</mat-label>
+                                <input matInput type="number" [(ngModel)]="producto.cantidadDespachada" min="0" step="1" placeholder="0"/>
+                            </mat-form-field>
                         </td>
 
                         <td style="padding: 5px;">
-                            <input type="number" [(ngModel)]="producto.cantidadRecibida" min="0" placeholder="0"
-                                style="width: 100%; padding: 5px; border: 1px solid #ccc; border-radius: 4px;" />
+                            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                                <mat-label>Cant. Recibida</mat-label>
+                                <input matInput type="number" [(ngModel)]="producto.cantidadRecibida" min="0" placeholder="0"/>
+                            </mat-form-field>
                         </td>
 
                         <td style="padding: 5px;">
@@ -294,16 +300,6 @@
                     </button>
                 </div>
             </div>
-        </div>
-
-        <!-- Botones -->
-        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
-            <button mat-raised-button color="primary" (click)="guardarCaso()" [disabled]="guardando">
-                <mat-spinner *ngIf="guardando" diameter="20"
-                    style="display: inline-block; margin-right: 8px;"></mat-spinner>
-                {{ guardando ? 'Guardando...' : 'Aceptar' }}
-            </button>
-            <button mat-raised-button color="warn" (click)="volver()" [disabled]="guardando">Volver</button>
         </div>
     </div>
 </div>
@@ -455,15 +451,17 @@
                 </div>
             </div>
         </div>
-
-        <!-- Botones -->
-        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
-            <button mat-raised-button color="primary" (click)="crearCasoSc()" [disabled]="guardando">
-                <mat-spinner *ngIf="guardando" diameter="20"
-                    style="display: inline-block; margin-right: 8px;"></mat-spinner>
-                {{ guardando ? 'Guardando...' : 'Aceptar' }}
-            </button>
-            <button mat-raised-button color="warn" (click)="volver()" [disabled]="guardando">Volver</button>
-        </div>
     </div>
+</div>
+<div style="display: flex; justify-content: center; gap: 10px; margin-top: 20px;">
+    <button mat-raised-button color="primary"
+        (click)="guardarCaso(responsableCaso?.descripcion)"
+        [disabled]="guardando || !responsableCaso">
+        <mat-spinner *ngIf="guardando" diameter="20"
+            style="display: inline-block; margin-right: 8px;"></mat-spinner>
+        {{ guardando ? 'Guardando...' : 'Aceptar' }}
+    </button>
+    <button mat-raised-button color="warn" (click)="volver()" [disabled]="guardando">
+        Volver
+    </button>
 </div>

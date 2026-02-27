@@ -6,7 +6,6 @@ import {
     MatDialog,
 } from '@angular/material/dialog';
 import { DialogExcelUploadNewComponent } from '../../../component_utilities/dialog-excel-upload-new/dialog-excel-upload-new.component';
-//import { PqrsService } from '../../../services/pqrs/pqrs.service';
 import { BaseApiService } from '../../../services/base-api.service'
 import Tabla from '../../../helpers_g/tabla';
 import Texto from '../../../helpers_g/texto';
@@ -18,6 +17,7 @@ import { setDayWithOptions } from 'date-fns/fp';
     selector: 'app-crear-casos',
     templateUrl: './crearCasos.component.html',
     styleUrls: ['./crearCasos.component.scss'],
+    providers: [BaseApiService]
 })
 export class CrearCasosComponent implements OnInit {
     tipoDoc: Array<any> = [
@@ -25,6 +25,7 @@ export class CrearCasosComponent implements OnInit {
         { text: 'Documento', value: 1, placeholder: 'No. Documento' },
     ];
     // Variables principales
+    documento: any = null;
     archivoAdjunto: any = null;
     responsableCaso = null;
     datosPaciente: any = null;
@@ -58,21 +59,21 @@ export class CrearCasosComponent implements OnInit {
     productos: any[] = [];
     productosDoc: any[] = [];
     codigoProducto: string = '';
-    codigoProdcutoSel: any = [];
+    codigoProdcutoSel: any[] = [];
     farmaSeleccionada: any = [];
     farmacia: any[] = [];
     fechaRecepcion: string = '';
     novedad: string = '';
     archivo: File | null = null;
     prefijoDoc = null;
-    opcionNovedad: any = [];
-    novedadCaso: any = [];
-    opcionDocum: any = [];
+    opcionNovedad: any[] = [];
+    novedadCaso: any = null;
+    opcionDocum: any[] = [];
     listarProd: any[] = [];
-    codigoProductom: any = [];
-    numDoc: any = [];
-    opcionDocu: any = [];
-    datos: any = [];
+    codigoProductom: string = '';
+    numDoc: number | null = null;
+    opcionDocu: any[] = [];
+    datos: any[] = [];
     archivos: any = {};
     config = { ctrl: this };
     numeroIdentificacion: string = '';
@@ -122,11 +123,12 @@ export class CrearCasosComponent implements OnInit {
         public form: Form,
     ) {
         this.pqrsService.setRouteKey('pqrs');
-        this.empresa_id = data.empresa_id || 1;
+        this.empresa_id = this.pqrsService.emp.empresa_id;
     }
 
     async ngOnInit(): Promise<void> {
-        this.buscarCliente();
+        this.pqrsService.setRouteKey('pqrs');
+        this.listarCliente();
         this.listarAreaEmpresa();
     }
 
@@ -139,14 +141,9 @@ export class CrearCasosComponent implements OnInit {
         });
 
         dialogRef.afterClosed().subscribe(async (result) => {
-            console.log('Resultado del diálogo:', result);
             if (result && result.success === true && result.files) {
                 this.archivos = result.files;
-                this._snackBar.open(
-                    'Archivo adjuntado exitosamente',
-                    'success',
-                    3000,
-                );
+                this._snackBar.open('Archivo adjuntado exitosamente', 'success', 3000);
             }
         });
     }
@@ -180,8 +177,6 @@ export class CrearCasosComponent implements OnInit {
         this.tipoIden = '';
         this.numDocumento = null;
 
-        console.log('Tipo cliente seleccionado:', this.tipoCliente);
-
         if (this.tipoCliente !== 'Cliente') {
         } else if (!this.clienteValidado) {
         }
@@ -197,10 +192,6 @@ export class CrearCasosComponent implements OnInit {
     onPrioridadChange() {
         this.listarPrioridad();
         this.ListarCategoriaSc();
-    }
-
-    async buscarCliente() {
-        this.listarCliente();
     }
 
     toggleSelectAll() {
@@ -238,29 +229,9 @@ export class CrearCasosComponent implements OnInit {
         };
 
         const listarPaciente = await this.pqrsService.get('listarPaciente', {...obj});
-
-        if (listarPaciente.payload && listarPaciente.payload.length > 0) {
-            const datos = listarPaciente.payload[0];
-            this.datosPaciente = datos;
-
-            // Si es TERCERO, guardar datos adicionales
-            if (datos.tipo_registro === 'TERCERO') {
-                this.datosTercero = {
-                    direccion: datos.direccion,
-                    telefono: datos.telefono,
-                    celular: datos.celular,
-                    email: datos.email,
-                };
-
-                this._snackBar.open('Tercero encontrado', 'success', 3000);
-            } else {
-                this._snackBar.open('Paciente encontrado', 'success', 3000);
-            }
-        } else {
-            this._snackBar.open('No se encontró el registro', 'warning', 3000);
-            this.datosPaciente = null;
-            this.datosTercero = null;
-        }
+        const datos = listarPaciente.payload;
+        this.datosPaciente = datos;
+        this._snackBar.open('Paciente encontrado', 'success', 3000);
     }
 
     /**
@@ -275,8 +246,8 @@ export class CrearCasosComponent implements OnInit {
         });
         if (this._snackBar.valError(response)) return;
         this.prioridadCaso = response.payload;
-
     }
+
     /**
      * Listar Farmacias
      */
@@ -292,17 +263,6 @@ export class CrearCasosComponent implements OnInit {
      * Listar clientes
      */
     async listarCliente() {
-        // Validar que haya documento
-        if (!this.numDocCli) {
-            this._snackBar.open(
-                'Ingrese un número de documento',
-                'warning',
-                3000,
-            );
-            return;
-        }
-
-        try {
             let obj = {
                 tipoBusqueda: this.tipoIden,
                 terminoBusqueda: this.numDocCli,
@@ -311,19 +271,8 @@ export class CrearCasosComponent implements OnInit {
             this.nombreCliente = listarCliente.payload[0].nombre_cliente;
             this.tipoDocCli = listarCliente.payload[0].tipo_id_cliente;
             this.numDocCli = listarCliente.payload[0].identificacion_cliente;
-        } catch (error) {
-            console.error(
-                'El número o tipo de documento seleccionado no existe:',
-                error,
-            );
-            this._snackBar.open(
-                'El número o tipo de documento seleccionado no existe',
-                'error',
-                3000,
-            );
-            this.nombreCliente = '';
-        }
     }
+
     /**
      * Listar documentos prefijo
      */
@@ -366,131 +315,77 @@ export class CrearCasosComponent implements OnInit {
             );
             return;
         }
-
         if (!this.prefijoDoc) {
             this._snackBar.open('Seleccione un prefijo', 'warning', 3000);
             return;
         }
+        let obj = {
+            tipoBusqueda: this.prefijoDoc.prefijo,
+            terminoBusqueda: this.numDoc,
+        };
 
-            let obj = {
-                tipoBusqueda: this.prefijoDoc.prefijo,
-                terminoBusqueda: this.numDoc,
-            };
+        const response = await this.pqrsService.get('validarDocumentos', {...obj});
+        if (this._snackBar.valError(response)) return [];
+        const resultado = response.payload;
 
-            const response = await this.pqrsService.get('validarDocumentos', {...obj});
+        this.documento = resultado;
+        this.tipoCliente = resultado.tipo;
 
-            const innerPayload = response.payload;
-            const dataArray = innerPayload.payload;
-            this.datos = dataArray;
-
-            // Validar que tengamos datos
+        if (resultado.tipo === 'Cliente' && resultado.data) {
+            this.nombreCliente = resultado.data.nombreCliente || '';
+            this.numDocCli = resultado.data.numDocCli || '';
+            this.tipoIden = resultado.data.tipoIden || '';
+            this._snackBar.open(
+                'Documento válido - Cliente encontrado',
+                'success',
+                3000,
+            );
+            this.ListarProductosDoc();
+            this.listarNovedades();
+        } else if (
+            resultado.tipo === 'Farmacia' &&
+            resultado.data
+        ) {
+            this.nombreFarmacia = resultado.data.nombreFarmacia || '';
+            await this.listarFarmacia();
+            this.listarNovedades();
             if (
-                !response.error &&
-                !innerPayload.error &&
-                dataArray &&
-                dataArray.length > 0
+                this.listarFcia &&
+                this.listarFcia.length > 0 &&
+                this.nombreFarmacia
             ) {
-                const resultado = dataArray[0]; // Aquí está el objeto con tipo, cliente, farmacia
-
-                // Asignar el tipo
-                this.tipoCliente = resultado.tipo; // 'Cliente' o 'Farmacia'
-
-                if (resultado.tipo === 'Cliente' && resultado.cliente) {
-                    // Asignar datos del cliente
-                    this.nombreCliente = resultado.cliente.nombreCliente || '';
-                    this.numDocCli = resultado.cliente.numDocCli || '';
-                    this.tipoIden = resultado.cliente.tipoIden || '';
-
-                    this._snackBar.open(
-                        'Documento válido - Cliente encontrado',
-                        'success',
-                        3000,
+                let farmaciaEncontrada = this.listarFcia.find(
+                    (f) =>
+                        f.descripcion.trim().toUpperCase() ===
+                        this.nombreFarmacia.trim().toUpperCase(),
+                );
+                if (!farmaciaEncontrada) {
+                    farmaciaEncontrada = this.listarFcia.find((f) =>
+                        f.descripcion
+                            .trim()
+                            .toUpperCase()
+                            .includes(this.nombreFarmacia.trim().toUpperCase())
                     );
                     this.ListarProductosDoc();
-                    this.listarNovedades();
-                } else if (
-                    resultado.tipo === 'Farmacia' &&
-                    resultado.farmacia
-                ) {
-                    // Asignar datos de farmacia
-                    this.nombreFarmacia =
-                        resultado.farmacia.nombreFarmacia || '';
-                    // Listar farmacias disponibles
-                    await this.listarFarmacia();
-                    //listar novedades
-                    this.listarNovedades();
-                    if (
-                        this.listarFcia &&
-                        this.listarFcia.length > 0 &&
-                        this.nombreFarmacia
-                    ) {
-                        // Búsqueda exacta primero
-                        let farmaciaEncontrada = this.listarFcia.find(
-                            (f) =>
-                                f.descripcion.trim().toUpperCase() ===
-                                this.nombreFarmacia.trim().toUpperCase(),
-                        );
-
-                        // Si no encuentra exacta, buscar que contenga el nombre
-                        if (!farmaciaEncontrada) {
-                            farmaciaEncontrada = this.listarFcia.find((f) =>
-                                f.descripcion
-                                    .trim()
-                                    .toUpperCase()
-                                    .includes(
-                                        this.nombreFarmacia
-                                            .trim()
-                                            .toUpperCase(),
-                                    ),
-                            );
-                            this.ListarProductosDoc();
-                        }
-                        if (farmaciaEncontrada) {
-                            this.farmaciaSeleccionada = farmaciaEncontrada;
-                        } else {
-                            this.farmaciaSeleccionada = null;
-                        }
-                    }
-                    this._snackBar.open(
-                        'Documento válido - Farmacia encontrada',
-                        'success',
-                        3000,
-                    );
                 }
-            } else {
-                console.log('No se encontró documento');
-                this._snackBar.open(
-                    innerPayload?.message ||
-                        'El número de documento ingresado no existe',
-                    'warning',
-                    3000,
-                );
-                this.limpiarDatosDocumento();
+                if (farmaciaEncontrada) {
+                    this.farmaciaSeleccionada = farmaciaEncontrada;
+                } else {
+                    this.farmaciaSeleccionada = null;
+                }
             }
+            this._snackBar.open(
+                'Documento válido - Farmacia encontrada',
+                'success',
+                3000,
+            );
+        }
     }
 
-    /**
-     * Limpiar datos cuando no se encuentra documento
-     */
-    limpiarDatosDocumento() {
-        this.numDoc = '';
-        this.tipoCliente = '';
-        this.nombreCliente = '';
-        this.numDocCli = '';
-        this.tipoIden = '';
-        this.nombreFarmacia = '';
-    }
-
-    listarProductos(event: any) {
-        this.listarProducto(event);
-    }
     async listarProducto(terminoBusqueda) {
-        let data = [];
-        const response = await this.pqrsService.get('listarProducto', {...terminoBusqueda});
-        //let response = await this.pqrsService.listarProducto({terminoBusqueda,});
+        const response = await this.pqrsService.get('listarProducto', {terminoBusqueda});
         if (this._snackBar.valError(response)) return [];
         this.listarProd = response.payload;
-
         return response.payload;
     }
 
@@ -516,8 +411,6 @@ export class CrearCasosComponent implements OnInit {
     }
 
     onSeleccionCambio() {
-        console.log('Productos seleccionados:', this.codProdcutoSel.length);
-
         const mapProductosExistentes = new Map();
         this.productosDelSelect.forEach((p) => {
             const key = p.movimiento_id || p.codigo_producto;
@@ -525,10 +418,8 @@ export class CrearCasosComponent implements OnInit {
         });
 
         this.productosDelSelect = [];
-
         this.codProdcutoSel.forEach((producto) => {
             const key = producto.movimiento_id || producto.codigo_producto;
-
             if (mapProductosExistentes.has(key)) {
                 this.productosDelSelect.push(mapProductosExistentes.get(key));
             } else {
@@ -545,47 +436,38 @@ export class CrearCasosComponent implements OnInit {
         });
     }
 
-    // Combinar ambos arrays para mostrar en la tabla
-    get todoLosProductos() {
-        return [...this.productos, ...this.productosDelSelect];
-    }
-
     eliminarProducto(index: number, esDelSelect: boolean) {
         if (esDelSelect) {
             const indexReal = index - this.productos.length;
             const producto = this.productosDelSelect[indexReal];
 
-            // Remover del codProdcutoSel
             this.codProdcutoSel = this.codProdcutoSel.filter(
                 (p) =>
                     p.movimiento_id !== producto.movimiento_id &&
                     p.codigo_producto !== producto.codigo_producto,
             );
-
-            // Remover de productosDelSelect
             this.productosDelSelect.splice(indexReal, 1);
         } else {
             this.productos.splice(index, 1);
         }
     }
 
-    // Función para comparar productos y evitar duplicados
     compararProductos = (p1: any, p2: any): boolean => {
         if (!p1 || !p2) return false;
-        // Comparar por movimiento_id o codigo_producto
         return (
             p1.movimiento_id === p2.movimiento_id ||
             p1.codigo_producto === p2.codigo_producto
         );
     };
 
-    // Getter para obtener todos los productos combinados (útil para guardar)
+    // Getter para obtener todos los productos combinados
     get todosLosProductos() {
         return [...this.productos, ...this.productosDelSelect];
     }
 
     /**
-     * Agregar productos dinámicamente
+     *
+     * @param event Agreagr productos manualmente
      */
     agregarProductos(event: any) {
         const valor = event.target.value;
@@ -617,116 +499,75 @@ export class CrearCasosComponent implements OnInit {
     /**
      * Guardar caso completo
      */
-    async guardarCaso() {
-        // Validaciones
-        if (!this.validarDatos()) {
-            return;
-        }
+    async guardarCaso(tipo: 'Logistica' | 'Servicio al cliente') {
+        if (!this.validarDatos(tipo)) return;
 
-
-
-       // Preparar FormData
         const formData = new FormData();
-        // DATOS DEL CASO
-        formData.append('responsable', this.responsableCaso.id);
-        formData.append('prioridad', this.prioriCaso.idPrioridad);
-        formData.append('usuarioCreacion', this.pqrsService.modulo.usuario_id);
-        formData.append('numDocuDespacho', this.numDoc);
-        formData.append('prefijoDoc', this.prefijoDoc.prefijo);
-        formData.append('tercero_id', this.numDocCli);
-        formData.append('tipo_cliente', this.tipoIden);
-        formData.append('fecha_recepcion', this.fechaRecepcion);
-        formData.append('observacion', this.novedad);
+        formData.append('tipo', tipo);
+        formData.append('observacion', tipo === 'Logistica' ? this.novedad : this.observacion);
+        formData.append('prioridad',   this.prioriCaso.idPrioridad);
 
-        // AGREGAR ARCHIVO ADJUNTO SI EXISTE
         if (this.archivos && this.archivos.otro) {
-            // Aquí está la clave: enviar el archivo con el nombre 'archivo'
             formData.append('archivo', this.archivos.otro);
             formData.append('tieneArchivo', 'true');
-            console.log('Archivo adjuntado:', this.archivos.otro.name);
         } else {
             formData.append('tieneArchivo', 'false');
         }
 
-        // Validar empresa_id, centro_utilidad y bodega según tipo de cliente
-        if (this.tipoCliente === 'Farmacia') {
-            formData.append(
-                'empresa_id',
-                this.datos[0].farmacia.farmacia_id || '',
-            );
-            formData.append(
-                'centro_utilidad',
-                this.datos[0].farmacia.centro_utilidad || '',
-            );
-            formData.append('bodega', this.datos[0].farmacia.bodega || '');
-        } else {
-            formData.append('empresa_id', this.empresa_id.toString());
-        }
+        if (tipo === 'Logistica') {
+            formData.append('responsable',      this.responsableCaso.id);
+            formData.append('usuarioCreacion',  this.pqrsService.modulo.usuario_id);
+            formData.append('numDocuDespacho', this.numDoc?.toString() ?? '');
+            formData.append('prefijoDoc',       this.prefijoDoc.prefijo);
+            formData.append('tercero_id',       this.numDocCli);
+            formData.append('tipo_cliente',     this.tipoIden);
+            formData.append('fecha_recepcion',  this.fechaRecepcion);
 
-        const productosParaEnviar = this.todosLosProductos.map((prod) => {
-            return {
-                codigoProductom: prod.codigo_producto || prod.codigoProductom,
+            const productosParaEnviar = this.todosLosProductos.map((prod) => ({
+                codigoProductom:    prod.codigo_producto || prod.codigoProductom,
                 cantidadDespachada: prod.cantidadDespachada,
-                cantidadRecibida: prod.cantidadRecibida,
-                idNovedad: prod.novedadCaso ? prod.novedadCaso.idNovedad : null,
-            };
-        });
+                cantidadRecibida:   prod.cantidadRecibida,
+                idNovedad:          prod.novedadCaso ? prod.novedadCaso.idNovedad : null,
+            }));
+            formData.append('productos', JSON.stringify(productosParaEnviar));
 
-        formData.append('productos', JSON.stringify(productosParaEnviar));
-
-        formData.forEach((value, key) => {
-        console.log(`${key}:`, value);
-        });
-
-        // Enviar al servidor
-        this.guardando = true;
-        const response = await this.pqrsService.upload('crearCaso', formData);
-        
-        console.log("Response .......", response);
-        if (this._snackBar.valError(response)) return;
-
-        this._snackBar.open('Caso registrado correctamente', 'success', 3000);
-        this.dialogRef.close({ actualizar: true, caso: response.payload });
-
-        // let namePdf = '../../../../assets/documents_uploaded/repositorio/' + response.payload.rutaArchivo
-        // window.open(namePdf, '_blank')
-
-
-    }
-    /**
-     * Crear caso de Servicio al Cliente
-     */
-    async crearCasoSc() {
-        this.guardando = true;
-        console.log('Archivo adjuntado......:', this.archivos.otro.name);
-            const formData = new FormData();
+            if (this.tipoCliente == 'Farmacia' ) {
+                formData.append('empresa_id', this.documento.data.farmacia_id);
+                formData.append('centro_utilidad', this.documento.data.centro_utilidad);
+                formData.append('bodega', this.documento.data.bodega);
+            }else{
+                formData.append('empresa_id', this.documento.data.empresa_id);
+                formData.append('centro_utilidad', this.documento.data.centro_utilidad);
+                formData.append('bodega', this.documento.data.bodega);
+            }
+        } else {
             formData.append('areas_empresa_id', this.responsableCaso.id);
             formData.append('categoria_id', this.categoria.id);
-            formData.append('prioridad', this.prioriCaso.idPrioridad);
             formData.append('usuario_id', this.pqrsService.modulo.usuario_id);
             formData.append('paciente_id', this.datosPaciente.paciente_id);
             formData.append('tipo_id_paciente', this.datosPaciente.tipo_id_paciente);
-            formData.append('empresa_id', this.pqrsService.emp.empresa_id);
-            formData.append('centro_utilidad', this.pqrsService.emp.centro_utilidad_id);
-            formData.append('bodega', this.pqrsService.emp.bodega_id);
-            formData.append('observacion', this.observacion);
-            // AGREGAR ARCHIVO ADJUNTO SI EXISTE
 
-            if (this.archivos && this.archivos.otro) {
-                formData.append('archivo', this.archivos.otro.name);
-                formData.append('tieneArchivo', 'true');
-            } else {
-                formData.append('tieneArchivo', 'false');
+            if (this.tipoCliente == 'Farmacia' ) {
+                formData.append('empresa_id', this.listarFarma.empresa_id  || '');
+                formData.append('centro_utilidad', this.listarFarma.centro_utilidad  || '');
+                formData.append('bodega', this.listarFarma.bodega || '');
             }
+            else{
+                formData.append('empresa_id', this.pqrsService.emp.empresa_id);
+                formData.append('centro_utilidad', this.pqrsService.emp.centro_utilidad_id);
+                formData.append('bodega', this.pqrsService.emp.bodega_id);
+            }
+        }
+        formData.forEach((value, key) => {
+            console.log(`${key}: ${value}`);
+        });
+        this.guardando = true;
+        const response = await this.pqrsService.upload('crearCaso', formData);
+        this.guardando = false;
 
-            // Enviar al servidor
-            const response = await this.pqrsService.upload('crearCasoSc', formData);
-            if (this._snackBar.valError(response)) return;
-
-            this._snackBar.open('Caso registrado correctamente', 'success', 3000);
-            this.dialogRef.close({ actualizar: true, caso: response.payload });
-
-            this.guardando = false;
+        if (this._snackBar.valError(response)) return;
+        this._snackBar.open('Caso registrado correctamente', 'success', 3000);
+        this.dialogRef.close({ actualizar: true, caso: response.payload });
     }
 
     /**Obtener el producto seleccionado */
@@ -749,114 +590,153 @@ export class CrearCasosComponent implements OnInit {
         };
         this.listarFarma = obj;
         this.farmaciaSeleccionada = farmaciaSeleccionada.value;
-        //this.listarFarma[index].empresa_id = obj.empresa_id;
     }
 
     /**
      * Validar datos del formulario
      */
-    private validarDatos(): boolean {
+    private validarDatos(tipo: 'Logistica' | 'Servicio al cliente'): boolean {
         if (!this.responsableCaso) {
-            this._snackBar.open(
-                'Debe seleccionar un responsable',
-                'warning',
-                3000,
-            );
+            this._snackBar.open('Debe seleccionar un responsable', 'warning', 3000);
             return false;
         }
 
         if (!this.tipoCliente) {
-            this._snackBar.open(
-                'Debe seleccionar un tipo de cliente',
-                'warning',
-                3000,
-            );
-            return false;
-        }
-        // Validar prioridad
-        if (!this.prioriCaso.idPrioridad) {
-            this._snackBar.open(
-                'Debe seleccionar la prioridad del caso',
-                'warning',
-                3000,
-            );
+            this._snackBar.open('Debe seleccionar un tipo de cliente', 'warning', 3000);
             return false;
         }
 
-        if (!this.fechaRecepcion) {
-            this._snackBar.open(
-                'Debe seleccionar la fecha de recepción',
-                'warning',
-                3000,
-            );
-            return false;
+        // ── 2. Validaciones Logística
+        if (tipo === 'Logistica') {
+            if (!this.prefijoDoc) {
+                this._snackBar.open('Debe seleccionar un prefijo de documento', 'warning', 3000);
+                return false;
+            }
+            if (!this.numDoc) {
+                this._snackBar.open('Debe ingresar el número de documento y presionar buscar', 'warning', 3000);
+                return false;
+            }
+            if (this.tipoCliente === 'Cliente') {
+                if (!this.tipoIden) {
+                    this._snackBar.open('Debe seleccionar el tipo de identificación del cliente', 'warning', 3000);
+                    return false;
+                }
+                if (!this.numDocCli) {
+                    this._snackBar.open('Debe ingresar el número de documento del cliente', 'warning', 3000);
+                    return false;
+                }
+                if (!this.nombreCliente) {
+                    this._snackBar.open('No se encontró el cliente, verifique el documento ingresado', 'warning', 3000);
+                    return false;
+                }
+            }
+
+            if (this.tipoCliente === 'Farmacia') {
+                if (!this.nombreFarmacia) {
+                    this._snackBar.open('No se encontró la farmacia, verifique el documento ingresado', 'warning', 3000);
+                    return false;
+                }
+            }
+            if (!this.fechaRecepcion) {
+                this._snackBar.open('Debe seleccionar la fecha de recepción', 'warning', 3000);
+                return false;
+            }
+            if (!this.prioriCaso?.idPrioridad) {
+                this._snackBar.open('Debe seleccionar la prioridad del caso', 'warning', 3000);
+                return false;
+            }
+            // Productos
+            const todosProductos = this.todosLosProductos;
+            if (todosProductos.length === 0) {
+                this._snackBar.open('Debe agregar al menos un producto', 'warning', 3000);
+                return false;
+            }
+
+            for (let i = 0; i < this.productos.length; i++) {
+                const prod = this.productos[i];
+                if (!prod.codigoProductom) {
+                    this._snackBar.open(`Producto manual #${i + 1}: debe seleccionar un producto`, 'warning', 3000);
+                    return false;
+                }
+                if (prod.cantidadDespachada === null || prod.cantidadDespachada === '') {
+                    this._snackBar.open(`Producto manual #${i + 1}: debe ingresar la cantidad despachada`, 'warning', 3000);
+                    return false;
+                }
+                if (prod.cantidadRecibida === null || prod.cantidadRecibida === '') {
+                    this._snackBar.open(`Producto manual #${i + 1}: debe ingresar la cantidad recibida`, 'warning', 3000);
+                    return false;
+                }
+                if (!prod.novedadCaso) {
+                    this._snackBar.open(`Producto manual #${i + 1}: debe seleccionar una novedad`, 'warning', 3000);
+                    return false;
+                }
+            }
+
+            for (let j = 0; j < this.productosDelSelect.length; j++) {
+                const prod = this.productosDelSelect[j];
+                if (prod.cantidadRecibida === null || prod.cantidadRecibida === '') {
+                    this._snackBar.open(`"${prod.producto_descripcion}": debe ingresar la cantidad recibida`, 'warning', 3000);
+                    return false;
+                }
+                if (!prod.novedadCaso) {
+                    this._snackBar.open(`"${prod.producto_descripcion}": debe seleccionar una novedad`, 'warning', 3000);
+                    return false;
+                }
+            }
+            if (!this.novedad) {
+                this._snackBar.open('Debe ingresar la novedad del caso', 'warning', 3000);
+                return false;
+            }
         }
 
-        if (!this.prefijoDoc) {
-            this._snackBar.open(
-                'Debe seleccionar un documento de despacho "PREFIJO"',
-                'warning',
-                3000,
-            );
-            return false;
-        }
-        // Validar número de documento
-        if (!this.numDoc) {
-            this._snackBar.open(
-                'Debe ingresar el número de documento',
-                'warning',
-                3000,
-            );
-            return false;
-        }
-        if (!this.productosDelSelect || this.productosDelSelect.length === 0) {
-            this._snackBar.open(
-                'Debe agregar al menos un producto',
-                'warning',
-                3000,
-            );
-            this.guardando = false;
-            return;
+        // ── 3. Validaciones Servicio al cliente
+        if (tipo === 'Servicio al cliente') {
+            if (this.tipoCliente === 'Cliente') {
+                if (!this.tipoIden) {
+                    this._snackBar.open('Debe seleccionar el tipo de identificación', 'warning', 3000);
+                    return false;
+                }
+                if (!this.numDocPaci) {
+                    this._snackBar.open('Debe ingresar el número de documento y presionar buscar', 'warning', 3000);
+                    return false;
+                }
+                if (!this.datosPaciente) {
+                    this._snackBar.open('Debe buscar y seleccionar un paciente', 'warning', 3000);
+                    return false;
+                }
+            }
+            if (this.tipoCliente === 'Farmacia') {
+                if (!this.listarFarma?.empresa_id) {
+                    this._snackBar.open('Debe seleccionar una farmacia de la lista', 'warning', 3000);
+                    return false;
+                }
+            }
+            if (!this.prioriCaso?.idPrioridad) {
+                this._snackBar.open('Debe seleccionar la prioridad del caso', 'warning', 3000);
+                return false;
+            }
+            if (!this.categoria?.id) {
+                this._snackBar.open('Debe seleccionar una categoría', 'warning', 3000);
+                return false;
+            }
+            if (!this.observacion) {
+                this._snackBar.open('Debe ingresar la observación del caso', 'warning', 3000);
+                return false;
+            }
         }
         return true;
     }
 
     /**
-     * Manejar selección de archivo
+     * Limpiar datos cuando no se encuentra documento
      */
-    onFileSelected(event: any) {
-        const file = event.target.files[0];
-        if (file) {
-            // Validar tamaño (máximo 5MB)
-            if (file.size > 5242880) {
-                this._snackBar.open(
-                    'El archivo no debe superar 5MB',
-                    'warning',
-                    3000,
-                );
-                return;
-            }
-            this.archivo = file;
-        }
-    }
-
-    /**
-     * Manejar selección de archivo cliente
-     */
-    onFileSelectedCliente(event: any) {
-        const file = event.target.files[0];
-        if (file) {
-            // Validar tamaño (máximo 5MB)
-            if (file.size > 5242880) {
-                this._snackBar.open(
-                    'El archivo no debe superar 5MB',
-                    'warning',
-                    3000,
-                );
-                return;
-            }
-            this.archivoCliente = file;
-        }
+    limpiarDatosDocumento() {
+        this.numDoc = null;
+        this.tipoCliente = '';
+        this.nombreCliente = '';
+        this.numDocCli = '';
+        this.tipoIden = '';
+        this.nombreFarmacia = '';
     }
 
     /**

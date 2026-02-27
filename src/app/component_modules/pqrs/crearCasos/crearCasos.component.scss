@@ -82,3 +82,44 @@ button[mat-mini-fab], button[mat-icon-button] {
         transform: scale(1.1);
     }
 }
+
+table td {
+    padding: 2px 5px !important;
+    mat-form-field {
+        width: 100%;
+        .mat-mdc-form-field-subscript-wrapper {
+            display: none !important;
+        }
+        .mat-mdc-text-field-wrapper {
+            padding: 0 8px !important;
+            height: 32px !important;
+            min-height: 32px !important;
+            display: flex;
+            align-items: center;
+        }
+        .mat-mdc-form-field-infix {
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
+            min-height: 32px !important;
+            display: flex;
+            align-items: center;
+        }
+        .mat-mdc-select-arrow-wrapper,
+        .mat-mdc-form-field-icon-suffix {
+            padding: 0 !important;
+            display: flex;
+            align-items: center;
+        }
+    }
+    .producto-select-wide {
+        min-height: unset !important;
+        height: 32px !important;
+        padding: 0 8px !important;
+        display: flex;
+        align-items: center;
+        font-size: 13px;
+    }
+}
+table tbody td {
+    font-size: 13px;
+}

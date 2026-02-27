@@ -1,7 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import Tabla from '../../../helpers_g/tabla';
-import { PqrsService } from '../../../services/pqrs/pqrs.service';
+//import { PqrsService } from '../../../services/pqrs/pqrs.service';
+import { BaseApiService } from '../../../services/base-api.service';
 import { SnackBarService } from '../../../services/snackBar/snack-bar.service';
 import Texto from '../../../helpers_g/texto';
 import { NgDialogAnimationService } from '../../../services/dialog.service';
@@ -13,17 +14,16 @@ import { ChangeDetectorRef } from '@angular/core';
     selector: 'app-pqrs',
     templateUrl: './pqrs.component.html',
     styleUrls: ['./pqrs.component.scss'],
+    providers: [BaseApiService]
 })
 export class PqrsComponent implements OnInit {
-    page = {
-        offset: 0,
-        limit: 35,
-        count: 0,
-    };
+    page = {limit: this.tabla.limit, count: this.tabla.limit*2, offset: 0, pageSize: this.tabla.limit, number: 1}
     listarCaso: any[] = [];
     columnas: any = { cols: [], allColumns: [] };
+    estadoCaso: any;
     fechaInicial: any;
     fechaFinal: any;
+    valueEstado: any;
     valorBusqueda: string = '';
     busqueda: any[] = [];
     obj = {
@@ -34,6 +34,10 @@ export class PqrsComponent implements OnInit {
         { value: 'CODIGO', label: 'Código del Caso' },
         { value: 'DESCRIPCION_PRODUCTO', label: 'Descripción del Producto' }
     ];
+    estados = [
+        { label: 'ABIERTO', value: 'A001' },
+        { label: 'CERRADO', value: 'C002' },
+    ];
     valueTipoBusqueda: any = null;
     loading: boolean = false;
     paginaActual: number = 1;
@@ -41,13 +45,14 @@ export class PqrsComponent implements OnInit {
 
     constructor(
         public tabla: Tabla,
-        private pqrsService: PqrsService,
+        private pqrsService: BaseApiService,
         private _snackBar: SnackBarService,
         public texto: Texto,
         public dialog: NgDialogAnimationService,
         private cdr: ChangeDetectorRef,
     ) {}
     async ngOnInit(): Promise<void> {
+        this.pqrsService.setRouteKey('pqrs');
         this.buscarCasos();
         this.columnas.cols = [];
         this.inicializarTabla();
@@ -59,7 +64,6 @@ export class PqrsComponent implements OnInit {
         const diasDiferencia = caso.dias_diferencia || 0;
         const diasVigencia = caso.dias_vigencia || 0;
 
-        // Lógica EXACTA del PHP
         if (estadoCaso === 'Cerrado') {
             return {
                 icono: 'lock',
@@ -95,7 +99,6 @@ export class PqrsComponent implements OnInit {
      * Ver archivo en nueva pestaña (alternativa a descargar)
      */
     async verArchivo(row: any) {
-        console.log("Ver archivo...", row);
         if (!row.archivo) {
             this._snackBar.open(
                 'Este caso no tiene archivo adjunto',
@@ -107,11 +110,8 @@ export class PqrsComponent implements OnInit {
 
         const nombreArchivo = row.archivo;
         const rutaArchivo = `assets/documents_uploaded/repositorio/${nombreArchivo}`;
-        console.log(`row.archivo`, rutaArchivo);
 
-        // Abrir en nueva pestaña
         window.open(rutaArchivo, '_blank');
-
         this._snackBar.open('Abriendo archivo...', 'info', 2000);
     }
 
@@ -139,47 +139,44 @@ export class PqrsComponent implements OnInit {
             this[campo] = $event;
         }
     }
-
     /**
      * Buscar casos con filtros
      */
     async buscarCasos(){
-        this.loading = true;
-
         let obj = {
-            fecha_inicial: this.fechaInicial || null,
-            fecha_final: this.fechaFinal || null,
+            fechaInicial: this.fechaInicial || null,
+            fechaFinal: this.fechaFinal || null,
             tipo_busqueda: this.valueTipoBusqueda || null,
             valor_busqueda: this.valorBusqueda || null,
+            estadoCodigo: this.valueEstado || null,
             empresa_id: this.obj.empresa.empresa_id,
             bodega_id: this.obj.empresa.bodega_id,
-            offset: this.page.offset * this.page.limit,
-            limit: this.page.limit,
+            pagina: this.page.number
         };
-        console.log("Traer fecha.....", obj);
-            const response = await this.pqrsService.get('listarCasos', obj);
+        this.loading = true;
+        const response = await this.pqrsService.get('listarCasos', obj);
+        this.loading = false;
+        if (this._snackBar.valError(response.payload)) {
+            this.loading = false;
+            return;
+        }
 
-            if (this._snackBar.valError(response.payload)) {
-                this.loading = false;
-                return;
+        this.listarCaso = response.payload;
+        this.listarCaso.forEach((caso) => {
+            if (caso.fecha_caso) {
+                caso.fecha_caso = this.formatearFecha(caso.fecha_caso);
             }
-
-            this.listarCaso = response.payload || [];
-            this.page.count = response.total || 0;
-            this.listarCaso.forEach((caso) => {
-                if (caso.fecha_caso) {
-                    caso.fecha_caso = this.formatearFecha(caso.fecha_caso);
-                }
-            });
-            this.getEstadoVigencia(this.listarCaso);
+        });
+        this.getEstadoVigencia(this.listarCaso);
     }
 
     /**
      * Cambiar página en el datatable
      */
     cambiarPagina(event: any) {
-        console.log('Cambio de página:', event);
-        this.page.offset = event.offset;
+        if (this.page.number > event.offset + 1) this.page.count -= this.page.limit
+        else this.page.count += this.page.limit
+        this.page.number = event.offset + 1;
         this.buscarCasos();
     }
 
@@ -212,7 +209,7 @@ export class PqrsComponent implements OnInit {
     async actualizarCaso(row: any) {
         const dialogRef = this.dialog.open(ActualizarCasoComponent, {
             data: {
-                caso_id: row.codigo, // Prueba con estos campos
+                caso_id: row.codigo,
                 empresa_id: row.empresa_id,
                 datosCompletos: row,
             },
@@ -227,11 +224,7 @@ export class PqrsComponent implements OnInit {
 
         dialogRef.afterClosed().subscribe(async (result) => {
             if (result && result.actualizado) {
-                this._snackBar.open(
-                    'Caso actualizado correctamente',
-                    'success',
-                    3000,
-                );
+                this._snackBar.open('Caso actualizado correctamente','success',3000);
             }
             this.buscarCasos();
         });
@@ -253,17 +246,17 @@ export class PqrsComponent implements OnInit {
 
     inicializarTabla() {
         let columns: any = [
-            { name: 'No. Caso', prop: 'codigo', width: 120 },
-            { name: 'CLIENTE/FCIA', prop: 'bodega', width: 150 },
-            { name: 'ASIGNADO A', prop: 'asignado', width: 130 },
-            { name: 'PRIORIDAD', prop: 'prioridad_caso', width: 120 },
+            { name: 'No. Caso', prop: 'codigo', width: 60 },
+            { name: 'CLIENTE/FCIA', prop: 'bodega', width: 220 },
+            { name: 'ASIGNADO A', prop: 'asignado', width: 80 },
+            { name: 'PRIORIDAD', prop: 'prioridad_caso', width: 80 },
             { name: 'ESTADO CASO', prop: 'estado_caso', width: 80 },
-            { name: 'CATEGORIA CASO', prop: 'categoria', width: 100 },
-            { name: 'FECHA CASO', prop: 'fecha_caso', width: 80 },
-            { name: 'CREADO POR', prop: 'creador', width: 100 },
-            { name: 'ACCIONES', prop: 'acciones', width: 50 },
-            { name: 'ADJUNTO', prop: 'adjunto', width: 50 },
-            { name: 'VIGENCIA', prop: 'vigencia', width: 50 },
+            { name: 'CATEGORIA CASO', prop: 'categoria', width: 195 },
+            { name: 'FECHA CASO', prop: 'fecha_caso', width: 90 },
+            { name: 'CREADO POR', prop: 'creador', width: 90 },
+            { name: 'ACCIONES', prop: 'acciones', width: 45 },
+            { name: 'ADJUNTO', prop: 'adjunto', width: 40 },
+            { name: 'VIGENCIA', prop: 'vigencia', width: 40 },
         ];
         this.columnas.cols = columns;
         this.columnas.allColumns = columns;
@@ -277,9 +270,9 @@ export class PqrsComponent implements OnInit {
         this.fechaFinal = null;
         this.valueTipoBusqueda = null;
         this.valorBusqueda = '';
+        this.valueEstado = null;
         this.page.offset = 0;
         this.paginaActual = 1;
-
         await this.buscarCasos();
     }
 }

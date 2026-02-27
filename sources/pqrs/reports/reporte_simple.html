@@ -1,90 +1,10 @@
 <!DOCTYPE html>
 <html>
-
 <head>
     <meta charset="utf-8" />
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: Arial, sans-serif;
-            font-size: 12px;
-            line-height: 1.4;
-            padding: 10mm;
-            /* El margen ahora está en el body para la impresión */
-        }
-
-        table {
-            border-collapse: collapse;
-            width: 100%;
-            table-layout: fixed;
-            /* Ayuda a que las columnas respeten los % */
-        }
-
-        th,
-        td {
-            border: 0.5px solid #555;
-            padding: 5px;
-            vertical-align: middle;
-            word-wrap: break-word;
-        }
-
-        @page {
-            size: A4 landscape;
-            margin: 0;
-        }
-
-        /* Quitamos el margen inferior de las tablas para que se peguen una a otra */
-        .title-table,
-        .info-table,
-        .solution-table,
-        .news-table {
-            margin-bottom: 0;
-        }
-
-        .title-table img {
-            height: 50px;
-            max-width: 100%;
-        }
-
-        .centrar {
-            text-align: center;
-        }
-
-        .bold {
-            font-weight: bold;
-        }
-
-        .tdtitle {
-            background-color: #C0C0C0;
-            font-weight: bold;
-            font-size: 11px;
-            text-align: center;
-        }
-
-        .tdcontent {
-            font-size: 11px;
-        }
-
-        /* Para el pie de página sin bordes */
-        .no-border td {
-            border: none !important;
-        }
-
-        .warning-box {
-            background-color: #fff3cd;
-            text-align: center;
-            color: #856404;
-        }
-    </style>
+    <link rel="stylesheet" href="{{:rutaCss}}">
 </head>
-
 <body>
-
     <table class="title-table">
         <table class="title-table">
             <tr>
@@ -113,36 +33,36 @@
             </tr>
             <tr>
                 <td
-                    style="border-left: 0.5px solid #555; border-top: none; border-right: 0.5px solid #555; border-bottom: 0.5px solid #555; text-align:center; font-size: 12px;">
+                    style="border-left: 0.5px solid #555; border-top: none; border-right: 0.5px solid #555; text-align:center; font-size: 12px;">
                     Página 1 de 1
                 </td>
             </tr>
             <tr style="height: 45px;">
-                <td style="width: 3%;"></td>
-                <td colspan="7" style="width: 57%; font-size: 11px;">
+                <td style="width: 3%; border-bottom: none;"></td>
+                <td colspan="7" style="width: 57%; font-size: 11px; border-bottom: none;">
                     El tiempo para realizar el reporte de la novedad es de tres días hábiles laborales
                     una vez recibido el pedido
                 </td>
-                <td colspan="2" style="width: 20%; text-align: right; font-weight: bold; font-size: 11px;">
+                <td colspan="2" style="width: 20%; text-align: right; font-weight: bold; font-size: 11px; border-bottom: none;">
                     FARMACIA/CLIENTE
                 </td>
-                <td style="width: 20%; font-size: 11px;">{{:datos.farmacia || 'N/A'}}</td>
+                <td style="width: 20%; font-size: 11px; border-bottom: none;">{{:datos.farmacia || 'N/A'}}</td>
             </tr>
         </table>
 
         <table>
             <thead>
                 <tr>
-                    <th class="tdtitle" style="width:8%;">Fecha Recepción</th>
-                    <th class="tdtitle" style="width:6%;">Tipo Doc</th>
-                    <th class="tdtitle" style="width:7%;">No. Doc</th>
-                    <th class="tdtitle" style="width:23%;">Descripción del medicamento</th>
-                    <th class="tdtitle" style="width:8%;">Presen.</th>
-                    <th class="tdtitle" style="width:10%;">Laboratorio</th>
-                    <th class="tdtitle" style="width:6%;">Cant. Remi.</th>
-                    <th class="tdtitle" style="width:6%;">Cant. Recib.</th>
-                    <th class="tdtitle" style="width:7%;">Tipo novedad</th>
-                    <th class="tdtitle" style="width:20%;">Observaciones Adicionales</th>
+                    <th class="tdtitle" style="width:6%;">Fecha de Recepcion pedido</th>
+                    <th class="tdtitle" style="width:7%;">Tipo de Documento</th>
+                    <th class="tdtitle" style="width:7%;">Numero de Documento</th>
+                    <th class="tdtitle" style="width:20%;">Descripcion del medicamento y/o dispositivos medicos</th>
+                    <th class="tdtitle" style="width:8%;">Presentacion</th>
+                    <th class="tdtitle" style="width:9%;">Laboratorio</th>
+                    <th class="tdtitle" style="width:8%;">Cantidad Remisionada</th>
+                    <th class="tdtitle" style="width:6%;">Cantidad Recibida</th>
+                    <th class="tdtitle" style="width:9%;">Tipo novedad</th>
+                    <th class="tdtitle" style="width:20%;">Observaciones Adicionales a la No conformidad:</th>
                 </tr>
             </thead>
             <tbody>
@@ -208,15 +128,15 @@
             </tr>
             <tr>
                 <td style="font-size: 10px; width: 50%; border-right: none;">
-                    1. No cumple requisitos legales<br>
-                    2. No cumple especificación técnica<br>
-                    3. Producto no enviado<br>
-                    4. Menor cantidad enviada<br>
-                    5. Mayor cantidad enviada
+                    1. No cumple con los requisitos específicos o legales<br>
+                    2. No cumple con la especificación técnica<br>
+                    3. Producto Remisionado o Facturado No enviado<br>
+                    4. Producto Remisionado/ Facturado enviado en Menor cantidad<br>
+                    5. Producto Remisionado/ Facturado enviado en Mayor cantidad
                 </td>
                 <td style="font-size: 10px; width: 50%; border-left: none;">
-                    6. Enviado no remisionado<br>
-                    7. Producto averiado<br>
+                    6. Producto Enviado y No remisionado<br>
+                    7. Producto Averiado<br>
                     8. Producto trocado<br>
                     9. Producto vencido<br>
                     10. Vencimiento inferior o igual a 2 meses </td>

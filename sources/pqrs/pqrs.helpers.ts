@@ -25,204 +25,92 @@ class PqrsHelper {
         this.Error = new Error();
     }
 
-    async obtenerDatosIniciales(empresa_id: number){
-        try {
-            const [
-                farmacias,
-                categorias,
-                estados,
-                fuerzas,
-                empresas,
-                consecutivo,
-            ] = await Promise.all([
-                this.pqrsQuery.listarBodegas(empresa_id),
-                this.pqrsQuery.listarCategorias(),
-                this.pqrsQuery.listarEstados(),
-                this.pqrsQuery.listarFuerzas(),
-                this.pqrsQuery.listarEmpresas(empresa_id),
-                this.pqrsQuery.obtenerConsecutivoCaso(empresa_id),
-            ]);
-
-            return {
-                success: true,
-                data: {
-                    farmacias,
-                    categorias,
-                    estados,
-                    fuerzas,
-                    empresas,
-                    consecutivo,
-                },
-                message: 'Datos cargados correctamente',
-            };
-        } catch (error) {
-            return {
-                success: false,
-                message: `Error al cargar datos iniciales: ${error}`,
-            };
-        }
-    }
-
     /**
      * Crear caso Logistica completo con validaciones
      */
-    async crearCaso(request: any) {
-        console.log("request..3...", request);
+    async crearCaso(datos: any) {
+        let rutaArchivoFinal = null;
+        let nombreArchivo = null;
 
-            const datosCaso = {
-                responsable: request.responsable,
-                prioridad: request.prioridad,
-                usuarioId: request.usuarioId,
-                numDocuDespacho: request.numDocuDespacho,
-                prefijoDoc: request.prefijoDoc,
-                tercero_id: request.tercero_id,
-                tipo_cliente: request.tipo_cliente,
-                fecha_recepcion: request.fecha_recepcion,
-                empresa_id: request.empresaId,
-                centro_utilidad: request.centroUtilidadId,
-                bodega: request.bodegaId,
-                observacion: request.observacion,
-                productos: JSON.parse(request.productos || '[]'),
-                archivoFile: request.archivo || null, // El archivo viene en request.archivo
-                tieneArchivo: request.tieneArchivo === 'true',
-            };
+        if (datos.productos && typeof datos.productos === 'string') {
+            datos.productos = JSON.parse(datos.productos);
+        }
 
-            const resultado = await this.pqrsQuery.crearCaso(datosCaso);
+        if (datos.tieneArchivo && datos.archivoFile) {
+            const timestamp = Date.now();
+            const extension = path.extname(datos.archivoFile.originalname);
+            nombreArchivo = `caso_${timestamp}${extension}`;
 
-            return resultado;
+            const rutaDestino = cnst.rutaUploadDocumentosPqrs;
+
+            if (!fs.existsSync(rutaDestino)) {
+                fs.mkdirSync(rutaDestino, { recursive: true });
+            }
+
+            rutaArchivoFinal = path.join(rutaDestino, nombreArchivo);
+            fs.writeFileSync(rutaArchivoFinal, datos.archivoFile.buffer);
+            console.log('Archivo guardado exitosamente');
+        }
+        datos.nombreArchivo = nombreArchivo;
+        let codigo;
+        let trx = await this.Glb.crearTrx();
+        if (datos.tipo === 'Logistica') {
+           codigo =  await this.pqrsQuery.crearCasoLogistica(datos, trx)
+           if (datos.productos && datos.productos.length > 0) {
+                const productosInserts = datos.productos.map((producto) => ({
+                    codigo,
+                    codigo_producto:     producto.codigoProductom,
+                    cantidad_despachada: producto.cantidadDespachada,
+                    cantidad_recibida:   producto.cantidadRecibida,
+                    categoria_id:        producto.idNovedad,
+                }))
+                await this.pqrsQuery.insertarProductosCasoLogistica(productosInserts)
+            }
+        }else{
+           codigo =  await this.pqrsQuery.crearCasoCliente(datos, trx)
+        }
+
+        if (datos.observacion) {
+            const observacionInsert = {
+                id_caso: codigo,
+                observacion:    datos.observacion,
+                fecha_registro: new Date(),
+                usuario_id:     datos.usuarioId ?? datos.usuario_id,
+            }
+            this.pqrsQuery.insertarDetalleCasos(observacionInsert)
+        }
+        trx.commit();
+        return { datos, nombreArchivo, rutaArchivoFinal, trx};
     }
 
     /**
-     * Crear caso servicio al cliente
+     * Validar que el documento exista y liste el tipo cliente
      */
-    async crearCasoSc(request: any) {
-        const casoCliente = {
-            areas_empresa_id: request.areas_empresa_id,
-            categoria_id: request.categoria_id,
-            prioridad: request.prioridad,
-            usuario_id: request.usuario_id,
-            paciente_id: request.paciente_id,
-            tipo_id_paciente: request.tipo_id_paciente,
-            empresa_id: request.empresa_id,
-            centro_utilidad: request.centro_utilidad,
-            bodega: request.bodega,
-            observacion: request.observacion || '',
-            archivoFile: request.archivo || null,
-            tieneArchivo: request.tieneArchivo === 'true',
-        };
-
-        const resultado = await this.pqrsQuery.crearCasoSc(casoCliente);
-
-        return resultado;
-    }
-
-    /**
-     * Listar casos con filtros y paginación
-     */
-    async listarCasos(filtros: any) {
-        const result = await this.pqrsQuery.listarCasos(filtros);
-        return result;
-    }
-
     async validarDocumentos(obj) {
-        const result = await this.pqrsQuery.validarDocumentos(obj);
-        return result;
-    }
+        let [resultCliente, resultFcia] = await Promise.all([
+            this.pqrsQuery.validarDocumentoClientes(obj),
+            this.pqrsQuery.validarDocumentoFarmacia(obj)
+        ]);
 
-    /**
-     * Listar paciente
-     */
-    async listarPaciente(filtros) {
-        const result = await this.pqrsQuery.listarPaciente(filtros);
-        return result;
-    }
-
-    /**
-     * Listar farmacias
-     */
-    async listarFarmacia(filtros) {
-        const result = await this.pqrsQuery.listarFarmacia(filtros);
-        return result;
-    }
-
-    /**
-     * Listar cliente
-     */
-    async listarCliente(filtros) {
-        const result = await this.pqrsQuery.listarCliente(filtros);
-        return result;
-    }
-
-    /**
-     * Listar documentos prefijo
-     */
-    async listarDocumentos() {
-        const result = await this.pqrsQuery.listarDocumentos();
-        return result;
-    }
-
-    /**
-     * Listar productos
-     */
-    async listarProducto(obj) {
-        const result = await this.pqrsQuery.listarProducto(obj);
-        return result;
-    }
-
-    /**
-     * Listar productos por documento
-     */
-    async ListarProductosDoc(obj) {
-        const result = await this.pqrsQuery.ListarProductosDoc(obj);
-        return result;
-    }
-
-    /**
-     * Listar Logistica o Servicio al cliente
-     */
-    async listarAreaEmpresa(obj) {
-        const result = await this.pqrsQuery.listarAreaEmpresa(obj);
-        return result;
-    }
-
-    /**
-     * Listar prioridades
-     */
-    async listarPrioridad(obj) {
-        const result = await this.pqrsQuery.listarPrioridad(obj);
-        return result;
-    }
-
-    /**
-     * Listar categoria casos servicio al cliente
-     */
-    async ListarCategoriaSc(obj) {
-        const result = await this.pqrsQuery.ListarCategoriaSc(obj);
-        return result;
-    }
-
-    /**
-     * Listar opciones de las novedades
-     */
-    async listarNovedades() {
-        const result = await this.pqrsQuery.listarNovedades();
-        return result;
-    }
-
-    /**
-     * Obtener detalle completo de un caso
-     */
-    async obtenerDetalleCaso(obj) {
-        const result = await this.pqrsQuery.obtenerDetalleCaso(obj);
-        return result;
-    }
-
-    /**
-     * descargar Archivo pdf
-     */
-    async descargarArchivo(caso_id) {
-        const result = await this.pqrsQuery.descargarArchivo();
-        return result;
+        if (resultCliente) {
+            return{
+                    tipo: 'Cliente',
+                    esCliente: true,
+                    esFarmacia: false,
+                    data: resultCliente,
+            };
+        }
+        else if (resultFcia) {
+            return {
+                   tipo: 'Farmacia',
+                   esCliente: false,
+                   esFarmacia: true,
+                   data: resultFcia,
+            };
+        }
+        else {
+            throw {msg: 'El documento no se encontró'}
+        }
     }
 
     async generarPDF(obj: any) {
@@ -253,7 +141,6 @@ class PqrsHelper {
     }
 
     async __generarPdf(datos: any) {
-        console.log('📦 DATOS COMPLETOS RECIBIDOS:', JSON.stringify(datos, null, 2));
         // ARMADO DEL OBJETO FINAL
         const info = {
             name: this.Glb.ramdom(10) + '_' + this.Glb.dateFrmt1(new Date()),
@@ -289,9 +176,9 @@ class PqrsHelper {
             },
             format: 'Letter',
             logos: datos.logoDuana,
+            rutaCss: datos.rutaCss,
             datos: datos.datos,
         };
-        console.log('/// DATOS COMPLETOS RECIBIDOS///:', JSON.stringify(info, null, 2));
         const obj = {
             name: info.name,
             html: info.htmlUrl,
@@ -299,72 +186,8 @@ class PqrsHelper {
             helpers: info.helpers,
             makeHtml: info.makeHtml,
         };
-
-        const response = await this.Glb.generatePdfNew(obj);
-
+        const response = await this.Glb.generatePdfNew(obj, {landscape: true});
         return response;
-    }
-    // ==================== VALIDACIONES ====================
-
-    /**
-     * Validar datos obligatorios del caso
-     */
-    private validarDatosCaso(request: any): {
-        valido: boolean;
-        mensaje: string;
-    } {
-        if (!request.empresa_id) {
-            return {
-                valido: false,
-                mensaje: 'El ID de empresa es obligatorio',
-            };
-        }
-
-        if (!request.responsable) {
-            return { valido: false, mensaje: 'El responsable es obligatorio' };
-        }
-
-        if (!request.tipo_cliente) {
-            return {
-                valido: false,
-                mensaje: 'El tipo de cliente es obligatorio',
-            };
-        }
-
-        /*   if (!request.farmacia) {
-            return { valido: false, mensaje: 'La farmacia es obligatoria' };
-        }*/
-
-        if (!request.prioridad) {
-            return { valido: false, mensaje: 'La prioridad es obligatoria' };
-        }
-
-        // Validaciones específicas por responsable
-        if (request.responsable === 'Logística') {
-            if (!request.productos || request.productos.length === 0) {
-                return {
-                    valido: false,
-                    mensaje: 'Debes agregar al menos un producto',
-                };
-            }
-        }
-
-        if (request.responsable === 'Atención Cliente') {
-            if (!request.numero_identificacion) {
-                return {
-                    valido: false,
-                    mensaje: 'El número de identificación es obligatorio',
-                };
-            }
-            if (!request.nombres) {
-                return {
-                    valido: false,
-                    mensaje: 'Los nombres son obligatorios',
-                };
-            }
-        }
-
-        return { valido: true, mensaje: '' };
     }
 }
 

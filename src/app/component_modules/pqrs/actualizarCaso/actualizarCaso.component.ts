@@ -17,7 +17,6 @@ import Texto from '../../../helpers_g/texto';
     providers: [BaseApiService]
 })
 export class ActualizarCasoComponent implements OnInit {
-    // Datos del caso
     caso_id: number;
     empresa_id: number;
     datosCaso: any = null;
@@ -63,23 +62,21 @@ export class ActualizarCasoComponent implements OnInit {
     }
 
     async generarPDF(){
-        // INCLUIR TODOS LOS DATOS DEL CASO
         const filtros = {
-                nombreEmpresa: this.pqrsService.emp.empresa_nombre,
-                nombreCentroU: this.pqrsService.emp.centro_utilidad_nombre,
-                nombreBodega: this.pqrsService.emp.bodega_nombre,
-                nombreUsuario: this.pqrsService.emp.nombreUsuario,
-                datos: this.datosCaso,
-            };
-            console.log("----filtros----", filtros);
-            this.guardando = true;
-            const response = await this.pqrsService.post('generarPDF', filtros);
-            this.guardando = false;
-            if (this._snackBar.valError(response)) return;
+            nombreEmpresa: this.pqrsService.emp.empresa_nombre,
+            nombreCentroU: this.pqrsService.emp.centro_utilidad_nombre,
+            nombreBodega: this.pqrsService.emp.bodega_nombre,
+            nombreUsuario: this.pqrsService.emp.nombreUsuario,
+            datos: this.datosCaso,
+        };
+        this.guardando = true;
+        const response = await this.pqrsService.post('generarPDF', filtros);
+        this.guardando = false;
+        if (this._snackBar.valError(response)) return;
 
-            var response_html = response.payload.namePdf;
-            let namePdf = '../../../../assets/documents_generated/generals/'+response_html
-            window.open(namePdf, '_blank');
+        var response_html = response.payload.namePdf;
+        let namePdf = '../../../../assets/documents_generated/generals/'+response_html
+        window.open(namePdf, '_blank');
     }
 
     descargarPDF(nombreArchivo: string): void {
@@ -100,7 +97,6 @@ export class ActualizarCasoComponent implements OnInit {
             2: { texto: 'Regular', color: '#ff9800' },
             1: { texto: 'Malo', color: '#f44336' },
         };
-
         return info[calificacion] || { texto: 'Sin calificar', color: '#999' };
     }
 
@@ -115,7 +111,6 @@ export class ActualizarCasoComponent implements OnInit {
         const response = await this.pqrsService.get('obtenerDetalleCaso', {...obj});
         this.datosCaso = response.payload.payload;
         this.productos = response.payload.payload.productos;
-
         if (response.payload.payload) {
             this.actualizaciones = this.datosCaso.actualizaciones || [];
         } else {
@@ -150,7 +145,6 @@ export class ActualizarCasoComponent implements OnInit {
      * Actualizar caso con nueva observación
      */
     async guardarActualizacion() {
-        // Validar que si está marcado cerrar, tenga calificación
         if (this.cerrarCaso && !this.calificacionCaso) {
             this._snackBar.open(
                 'Debe seleccionar una calificación para cerrar el caso',
@@ -159,7 +153,6 @@ export class ActualizarCasoComponent implements OnInit {
             );
             return;
         }
-        // Validar observación
         if (
             !this.observacionActualizacion ||
             this.observacionActualizacion.trim() === ''
@@ -191,9 +184,6 @@ export class ActualizarCasoComponent implements OnInit {
         this.dialogRef.close({ actualizar: true });
     }
 
-    /**
-     * Cerrar modal
-     */
     volver() {
         this.dialogRef.close();
     }

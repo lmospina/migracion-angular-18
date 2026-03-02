@@ -14,9 +14,11 @@ export class DispensarFormulangService {
 
   constructor(public comunicacionesService: ComunicacionesService) { }
 
-  async get(api, obj: any) {
+  async get(api, obj: any, adic = null) {
     var url = ApiRoutes.dispensacionHc[api];
+    if(adic?.loader) this.comunicacionesService.showLoader();
     const response = await this.comunicacionesService.getRequest(url, obj, this.emp);    
+    if(adic?.loader) this.comunicacionesService.hideLoader();
     return response;
   }
   async getAUTH(api, obj: any) {

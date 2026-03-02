@@ -21,9 +21,7 @@ export default class PedidosController {
     async consultarLogs(req:Request, res:Response){
         let data:any = req.query;
         console.log('reportePlanillaDespachoPedido ==========>', data);
-        let campos = [{op: 'empresaId', txt: 'empresa'},{op: 'numeroPedido', txt: 'numero pedido'},{op: 'tipoPedido', txt: 'tipo pedido'}];
-        let validacion = this.Glb.validarCampos(data, campos);
-        if(validacion) throw {msg: validacion};
+        this.Glb.validacionCampos(data, [{op: 'empresaId', txt: 'empresa'},{op: 'numeroPedido', txt: 'numero pedido'},{op: 'tipoPedido', txt: 'tipo pedido'}]);
         let response = await this.psHlp.consultarLogs(data);
         res.send(this.Glb.r(response));
     }
@@ -35,12 +33,26 @@ export default class PedidosController {
     async consultarDisponibilidadProducto(req:Request, res:Response){
         let data:any = req.query;
         console.log('consultarDisponibilidadProducto ==========>', data);
-        let campos = [{op: 'empresaId', txt: 'empresa'},{op: 'centroUtilidadId', txt: 'centro utilidad'},{op: 'bodegaId', txt: 'bodega'}, {op: 'identificador', txt: 'identificador'}, {op: 'numeroPedido', txt: 'pedido'}, {op: 'codigoProducto', txt: 'codigo producto'}];
-        let validacion = this.Glb.validarCampos(data, campos);
-        if(validacion) throw {msg: validacion};
-        let payload = await this.psHlp.consultarDisponibilidadProducto(data.empresaId, data.centroUtilidadId, data.bodegaId, data.identificador, data.numeroPedido, data.codigoProducto);
+        this.Glb.validacionCampos(data, [{op: 'empresaId', txt: 'empresa'},{op: 'centroUtilidadId', txt: 'centro utilidad'},{op: 'bodegaId', txt: 'bodega'}, {op: 'identificador', txt: 'identificador'}, {op: 'numeroPedido', txt: 'pedido'}, {op: 'codigoProducto', txt: 'codigo producto'}]);
+        let payload = await this.psHlp.consultarDisponibilidadProducto(data);
         res.send(this.Glb.r({payload}));
     }
+
+
+    async obtenerDisponibilidadLotesProducto(req:Request, res:Response){
+        let data:any = req.query;
+        console.log('consultarDisponibilidadProducto ==========>', data);
+        this.Glb.validacionCampos(data, [
+            {op: 'empresa', txt: 'empresa'},
+            {op: 'centroUtilidad', txt: 'centro utilidad'},
+            {op: 'bodega', txt: 'bodega'},
+            {op: 'codigoProducto', txt: 'codigo producto'}
+        ]);
+        let payload = await this.psHlp.obtenerDisponibilidadLotesProducto(data);
+        res.send(this.Glb.r({payload}));
+    }
+
+    
 
 
 

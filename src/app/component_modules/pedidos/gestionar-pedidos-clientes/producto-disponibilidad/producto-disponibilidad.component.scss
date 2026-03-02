@@ -1,0 +1,26 @@
+/* Centra el contenido dentro de cada ítem */
+mat-list-item {
+  text-align: center;
+}
+
+/* En Angular Material 14, a veces es necesario forzar el flex interno */
+::ng-deep .mat-list-item-content {
+  display: flex;
+  justify-content: center !important;
+  width: 100%;
+}
+
+.close-icon {
+    position: absolute;
+    top: 0;
+    right: 0;
+    transform: translate(50%, -50%);
+}
+
+.vencimiento-critico {
+    background-color: #F54927 !important; /* Rojo muy claro */
+}
+
+.vencimiento-alerta {
+    background-color: #EDE177 !important; /* Amarillo muy claro */
+}

@@ -309,12 +309,12 @@ class formulacionExternaHelper {
             tmp.diagnosticos = await that.FeQuery.obtenerDiagnosticosDeFormula(args.formula_id);
 
             if (tmp.tieneMedicamentosPendientesDispensados) {
-                const firma = await that.FeQuery.firmaPaciente({
+                let firma = await that.FeQuery.firmaPaciente({
                     formula_id: args.formula_id,
                     bodegasDocId: tmp.pendientesDispensados[0].bodegas_doc_id,
                     numeracion: tmp.pendientesDispensados[0].numeracion,
                 });
-
+                console.log("FIRMAAAA", firma)
                 if (firma?.length > 0) {
                     tmp.firma.documentoFirmado = true;
                     tmp.firma.dataurl = firma[0].dataurl;
@@ -329,14 +329,14 @@ class formulacionExternaHelper {
                 dispensados: tmp.dispensados,
                 pendientesDispensados: tmp.pendientesDispensados,
                 diagnosticos: tmp.diagnosticos,
-                firma: tmp.firma,
+                firmaPendiente: tmp.firma,
                 fecha: tmp.fecha,
                 fecha_disp: tmp.fecha_disp,
                 fecha_impresion: tmp.fecha_impresion,
                 archivoHtml: "medicamentosDispensadosTodo.html",
                 reporte: "Medicamentos_dispensados_todo_",
             };
-
+            console.log("PARAMETROS DEL PDF", parametrosPDF)
             const resultadoPdf = await this.__generarPdf(parametrosPDF);
 
             return resultadoPdf.payload.base64;
@@ -411,7 +411,7 @@ class formulacionExternaHelper {
                 });
                 tmp.firma.documentoFirmado = (firma.length > 0) ? true : tmp.firma.documentoFirmado;
                 tmp.firma.dataurl = (firma.length > 0) ? firma[0].dataurl : tmp.firma.dataurl;
-            } 
+            }
             if (tmp.tieneMedicamentosPendientesDispensados == true) {
                 /**
                  * obtenemos el ultimo registo que deberia ser la ultima dispensacion
@@ -445,7 +445,7 @@ class formulacionExternaHelper {
                 reporte: 'Medicamentos_dispensados_todo_',
             };
 
-            // console.log("parametros para medicamentosDispensadosTodo.html ", parametrosPDF);
+            console.log("parametros para medicamentosDispensadosTodo.html ", parametrosPDF);
             const resultadoPdf = await this.__generarPdf(parametrosPDF);
 
             return resultadoPdf.payload.base64;

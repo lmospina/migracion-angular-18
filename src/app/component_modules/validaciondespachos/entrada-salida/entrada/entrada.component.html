@@ -23,7 +23,7 @@
                     </mat-form-field>
                     
                     <span style="position: absolute;"><b>Cliente</b></span>
-                    <app-dft-select-srch-ngx _width="calc(28% - 5px)" [metodo]="obtenerClientes" [value]="valueClientes" [config]="config" [data]="listaClientes"
+                    <app-dft-select-srch-ngx _width="calc(25% - 5px)" [metodo]="obtenerClientes" [value]="valueClientes" [config]="config" [data]="listaClientes"
                     placeholder = "Seleccionar Cliente" class="dft_mr_right_10" (valueChange)="asignar('valueClientes', $event)"></app-dft-select-srch-ngx>
                 </div>
 
@@ -45,7 +45,7 @@
                     </div>
                     <div style="width: calc(24% - 5px); margin-left: 13px; display: grid">
                         <span style="position: relative;"><b>Recibe</b></span>
-                        <app-dft-select-srch-ngx _width="99%" [metodo]="listarOperarios" [value]="valueOperarios" [config]="config" 
+                        <app-dft-select-srch-ngx _width="99%"  [value]="valueOperarios" 
                         [data]="listaOperarios" placeholder = "Seleccionar Operarios" class="dft_mr_right_10" (valueChange)="asignar('valueOperarios', $event)">
                         </app-dft-select-srch-ngx>
                     </div>

@@ -284,6 +284,7 @@ import { I015Component } from './component_modules/documentosbodegas/documentos-
 import { RegistrarTemperaturaComponent } from './component_modules/temperaturas/registrar-temperatura/registrar-temperatura.component';
 import { ModalRegistrarTemperaturaComponent } from './component_modules/temperaturas/modal-registrar-temperatura/modal-registrar-temperatura.component';
 import { I013Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i013/i013.component';
+import { ProductoDisponibilidadComponent } from './component_modules/pedidos/gestionar-pedidos-clientes/producto-disponibilidad/producto-disponibilidad.component';
 
 @NgModule({
   declarations: [
@@ -541,6 +542,7 @@ import { I013Component } from './component_modules/documentosbodegas/documentos-
     RegistrarTemperaturaComponent,
     ModalRegistrarTemperaturaComponent,
     I013Component,
+    ProductoDisponibilidadComponent,
   ],
   imports: [
     HttpClientModule,

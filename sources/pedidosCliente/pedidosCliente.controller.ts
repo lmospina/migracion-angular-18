@@ -894,4 +894,15 @@ export default class PedidosClienteController {
 
 
 
+    /**
+        * +Descripcion: Lista los indicadores de los pedidos segun los filtros
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async obtenerDisponibilidadLotes(req:Request, res:Response){
+        await this.pscsHlp.psCtl().obtenerDisponibilidadLotesProducto(req, res);
+        
+    }
+
+
+
 }

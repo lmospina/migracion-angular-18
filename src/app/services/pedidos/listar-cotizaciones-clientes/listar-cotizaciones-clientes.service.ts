@@ -16,10 +16,10 @@ export class ListarCotizacionesClientesService {
     modulo: any = {...global.modulo};
 
 
-    async obtenerCotizaciones(obj: any){
-      var url = ApiRoutes.getionarPedidosClientes.listarCotizaciones;
-      const listOrdenes = await this.cService.getRequest(url, obj, this.emp);
-      return listOrdenes;
+    // async obtenerCotizaciones(obj: any){
+    //   var url = ApiRoutes.getionarPedidosClientes.listarCotizaciones;
+    //   const listOrdenes = await this.cService.getRequest(url, obj, this.emp);
+    //   return listOrdenes;
       /*
         try{;
           if(!listOrdenes.error){
@@ -31,31 +31,31 @@ export class ListarCotizacionesClientesService {
           return { error: true, payload: error };
         }
       */
-    }
+    // }
 
-    async cambiarEstadoCotizacion(obj: any){
-        var url = ApiRoutes.getionarPedidosClientes.modificarEstadoCotizacion;
-        const listOrdenes = await this.cService.postRequests(url, obj, this.emp);
-        return listOrdenes;
-    }
+    // async cambiarEstadoCotizacion(obj: any){
+    //     var url = ApiRoutes.getionarPedidosClientes.modificarEstadoCotizacion;
+    //     const listOrdenes = await this.cService.postRequests(url, obj, this.emp);
+    //     return listOrdenes;
+    // }
 
-    async validarDetalleCotizacion(obj: any){
-        var url = ApiRoutes.getionarPedidosClientes.validarDetalleCotizacion;
-        const listaProductos = await this.cService.getRequest(url, obj, this.emp);
-        return listaProductos;
-    }
+    // async validarDetalleCotizacion(obj: any){
+    //     var url = ApiRoutes.getionarPedidosClientes.validarDetalleCotizacion;
+    //     const listaProductos = await this.cService.getRequest(url, obj, this.emp);
+    //     return listaProductos;
+    // }
 
-    async solicitarAutorizacion(obj: any){
-        var url = ApiRoutes.getionarPedidosClientes.solicitarAutorizacion;
-        const listaProductos = await this.cService.postRequests(url, obj, this.emp);
-        return listaProductos;
-    }
+    // async solicitarAutorizacion(obj: any){
+    //     var url = ApiRoutes.getionarPedidosClientes.solicitarAutorizacion;
+    //     const listaProductos = await this.cService.postRequests(url, obj, this.emp);
+    //     return listaProductos;
+    // }
 
-    async consultarEstadoCotizacion(obj: any){
-        var url = ApiRoutes.getionarPedidosClientes.consultarEstadoCotizacion;
-        const listaProductos = await this.cService.getRequest(url, obj, this.emp);
-        return listaProductos;
-    }
+    // async consultarEstadoCotizacion(obj: any){
+    //     var url = ApiRoutes.getionarPedidosClientes.consultarEstadoCotizacion;
+    //     const listaProductos = await this.cService.getRequest(url, obj, this.emp);
+    //     return listaProductos;
+    // }
 
     async get(api, obj: any){
         var url = ApiRoutes.getionarPedidosClientes[api];

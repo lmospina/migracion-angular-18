@@ -182,6 +182,7 @@ const ApiRoutes = {
         consultarLogs: ruta('consultarLogs',pedClientes),
         cargarPoductosPlano: ruta('cargarPoductosPlano',pedClientes),
         imprimirDocumentoDespacho: ruta('imprimirDocumentoDespacho', pedClientes),
+        obtenerDisponibilidadLotes: ruta('obtenerDisponibilidadLotes', pedClientes),
 
     },
 

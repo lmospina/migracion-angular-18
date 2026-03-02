@@ -50,7 +50,6 @@ import { MovilComponent } from './component_modules/sistema/movil/movil.componen
 import { FormulacionExternaComponent } from './component_modules/formulacionExterna/formulacion-externa/formulacion-externa.component';
 import { NotasProveedoresComponent } from './component_modules/NotasProveedores/notas-proveedores/notas-proveedores.component';
 import { NotasComponent } from './component_modules/FacturacionDespachos/notas/notas.component';
-import { GestionRotacionesComponent } from './component_modules/gestionRotaciones/gestion-rotaciones/gestion-rotaciones.component';
 import { SincronizacionDocumentosComponent } from './component_modules/sincronizacion/sincronizacion-documentos/sincronizacion-documentos.component';
 import { AsignacionCuentasComponent } from './component_modules/sincronizacion/asignacion-cuentas/asignacion-cuentas.component';
 import { ValidacionEgresosComponent } from './component_modules/validaciondespachos/validacion-egresos/validacion-egresos.component';
@@ -162,7 +161,6 @@ const routes: Routes = [
   { path: 'formulacionExterna/FormulacionExterna', canActivate: [AuthGuard], component: FormulaExternaComponent, pathMatch: 'full' },
   { path: 'NotasProveedores/NotasProveedores', canActivate: [AuthGuard], component: NotasProveedoresComponent, pathMatch: 'full' },
   { path: 'FacturacionDespachos/Notas', canActivate: [AuthGuard], component: NotasComponent, pathMatch: 'full' },
-  { path: 'gestionRotaciones/GestionRotaciones', canActivate: [AuthGuard], component: GestionRotacionesComponent, pathMatch: 'full' },
   { path: 'sincronizacion/SincronizacionDocumentos', canActivate: [AuthGuard], component: SincronizacionDocumentosComponent, pathMatch: 'full' },
   { path: 'sincronizacion/AsignacionCuentas', canActivate: [AuthGuard], component: AsignacionCuentasComponent, pathMatch: 'full' },
   { path: 'validaciondespachos/ValidacionEgresos', canActivate: [AuthGuard], component: ValidacionEgresosComponent, pathMatch: 'full' },

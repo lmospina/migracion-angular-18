@@ -109,7 +109,6 @@ import { NotasProveedoresComponent } from './component_modules/NotasProveedores/
 import { CrearNotasProveedoresComponent } from './component_modules/NotasProveedores/notas-proveedores/crear-notas-proveedores/crear-notas-proveedores.component';
 import { VerNotasProveedoresComponent } from './component_modules/NotasProveedores/notas-proveedores/ver-notas-proveedores/ver-notas-proveedores.component';
 import { NotasComponent } from './component_modules/FacturacionDespachos/notas/notas.component';
-import { GestionRotacionesComponent } from './component_modules/gestionRotaciones/gestion-rotaciones/gestion-rotaciones.component';
 import { SincronizacionDocumentosComponent } from './component_modules/sincronizacion/sincronizacion-documentos/sincronizacion-documentos.component';
 import { AsignacionCuentasComponent } from './component_modules/sincronizacion/asignacion-cuentas/asignacion-cuentas.component';
 import { ValidacionEgresosComponent, AprobacionDespachoComponent, galleryImageComponent } from './component_modules/validaciondespachos/validacion-egresos/validacion-egresos.component';
@@ -365,7 +364,6 @@ import { I013Component } from './component_modules/documentosbodegas/documentos-
     CrearNotasProveedoresComponent,
     VerNotasProveedoresComponent,
     NotasComponent,
-    GestionRotacionesComponent,
     AsignacionCuentasComponent,
     ValidacionEgresosComponent, AprobacionDespachoComponent, galleryImageComponent,
     EntradaComponent,

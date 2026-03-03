@@ -797,7 +797,8 @@ class PlanillasDespachoHelper {
 
 
                 const tel = Stns.prod ? element.celular_telefono : ['573147939753'] //Pedro;
-                if(Stns.prod || Stns.enviarSms)
+                //Esto debe de ajustarse por que cuando da error esta entrando a unhandledRejection , ya que no hay nadie que  este esperando el resultado de esta proemsa ya que es un  forEach
+                if((Stns.prod && Stns.enviarSms) || Stns.enviarSms)
                     responseSms = await this.Glb.envioSMS(parametrosSms.url_api, parametrosSms.usuario, password, parametrosSms.remitente, tel, mensaje);
                 else
                     responseSms = '{}';

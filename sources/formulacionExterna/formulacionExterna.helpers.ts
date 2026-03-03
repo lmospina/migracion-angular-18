@@ -950,9 +950,9 @@ class formulacionExternaHelper {
 
         tmp.pendientesPorDispensar = listarMedicamentosPendientesSinDispensarPendientes;
         console.log("ESTOS SON LOS PENDIENTES", listarMedicamentosPendientesSinDispensarPendientes)
-        if (tmp.pendientesPorDispensar.length > 0 && tmp.pendientesPorDispensar[0].total != '0') {
-            tmp.generoPendientes = true;
-        }
+        tmp.generoPendientes =
+            tmp.pendientesPorDispensar.length > 0 &&
+            tmp.pendientesPorDispensar.some(p => Number(p.total) !== 0);
 
         await this.__insertarMedicamentosPendientesPendientes(obj, tmp.pendientesPorDispensar, transaccion);
         await this.FeQuery.eliminarDispensacionMedicamentosTmp(obj, transaccion);

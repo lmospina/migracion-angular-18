@@ -3105,7 +3105,7 @@ class Query {
 
         if (transaccion) query.transacting(transaccion);
 
-        // console.log("Query de obtenerUltimosPendientesEnt ->", query.toString());
+        console.log("Query de obtenerUltimosPendientesEnt ->", query.toString());
 
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.query({ result, transaccion });

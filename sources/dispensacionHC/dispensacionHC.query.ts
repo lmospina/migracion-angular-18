@@ -1099,7 +1099,7 @@ class Query {
 
         var colSubQueryB = ["a.codigo_medicamento",
             knex.raw("SUM(numero_unidades) as cantidad_entrega"),
-            knex.raw("fc_descripcion_producto_alterno(a.codigo_medicamento) as descripcion_prod"),
+            knex.raw("fc_descripcion_producto_alterno_pendientes(a.codigo_medicamento) as descripcion_prod"),
             "med.cod_principio_activo",
             "hc.sw_autorizado",
             "hc.perioricidad_entrega",

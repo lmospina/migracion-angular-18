@@ -1972,7 +1972,7 @@ class Query {
     }
 
     async listarMedicamentosPendientesPorDispensarNoOcultos(formula_id, transaccion = null) {
-        var columnas = ["producto_id AS codigo_medicamento", knex.raw("SUM(numero_unidades) AS total"), knex.raw("fc_descripcion_producto_alterno(codigo_medicamento) AS descripcion_prod")];
+        var columnas = ["producto_id AS codigo_medicamento", knex.raw("SUM(numero_unidades) AS total"), knex.raw("fc_descripcion_producto_alterno_pendientes(codigo_medicamento) AS descripcion_prod")];
         var query = knex.select(columnas)
             .from(function () {
                 this.select(["ip.producto_id", "dc.codigo_medicamento", knex.raw("SUM(dc.cantidad) AS numero_unidades")])

@@ -30,8 +30,8 @@ class formulacionExternaHelper {
 
     }
 
-    async __generarPdf(datos) {
-
+    async __generarPdf(datos, browser = null) {
+        browser = await this.Glb.generateBrowser();
         let info = {
             name: this.Glb.ramdom(10) + "_" + this.Glb.dateFrmt1(new Date()),
             // htmlUrl: './sources/pedidosFarmacias/reports/pedido.html',
@@ -42,11 +42,6 @@ class formulacionExternaHelper {
             nombreUsuario: datos.usuarioImprime,
             serverUrl: datos.serverUrl,
             margin: "100px",
-            footer: {
-                contents: {
-                    default: `<br><p style='margin: 0 !important; padding: 0 !important; text-align: right !important; font-size: 11px !important;'>PRB</p>`
-                }
-            },
             format: 'Letter',
             datos: datos
         };
@@ -59,7 +54,8 @@ class formulacionExternaHelper {
             makeHtml: info.makeHtml
         };
 
-        const response = await this.Glb.generatePdf(obj);
+        const response = await this.Glb.generatePdfNew(obj, {}, browser);
+        await browser.close();
         return response;
     }
 

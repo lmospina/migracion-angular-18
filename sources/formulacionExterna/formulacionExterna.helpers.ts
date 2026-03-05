@@ -1539,9 +1539,12 @@ class formulacionExternaHelper {
                     valida_domicilio: args.sw_domicilio
                 };
 
-                console.log("args.valida_sms -------------------------- ", args);
-
-                respuestaSms = await this.__enviarNotificacionSms(parametrosSms);
+                try {
+                    respuestaSms = await this.__enviarNotificacionSms(parametrosSms);
+                } catch (e) {
+                    console.error("Error enviando SMS:", e);
+                    respuestaSms = 'No se pudo enviar el SMS' + e;
+                }
             }
 
             // 5. Generar PDF
@@ -1561,7 +1564,8 @@ class formulacionExternaHelper {
 
         } catch (err) {
             console.error("Error en imprimirMedicamentosDispensados: ", err);
-            throw { error: true, msg: "Error al imprimir Medicamentos Dispensados", detalle: err };
+            let mensaje = "Error al imprimir Medicamentos pendientes" + err
+            throw { error: true, msg: mensaje, detalle: err };
         }
     }
 

@@ -2,6 +2,7 @@ import {Request, Response, NextFunction} from 'express';
 import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
 import HcHelper from './dispensacionHC.helpers';
+import { boolean } from 'zod';
 
 
 export default class dispensacionHCController {
@@ -600,6 +601,7 @@ export default class dispensacionHCController {
         // if(validacion) throw {msg: validacion};
         
         data.serverUrl = this.Glb.getReqReferer(req);
+        if('generarPdf' in data ) data.generarPdf = !(data.generarPdf === 'false');
         let response = await this.hcHelper.listarDispensadosSincronizar(data);
         res.send(this.Glb.r({error: false, payload:response}));
     }

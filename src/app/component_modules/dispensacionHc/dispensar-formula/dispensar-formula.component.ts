@@ -12,6 +12,7 @@ import { ColumnMode } from '@swimlane/ngx-datatable';
 import { MatDialogRef, MAT_DIALOG_DATA, MatDialog } from '@angular/material/dialog';
 import { FormsModule } from '@angular/forms';
 import { VentanaDispensacionComponent } from '../ventana-dispensacion/ventana-dispensacion.component';
+// import { autorizaciones } from '../../ordenescompra/listar-autorizaciones/listar-autorizaciones.component';
 
 
 @Component({
@@ -246,6 +247,7 @@ export class DispensarFormulaComponent implements OnInit, AfterViewInit {
       filtroBusqueda: this.filtroBusqueda,
       fechaInicial: this.fechaInicial,
       fechaFinal: this.fechaFinal,
+      generarPdf: false
     }
 
     let listarDispensadosSincronizar = await this.service.get('listarDispensadosSincronizar', obj);
@@ -624,15 +626,18 @@ export class DispensarFormulaComponent implements OnInit, AfterViewInit {
     window.open(namePdf, '_blank')
   }
 
-  async generarPDFmedicamentosDispensados(row, estado=0) //usar este
+  async generarPDFmedicamentosDispensados(row, estado=0, imprimirDespacho= false) //usar este
   {
     this.service.comunicacionesService.showLoader();
-    var obj = {
+    var obj: any = {
       evolucion_id: row.evolucion_id,
       tipoPacienteId: row.tipo_id_paciente,
       pacienteId: row.paciente_id,
       pendientes: estado
     }
+    if(imprimirDespacho && row?.bodegas_doc_id && row?.numeracion) obj = {...obj, bodegasDocId : row.bodegas_doc_id, numeracion : row.numeracion}
+    
+  
     let medicamentos_PDF = await this.service.get('listarMedicamentosDispensados', obj);
     if (this._snackBar.valError(medicamentos_PDF)) {
       this.service.comunicacionesService.hideLoader();

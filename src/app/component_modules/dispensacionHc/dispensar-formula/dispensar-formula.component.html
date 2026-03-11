@@ -288,7 +288,7 @@
                         </button>
                     </span> -->
                     <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] === 'PDF')" style="padding:0px; text-align: center;">
-                        <button mat-icon-button  (click)="visualizarBASE64(row)"  *ngIf="(col['name'] == 'PDF')" style="color: #2a4fc6; text-align: center;" >
+                        <button mat-icon-button  (click)="generarPDFmedicamentosDispensados(row.cabecera, 0, true)"  *ngIf="(col['name'] == 'PDF')" style="color: #2a4fc6; text-align: center;" >
                             <i class="bi bi-filetype-pdf"></i>
                         </button>
                     </span>

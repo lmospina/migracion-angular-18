@@ -78,30 +78,24 @@
 
         .label {
             font-family: sans_serif, Verdana, helvetica, Arial;
-            font-size: 8px;
+            font-size: 11px;
             color: #000000;
         }
 
         .normal_10AN {
             font-family: sans_serif, Verdana, helvetica, Arial;
-            font-size: 8px;
+            font-size: 11px;
             font-weight: bold;
             color: #000000;
         }
 
-        .footer{
+        .footer {
             font-family: sans_serif, Verdana, helvetica, Arial;
-            font-size: 6px;
+            font-size: 9px;
             color: #000000;
         }
     </style>
 
-    <script>
-        var imprimir = function () {
-            document.getElementById("btnImprimir").style.display = 'none';
-            window.print();
-        }
-    </script>
 </head>
 
 <body>
@@ -121,13 +115,12 @@
         </span>
     </div>
     {{/if}}
-    <center class="normal_10AN" >ENTREGA DE
+    <center class="normal_10AN">ENTREGA DE
         MEDICAMENTOS</center>
     <table width="100%" cellspacing="2">
         <tr>
             <td align="center">
-                <table width="100%" class="label"
-                    >
+                <table width="100%" class="label">
                     <tr>
                         <td align="left">FORMULA No: {{:datos.formula.formula_papel}}</td>
                         <td align="left">ENTREGA No: {{:datos.formula.numero_entrega}}</td>
@@ -203,13 +196,12 @@
         <tr>
             <td>
                 {{if datos.tieneMedicamentosDispensados}}
-                <center class="normal_10AN" >
+                <center class="normal_10AN">
                     MEDICAMENTOS DISPENSADOS</center>
                 <table width="100%" cellspacing="2">
                     <tr>
                         <td align="center">
-                            <table width="100%" class="label"
-                                >
+                            <table width="100%" class="label">
                                 <tr class="normal_10AN">
                                     <td>CODIGO</td>
                                     <td colspan="2">MEDICAMENTO</td>
@@ -234,19 +226,18 @@
                         </td>
                     </tr>
                 </table>
-                <table width="100%" class="label"
-                    >
+                <table width="100%" class="label">
                     <tr class="label" valign="bottom">
                         {{if datos.firmaDispensados == null}}
-                        <td align="LEFT" height="50">________________________________________</td>
+                        <td align="LEFT" height="60">________________________________________</td>
                         {{else}}
 
-                        <td align="LEFT" height="50"><img src={{:datos.firmaDispensados}} alt="" height="100"></td>
+                        <td align="LEFT" height="60"><img src={{:datos.firmaDispensados}} alt="" height="60"></td>
 
                         {{/if}}
                     </tr>
                     <tr class="normal_10AN">
-                        <td  align="LEFT">
+                        <td align="LEFT">
                             FIRMA PACIENTE</td>
                     </tr>
 
@@ -259,13 +250,12 @@
         <tr>
             <td>
                 {{if datos.tieneMedicamentosPendientesDispensados}}
-                <center class="normal_10AN">-
-                    MEDICAMENTOS PENDIENTES DISPENSADOS -</center>
+                <center class="normal_10AN">- MEDICAMENTOS PENDIENTES DISPENSADOS -</center>
+                {{for datos.pendientesDispensados}}
                 <table width="100%" cellspacing="2">
                     <tr>
                         <td align="center">
-                            <table width="100%" class="label"
-                                >
+                            <table width="100%" class="label">
                                 <tr class="normal_10AN">
                                     <td>CODIGO</td>
                                     <td colspan="2">MEDICAMENTO</td>
@@ -273,7 +263,8 @@
                                     <td colspan="1">FECHA VENC</td>
                                     <td colspan="1">LOTE</td>
                                 </tr>
-                                {{for datos.pendientesDispensados}}
+
+                                {{for entregas}}
                                 <tr>
                                     <td colspan="1">{{:codigo_producto}}</td>
                                     <td colspan="2">{{:descripcion_prod}}</td>
@@ -289,6 +280,35 @@
                         <td align="center"></td>
                     </tr>
                 </table>
+
+                <table width="100%" class="label">
+                    <tr class="label" valign="bottom">
+                        {{if documentoFirmado == false}}
+                        <td align="LEFT" height="60">________________________________________</td>
+                        {{else}}
+                        <td align="LEFT" height="60">
+                            <img src="{{:dataurl}}" alt="" height="60">
+                        </td>
+                        {{/if}}
+                    </tr>
+                    <tr class="normal_10AN">
+                        <td align="LEFT">FIRMA PACIENTE</td>
+                    </tr>
+                </table>
+                {{/for}}
+                <table width="100%" class="label">
+                    <tr align='right' class="footer">
+                        <td width='50%' align="right" class="footer">
+                            FECHA DE IMPRESION {{:datos.formula.fecha_impresion}}&nbsp;
+                        </td>
+                    </tr>
+                    <tr align='right' class="footer">
+                        <td align="right"> USUARIO REALIZA DESPACHO: {{:datos.formula.nombre}}</td>
+                        <td width='50%' align="right">
+                            {{:datos.formula.descripcion}}
+                        </td>
+                    </tr>
+                </table>
                 {{else}}
                 {{/if}}
             </td>
@@ -296,44 +316,7 @@
         </tr>
     </table>
 
-    <table width="100%" class="label" >
-        {{if datos.tieneMedicamentosPendientesDispensados}}
-        <tr class="label" valign="bottom">
-            {{if datos.firmaPendiente.documentoFirmado == false}}
-            <td align="LEFT" height="50">________________________________________</td>
-            {{else}}
 
-            <td align="LEFT" height="50"><img src={{:datos.firmaPendiente.dataurl}} alt="" height="100"></td>
-
-            {{/if}}
-        </tr>
-        <tr class="normal_10AN">
-            <td  align="LEFT">FIRMA PACIENTE
-            </td>
-        </tr>
-        <tr align='right' class="footer">
-            <td width='50%' align="right" class="footer">
-                FECHA DE IMPRESION {{:datos.fecha_impresion}}&nbsp; </td>
-        </tr>
-        <tr align='right' class="footer">
-            <td align="right" > USUARIO
-                REALIZA DESPACHO: {{:datos.formula.nombre}}</td>
-            <td width='50%' align="right" >
-                {{:datos.formula.descripcion}} </td>
-        </tr>
-        {{else}}
-        <tr align='right' class="footer">
-            <td width='50%' align="right" class="footer">
-                FECHA DE IMPRESION {{:datos.fecha_impresion}}&nbsp; </td>
-        </tr>
-        <tr align='right' class="footer">
-            <td align="right" > USUARIO
-                REALIZA DESPACHO: {{:datos.formula.nombre}}</td>
-            <td width='50%' align="right" >
-                {{:datos.formula.descripcion}} </td>
-        </tr>
-        {{/if}}
-    </table>
 </body>
 
 </html>

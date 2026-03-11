@@ -487,6 +487,8 @@ export class NuevaFormulaExternaComponent implements OnInit {
                     tmp_formula_id: this.tmp_formula_id
                 };
 
+                console.log("OBJ CUANDO SE ENVÍA", objCabeceraConTmpId)
+
                 let response = await this.service.post('actualizarFormulaTmp', objCabeceraConTmpId)
                 console.log(response)
 

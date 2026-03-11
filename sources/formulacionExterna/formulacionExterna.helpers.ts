@@ -30,8 +30,8 @@ class formulacionExternaHelper {
 
     }
 
-    async __generarPdf(datos) {
-
+    async __generarPdf(datos, browser = null) {
+        browser = await this.Glb.generateBrowser();
         let info = {
             name: this.Glb.ramdom(10) + "_" + this.Glb.dateFrmt1(new Date()),
             // htmlUrl: './sources/pedidosFarmacias/reports/pedido.html',
@@ -42,11 +42,6 @@ class formulacionExternaHelper {
             nombreUsuario: datos.usuarioImprime,
             serverUrl: datos.serverUrl,
             margin: "100px",
-            footer: {
-                contents: {
-                    default: `<br><p style='margin: 0 !important; padding: 0 !important; text-align: right !important; font-size: 11px !important;'>PRB</p>`
-                }
-            },
             format: 'Letter',
             datos: datos
         };
@@ -59,7 +54,8 @@ class formulacionExternaHelper {
             makeHtml: info.makeHtml
         };
 
-        const response = await this.Glb.generatePdf(obj);
+        const response = await this.Glb.generatePdfNew(obj, {}, browser);
+        await browser.close();
         return response;
     }
 
@@ -299,7 +295,28 @@ class formulacionExternaHelper {
             );
 
             tmp.tieneMedicamentosPendientesDispensados = ultimos.length > 0;
-            tmp.pendientesDispensados = ultimos;
+
+            const agrupadoMap = ultimos.reduce((acc, item) => {
+                const key = `${item.bodegas_doc_id}-${item.numeracion}`;
+
+                if (!acc[key]) {
+                    acc[key] = {
+                        bodegas_doc_id: item.bodegas_doc_id,
+                        numeracion: item.numeracion,
+                        entregas: []
+                    };
+                }
+
+                acc[key].entregas.push(item);
+
+                return acc;
+            }, {} as Record<string, {
+                bodegas_doc_id: number;
+                numeracion: string;
+                entregas: typeof ultimos;
+            }>);
+
+            tmp.pendientesDispensados = Object.values(agrupadoMap);
 
             if (tmp.tieneMedicamentosPendientesDispensados) {
                 tmp.fecha = true;
@@ -309,16 +326,25 @@ class formulacionExternaHelper {
             tmp.diagnosticos = await that.FeQuery.obtenerDiagnosticosDeFormula(args.formula_id);
 
             if (tmp.tieneMedicamentosPendientesDispensados) {
-                let firma = await that.FeQuery.firmaPaciente({
-                    formula_id: args.formula_id,
-                    bodegasDocId: tmp.pendientesDispensados[0].bodegas_doc_id,
-                    numeracion: tmp.pendientesDispensados[0].numeracion,
-                });
-                console.log("FIRMAAAA", firma)
-                if (firma?.length > 0) {
-                    tmp.firma.documentoFirmado = true;
-                    tmp.firma.dataurl = firma[0].dataurl;
-                }
+
+                tmp.pendientesDispensados = await Promise.all(
+                    tmp.pendientesDispensados.map(async (grupo) => {
+                        const firma = await this.FeQuery.firmaPaciente({
+                            formula_id: args.formula_id,
+                            bodegasDocId: grupo.bodegas_doc_id,
+                            numeracion: grupo.numeracion,
+                        });
+
+                        const documentoFirmado = firma?.length > 0;
+                        const dataurl = documentoFirmado ? firma[0].dataurl : null;
+
+                        return {
+                            ...grupo,
+                            documentoFirmado,
+                            dataurl,
+                        };
+                    })
+                );
             }
 
             const parametrosPDF = {
@@ -385,6 +411,28 @@ class formulacionExternaHelper {
             tmp.tieneMedicamentosDispensados = disp.length > 0 ? true : false;
             tmp.dispensados = disp;
 
+            const agrupadoMap = pend.reduce((acc, item) => {
+                const key = `${item.bodegas_doc_id}-${item.numeracion}`;
+
+                if (!acc[key]) {
+                    acc[key] = {
+                        bodegas_doc_id: item.bodegas_doc_id,
+                        numeracion: item.numeracion,
+                        entregas: []
+                    };
+                }
+
+                acc[key].entregas.push(item);
+
+                return acc;
+            }, {} as Record<string, {
+                bodegas_doc_id: number;
+                numeracion: string;
+                entregas: typeof pend;
+            }>);
+
+            tmp.pendientesDispensados = Object.values(agrupadoMap);
+
             // misma regla del legacy para mostrar_couta
             tmp.formula.mostrar_couta =
                 (tmp.tieneMedicamentosPendientesDispensados && tmp.tieneMedicamentosDispensados)
@@ -394,7 +442,7 @@ class formulacionExternaHelper {
                             ? true
                             : (
                                 (tmp.tieneMedicamentosPendientesDispensados && !tmp.tieneMedicamentosDispensados)
-                                    ? tmp.pendientesDispensados[0].mostrar_couta
+                                    ? tmp.pendientesDispensados[0].entregas[0].mostrar_couta
                                     : false
                             )
                     );
@@ -413,19 +461,25 @@ class formulacionExternaHelper {
                 tmp.firma.dataurl = (firma.length > 0) ? firma[0].dataurl : tmp.firma.dataurl;
             }
             if (tmp.tieneMedicamentosPendientesDispensados == true) {
-                /**
-                 * obtenemos el ultimo registo que deberia ser la ultima dispensacion
-                 * con este obtenemos la ultima firma
-                 */
-                const ultimoRegistro = tmp.pendientesDispensados.at(-1);
 
-                const firma = await this.FeQuery.firmaPaciente({
-                    formula_id: args.formula_id,
-                    bodegasDocId: ultimoRegistro.bodegas_doc_id,
-                    numeracion: ultimoRegistro.numeracion,
-                });
-                tmp.firmaPendiente.documentoFirmado = (firma.length > 0) ? true : tmp.firma.documentoFirmado;
-                tmp.firmaPendiente.dataurl = (firma.length > 0) ? firma[0].dataurl : tmp.firma.dataurl;
+                tmp.pendientesDispensados = await Promise.all(
+                    tmp.pendientesDispensados.map(async (grupo) => {
+                        const firma = await this.FeQuery.firmaPaciente({
+                            formula_id: args.formula_id,
+                            bodegasDocId: grupo.bodegas_doc_id,
+                            numeracion: grupo.numeracion,
+                        });
+
+                        const documentoFirmado = firma?.length > 0;
+                        const dataurl = documentoFirmado ? firma[0].dataurl : null;
+
+                        return {
+                            ...grupo,
+                            documentoFirmado,
+                            dataurl,
+                        };
+                    })
+                );
             }
 
             // 6) PDF (tu implementarás __generarPdf)
@@ -445,7 +499,7 @@ class formulacionExternaHelper {
                 reporte: 'Medicamentos_dispensados_todo_',
             };
 
-            console.log("parametros para medicamentosDispensadosTodo.html ", parametrosPDF);
+            //console.log("parametros para medicamentosDispensadosTodo.html ", parametrosPDF);
             const resultadoPdf = await this.__generarPdf(parametrosPDF);
 
             return resultadoPdf.payload.base64;
@@ -892,9 +946,9 @@ class formulacionExternaHelper {
 
         tmp.pendientesPorDispensar = listarMedicamentosPendientesSinDispensarPendientes;
         console.log("ESTOS SON LOS PENDIENTES", listarMedicamentosPendientesSinDispensarPendientes)
-        if (tmp.pendientesPorDispensar.length > 0 && tmp.pendientesPorDispensar[0].total != '0') {
-            tmp.generoPendientes = true;
-        }
+        tmp.generoPendientes =
+            tmp.pendientesPorDispensar.length > 0 &&
+            tmp.pendientesPorDispensar.some(p => Number(p.total) !== 0);
 
         await this.__insertarMedicamentosPendientesPendientes(obj, tmp.pendientesPorDispensar, transaccion);
         await this.FeQuery.eliminarDispensacionMedicamentosTmp(obj, transaccion);
@@ -1127,7 +1181,7 @@ class formulacionExternaHelper {
         }
     }
 
-    async consultaExisteFormulaTmp(obj, trx = null ) {
+    async consultaExisteFormulaTmp(obj, trx = null) {
 
         try {
             let existe = await this.FeQuery.consultaExisteFormulaTmp(obj, trx); // Obtener el resultado booleano
@@ -1485,9 +1539,12 @@ class formulacionExternaHelper {
                     valida_domicilio: args.sw_domicilio
                 };
 
-                console.log("args.valida_sms -------------------------- ", args);
-
-                respuestaSms = await this.__enviarNotificacionSms(parametrosSms);
+                try {
+                    respuestaSms = await this.__enviarNotificacionSms(parametrosSms);
+                } catch (e) {
+                    console.error("Error enviando SMS:", e);
+                    respuestaSms = 'No se pudo enviar el SMS' + e;
+                }
             }
 
             // 5. Generar PDF
@@ -1507,7 +1564,8 @@ class formulacionExternaHelper {
 
         } catch (err) {
             console.error("Error en imprimirMedicamentosDispensados: ", err);
-            throw { error: true, msg: "Error al imprimir Medicamentos Dispensados", detalle: err };
+            let mensaje = "Error al imprimir Medicamentos pendientes" + err
+            throw { error: true, msg: mensaje, detalle: err };
         }
     }
 

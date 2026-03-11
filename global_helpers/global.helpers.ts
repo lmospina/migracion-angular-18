@@ -215,6 +215,12 @@ class Global {
      * @returns {Promise<any>} - Promesa que se resuelve con el resultado de la API
      */
     async envioSMS(apiUrl: string, username: string, password: string, from: string, to: string[], message: string): Promise<any> {
+
+        if (!Settings.enviarSms) {
+            logger.info('SMS deshabilitado por configuración.');
+            return [];
+        }
+
         logger.info(`Iniciando el envío de SMS a ${to.join(', ')}`);
 
         logger.info(`Api utilizada: ${apiUrl}`);

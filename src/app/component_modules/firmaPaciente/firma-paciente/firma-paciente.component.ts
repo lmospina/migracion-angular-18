@@ -172,7 +172,8 @@ export class FirmaPacienteComponent implements  OnInit, AfterViewInit {
   {
     this.service.comunicacionesService.showLoader();
     var obj = {
-      formula_id: this.formula.cabecera['numero_formula'],
+      // formula_id: this.formula.cabecera['numero_formula'],
+      formula_id: this.entrega.formula_id,
       productos: this.formula.detalle
     }
 
@@ -219,10 +220,10 @@ export class FirmaPacienteComponent implements  OnInit, AfterViewInit {
     // console.log("parentesco ==> ", this.firstFormGroup.value['parentesco']);
     // console.log("telefono ==> ", this.firstFormGroup.value['telefono']);
 
-    // if (this.existe_firma) {
-    //   this._snackBar.open("No se puede eliminar o actualizar la firma", "e"); 
-    //   return;
-    // }
+    if (this.existe_firma) {
+      this._snackBar.open("No se puede eliminar o actualizar la firma", "e"); 
+      return;
+    }
 
     // console.log("this.signaturePad >>>>>>>>>>>", this.signaturePad.toDataURL());
     
@@ -230,7 +231,8 @@ export class FirmaPacienteComponent implements  OnInit, AfterViewInit {
       nombre_paciente: this.paciente,
       tipo_formula_hc: this.formula.cabecera.tipo_formula_hc,
       evolucion_id: this.evolucion,
-      numero_formula: this.formula.cabecera.numero_formula,
+      // numero_formula: this.formula.cabecera.numero_formula,
+      numero_formula: this.entrega.formula_id,
       numero_telefono: this.formula.cabecera['celular_telefono'],
       tipo_id_paciente: this.formula.cabecera.tipo_id_paciente,
       paciente_id: this.Documento,

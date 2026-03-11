@@ -1126,6 +1126,7 @@ class Query {
                 ((a.valor_unitario+(a.valor_unitario*(a.porc_iva/100))) * a.numero_unidades) as total,
                 c.costo_ultima_compra,
                 z.codigo_cum,
+                z.codigo_alterno,
                 (a.numero_unidades * (c.costo_ultima_compra * (a.porc_iva/100))) as iva_costo,
                 (c.costo_ultima_compra* a.numero_unidades) as total_costo,
                 a.empresa_origen_producto,
@@ -2028,7 +2029,7 @@ class Query {
         // let urgenciaId = 0;
 
         console.log("");
-        
+
         let sql = `
             INSERT INTO ventas_ordenes_pedidos(
                 empresa_id,
@@ -2187,7 +2188,7 @@ class Query {
 
         let updt:any = {responsable_id: resp, fecha: 'NOW()', usuario_id: usuarioId};
         if(estadoAnterior) updt.estado_anterior = knex.raw(`(TRIM((select estado_pedido from ventas_ordenes_pedidos where pedido_cliente_id = ${numeroPedido})))`);
-        let query = knex("ventas_ordenes_pedidos_estado").  
+        let query = knex("ventas_ordenes_pedidos_estado").
                 where("pedido_cliente_id", numeroPedido).
                 andWhere("estado", estadoPedido).
                 whereRaw("(sw_terminado is null or sw_terminado = '0')").
@@ -3243,7 +3244,7 @@ class Query {
     async validacionCostoOrigenDestinoDespacho(obj){
         let enBodegasPedidos = obj.bodegasPedidos.map((item) => item.empresa_id).includes(obj.empresaId);
         console.log('enBodegasPedidos :::::::::::::::::::::::::', enBodegasPedidos, obj);
-        
+
         var sql = ` select mtd.codigo_producto,
                     sum(case when mtd.empresa_id = bp.empresa_id then i.costo else 0 end) as costo_origen,
                     sum(case when mtd.empresa_id = bp.empresa_id then i.costo_ultima_compra else 0 end) as costo_ultima_origen
@@ -3400,8 +3401,8 @@ class Query {
             and c.bodega_origen_producto = a.bodega_origen_producto and a.codigo_producto = c.codigo_producto
             WHERE pedido_cliente_id = :2 and a.cantidad_despachada > 0
         ); `;
-        
-        
+
+
         let query = knex.raw(sql, {1: pedidoFinal, 2: numeroPedido});
         console.log("Query de __generarDetallePedidoClienteDuplicado ->   ", query.toString());
 
@@ -3461,7 +3462,7 @@ class Query {
     {
 
         console.log("veamos el OBJ >>> ", obj);
-        
+
         var columnas = [
             "ip.codigo_producto",
             "ip.sw_regulado",

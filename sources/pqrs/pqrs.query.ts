@@ -690,7 +690,13 @@ class PqrsQuery {
             )
             .where('codigo', codigo.caso_id);
 
-        return {error: false, payload: {...datosCaso, actualizaciones: actualizaciones, productos: productos}};
+            const observacionCierre = await this.knex('esm_registro_pqrs_d')
+            .select('observacion')
+            .where('id_caso', codigo.caso_id)
+            .orderBy('fecha_registro', 'desc')
+            .first();
+
+        return {error: false, payload: {...datosCaso, actualizaciones: actualizaciones, productos: productos, observacion_cierre: observacionCierre?.observacion || null,}};
     }
 
      /**

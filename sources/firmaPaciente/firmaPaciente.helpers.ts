@@ -45,45 +45,53 @@ class firmaPacienteHelper {
     {
         
             let evolucion = null;
-            let formula_id = null;
+            let formulas_id = null;
             let tipo_formula_hc = null;
             let entrega = JSON.parse(obj.entrega);
             let entrega_especifica = (entrega).length !== 0;
 
             var formula = await this.fpQuery.buscarFormula(obj);
-            // console.log("formula >>>>>>>>> ", formula);
+            console.log("formula >>>>>>>>> ", formula);
             if (formula.length == 0) throw {msg: 'Consulta sin resultados.'};
-
             evolucion = formula[0].evolucion_id;
-            formula_id = formula[0].numero_formula;
+
+            /**
+             * obtenemos las formulas id de la formula ya que cada entrega tiene una formula_id diferente 
+             * y qutimaos los duplicados
+             */
+            formulas_id = [...new Set(formula.map(item => item.numero_formula))];
+            console.log("formulas_id >>>>>>>>> ", formulas_id);
+
             tipo_formula_hc = formula[0].tipo_formula_hc;
 
+            /**
+             * obtiene las entregas dependientedo si es hc o externa
+             */
             var lista_entregas = (obj.tipoBusqueda != 'FE')? await this.fpQuery.listar_entregas({entrega_especifica, ...entrega, evolucion_id: evolucion})
-                                                            :await this.fpQuery.listar_entregas_formulacion_externa({entrega_especifica, ...entrega, formula_id: formula_id});
+                                                            :await this.fpQuery.listar_entregas_formulacion_externa({entrega_especifica, ...entrega, formula_id: formulas_id});
 
             entrega = (entrega_especifica)? entrega: lista_entregas[0];
 
-            // var productosDispensados =(obj.tipoBusqueda != 'FE')? await this.hcQuery.listarUltimaDispensacionFormula({ evolucion_id: evolucion, ultimoDespacho: true })
-            //                                                     :await this.__detalleFormulaExterna(formula[0]);
             
-            console.log("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n");
-            console.log(" obj >>>>>>>>>> ", obj);
-            console.log(" entrega >>>>>>>>>> ", entrega);
-            console.log(" entrega_especifica >>>>>>>>>> ", entrega_especifica);
-            console.log(" lista_entregas >>>>>>>>>> ", lista_entregas);
-            console.log("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n");
+            // console.log("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n");
+            // console.log(" obj >>>>>>>>>> ", obj);
+            // console.log(" entrega >>>>>>>>>> ", entrega);
+            // console.log(" entrega_especifica >>>>>>>>>> ", entrega_especifica);
+            // console.log(" lista_entregas >>>>>>>>>> ", lista_entregas);
+            // console.log("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n");
             
             var productosDispensados =await this.fpQuery.obtenerDetalleEntrega({tipoBusqueda: obj.tipoBusqueda, ...entrega});
             if (productosDispensados.length == 0) throw {msg: 'Consulta sin resultados.'};
 
 
-            var firma = await this.fpQuery.validarFirma({...obj, formula_id, 
+            var firma = await this.fpQuery.validarFirma({...obj, formula_id: entrega.formula_id, 
                 evolucion_id: evolucion,
                 bodegas_doc_id:  productosDispensados[0].bodegas_doc_id,
                 numeracion:  productosDispensados[0].numeracion,
                 tipo_formula_hc
             });
-
+            console.log("firma >>>>>>>>>>>>>>>>> ", firma);
+            
             let dataurl = (firma.length> 0)? firma[0].dataurl : null;
 
             return {

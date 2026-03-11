@@ -426,6 +426,10 @@ class Query {
     
     async listar_entregas_formulacion_externa(obj, transaccion = null) {
 
+
+        // Crear la cadena de texto separada por comas
+        const formulas_id: string = obj.formula_id.join(', ');
+
         var subCampos = [
             "bodegas_doc_id",
             "numeracion",
@@ -442,9 +446,9 @@ class Query {
             "bd.fecha_registro"
         ];
 
-        var subquery = knex.select([...subCampos, knex.raw(`'pendiente' as tipo_dispensacion`)]).from("esm_formulacion_despachos_medicamentos_pendientes").where("formula_id", obj.formula_id)
+        var subquery = knex.select([...subCampos, knex.raw(`'pendiente' as tipo_dispensacion`)]).from("esm_formulacion_despachos_medicamentos_pendientes").where(knex.raw(`formula_id in (${formulas_id})`))
             .union(function () {
-                this.select([...subCampos, knex.raw(`'entrega' as tipo_dispensacion`)]).from("esm_formulacion_despachos_medicamentos").where("formula_id", obj.formula_id)
+                this.select([...subCampos, knex.raw(`'entrega' as tipo_dispensacion`)]).from("esm_formulacion_despachos_medicamentos").where(knex.raw(`formula_id in (${formulas_id})`))
             }).as("efdmt")
 
         var query = knex.column(columnas).from(subquery)

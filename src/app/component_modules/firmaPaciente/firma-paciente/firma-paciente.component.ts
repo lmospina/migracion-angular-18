@@ -173,7 +173,7 @@ export class FirmaPacienteComponent implements  OnInit, AfterViewInit {
     this.service.comunicacionesService.showLoader();
     var obj = {
       // formula_id: this.formula.cabecera['numero_formula'],
-      formula_id: this.entrega.formula_id,
+      formula_id: this.entrega.formula_id || this.formula.cabecera['numero_formula'],
       productos: this.formula.detalle
     }
 
@@ -232,7 +232,7 @@ export class FirmaPacienteComponent implements  OnInit, AfterViewInit {
       tipo_formula_hc: this.formula.cabecera.tipo_formula_hc,
       evolucion_id: this.evolucion,
       // numero_formula: this.formula.cabecera.numero_formula,
-      numero_formula: this.entrega.formula_id,
+      numero_formula: this.entrega.formula_id || this.entrega.evolucion_id,
       numero_telefono: this.formula.cabecera['celular_telefono'],
       tipo_id_paciente: this.formula.cabecera.tipo_id_paciente,
       paciente_id: this.Documento,

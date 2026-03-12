@@ -124,6 +124,9 @@ import { CrearColaboradorComponent } from './component_modules/GestionTalentoHum
 import { CrearPreguntaComponent } from './component_modules/GestionTalentoHumano/crear-pregunta/crear-pregunta.component';
 import { BalanceCalificacionesComponent } from './component_modules/GestionTalentoHumano/balance-calificaciones/balance-calificaciones.component';
 import { CargosComponent } from './component_modules/GestionTalentoHumano/cargos/cargos.component';
+import { PqrsComponent } from './component_modules/pqrs/pqrs/pqrs.component';
+import { CrearCasosComponent } from './component_modules/pqrs/crearCasos/crearCasos.component';
+import { ActualizarCasoComponent } from './component_modules/pqrs/actualizarCaso/actualizarCaso.component';
 import { RegistroEstadoSaludComponent } from './component_modules/GestionTalentoHumano/registro-estado-salud/registro-estado-salud.component';
 import { FormActaTecnicaRecepcionProductosComponent } from './component_modules/ordenescompra/listar-actas/form-acta-tecnica-recepcion-productos/form-acta-tecnica-recepcion-productos.component';
 import { ModificarContratosComponent } from './component_modules/ParametrizacionProductosClientes/modificar-contrato/modificar-contrato.component';
@@ -319,6 +322,9 @@ import { ProductoDisponibilidadComponent } from './component_modules/pedidos/ges
     ListarOrdenesComponent,
     TrazabilidadPendientesComponent,
     mensajeEstadoOc,
+    PqrsComponent,
+    CrearCasosComponent,
+    ActualizarCasoComponent,
     ventanaLogOrdenCompra,
     DrAriasComponent,
     ListarProductosComponent,

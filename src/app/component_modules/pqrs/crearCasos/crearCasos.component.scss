@@ -1,0 +1,125 @@
+.form-grid-container {
+  display: flex; /* Activa Flexbox */
+  flex-wrap: wrap; /* Permite que los elementos pasen a la siguiente línea */
+  justify-content: center; /* Centra los elementos horizontalmente */
+  gap: 15px; /* Crea un espacio uniforme entre los campos (¡adiós <br>!) */
+}
+
+/* Opcional: Ajusta el ancho de cada campo para que quepan dos por fila */
+.form-grid-container mat-form-field {
+  width: 45%; /* Un poco menos del 50% para dejar espacio para el 'gap' */
+  min-width: 200px; /* Evita que se encojan demasiado en pantallas pequeñas */
+}
+
+/* Opcional: cambiar color del borde al estar enfocado */
+.select-con-borde:focus-within {
+    border-color: #ff4081;
+}
+
+/* Estilos para la opción de seleccionar todos */
+.select-all-option {
+    border-bottom: 1px solid #e0e0e0;
+    font-weight: 500;
+}
+.select-all-option {
+    border-bottom: 1px solid #e0e0e0;
+    font-weight: 500;
+    background-color: #f5f5f5;
+}
+
+.boton-aplicar {
+    padding: 10px;
+    text-align: center;
+    border-top: 1px solid #e0e0e0;
+    background-color: #fafafa;
+}
+
+.boton-aplicar button {
+    width: 90%;
+}
+.badge-abierto {
+    background-color: #4CAF50;
+    color: white;
+}
+
+.badge-proceso {
+    background-color: #FF9800;
+    color: white;
+}
+
+.badge-cerrado {
+    background-color: #9E9E9E;
+    color: white;
+}
+
+.div_center {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+// En tu archivo crearCasos.component.scss
+
+.archivo-info {
+    transition: all 0.3s ease;
+
+    &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15) !important;
+    }
+}
+
+.nombre-archivo {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 300px;
+}
+
+button[mat-mini-fab], button[mat-icon-button] {
+    transition: transform 0.2s ease;
+
+    &:hover {
+        transform: scale(1.1);
+    }
+}
+
+table td {
+    padding: 2px 5px !important;
+    mat-form-field {
+        width: 100%;
+        .mat-mdc-form-field-subscript-wrapper {
+            display: none !important;
+        }
+        .mat-mdc-text-field-wrapper {
+            padding: 0 8px !important;
+            height: 32px !important;
+            min-height: 32px !important;
+            display: flex;
+            align-items: center;
+        }
+        .mat-mdc-form-field-infix {
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
+            min-height: 32px !important;
+            display: flex;
+            align-items: center;
+        }
+        .mat-mdc-select-arrow-wrapper,
+        .mat-mdc-form-field-icon-suffix {
+            padding: 0 !important;
+            display: flex;
+            align-items: center;
+        }
+    }
+    .producto-select-wide {
+        min-height: unset !important;
+        height: 32px !important;
+        padding: 0 8px !important;
+        display: flex;
+        align-items: center;
+        font-size: 13px;
+    }
+}
+table tbody td {
+    font-size: 13px;
+}

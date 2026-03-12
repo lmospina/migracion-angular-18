@@ -43,6 +43,7 @@ import autorizacionesAjustes from '../routes/autorizacionesAjuste.routes';
 import facturacionDespachos from '../routes/facturacionDespachos.routes';
 import notasProveedores from '../routes/notasProveedores.routes';
 import trazabilidadPendientesRoutes from '../routes/trazabilidadPendientes.routes'
+import pqrs from '../routes/pqrs.routes';
 import temperaturas from '../routes/temperaturas.routes';
 
 import formulacionExterna from '../routes/formulacionExterna.routes';
@@ -311,6 +312,7 @@ export class App {
         this.app.use(_path+'/AutorizacionesAjustes', autorizacionesAjustes);
         this.app.use(_path+'/Despacho', facturacionDespachos);
         this.app.use(_path+'/formulacionExterna', formulacionExterna);
+        this.app.use(_path+'/pqrs', pqrs);
         this.app.use(_path+'/notasProveedores', notasProveedores);
         this.app.use(_path+'/I007', I007Controller);
         this.app.use(_path+'/E009', E009Controller);

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="{{:rutaCss}}">
+</head>
+<body>
+    <table class="title-table">
+        <table class="title-table">
+            <tr>
+                <td rowspan="3" colspan="3" style="width: 20%;">
+                    {{if logos}}
+                    <img src="{{:logos}}" alt="Logo" />
+                    {{else}}
+                    <div style="font-weight: bold; font-size: 12px;">DUANA</div>
+                    <div style="font-size: 9px;">MEDICAMENTOS Y DISPOSITIVOS MÉDICOS</div>
+                    {{/if}}
+                </td>
+                <th colspan="7" style="width: 60%; font-size: 12px;">GESTIÓN LOGÍSTICA</th>
+                <td
+                    style="width: 20%; border-left: 0.5px solid #555; border-top: 0.5px solid #555; border-right: 0.5px solid #555; border-bottom: none; text-align:center;">
+                    <b>GLG-FT-06</b>
+                </td>
+            </tr>
+            <tr>
+                <td rowspan="2" colspan="7" class="centrar" style="font-size: 11px; padding: 8px;">
+                    REPORTE DE NO CONFORMIDADES EN DESPACHO DE MEDICAMENTOS Y DISPOSITIVOS MÉDICOS
+                </td>
+                <td
+                    style="border-left: 0.5px solid #555; border-top: none; border-right: 0.5px solid #555; border-bottom: none; text-align:center; font-weight:bold; font-size: 12px;">
+                    Versión 01
+                </td>
+            </tr>
+            <tr>
+                <td
+                    style="border-left: 0.5px solid #555; border-top: none; border-right: 0.5px solid #555; text-align:center; font-size: 12px;">
+                    Página 1 de 1
+                </td>
+            </tr>
+            <tr style="height: 45px;">
+                <td style="width: 3%; border-bottom: none;"></td>
+                <td colspan="7" style="width: 57%; font-size: 11px; border-bottom: none;">
+                    El tiempo para realizar el reporte de la novedad es de tres días hábiles laborales
+                    una vez recibido el pedido
+                </td>
+                <td colspan="2" style="width: 20%; text-align: right; font-weight: bold; font-size: 11px; border-bottom: none;">
+                    FARMACIA/CLIENTE
+                </td>
+                <td style="width: 20%; font-size: 11px; border-bottom: none;">{{:datos.farmacia || 'N/A'}}</td>
+            </tr>
+        </table>
+
+        <table>
+            <thead>
+                <tr>
+                    <th class="tdtitle" style="width:6%;">Fecha de Recepcion pedido</th>
+                    <th class="tdtitle" style="width:7%;">Tipo de Documento</th>
+                    <th class="tdtitle" style="width:7%;">Numero de Documento</th>
+                    <th class="tdtitle" style="width:20%;">Descripcion del medicamento y/o dispositivos medicos</th>
+                    <th class="tdtitle" style="width:8%;">Presentacion</th>
+                    <th class="tdtitle" style="width:9%;">Laboratorio</th>
+                    <th class="tdtitle" style="width:8%;">Cantidad Remisionada</th>
+                    <th class="tdtitle" style="width:6%;">Cantidad Recibida</th>
+                    <th class="tdtitle" style="width:9%;">Tipo novedad</th>
+                    <th class="tdtitle" style="width:20%;">Observaciones Adicionales a la No conformidad:</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{if datos.productos && datos.productos.length > 0}}
+                {{for datos.productos}}
+                <tr>
+                    <td class="tdcontent centrar">{{:~formatDate(~root.datos.fecha_recepcion)}}</td>
+                    <td class="tdcontent centrar">{{:~root.datos.tipo_documento || 'N/A'}}</td>
+                    <td class="tdcontent centrar">{{:~root.datos.numero_documento || 'N/A'}}</td>
+                    <td class="tdcontent">{{:producto_descripcion}}</td>
+                    <td class="tdcontent centrar">{{:presentacion}}</td>
+                    <td class="tdcontent">{{:laboratorio}}</td>
+                    <td class="tdcontent centrar">{{:cantidad_despachada}}</td>
+                    <td class="tdcontent centrar">{{:cantidad_recibida}}</td>
+                    <td class="tdcontent centrar">{{:categoria_nombre}}</td>
+                    {{if #index === 0}}
+                    <td class="tdcontent" rowspan="{{:~root.datos.productos.length}}">
+                        {{:~root.datos.actualizaciones && ~root.datos.actualizaciones.length > 0
+                        ? ~root.datos.actualizaciones[0].observacion
+                        : 'Sin observaciones'}}
+                    </td>
+                    {{/if}}
+                </tr>
+                {{/for}}
+                {{else}}
+                <tr>
+                    <td colspan="10" class="warning-box">NO HAY PRODUCTOS REGISTRADOS</td>
+                </tr>
+                {{/if}}
+            </tbody>
+        </table><br>
+
+        <table class="info-table">
+            <tr>
+                <td class="tdtitle" style="width: 25%;">Nombre Cliente / Farmacia</td>
+                <td style="width: 25%;">{{:datos.farmacia}}</td>
+                <td rowspan="3" style="width: 50%; font-size: 10px; padding: 10px;">
+                    El tiempo de respuesta de la novedad es tres días hábiles laborales una vez radicada por sistema.
+                </td>
+            </tr>
+            <tr>
+                <td class="tdtitle">Reportado por:</td>
+                <td>{{:datos.creador}}</td>
+            </tr>
+            <tr>
+                <td class="tdtitle">Fecha de reporte</td>
+                <td>{{:datos.fecha_recepcion}}</td>
+            </tr>
+        </table><br>
+
+        <table class="solution-table">
+            <tr>
+                <td class="tdtitle">Solución de la No Conformidad (Diligenciado por área responsable)</td>
+            </tr>
+            <tr style="height: 60px;">
+                <td>{{:~root.datos.estado_codigo === 'C002' ? ~root.datos.observacion_cierre : '' }}</td>
+            </tr>
+        </table><br>
+
+        <table class="news-table">
+            <tr>
+                <td colspan="2" style="padding: 5px;"><b>TIPOS DE NOVEDADES:</b></td>
+            </tr>
+            <tr>
+                <td style="font-size: 10px; width: 50%; border-right: none;">
+                    1. No cumple con los requisitos específicos o legales<br>
+                    2. No cumple con la especificación técnica<br>
+                    3. Producto Remisionado o Facturado No enviado<br>
+                    4. Producto Remisionado/ Facturado enviado en Menor cantidad<br>
+                    5. Producto Remisionado/ Facturado enviado en Mayor cantidad
+                </td>
+                <td style="font-size: 10px; width: 50%; border-left: none;">
+                    6. Producto Enviado y No remisionado<br>
+                    7. Producto Averiado<br>
+                    8. Producto trocado<br>
+                    9. Producto vencido<br>
+                    10. Vencimiento inferior o igual a 2 meses </td>
+            </tr>
+        </table>
+
+        <table class="no-border" style="margin-top: 5px;">
+            <tr>
+                <td style="text-align: center; font-size: 10px;">
+                    Para Mayor Información: <b>novedadesenpedido@duanaltda.com</b>
+                </td>
+            </tr>
+            <tr>
+                <td style="text-align: right; font-size: 9px;">
+                    <b>Fecha de vigencia:</b> Julio 28 de 2025
+                </td>
+            </tr>
+        </table>
+
+</body>
+
+</html>

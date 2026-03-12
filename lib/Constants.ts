@@ -1,4 +1,5 @@
 import Settings  from './Settings';
+import {Cnts as shared }  from './../shared/Constants';
 const PREFIJO_FACT_1 = 'FCD';
 const PREFIJO_FACT_2 = 'FED';
 const PREFIJO_FACT_BQ = 'FBD';
@@ -12,6 +13,7 @@ const Cnts = {
     authentication : 'authentication',
     rutaUploadNovedadesOc: Settings.prod ? '/var/www/html/dusoft/assets/documents_uploaded/ocNovedades/' : 'src/assets/documents_uploaded/ocNovedades/', //Produccion - //Pruebas
     rutaUploadDocumentosRepositorio: Settings.prod ? '/home/duanaltda/aplicaciones/prod/dusoft-nuevo-prod/src/assets/documents_uploaded/repositorio/' : 'src/assets/documents_uploaded/repositorio/',
+    rutaUploadDocumentosPqrs: Settings.prod ? shared.rutaUploadDocumentosPqrsProd : shared.rutaUploadDocumentosPqrsDev,
     // rutaUploadFiles: Settings.prod ? '/var/www/html/dusoft/assets/documents_uploaded/validacionDespachos/' : 'src/assets/documents_uploaded/validacionDespachos/', //Produccion - //Pruebas
     rutaUploadFiles: Settings.prod ? '/home/duanaltda/aplicaciones/imagenes_seguridad/validacionDespachos/' : '/home/duanaltda/aplicaciones/imagenes_seguridad/validacionDespachosPrb/', //Produccion - //Pruebas
     rutaUploadFilesBackup: Settings.prod ? '/home/duanaltda/aplicaciones/prod/dusoft-nuevo-prod/src/assets/documents_uploaded/validacionDespachos/' : '/home/duanaltda/aplicaciones/dev/dusoft-nuevo-dev/src/assets/documents_uploaded/validacionDespachos/', //Produccion - //Pruebas

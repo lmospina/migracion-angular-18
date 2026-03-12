@@ -1,0 +1,58 @@
+body {
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    line-height: 1.4;
+    padding: 10mm;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    table-layout: fixed;
+}
+
+th,
+td {
+    border: 0.5px solid #555;
+    padding: 5px;
+    vertical-align: middle;
+    word-wrap: break-word;
+}
+.title-table,
+.info-table,
+.solution-table,
+.news-table {
+    margin-bottom: 0;
+}
+.title-table img {
+    height: 50px;
+    max-width: 100%;
+}
+.centrar {
+    text-align: center;
+}
+.bold {
+    font-weight: bold;
+}
+.tdtitle {
+    background-color: #c0c0c0;
+    font-weight: bold;
+    font-size: 11px;
+    text-align: center;
+}
+.tdcontent {
+    font-size: 11px;
+}
+.no-border td {
+    border: none !important;
+}
+.warning-box {
+    background-color: #fff3cd;
+    text-align: center;
+    color: #856404;
+}
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}

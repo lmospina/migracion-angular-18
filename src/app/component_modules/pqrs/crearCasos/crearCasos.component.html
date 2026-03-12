@@ -1,0 +1,467 @@
+<div style="text-align: center; padding-bottom: 10px;">
+    <h1 style="margin-bottom: 10px;">Crear Caso</h1>
+    <p><strong>Empresa:</strong> Farmacias Duana</p>
+    <p><strong>No. CASO:</strong> {{ numeroCaso }}</p>
+    <hr class="style-gradient-blue" style="width: 80%; margin-bottom: 20px;" />
+</div>
+
+<!-- Contenedor principal -->
+<div style="border: solid 0.5px #dcdcdc; border-radius: 15px; padding: 20px; max-width: 1200px; margin: 0 auto;">
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px 20px;">
+        <!-- FILA 1: Responsable y Tipo Cliente -->
+        <mat-form-field appearance="outline">
+            <mat-label>Responsable de Resolución</mat-label>
+            <mat-select [(ngModel)]="responsableCaso" (selectionChange)="onPrioridadChange()">
+                <mat-option *ngFor="let resp of listaResponsables" [value]="resp">
+                    {{ resp.descripcion }}
+                </mat-option>
+            </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+            <mat-label>Tipo Cliente</mat-label>
+            <mat-select [(ngModel)]="tipoCliente" (selectionChange)="onTipoClienteChange()">
+                <mat-option *ngFor="let tipo of listaTiposCliente" [value]="tipo">
+                    {{ tipo }}
+                </mat-option>
+            </mat-select>
+            <mat-spinner matSuffix *ngIf="validandoCliente" diameter="20"></mat-spinner>
+            <mat-icon matSuffix *ngIf="!validandoCliente && clienteValidado" color="primary">
+                check_circle
+            </mat-icon>
+        </mat-form-field>
+
+        <!-- FILA 2: Prefijo y Número Documento (solo cuando responsableCaso es Logistica) -->
+        <mat-form-field appearance="outline" *ngIf="responsableCaso?.descripcion === 'Logistica'">
+            <mat-label>Prefijo</mat-label>
+            <mat-select [(ngModel)]="prefijoDoc" required>
+                <mat-option *ngFor="let opcion of opcionDocum" [value]="opcion">
+                    {{ opcion.prefijo }}
+                </mat-option>
+            </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" *ngIf="responsableCaso?.descripcion === 'Logistica'">
+            <mat-label>Número Documento</mat-label>
+            <input matInput type="number" [(ngModel)]="numDoc" (keyup.enter)="validarDocumentos()" onkeypress="return event.charCode >= 48 && event.charCode <= 57" placeholder="Ej: 1234"
+                required>
+            <mat-icon class="cursor-pointer" matSuffix (click)="validarDocumentos()">search</mat-icon>
+        </mat-form-field>
+    </div>
+
+    <!-- Al Seleccionar Cliente -->
+    <div *ngIf="tipoCliente === 'Cliente' && responsableCaso?.descripcion === 'Logistica'"
+        style="margin-top: 30px; border: 2px solid #4CAF50; border-radius: 8px; padding: 20px;">
+
+        <h4 style="margin-bottom: 20px; color: #0d47a1;">
+            <b>Datos del Cliente</b>
+        </h4>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px 20px;">
+            <mat-form-field appearance="outline">
+                <mat-label>Tipo Identificación</mat-label>
+                <input matInput [value]="tipoIden" readonly>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+                <mat-label>No Documento</mat-label>
+                <input matInput type="number" [value]="numDocCli" readonly>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" style="grid-column: 1 / -1;">
+                <mat-label>Nombre Cliente</mat-label>
+                <input matInput type="text" [value]="nombreCliente" readonly>
+            </mat-form-field>
+        </div>
+    </div>
+
+    <!-- Opcional: Mostrar algo diferente si es Farmacia -->
+    <div *ngIf="tipoCliente === 'Farmacia' && responsableCaso?.descripcion === 'Logistica'" style="margin-top: 30px;">
+        <h4 style="margin-bottom: 20px; color: #0d47a1;"><b>Datos de la Farmacia</b></h4>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px 20px;">
+            <!-- Listar farmacia -->
+            <mat-form-field appearance="outline">
+                <mat-label>Farmacia Encontrada</mat-label>
+                <input matInput [value]="nombreFarmacia" readonly>
+            </mat-form-field>
+        </div>
+    </div>
+    <!-- Opcional: Mostrar algo diferente si es Farmacia -->
+    <div *ngIf="tipoCliente === 'Farmacia' && responsableCaso?.descripcion === 'Servicio al cliente'"
+        style="margin-top: 30px;">
+        <h4 style="margin-bottom: 20px; color: #0d47a1;"><b>Datos de la Farmacia</b></h4>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px 20px;">
+            <!-- Listar farmacia -->
+            <mat-form-field appearance="outline">
+                <mat-label>Farmacia</mat-label>
+                <mat-select [(ngModel)]="listarFarma">
+                    <mat-option *ngFor="let farmacia of listarFcia" [value]="farmacia"
+                        (valueChange)="onFarmaciaSelec($event)">
+                        {{ farmacia.descripcion }}
+                    </mat-option>
+                </mat-select>
+            </mat-form-field>
+        </div>
+    </div>
+</div>
+
+<!-- Bloque Logística -->
+<div *ngIf="responsableCaso && responsableCaso.descripcion === 'Logistica'" style="margin-top: 30px;">
+    <div style="border: solid 0.5px #dcdcdc; border-radius: 15px; padding: 20px; max-width: 1200px; margin: 0 auto;">
+
+        <!-- CAMPOS ÚNICOS DEL CASO (FUERA DE LA TABLA) -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px 20px;">
+            <!-- FECHA RECEPCIÓN (ÚNICA) -->
+            <mat-form-field appearance="outline">
+                <mat-label>Fecha Recepción</mat-label>
+                <input matInput type="date" [(ngModel)]="fechaRecepcion" required>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+                <mat-label>Prioridad Caso Reportado</mat-label>
+                <mat-select [(ngModel)]="prioriCaso">
+                    <mat-option *ngFor="let prioridad of prioridadCaso" [value]="prioridad">
+                        {{ prioridad.nombre }}
+                    </mat-option>
+                </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="select-con-borde">
+                <mat-label>Seleccione los productos</mat-label>
+                <mat-select [(ngModel)]="codProdcutoSel" multiple (selectionChange)="onSeleccionCambio()"
+                    [compareWith]="compararProductos" #selectProductos>
+                    <mat-select-trigger>
+                        {{codProdcutoSel?.length || 0}} producto(s) seleccionado(s)
+                    </mat-select-trigger>
+
+                    <mat-option class="select-all-option">
+                        <mat-checkbox [checked]="isAllSelected()"
+                            [indeterminate]="codProdcutoSel.length > 0 && !isAllSelected()" (change)="toggleSelectAll()"
+                            (click)="$event.stopPropagation()">
+                            Seleccionar todos
+                        </mat-checkbox>
+                    </mat-option>
+
+                    <mat-divider></mat-divider>
+
+                    <mat-option *ngFor="let products of listarProdDoc" [value]="products">
+                        {{ products.producto_descripcion }}
+                    </mat-option>
+
+                    <div class="boton-aplicar">
+                        <button mat-button (click)="deselectAll(); $event.stopPropagation()"
+                            style="margin-right: 10px;">
+                            Limpiar
+                        </button>
+                        <button mat-raised-button color="primary" (click)="cerrarSelect(selectProductos)">
+                            Aplicar
+                        </button>
+                    </div>
+                </mat-select>
+            </mat-form-field>
+
+            <!-- Número productos -->
+            <mat-form-field appearance="outline">
+                <mat-label># de Productos por Caso:</mat-label>
+                <input matInput type="number" placeholder="Ingrese cantidad" [(ngModel)]="numProductos"
+                    (input)="agregarProductos($event)" min="0">
+                <mat-icon class="cursor-pointer" matSuffix>add</mat-icon>
+            </mat-form-field>
+        </div>
+
+        <div *ngIf="productos.length > 0 || productosDelSelect.length > 0" style="margin-top: 20px; overflow-x: auto;">
+            <table border="1" width="100%" style="border-collapse: collapse;">
+                <thead style="background: #0d47a1; color: white;">
+                    <tr>
+                        <th style="padding: 10px; width: 40%;">PRODUCTO</th>
+                        <th style="padding: 10px; width: 15%;">CANTIDAD DESPACHADA</th>
+                        <th style="padding: 10px; width: 15%;">CANTIDAD RECIBIDA</th>
+                        <th style="padding: 10px; width: 20%;">NOVEDAD</th>
+                        <th style="padding: 10px; width: 5%;">ACCIONES</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- PRODUCTOS MANUALES -->
+                    <tr *ngFor="let item of productos; let i = index">
+
+                        <td style="width: 100%;">
+                            <app-dft-select-srch-ngx _width="90%" class="dft_mr_right_10" [metodo]="listarProducto" [config]="config" [data]="productos" placeholder="Producto"
+                            [(ngModel)]="productos[i].codigoProdcutoSel" (valueChange)="onProductoSeleccionado($event, i)">
+                            </app-dft-select-srch-ngx>
+                        </td>
+
+                        <td style="padding: 5px;">
+                            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                                <mat-label>Cant. Despachada</mat-label>
+                                <input matInput type="number" [(ngModel)]="productos[i].cantidadDespachada" min="0" placeholder="0"/>
+                            </mat-form-field>
+                        </td>
+
+                        <td style="padding: 5px;">
+                            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                                <mat-label>Cant. Recibida</mat-label>
+                                <input matInput type="number" [(ngModel)]="productos[i].cantidadRecibida" min="0" placeholder="0"/>
+                            </mat-form-field>
+                        </td>
+
+                        <td style="padding: 5px;">
+                            <mat-form-field appearance="outline" style="width: 100%;">
+                                <mat-label>Seleccionar</mat-label>
+                                <mat-select [(ngModel)]="productos[i].novedadCaso">
+                                    <mat-option *ngFor="let opcion of opcionNovedad" [value]="opcion">
+                                        {{ opcion.descripcion }}
+                                    </mat-option>
+                                </mat-select>
+                            </mat-form-field>
+                        </td>
+
+                        <td style="padding: 0px; text-align: center; vertical-align: middle;">
+                            <button mat-icon-button color="warn" (click)="eliminarProducto(i, false)">
+                                <mat-icon>delete</mat-icon>
+                            </button>
+                        </td>
+                    </tr>
+
+                    <!-- PRODUCTOS DEL SELECT MÚLTIPLE -->
+                    <tr *ngFor="let producto of productosDelSelect; let j = index" style="background-color: #e3f2fd;">
+                        <td style="padding: 5px;">
+                            <strong>{{ producto.producto_descripcion }}</strong>
+                            <span style="font-size: 11px; color: #666;"> (Seleccionado)</span>
+                        </td>
+
+                        <td style="padding: 5px;">
+                            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                                <mat-label>Cant. Despachada</mat-label>
+                                <input matInput type="number" [(ngModel)]="producto.cantidadDespachada" min="0" step="1" placeholder="0"/>
+                            </mat-form-field>
+                        </td>
+
+                        <td style="padding: 5px;">
+                            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                                <mat-label>Cant. Recibida</mat-label>
+                                <input matInput type="number" [(ngModel)]="producto.cantidadRecibida" min="0" placeholder="0"/>
+                            </mat-form-field>
+                        </td>
+
+                        <td style="padding: 5px;">
+                            <mat-form-field appearance="outline" style="width: 100%;">
+                                <mat-label>Seleccionar</mat-label>
+                                <mat-select [(ngModel)]="producto.novedadCaso">
+                                    <mat-option *ngFor="let opcion of opcionNovedad" [value]="opcion">
+                                        {{ opcion.descripcion }}
+                                    </mat-option>
+                                </mat-select>
+                            </mat-form-field>
+                        </td>
+
+                        <td style="padding: 5px; text-align: center;">
+                            <button mat-icon-button color="warn" (click)="eliminarProducto(j, true)">
+                                <mat-icon>delete</mat-icon>
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Novedad -->
+        <mat-form-field appearance="outline" style="width: 100%; margin-top: 20px;">
+            <mat-label>Novedad</mat-label>
+            <textarea matInput rows="4" [(ngModel)]="novedad"></textarea>
+        </mat-form-field>
+
+        <!--  SECCIÓN DE ARCHIVO ADJUNTO CON DIALOG -->
+        <div class="archivo-adjunto-section"
+            style="margin-top: 20px; padding: 15px; border: 1px dashed #ccc; border-radius: 4px;">
+            <label style="display: block; font-weight: 500; margin-bottom: 10px; color: #666;">
+                Archivo Adjunto (Opcional):
+            </label>
+
+            <button mat-raised-button color="primary" type="button" (click)="abrirDialogAdjuntarArchivo()"
+                [disabled]="guardando">
+                <mat-icon>attach_file</mat-icon>
+                {{ archivoAdjunto ? 'Cambiar Archivo' : 'Adjuntar Archivo' }}
+            </button>
+
+            <!-- Mostrar archivo adjuntado -->
+            <div *ngIf="archivoAdjunto" class="archivo-info"
+                style="display: flex; align-items: center; gap: 10px; margin-top: 15px; padding: 10px; background-color: #f5f5f5; border-radius: 4px;">
+                <div class="doc-item" *ngFor="let doc of documentosConfig">
+                    <mat-icon style="color: #1976d2;">description</mat-icon>
+                    <span class="nombre-archivo" style="flex: 1; font-weight: 500;">{{ archivoAdjunto.originalname
+                        }}</span>
+                    <span class="tamaño-archivo" style="color: #666; font-size: 12px;"> </span>
+                    s
+                    <button mat-icon-button color="warn" type="button" (click)="eliminarAdjunto(doc.key)"
+                        matTooltip="Eliminar archivo">
+                        <mat-icon>delete</mat-icon>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Bloque Atención Cliente -->
+<div *ngIf="responsableCaso && responsableCaso.descripcion === 'Servicio al cliente'" style="margin-top: 30px;">
+    <div style="border: solid 0.5px #dcdcdc; border-radius: 15px; padding: 20px; max-width: 1200px; margin: 0 auto;">
+        <h3 style="margin-bottom: 20px; color: #0d47a1;">Datos del Cliente</h3>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px 20px;">
+            <mat-form-field appearance="outline">
+                <mat-label>Tipo Identificacion</mat-label>
+                <mat-select [(ngModel)]="tipoIden">
+                    <mat-option *ngFor="let tipoDoc of tipoIdentificacion" [value]="tipoDoc">
+                        {{ tipoDoc }}
+                    </mat-option>
+                </mat-select>
+            </mat-form-field>
+
+            <!-- Numero de identificacion -->
+            <mat-form-field appearance="outline">
+                <mat-label>No Documento:</mat-label>
+                <input matInput type="text" placeholder="Ingrese documento" [(ngModel)]="numDocPaci"
+                    (keydown.enter)="listarPaciente()">
+                <mat-icon class="cursor-pointer" matSuffix (click)="listarPaciente()">search</mat-icon>
+            </mat-form-field>
+
+            <!-- ============= SI ES PACIENTE (estructura actual) ============= -->
+            <ng-container *ngIf="datosPaciente?.tipo_registro === 'PACIENTE'">
+                <mat-form-field appearance="outline">
+                    <mat-label>Nombres</mat-label>
+                    <input matInput [value]="datosPaciente?.nombre_paciente || ''" readonly>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Apellidos</mat-label>
+                    <input matInput [value]="datosPaciente?.apellidos_paciente || ''" readonly>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Sexo</mat-label>
+                    <input matInput [value]="datosPaciente?.sexo_id || ''" readonly>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Fecha de nacimiento</mat-label>
+                    <input matInput [value]="datosPaciente?.fecha_nacimiento || ''" readonly>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Dirección residencia</mat-label>
+                    <input matInput [value]="datosPaciente?.residencia_direccion || ''" readonly>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Tel. residencia</mat-label>
+                    <input matInput [value]="datosPaciente?.residencia_telefono || ''" readonly>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Tel. Celular</mat-label>
+                    <input matInput [value]="datosPaciente?.celular_telefono || ''" readonly>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Email</mat-label>
+                    <input matInput [value]="datosPaciente?.email || ''" readonly>
+                </mat-form-field>
+            </ng-container>
+
+            <!-- ============= SI ES TERCERO (nuevos campos) ============= -->
+            <ng-container *ngIf="datosPaciente?.tipo_registro === 'TERCERO'">
+                <mat-form-field appearance="outline" style="grid-column: 1 / -1;">
+                    <mat-label>Nombre Completo</mat-label>
+                    <input matInput [value]="datosPaciente?.nombre_paciente || ''" readonly>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" style="grid-column: 1 / -1;">
+                    <mat-label>Dirección</mat-label>
+                    <input matInput [value]="datosTercero?.direccion || 'No disponible'" readonly>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Teléfono</mat-label>
+                    <input matInput [value]="datosTercero?.telefono || 'No disponible'" readonly>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Celular</mat-label>
+                    <input matInput [value]="datosTercero?.celular || 'No disponible'" readonly>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" style="grid-column: 1 / -1;">
+                    <mat-label>Email</mat-label>
+                    <input matInput [value]="datosTercero?.email || 'No disponible'" readonly>
+                </mat-form-field>
+            </ng-container>
+
+            <!-- Campos comunes para ambos -->
+            <mat-form-field appearance="outline">
+                <mat-label>Prioridad Caso Reportado</mat-label>
+                <mat-select [(ngModel)]="prioriCaso">
+                    <mat-option *ngFor="let prioridad of prioridadCaso" [value]="prioridad">
+                        {{ prioridad.nombre }}
+                    </mat-option>
+                </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+                <mat-label>Categoría</mat-label>
+                <mat-select [(ngModel)]="categoria">
+                    <mat-option *ngFor="let listCat of listarCategoria" [value]="listCat">
+                        {{ listCat.descripcion }}
+                    </mat-option>
+                </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" style="grid-column: 1 / -1;">
+                <mat-label>Observación y/o seguimiento caso</mat-label>
+                <textarea matInput rows="4" [(ngModel)]="observacion"></textarea>
+            </mat-form-field>
+        </div>
+
+        <!-- SECCIÓN DE ARCHIVO ADJUNTO PARA SERVICIO AL CLIENTE -->
+        <div class="archivo-adjunto-section"
+            style="margin-top: 20px; padding: 15px; border: 1px dashed #ccc; border-radius: 4px;">
+            <label style="display: block; font-weight: 500; margin-bottom: 10px; color: #666;">
+                Archivo Adjunto (Opcional):
+            </label>
+
+            <button mat-raised-button color="primary" type="button" (click)="abrirDialogAdjuntarArchivo()"
+                [disabled]="guardando">
+                <mat-icon>attach_file</mat-icon>
+                {{ archivoCliente ? 'Cambiar Archivo' : 'Adjuntar Archivo' }}
+            </button>
+
+            <!-- Mostrar archivo adjuntado -->
+             <div *ngIf="archivoAdjunto" class="archivo-info"
+                style="display: flex; align-items: center; gap: 10px; margin-top: 15px; padding: 10px; background-color: #f5f5f5; border-radius: 4px;">
+                <div class="doc-item" *ngFor="let doc of documentosConfig">
+                    <mat-icon style="color: #1976d2;">description</mat-icon>
+                    <span class="nombre-archivo" style="flex: 1; font-weight: 500;">{{ archivoAdjunto.originalname
+                        }}</span>
+                    <span class="tamaño-archivo" style="color: #666; font-size: 12px;"> </span>
+                    s
+                    <button mat-icon-button color="warn" type="button" (click)="eliminarAdjunto(doc.key)"
+                        matTooltip="Eliminar archivo">
+                        <mat-icon>delete</mat-icon>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div style="display: flex; justify-content: center; gap: 10px; margin-top: 20px;">
+    <button mat-raised-button color="primary"
+        (click)="guardarCaso(responsableCaso?.descripcion)"
+        [disabled]="guardando || !responsableCaso">
+        <mat-spinner *ngIf="guardando" diameter="20"
+            style="display: inline-block; margin-right: 8px;"></mat-spinner>
+        {{ guardando ? 'Guardando...' : 'Aceptar' }}
+    </button>
+    <button mat-raised-button color="warn" (click)="volver()" [disabled]="guardando">
+        Volver
+    </button>
+</div>

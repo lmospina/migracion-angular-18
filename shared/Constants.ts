@@ -1,7 +1,7 @@
-const Cnts = {
-
+export const Cnts = {
+    rutaUploadDocumentosPqrsDev: 'src/assets/documents_uploaded/repositorio/',
+    rutaUploadDocumentosPqrsProd: '/home/duanaltda/aplicaciones/prod/dusoft-nuevo-prod/src/assets/documents_uploaded/repositorio/',
 }
-
 
 export const SINCRONIZACION = {
     SERVICIOS: {

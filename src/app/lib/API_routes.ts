@@ -24,6 +24,8 @@ let auth = 'authentication';
 let codificacionProductos = 'ListarCodificacionProductos'
 let planillasDespacho = 'planillasDespacho'
 let facturacionDespachos =  'Despacho';
+let gestionTalentoHumano = 'gestionTalentoHumano';
+let pqrs = 'pqrs';
 let formulacionExterna = 'formulacionExterna';
 let I007 = 'I007';
 let E009 = 'E009';
@@ -878,6 +880,29 @@ const ApiRoutes = {
         ),
         // configurarNevera: ruta('configurarNevera', temperaturas),
         // marcarAlertaEnviada: ruta('marcarAlertaEnviada', temperaturas),
+    },
+
+    pqrs: {
+        listarCasos: ruta('listarCasos', pqrs),
+        listarCliente: ruta('listarCliente', pqrs),
+        listarProducto: ruta('listarProducto', pqrs),
+        ListarProductosDoc: ruta('ListarProductosDoc', pqrs),
+        listarNovedades: ruta('listarNovedades', pqrs),
+        listarAreaEmpresa: ruta('listarAreaEmpresa', pqrs),
+        listarPrioridad: ruta('listarPrioridad', pqrs),
+        listarDocumentos: ruta('listarDocumentos', pqrs),
+        validarDocumentos: ruta('validarDocumentos', pqrs),
+        listarFarmacia:ruta('listarFarmacia', pqrs),
+        listarPaciente: ruta('listarPaciente', pqrs),
+        ListarCategoriaSc: ruta ('ListarCategoriaSc', pqrs),
+        datosIniciales: ruta('datos-iniciales', pqrs), // Cambié a kebab-case
+        crearCaso: ruta('crearCaso', pqrs),
+        obtenerDetalleCaso: ruta('obtenerDetalleCaso', pqrs),
+        crearCasoSc: ruta('crearCasoSc', pqrs),
+        actualizarCaso: ruta('actualizarCaso', pqrs),
+        subirArchivoPqrs: ruta('subirArchivoPqrs', pqrs),
+        descargarArchivo: ruta('descargarArchivo', pqrs),
+        generarPDF: ruta('generarPDF', pqrs),
     },
 
 

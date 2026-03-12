@@ -1,0 +1,126 @@
+<app-dft-titulo-modulo>Gestión PQRS</app-dft-titulo-modulo>
+<div class="toolbar-container">
+    <app-dft-titulo-modulo>Gestión PQRS</app-dft-titulo-modulo>
+    <div class="filter-header dft_flex dft_align_center dft_mb_10">
+        <mat-icon color="primary" class="dft_mr_5">filter_list</mat-icon>
+        <span class="filter-title">Filtros de Búsqueda</span>
+    </div>
+
+    <div class="filter-row">
+        <button mat-raised-button color="primary" (click)="crearCaso()" class="btn-main">
+            <mat-icon>add_circle</mat-icon>
+            Crear Caso
+        </button>
+
+        <app-dft-date-picker class="date-field" _typeFecha="I" _label="Fecha inicial"
+            (valueChange)="asignar('fechaInicial', $event)">
+        </app-dft-date-picker>
+
+        <app-dft-date-picker class="date-field" _typeFecha="A" _label="Fecha Final"
+            (valueChange)="asignar('fechaFinal', $event)">
+        </app-dft-date-picker>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="select-field">
+            <mat-label>Estado caso</mat-label>
+            <mat-select [(ngModel)]="valueEstado" (selectionChange)="asignar('estadoCodigo', $event.value)">
+                <mat-option *ngFor="let est of estados" [value]="est.value">
+                    {{ est.label }}
+                </mat-option>
+            </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="select-field">
+            <mat-label>Búsqueda por...</mat-label>
+            <mat-select [(ngModel)]="valueTipoBusqueda" (selectionChange)="asignar('valueTipoBusqueda', $event.value)">
+                <mat-option *ngFor="let tipoBus of tiposBusqueda" [value]="tipoBus.value">
+                    {{ tipoBus.label }}
+                </mat-option>
+            </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-field">
+            <mat-label>Buscar</mat-label>
+            <input matInput placeholder="Ingrese búsqueda" [(ngModel)]="valorBusqueda" (keydown.enter)="buscarCasos()">
+            <mat-icon class="cursor-pointer" matSuffix (click)="buscarCasos()">search</mat-icon>
+        </mat-form-field>
+
+        <button mat-icon-button color="warn" (click)="limpiarFiltros()" title="Limpiar filtros" class="btn-clear">
+            <mat-icon>clear</mat-icon>
+        </button>
+    </div>
+
+    <br>
+</div>
+
+<div style="align-self: center; width: 100%; margin-bottom: 15px;">
+    <ngx-datatable [ngStyle]="{'width': tabla.administrarColumnas.width_tabla}" #my_table_ class="material striped"
+        [rows]="listarCaso" [headerHeight]="50" [columnMode]="tabla.ColumnMode.force" [rowHeight]="35"
+        [limit]="page.limit" [footerHeight]="50" [scrollbarH]="tabla.scrollH" [loadingIndicator]="loading"
+        [externalPaging]="true" [count]="page.count" [offset]="page.offset" (page)="cambiarPagina($event)"
+        [reorderable]="true">
+
+        <ngx-datatable-column *ngFor="let col of columnas.allColumns" class="dft_row_width" [name]="col.name"
+            [width]="col.width" [prop]="col.prop">
+
+            <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+                <!-- Columnas normales -->
+                <div
+                    *ngIf="col.name != 'ACCIONES' && col.name != 'ESTADO CASO' && col.name != 'ADJUNTO' && col.name != 'VIGENCIA'">
+                    {{ value }}
+                </div>
+
+                <!-- Columna Estado con colores -->
+                <div *ngIf="col.name == 'ESTADO CASO'">
+                    <span [ngClass]="{
+                    'badge-abierto': value === 'Abierto',
+                    'badge-proceso': value === 'En Proceso',
+                    'badge-cerrado': value === 'Cerrado'
+                }" style="padding: 5px 10px; border-radius: 12px; font-weight: 500;">
+                        {{ value }}
+                    </span>
+                </div>
+                <!-- Columna Opciones -->
+                <div class="div_center" *ngIf="col.name == 'ACCIONES'">
+                    <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Opciones del caso" title="Opciones">
+                        <mat-icon>more_vert</mat-icon>
+                    </button>
+                    <mat-menu #menu="matMenu">
+                        <!-- Si el caso está ABIERTO o EN PROCESO - Mostrar "Actualizar Caso" -->
+                        <button mat-menu-item (click)="actualizarCaso(row)" *ngIf="row.estado_caso !== 'Cerrado'">
+                            <mat-icon>edit</mat-icon>
+                            <span>Actualizar Caso</span>
+                        </button>
+
+                        <!-- Si el caso está CERRADO - Mostrar "Ver Caso" -->
+                        <button mat-menu-item (click)="actualizarCaso(row)" *ngIf="row.estado_caso === 'Cerrado'">
+                            <mat-icon>visibility</mat-icon>
+                            <span>Ver Caso</span>
+                        </button>
+                    </mat-menu>
+                </div>
+                <div class="div_center" *ngIf="col.name == 'ADJUNTO'">
+                    <button mat-icon-button *ngIf="row.archivo" (click)="verArchivo(row)" matTooltip="Ver PDF"
+                        color="primary">
+                        <mat-icon>picture_as_pdf</mat-icon>
+                        <mat-icon
+                            style="position: absolute; bottom: 2px; right: 2px; font-size: 14px; width: 14px; height: 14px; background: white; border-radius: 50%;">
+                        </mat-icon>
+                        <span>Ver</span>
+                    </button>
+                    <!-- Si NO hay archivo adjunto -->
+                    <div *ngIf="!row.archivo" class="sin-archivo">
+                        <mat-icon class="icon-sin-archivo">remove_circle_outline</mat-icon>
+                    </div>
+                </div>
+
+                <!-- Columna VIGENCIA -->
+                <div class="div_center" *ngIf="col.name == 'VIGENCIA'">
+                    <mat-icon [ngStyle]="{'color': getEstadoVigencia(row).color}"
+                        [matTooltip]="getEstadoVigencia(row).titulo">
+                        {{ getEstadoVigencia(row).icono }}
+                    </mat-icon>
+                </div>
+            </ng-template>
+        </ngx-datatable-column>
+    </ngx-datatable>
+</div>

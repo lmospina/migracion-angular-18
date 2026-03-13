@@ -1781,9 +1781,24 @@ class formulacionExternaHelper {
     async insertarPaciente(obj, transaccion = null) {
         transaccion = await this.Glb.crearTrx(transaccion);
         try {
+            let objConsulta = {
+                tipo_id_paciente: obj.tipoId,
+                documento: obj.numeroDocumento,
+                tipo_plan: obj.planAtencion
+            }
+            let existePacienteEnPlan = await this.FeQuery.obtenerPaciente(objConsulta, transaccion)
+            if (existePacienteEnPlan.length > 0) {
+                await this.FeQuery.actualizarPacienteEnPlan(obj, transaccion)
+            } else {
+                await this.FeQuery.insertarPacienteEnPlan(obj, transaccion)
+            }
 
-            await this.FeQuery.insertarPacienteEnPlan(obj, transaccion)
-            await this.FeQuery.insertarPacienteLocal(obj, transaccion)
+            let existePacienteEnLocal = await this.FeQuery.obtenerPacienteEnLocal(objConsulta, transaccion)
+            if (existePacienteEnLocal.length > 0) {
+                await this.FeQuery.actualizarPacienteLocal(obj, transaccion)
+            } else {
+                await this.FeQuery.insertarPacienteLocal(obj, transaccion)
+            }
 
             transaccion.commit();
             return { msg: 'Paciente insertado correctamente.' };

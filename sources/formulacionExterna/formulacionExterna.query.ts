@@ -3431,7 +3431,7 @@ class Query {
                 telefono_residencia: obj.telefonoResidencia,
                 telefono_movil: obj.celular,
                 tipo_estrato_id: obj.estrato,
-                tipo_estado_civil_id: obj.estadoCivil || null,
+                tipo_estado_civil_id: obj.estadoCivil?.trim() ? obj.estadoCivil : null,
                 rango: obj.rangoId,
                 tipo_afiliado_id: obj.tipoAfiliado
             })
@@ -3457,7 +3457,7 @@ class Query {
                 residencia_telefono: obj.telefonoResidencia,
                 zona_residencia: obj.zonaResidencia,
                 sexo_id: obj.sexo,
-                tipo_estado_civil_id: obj.estadoCivil,
+                tipo_estado_civil_id: obj.estadoCivil?.trim() ? obj.estadoCivil : null,
                 tipo_pais_id: 'CO',
                 tipo_dpto_id: obj.departamentoId,
                 tipo_mpio_id: obj.municipioId,

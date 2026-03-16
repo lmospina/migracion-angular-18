@@ -119,7 +119,7 @@ export class PqrsComponent implements OnInit {
             window.open(rutaArchivo, '_blank');
         }else{
             const rutaArchivo = row.dusoft_nuevo ? `${Cnts.rutaUploadDocumentosPqrsProd}${nombreArchivo}`
-            : `${Cnts.rutaDusoftPhpProd}${nombreArchivo}`;
+            : `${Cnts.rutaDusoftPhpPqrsProd}${nombreArchivo}`;
             console.log("****environment.production*****", rutaArchivo);
             window.open(rutaArchivo, '_blank');
         }

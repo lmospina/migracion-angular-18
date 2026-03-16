@@ -6,7 +6,7 @@ export const Cnts = {
     rutaArchivosSubidosDev,
     rutaUploadDocumentosPqrsDev: rutaArchivosSubidosDev + '/pqrs/',
     rutaUploadDocumentosPqrsProd: rutaArchivosSubidosProd + '/pqrs/',
-    rutaDusoftPhpProd,
+    rutaDusoftPhpPqrsProd: rutaDusoftPhpProd + '/pqrs/',
     rutaDusoftPhpPqrsDev: rutaDusoftPhpDev + '/pqrs/',
 }
 

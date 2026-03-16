@@ -2012,6 +2012,7 @@ class dispensacionHCHelper {
                 usuario_id: obj.usuarioId,
                 cantidad: obj.numero_unidades,
                 lote: obj.lote,
+                fecha_vencimiento: obj.fecha_vencimiento,
             }
 
             // const limpio = obj.observacion.trim();
@@ -2041,8 +2042,7 @@ class dispensacionHCHelper {
                 throw { msg: 'No cuenta con el permiso necesario para anular las dispensaciones', };
             }
 
-            await this.hcQuery.anularEntrega(parametros, trx);
-            // throw { msg: 'ALV!!!!!!!!!!!!!!.' };
+            obj.idAnulacion = await this.hcQuery.anularEntrega(parametros, trx);
 
 
             var documento = await this.__execCrearDocumentoAutomatico(obj, trx);
@@ -2077,7 +2077,7 @@ class dispensacionHCHelper {
                 centro_utilidad: obj.centroUtilidadId,
                 bodega: obj.bodegaId,
                 evolucion_id: obj.evolucion_id,
-
+                idAnulacion: obj.idAnulacion,
                 prefijo: prefijo_documento,
                 numero: numeracion_documento,
                 observacion: '',
@@ -2085,6 +2085,8 @@ class dispensacionHCHelper {
 
                 bodegas_doc_id_dispensacion: obj.bodegas_doc_id,
                 numeracion_dispensacion: obj.numeracion,
+                bodegas_doc_id: obj.bodegas_doc_id,
+                numeracion: obj.numeracion,
             }
 
             var productosDispensados = await this.hcQuery.listarUltimaDispensacionFormula({ evolucion_id: obj.evolucion_id, omitirAnulados: false });
@@ -2097,7 +2099,6 @@ class dispensacionHCHelper {
                 producto.codigo_producto == obj.codigo_producto
                 && producto.numero_unidades == obj.numero_unidades
                 && producto.lote == obj.lote);
-
             if (!producto) { throw { msg: 'No se encontro el medicamento dispensado para realizar el ingreso' } }
 
             await this.hcQuery.ingresar_pref_ingreso_anularEntrega({ ...params, ...producto }, trx);
@@ -2117,6 +2118,8 @@ class dispensacionHCHelper {
 
             await this.hcQuery.ingresar_movimiento_bodega(params, trx);
 
+            
+
             var params2 = {
                 ...params,
                 codigo_producto: producto.codigo_producto,
@@ -2124,6 +2127,7 @@ class dispensacionHCHelper {
                 porcentaje_gravamen: producto.porc_iva,
                 total_costo: producto.total_costo,
                 fecha_vencimiento: producto.fecha_vencimiento,
+                consecutivo: producto.consecutivo,
                 lote: producto.lote,
                 observacion_cambio: 'error en dispensacion de formula',
                 total_costo_pedido: 0,
@@ -2133,7 +2137,7 @@ class dispensacionHCHelper {
                 tipo_caja: '0',
             }
             params = params2;
-
+            await this.hcQuery.actualizarCantDevueltaDespFormulaMedica(params, trx);
             await this.hcQuery.ingresar_detalle_movimiento_bodega(params, trx);
 
             await this.hcQuery.ingresar_bodegas_movimiento_prestamos(params, trx);

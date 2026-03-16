@@ -1481,6 +1481,30 @@ class Query {
         return this.Glb.checkQueryAll(result, 'Error al actualizar el numero de de entrega de la bodega documento', null, null, transaccion);
     }
 
+
+    async actualizarCantDevueltaDespFormulaMedica(obj, transaccion = null) {
+        console.log('actualizarCantDevueltaDespFormulaMedica :::::::::::::::::::::::', {bodegas_doc_id: obj.bodegas_doc_id,
+                numeracion: obj.numeracion,
+                consecutivo: obj.consecutivo,
+                cantidad: obj.cantidad});
+        
+        let query = knex('bodegas_documentos_d')
+            .where({
+                bodegas_doc_id: obj.bodegas_doc_id,
+                numeracion: obj.numeracion,
+                consecutivo: obj.consecutivo
+            })
+            .update({
+                cantidad_devuelta: knex.raw('cantidad_devuelta + ?', [obj.cantidad]),
+                total_costo: knex.raw(
+                '(total_costo / NULLIF(cantidad - cantidad_devuelta, 0)) * (cantidad - ?)', 
+                [obj.cantidad]
+                )
+          });
+        let result = await this.Glb.builderSelectResponseTrx(query, transaccion);
+        return this.Glb.query({result, cero: 'Error al actualizar la cantidad devuelta de la formula medica.', transaccion});
+    }
+
     async consultarUltimaEntregaFormula(obj, transaccion = null) {
 
         console.log("obj en consultarUltimaEntregaFormula >>>>>>>>>>>>>>> ", obj);
@@ -3305,6 +3329,7 @@ class Query {
         obj.omitirAnulados = ('omitirAnulados' in obj) ? obj.omitirAnulados : true;
 
         var colQueryTodo = [
+            "todo.consecutivo",
             "todo.codigo_producto",
             "todo.numero_unidades",
             "todo.fecha_vencimiento AS fecha_vencimiento",
@@ -3329,7 +3354,9 @@ class Query {
             "todo.codigo_formulado"
         ];
 
-        var colSubQuery = ["k.codigo_producto",
+        var colSubQuery = [
+            "k.consecutivo",
+            "k.codigo_producto",
             "k.numero_unidades",
             knex.raw("TO_CHAR(k.fecha_vencimiento,'YYYY-MM-DD')AS fecha_vencimiento"),
             "k.lote",
@@ -3353,7 +3380,9 @@ class Query {
             "k.codigo_formulado"
         ];
 
-        var colSubQueryA = ["dd.codigo_producto",
+        var colSubQueryA = [
+            "dd.consecutivo",
+            "dd.codigo_producto",
             "dd.cantidad as numero_unidades",
             "dd.fecha_vencimiento",
             "dd.lote",
@@ -3376,7 +3405,9 @@ class Query {
             "d.fecha_registro as fecha_documento",
             "dd.codigo_formulado"
         ];
-        var colSubQueryB = ["dd.codigo_producto",
+        var colSubQueryB = [
+            "dd.consecutivo",
+            "dd.codigo_producto",
             "dd.cantidad as numero_unidades",
             "dd.fecha_vencimiento",
             "dd.lote",
@@ -3403,6 +3434,7 @@ class Query {
         
 
         var colSubQueryC = [
+            "a.consecutivo",
             "a.codigo_producto",
             "a.cantidad_entrega as numero_unidades",
             knex.raw("TO_CHAR(a.fecha_vencimiento,'YYYY-MM-DD')AS fecha_vencimiento"),
@@ -3431,7 +3463,9 @@ class Query {
         // SUBQUERYS
         //--------------------------------------------------        
         //Obtiene todas las entregas de medicamentos pendiente
-        let subQueryD = knex.select(["dd.codigo_producto",
+        let subQueryD = knex.select([
+            "dd.consecutivo",
+            "dd.codigo_producto",
             "dd.cantidad as cantidad_entrega",
             "dd.fecha_vencimiento",
             "dd.lote",
@@ -3580,7 +3614,9 @@ class Query {
         //--------------------------------------------------
         // FINALLL
         //--------------------------------------------------
-        var colQuery = ["entrega.codigo_producto",
+        var colQuery = [
+            "entrega.consecutivo",
+            "entrega.codigo_producto",
             knex.raw("round(entrega.numero_unidades)as numero_unidades"),
             "entrega.fecha_vencimiento",
             "entrega.lote",
@@ -3937,24 +3973,26 @@ class Query {
                 usuario_id: obj.usuario_id,
                 cantidad: obj.cantidad,
                 lote: obj.lote,
-            });
+                fecha_vencimiento: obj.fecha_vencimiento,
+            }).returning('id');
 
         // console.log("Query de anularEntrega >>> ", query.toString());
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
-        return this.Glb.checkQueryAll(result, 'Error al insertar el medicamento anulado', null, null, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al insertar el medicamento anulado', 'id', null, transaccion);
     }
 
 
     async ingresar_pref_ingreso_anularEntrega(obj, transaccion = null) {
 
         var query = knex('medicamentos_entrega_anulados')
-            .where({ evolucion_id: obj.evolucion_id })
-            .where({ bodegas_doc_id: obj.bodegas_doc_id_dispensacion })
-            .where({ numeracion: obj.numeracion_dispensacion })
-            .where({ codigo_producto: obj.codigo_producto })
-            .where({ lote: obj.lote })
-            .update({ prefijo_ingreso: obj.prefijo, numeracion_ingreso: obj.numero });
+            // .where({ evolucion_id: obj.evolucion_id })
+            // .where({ bodegas_doc_id: obj.bodegas_doc_id_dispensacion })
+            // .where({ numeracion: obj.numeracion_dispensacion })
+            // .where({ codigo_producto: obj.codigo_producto })
+            // .where({ lote: obj.lote })
+            .where({ id: obj.idAnulacion })
+            .update({ prefijo_ingreso: obj.prefijo, numeracion_ingreso: obj.numero, consecutivo_prodcucto: obj.consecutivo });
 
         console.log("Query de ingresar_pref_ingreso_anularEntrega >>> ", query.toString());
         if (transaccion) query.transacting(transaccion);

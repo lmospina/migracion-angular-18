@@ -211,6 +211,7 @@ class PqrsQuery {
                     centro_utilidad:  datos.centro_utilidad,
                     bodega:           datos.bodega,
                     archivo:          datos.nombreArchivo,
+                    dusoft_nuevo:     true,
                 })
                 .returning('codigo');
             let resultado = await this.Glb.builderSelectResponseTrx(query, transaccion);
@@ -236,6 +237,7 @@ class PqrsQuery {
                 centro_utilidad: datos.centro_utilidad,
                 bodega: datos.bodega,
                 archivo: datos.nombreArchivo,
+                dusoft_nuevo: true,
             }).returning('codigo');
 
         let resultado = await this.Glb.builderSelectResponseTrx(query, transaccion);
@@ -279,6 +281,7 @@ class PqrsQuery {
                 ),
                 'su.usuario as creador',
                 'erpl.empresa_id',
+                'erpl.dusoft_nuevo'
             )
             .innerJoin('areas_empresa as ae', 'erpl.areas_empresa_id', 'ae.id')
             .innerJoin(
@@ -346,6 +349,7 @@ class PqrsQuery {
                 ),
                 'su.usuario as creador',
                 'erpsc.empresa_id',
+                'erpsc.dusoft_nuevo'
             )
             .innerJoin('areas_empresa as ae', 'erpsc.areas_empresa_id', 'ae.id')
             .innerJoin('esm_prioridades_caso as epc', 'erpsc.prioridad', 'epc.id')

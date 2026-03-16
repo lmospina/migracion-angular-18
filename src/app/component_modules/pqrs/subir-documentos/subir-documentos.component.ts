@@ -8,6 +8,9 @@ import Texto from '../../../helpers_g/texto';
 import upload from 'src/app/helpers_g/global';
 import { DialogConfirmComponent } from 'src/app/component_modules/ordenescompra/listar-ordenes/form-cargar-orden-compra/dialog-confirm/dialog-confirm.component';
 
+const MAX_SIZE_MB = 3;
+const MAX_SIZE_BYTES = MAX_SIZE_MB * 1024 * 1024;
+
 @Component({
     selector: 'app-subir-documentos',
     templateUrl: './subir-documentos.component.html',
@@ -33,9 +36,6 @@ export class SubirDocumentosComponent implements OnInit {
         public texto: Texto,
     ) { }
 
-
-    //---------------------------------Funciones---------------------------------//
-
     get puedeSubir(): boolean {
         return !!this.docs.otro;
     }
@@ -44,43 +44,42 @@ export class SubirDocumentosComponent implements OnInit {
         const input = event.target as HTMLInputElement;
         const file = input.files?.[0] ?? null;
 
+        console.log('Archivo seleccionado:', file?.name, 'Tamaño:', file?.size, 'Límite:', MAX_SIZE_BYTES);
+
         if (!file) {
             input.value = '';
             return;
         }
 
-        if (file.type !== 'application/pdf') {
-            alert('Solo se permiten archivos PDF');
+        if (!this.esArchivoValido(file)) {
             input.value = '';
             return;
         }
 
         this.docs[key] = file;
-        console.log("***onSelect***", this.docs);
-
-        // Reset del input para permitir volver a subir el mismo archivo
         input.value = '';
     }
 
-
     onDrop(key: string, files: any) {
-        const file =
-            files instanceof FileList ? files.item(0) : files?.[0] ?? null;
+        const file = files instanceof FileList ? files.item(0) : files?.[0] ?? null;
 
         if (!file) return;
-
-        if (file.type !== 'application/pdf') {
-            alert('Solo se permiten archivos PDF');
-            return;
-        }
-
-         return;
-
+        if (!this.esArchivoValido(file)) return;
         this.docs[key] = file;
-
-        // Reset del input asociado
         const input = document.getElementById(`file_${key}`) as HTMLInputElement | null;
         if (input) input.value = '';
+    }
+
+    esArchivoValido(file: File): boolean {
+        if (file.size > MAX_SIZE_BYTES) {
+            this._snackBar.open(`El archivo no puede superar ${MAX_SIZE_MB} MB`, 'w');
+            return false;
+        }
+        return true;
+    }
+
+    esImagen(file: File): boolean {
+        return file?.type?.startsWith('image/') ?? false;
     }
 
     remove(key: string, input?: HTMLInputElement) {
@@ -93,14 +92,14 @@ export class SubirDocumentosComponent implements OnInit {
 
     onChange(tipo, fileList: any) {
         let file;
-        this.respuestaUpload = upload.fileList(fileList, 'pdf')
+        this.respuestaUpload = upload.fileList(fileList, 'pdf|jpg|jpeg|png|webp');
 
         if (this.respuestaUpload.valida == 1) {
             this.files = this.respuestaUpload.files;
             file = this.files[0];
         } else {
             this.files = this.respuestaUpload.files;
-            this._snackBar.open("Solo se permiten archivos .pdf", 'w');
+            this._snackBar.open("Solo se permiten archivos .pdf .jpg .jpeg .png", 'w');
         }
         this.resetFileInput();
     }

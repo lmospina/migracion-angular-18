@@ -148,6 +148,15 @@ export class CrearCasosComponent implements OnInit {
         });
     }
 
+    esImagen(file: File): boolean {
+        return file?.type?.startsWith('image/') ?? false;
+    }
+
+    obtenerPreview(file: File): string {
+        if (!file || !this.esImagen(file)) return '';
+        return URL.createObjectURL(file);
+    }
+
     /**
      * Eliminar archivo adjunto
      */

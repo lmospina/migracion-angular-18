@@ -9,6 +9,8 @@ import { NgDialogAnimationService } from '../../../services/dialog.service';
 import { CrearCasosComponent } from '../crearCasos/crearCasos.component';
 import { ActualizarCasoComponent } from '../../pqrs/actualizarCaso/actualizarCaso.component';
 import { ChangeDetectorRef } from '@angular/core';
+import { Cnts } from '@shared/Constants';
+import { environment } from 'src/environments/environment';
 
 @Component({
     selector: 'app-pqrs',
@@ -17,6 +19,7 @@ import { ChangeDetectorRef } from '@angular/core';
     providers: [BaseApiService]
 })
 export class PqrsComponent implements OnInit {
+
     page = {limit: this.tabla.limit, count: this.tabla.limit*2, offset: 0, pageSize: this.tabla.limit, number: 1}
     listarCaso: any[] = [];
     columnas: any = { cols: [], allColumns: [] };
@@ -109,9 +112,17 @@ export class PqrsComponent implements OnInit {
         }
 
         const nombreArchivo = row.archivo;
-        const rutaArchivo = `assets/documents_uploaded/repositorio/${nombreArchivo}`;
-
-        window.open(rutaArchivo, '_blank');
+        if (!environment.production) {
+            const rutaArchivo = row.dusoft_nuevo ? `${Cnts.rutaUploadDocumentosPqrsDev}${nombreArchivo}`
+            : `${Cnts.rutaDusoftPhpPqrsDev}${nombreArchivo}`;
+            console.log("****environment.desarrollador*****", rutaArchivo);
+            window.open(rutaArchivo, '_blank');
+        }else{
+            const rutaArchivo = row.dusoft_nuevo ? `${Cnts.rutaUploadDocumentosPqrsProd}${nombreArchivo}`
+            : `${Cnts.rutaDusoftPhpProd}${nombreArchivo}`;
+            console.log("****environment.production*****", rutaArchivo);
+            window.open(rutaArchivo, '_blank');
+        }
         this._snackBar.open('Abriendo archivo...', 'info', 2000);
     }
 

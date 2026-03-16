@@ -16,21 +16,16 @@
 
         <!-- Otro -->
         <div class="container compact" fileDragDrop (filesChangeEmiter)="onDrop('otro', $event)">
-
-            <input #fileOtro id="file_otro" type="file" accept="application/pdf"
-                (change)="onSelect('otro', $event)" />
-
+            <input #fileInput type="file" id="file_otro" (change)="onSelect('otro', $event)" style="display: none"/>
             <h3>Subir archivo</h3>
-
             <label for="file_otro" class="drop-zone">
                 Arrastra aquí el archivo PDF o haz clic para buscarlo
             </label>
-
             <div *ngIf="docs.otro" class="fileInfo">
                 <span class="fileName" [title]="docs.otro.name">{{ docs.otro.name }}</span>
 
                 <button mat-button color="warn" class="btn-delete"
-                    (click)="remove('otro', fileOtro); $event.stopPropagation()">
+                    (click)="remove('otro', fileInput); $event.stopPropagation()">
                     Eliminar
                 </button>
             </div>

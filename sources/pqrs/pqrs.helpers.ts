@@ -48,7 +48,9 @@ class PqrsHelper {
             }
 
             rutaArchivoFinal = path.join(rutaDestino, nombreArchivo);
-            fs.writeFileSync(rutaArchivoFinal, datos.archivoFile.buffer);
+            fs.renameSync(datos.archivoFile.path, rutaArchivoFinal);
+            console.log(".............datos.archivoFile..............", datos.archivoFile);
+            //fs.writeFileSync(rutaArchivoFinal, datos.archivoFile.buffer);
             console.log('Archivo guardado exitosamente');
         }
         datos.nombreArchivo = nombreArchivo;

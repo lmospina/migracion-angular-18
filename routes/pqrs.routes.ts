@@ -2,11 +2,25 @@ import { Router } from 'express';
 import PqrsController from '../sources/pqrs/pqrs.controllers';
 import tcWrapper from '../global_helpers/middlewares/errorHandler';
 import multer from 'multer';
+import cnst from '../lib/Constants'
 
 const router = Router();
 const pqrs: PqrsController = new PqrsController();
 const wrap: object = { ctrl: pqrs, file: 'pqrs' };
-const upload = multer();
+const uploadFile = multer.diskStorage({
+    destination: function (req: Request, file: any, cb: any) {
+        cb(null, cnst.rutaUploadDocumentosPqrs);
+    },
+    filename: function (req: Request, file: any, cb: any) {
+        cb(null, file.originalname);
+    },
+});
+const upload = multer({
+    storage: uploadFile,
+    limits:{
+        fileSize: 3 * 1024 * 1024,
+    }
+});
 
 router.route('/crearCaso')
     .post(upload.single('archivo'), (req: any, res: any) => tcWrapper(pqrs.crearCaso, wrap, req, res)());

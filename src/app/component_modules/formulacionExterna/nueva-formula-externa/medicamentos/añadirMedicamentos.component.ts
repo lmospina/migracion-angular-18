@@ -158,19 +158,17 @@ export class AñadirMedicamentosComponent implements OnInit {
     // ----------------------------------------------------------------------------------------------------------
     columnasProductos: any = { ...this.tabla.columnas };
 
-    inicializarTabla(tabla = null) {
-        let columnasProductos: any = [
-            { name: 'Codigo', prop: 'codigo_producto', width: 60 },
-            { name: 'Descripcion', prop: 'descripcion', width: 610 },
-            { name: 'Existencia', prop: 'existencia', width: 60 },
-            { name: 'Molecula', prop: 'molecula', width: 350 },
-            { name: 'Cantidad', prop: 'cantidad', width: 60 },
-            { name: 'Tratamiento', prop: 'tratamiento', width: 70 },
-            { name: 'Opciones', prop: 'dft_action', width: 60 },
+    inicializarTabla() {
+        this.columnasProductos.cols = [
+            { name: 'Codigo', prop: 'codigo_producto', width: 130 },
+            { name: 'Descripcion', prop: 'descripcion', width: 550 },
+            { name: 'Existencia', prop: 'existencia', width: 100 },
+            { name: 'Molecula', prop: 'molecula', width: 330 },
+            { name: 'Cantidad', prop: 'cantidad', width: 100 },
+            { name: 'Tratamiento', prop: 'tratamiento', width: 100 },
+            { name: 'Opc.', prop: 'dft_action', width: 60 },
         ];
-        this.columnasProductos.cols = columnasProductos;
     }
-
 }
 
 

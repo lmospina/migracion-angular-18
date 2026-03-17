@@ -43,7 +43,11 @@ class Query {
     from
         "tipo_id_terceros"
     order by
-        "tipo_id_tercero" asc`;
+    CASE 
+        WHEN tipo_id_tercero = 'CC' THEN 0 
+        ELSE 1 
+    END, 
+    tipo_id_tercero  ASC;`;
         const query = knex.raw(sql, {});
         console.log("Query de listarTipoDocumento", query.toString());
         let result = await this.Glb.builderSelectResponse(query);

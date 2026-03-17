@@ -605,7 +605,7 @@ export class NuevaFormulaExternaComponent implements OnInit {
 
         const dialogRef = this.dialog.open(ListarDiagnosticosComponent, {
             maxWidth: 'none !important',
-            width: '30%',
+            width: '40%',
             disableClose: true,
             data: data
         });

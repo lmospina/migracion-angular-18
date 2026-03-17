@@ -33,10 +33,10 @@
             </mat-form-field>
         </div>
         <ngx-datatable *ngIf="listaDiagnosticos.length > 0" class="material striped" [rows]="listaDiagnosticos"
-            #my_table_1 [columnMode]="'force'" [headerHeight]="0" [rowHeight]="45" [limit]="7" [footerHeight]="50">
+            #my_table_1 [columnMode]="'flex'" [headerHeight]="0" [rowHeight]="45" [limit]="7" [footerHeight]="50">
 
             <!-- Columna con ID y nombre del diagnóstico -->
-            <ngx-datatable-column [width]="480">
+            <ngx-datatable-column [flexGrow]="8">
                 <ng-template ngx-datatable-cell-template let-row="row">
                     <div class="wrap-text">
                         {{ row.diagnostico_id }} - {{ row.diagnostico_nombre }}
@@ -45,7 +45,7 @@
             </ngx-datatable-column>
 
             <!-- Columna con botón para seleccionar diagnóstico -->
-            <ngx-datatable-column [width]="70">
+            <ngx-datatable-column [flexGrow]="2">
                 <ng-template ngx-datatable-cell-template let-row="row">
                     <div class="center-content">
                         <button mat-icon-button style="color: #2a4fc6;" (click)="seleccionarDiagnostico(row)">

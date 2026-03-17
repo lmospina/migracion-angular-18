@@ -8,8 +8,8 @@
     box-sizing: border-box;
     border: 2px ridge;
     border-radius: 5px;
+    font-size: 13px !important;
 }
-
 .mat-input-element {
     align-items: center;
     display: flex;
@@ -42,6 +42,16 @@
     padding-right: 5px;
 }
 
-::ng-deep .ngx-datatable .datatable-body-cell {
-    font-size: 0.75vw;
+::ng-deep .ngx-datatable.material .datatable-body .datatable-body-row .datatable-body-cell {
+    font-size: 13px !important;
+    line-height: 35px !important;
+}
+
+::ng-deep .ngx-datatable.material .datatable-header .datatable-header-cell {
+    font-size: 13px !important;
+}
+
+::ng-deep .ngx-datatable .datatable-body-cell-label,
+::ng-deep .ngx-datatable .datatable-header-cell-label {
+    font-size: 13px !important;
 }

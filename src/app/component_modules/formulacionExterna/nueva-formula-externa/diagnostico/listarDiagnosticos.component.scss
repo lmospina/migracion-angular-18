@@ -36,3 +36,8 @@
     height: 100%;
 
 }
+
+::ng-deep .ngx-datatable.material .datatable-body .datatable-body-row .datatable-body-cell {
+    font-size: 13px !important;
+    line-height: 35px !important;
+}

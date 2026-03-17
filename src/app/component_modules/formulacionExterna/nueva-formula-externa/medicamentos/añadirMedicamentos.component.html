@@ -33,7 +33,7 @@
             </mat-form-field>
         </div>
         <ngx-datatable #myTable_ class="material" [rows]="listaMedicamentos" [columnMode]="tabla.ColumnMode.force"
-            [headerHeight]="50" [rowHeight]="35" [limit]="10" [footerHeight]="50" [scrollbarH]="tabla.scrollH"
+            [headerHeight]="50" [rowHeight]="35" [limit]="10" [footerHeight]="50" [scrollbarH]="true"
             [loadingIndicator]="loading">
             <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnasProductos.cols;"
                 class="dft_row_width striped" [name]="col['name']" [width]="col['width']">

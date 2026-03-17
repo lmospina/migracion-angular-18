@@ -88,7 +88,7 @@ export class LotesMedicamentosFormuladosExternaComponent implements OnInit {
         try {
             await this.temporalProducto(row, index);
         } finally {
-            this.service.comunicacionesService.hideLoader(); 
+            this.service.comunicacionesService.hideLoader();
             row._loadingDispensar = false;
         }
     }
@@ -163,10 +163,9 @@ export class LotesMedicamentosFormuladosExternaComponent implements OnInit {
         var data = { detalleRegistroDispensacion: lotesProductos.resultado, detalleFormula: this.data }
         const dialogRef = this._dialog.open(DispensarAutorizaDispensacionExternaComponent, {
             data: data,
-            maxWidth: '38vw',
             maxHeight: '70vh',
             // height: '80%',
-            width: '80%',
+            width: '70%',
             disableClose: true,
         });
 

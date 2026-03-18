@@ -52,7 +52,7 @@ class firmaPacienteHelper {
 
             var formula = await this.fpQuery.buscarFormula(obj);
             console.log("formula >>>>>>>>> ", formula);
-            if (formula.length == 0) throw {msg: 'Consulta sin resultados.'};
+            if (formula.length == 0) throw {msg: 'No se encontró la formula.'};
             evolucion = formula[0].evolucion_id;
 
             /**
@@ -72,7 +72,6 @@ class firmaPacienteHelper {
 
             entrega = (entrega_especifica)? entrega: lista_entregas[0];
 
-            
             // console.log("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n");
             // console.log(" obj >>>>>>>>>> ", obj);
             // console.log(" entrega >>>>>>>>>> ", entrega);
@@ -81,7 +80,7 @@ class firmaPacienteHelper {
             // console.log("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n");
             
             var productosDispensados =await this.fpQuery.obtenerDetalleEntrega({tipoBusqueda: obj.tipoBusqueda, ...entrega});
-            if (productosDispensados.length == 0) throw {msg: 'Consulta sin resultados.'};
+            if (productosDispensados.length == 0) throw {msg: 'No se pudo obtener el detalle de la entrega.'};
 
 
             var firma = await this.fpQuery.validarFirma({...obj, formula_id: entrega.formula_id, 
@@ -234,7 +233,7 @@ class firmaPacienteHelper {
             var productosDispensados =await this.fpQuery.obtenerDetalleEntrega({tipoBusqueda, ...entrega});
 
             console.log("productosDispensados >>>>>>>>>>>>>>> ", productosDispensados);
-            if (productosDispensados.length == 0) throw {msg: 'Consulta sin resultados.'};
+            if (productosDispensados.length == 0) throw {msg: 'No pudo obtener el detalle de la entrega.'};
                 
                 
             var bodegasDocId = productosDispensados[0].bodegas_doc_id;

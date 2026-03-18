@@ -446,9 +446,21 @@ class Query {
             "bd.fecha_registro"
         ];
 
-        var subquery = knex.select([...subCampos, knex.raw(`'pendiente' as tipo_dispensacion`)]).from("esm_formulacion_despachos_medicamentos_pendientes").where(knex.raw(`formula_id in (${formulas_id})`))
+        var subquery = knex.select([...subCampos, knex.raw(`'pendiente' as tipo_dispensacion`)]).from("esm_formulacion_despachos_medicamentos_pendientes as d").where(knex.raw(`formula_id in (${formulas_id})`))
+            .whereExists(function() {
+                this.select(1)
+                .from('bodegas_documentos_d as bdd')
+                .whereRaw('bdd.bodegas_doc_id = d.bodegas_doc_id')
+                .andWhereRaw('bdd.numeracion = d.numeracion');
+            })
             .union(function () {
-                this.select([...subCampos, knex.raw(`'entrega' as tipo_dispensacion`)]).from("esm_formulacion_despachos_medicamentos").where(knex.raw(`formula_id in (${formulas_id})`))
+                this.select([...subCampos, knex.raw(`'entrega' as tipo_dispensacion`)]).from("esm_formulacion_despachos_medicamentos as d").where(knex.raw(`formula_id in (${formulas_id})`))
+                .whereExists(function() {
+                    this.select(1)
+                    .from('bodegas_documentos_d as bdd')
+                    .whereRaw('bdd.bodegas_doc_id = d.bodegas_doc_id')
+                    .andWhereRaw('bdd.numeracion = d.numeracion');
+                })
             }).as("efdmt")
 
         var query = knex.column(columnas).from(subquery)

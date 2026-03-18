@@ -237,11 +237,11 @@ export class LotesMedicamentosFormuladosExternaComponent implements OnInit {
 
         if (this.esUsuarioFarmaciaApoyo == false) {
             columns = [
-                { name: 'Codigo', prop: 'codigo_producto', width: 150 },
-                { name: 'Descripcion', prop: 'producto', width: 400 },
+                { name: 'Codigo', prop: 'codigo_producto', width: 180 },
+                { name: 'Descripcion', prop: 'producto', width: 350 },
                 { name: 'Concentracion', prop: 'concentracion', width: 175 },
                 { name: 'F.Farmacologica', prop: 'forma_farmacologica', width: 200 },
-                { name: 'Laboratorio', prop: 'laboratorio', width: 350 },
+                { name: 'Laboratorio', prop: 'laboratorio', width: 250 },
                 { name: 'Lote', prop: 'lote', width: 150 },
                 { name: 'F. vencimiento', prop: '', width: 200 },
                 { name: 'Existencia', prop: 'existencia_actual', width: 175 },
@@ -251,8 +251,8 @@ export class LotesMedicamentosFormuladosExternaComponent implements OnInit {
             ];
         } else {
             columns = [
-                { name: 'Codigo', prop: 'codigo_producto', width: 150 },
-                { name: 'Descripcion', prop: 'producto', width: 400 },
+                { name: 'Codigo', prop: 'codigo_producto', width: 180 },
+                { name: 'Descripcion', prop: 'producto', width: 350 },
                 { name: 'Concentracion', prop: 'concentracion', width: 175 },
                 { name: 'F.Farmacologica', prop: 'forma_farmacologica', width: 200 },
                 { name: 'Laboratorio', prop: 'laboratorio', width: 250 },

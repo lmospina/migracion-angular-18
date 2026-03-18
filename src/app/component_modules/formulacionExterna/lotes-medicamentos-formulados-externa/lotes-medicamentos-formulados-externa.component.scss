@@ -44,3 +44,16 @@ legend {
     padding-left: 5px;
     padding-right: 5px;
 }
+
+::ng-deep .tabla-medicamentos .datatable-body .datatable-body-row .datatable-body-cell {
+    font-size: 12px !important;
+}
+
+::ng-deep .tabla-medicamentos .datatable-header .datatable-header-cell {
+    font-size: 12px !important;
+}
+
+::ng-deep .tabla-medicamentos .datatable-body-cell-label,
+::ng-deep .tabla-medicamentos .datatable-header-cell-label {
+    font-size: 12px !important;
+}

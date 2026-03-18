@@ -119,7 +119,7 @@
     </div>
 
     <div>
-        <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_
+        <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_1
             class="material striped tabla-formulas" [rows]="listaFormulas" [headerHeight]="50"
             [columnMode]="tabla.ColumnMode.force" [rowHeight]="37" [limit]="tabla.limit" [footerHeight]="50"
             [scrollbarH]="tabla.scrollH" [loadingIndicator]="loading">
@@ -127,26 +127,35 @@
             <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of colums.cols" class="dft_row_width"
                 [name]="col['name']" [width]="col['width']">
                 <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-                    <span title="row[col.prop]" *ngIf="(col['name'] !== 'OPC')"
-                        style="padding:0px; text-align: center; padding: 2% 0;">
-                        {{row[col['prop']]}}
+                    <span *ngIf="col['name'] !== 'OPC'
+                        && col['name'] !== 'IDENTIFICACION'
+                        && col['name'] !== 'TIEMPO TRANSCURRIDO'
+                        && col['name'] !== 'FARMACIA ORIGEN'
+                        && col['name'] !== 'ENVIAR'
+                        && col['name'] !== 'FARMACIA APOYO'" [ngClass]="{
+                        'wrap-text': col['name'] === 'PACIENTE' || col['name'] === 'PLAN'
+                    }" style="display: block; text-align: center; padding: 4px 2px;">
+                        {{ row[col['prop']] }}
                     </span>
+
                     <span title="row[col.prop]" *ngIf="(col['name'] == 'IDENTIFICACION')"
                         style="padding:0px; text-align: center;">
                         {{ row.tipo_id_paciente }} {{ row.paciente_id }}
                     </span>
 
-                    <span title="row[col.prop]" [class]="clase_by_time(row['fecha_pendiente'])"
-                        *ngIf="(col['name'] === 'TIEMPO TRANSCURRIDO') && (row['es_devolucion'] == false)"
-                        style="padding: 1% 10%; text-align: center; font-size: 0.7vw;">
-                        {{calcularhoras(row['fecha_pendiente'])}} dias
-                    </span>
+                    <div *ngIf="(col['name'] === 'TIEMPO TRANSCURRIDO') && (row['es_devolucion'] == false)"
+                        class="cell-center">
+                        <span [class]="clase_by_time(row['fecha_pendiente']) + ' tiempo-badge'">
+                            {{ calcularhoras(row['fecha_pendiente']) }} dias
+                        </span>
+                    </div>
 
-                    <span title="row[col.prop]" class="buttonEstdos _color_white _bg_danger"
-                        *ngIf="(col['name'] === 'TIEMPO TRANSCURRIDO') && (row['es_devolucion'] == true)"
-                        style="padding: 1% 10%; text-align: center; font-size: 0.7vw;">
-                        Devolución
-                    </span>
+                    <div *ngIf="(col['name'] === 'TIEMPO TRANSCURRIDO') && (row['es_devolucion'] == true)"
+                        class="cell-center">
+                        <span class="buttonEstdos _color_white _bg_danger tiempo-badge">
+                            Devolución
+                        </span>
+                    </div>
 
                     <span title="row[col.prop]" *ngIf="(col['name'] == 'FARMACIA ORIGEN')"
                         style="padding:0px; text-align: center;">
@@ -159,13 +168,10 @@
                         (valueChange)="seleccionarFarmaciaApoyo(rowIndex, $event)" placeholder="">
                     </app-dft-select-srch-ngx>
 
-                    <span title="row[col.prop]" *ngIf="(col['name'] === 'OPC')"
-                        style="padding:0px; text-align: center;">
+                    <span title="row[col.prop]" *ngIf="(col['name'] == 'OPC')" class="cell-center opc-cell">
                         <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Opciones" title="Opciones"
                             [ngClass]="{'btn-alert': row['tiene_pendientes']}">
-
                             <mat-icon>more_vert</mat-icon>
-
                         </button>
 
                         <mat-menu #menu="matMenu">

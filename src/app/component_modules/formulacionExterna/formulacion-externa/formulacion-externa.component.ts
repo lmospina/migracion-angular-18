@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ElementRef, ViewChild } from '@angular/core';
 import { ro } from 'date-fns/locale';
 import { Router } from "@angular/router";
 import { FormulacionExternaService } from 'src/app/services/formulacionExterna/formulacion-externa.service';
@@ -20,6 +20,7 @@ export class FormulacionExternaComponent implements OnInit {
 
     sw_domicilio: boolean = false;
     esUsuarioFarmaciaApoyo: boolean = false;
+    opened_: boolean;
 
     fecha_inicial: string = '';
     fecha_final: string = '';
@@ -47,7 +48,7 @@ export class FormulacionExternaComponent implements OnInit {
 
     ) { }
 
-    async getTiposDocumentos(){
+    async getTiposDocumentos() {
         let tiposDocumentos = await this.service.getTiposDocumentos();
         this.tiposBusqueda = [...this.tiposBusqueda, ...tiposDocumentos];
         this.tipoBusqueda = this.tiposBusqueda[1];
@@ -122,6 +123,7 @@ export class FormulacionExternaComponent implements OnInit {
 
 
         this.inicializarTabla();
+        this.tabla.resizeTable(600);
     }
 
 
@@ -271,9 +273,20 @@ export class FormulacionExternaComponent implements OnInit {
     }
 
     async ngOnInit(): Promise<void> {
+        this.subscribeOpenedMenu()
+        this.inicializarTabla();
+        this.tabla.resizeTable(600);
+
         await this.UsuarioFarmaciaApoyo()
         this.getTiposDocumentos();
         this.listarFarmaciasApoyo();
+    }
+
+    subscribeOpenedMenu() {
+        this.service.comunicacionesService.opened_.subscribe(opened_ => {
+            this.opened_ = opened_;
+            this.tabla.resizeTable(600);
+        })
     }
 
     inicializarTabla() {
@@ -281,27 +294,27 @@ export class FormulacionExternaComponent implements OnInit {
         if (this.esUsuarioFarmaciaApoyo == true) {
             columns = [
                 { name: '#Formula', prop: 'formula_papel', width: 140 },
-                { name: '#ENTREGA', prop: 'numero_entrega', width: 15 },
-                { name: 'IDENTIFICACION', prop: '', width: 140 },
-                { name: 'PACIENTE', prop: 'nombre_paciente', width: 250 },
-                { name: 'FECHA REGISTRO', prop: 'fecha_registro', width: 110 },
-                { name: 'PLAN', prop: 'plan_descripcion', width: 250 },
-                { name: 'FARMACIA ORIGEN', prop: '', width: 140 },
+                { name: '#ENTREGA', prop: 'numero_entrega', width: 50 },
+                { name: 'IDENTIFICACION', prop: '', width: 110 },
+                { name: 'PACIENTE', prop: 'nombre_paciente', width: 240 },
+                { name: 'F. REGISTRO', prop: 'fecha_registro', width: 80 },
+                { name: 'PLAN', prop: 'plan_descripcion', width: 210 },
+                { name: 'FARMACIA ORIGEN', prop: '', width: 150 },
                 { name: 'OPC', prop: '', width: 50 },
             ];
         } else {
 
             columns = [
-                { name: '#FORMULA', prop: 'formula_papel', width: 110 },
-                { name: '#ENTR', prop: 'numero_entrega', width: 20 },
+                { name: '#FORMULA', prop: 'formula_papel', width: 100 },
+                { name: '#ENTR', prop: 'numero_entrega', width: 50 },
                 { name: 'IDENTIFICACION', prop: '', width: 110 },
-                { name: 'PACIENTE', prop: 'nombre_paciente', width: 250 },
-                { name: 'FECHA REGISTRO', prop: 'fecha_registro', width: 110 },
-                { name: 'PLAN', prop: 'plan_descripcion', width: 250 },
-                { name: 'TIEMPO TRANSCURRIDO', prop: '', width: 110 },
-                { name: 'FARMACIA APOYO', prop: '', width: 200 },
-                { name: 'OPC', prop: '', width: 30 },
-                { name: 'ENVIAR', prop: '', width: 30 },
+                { name: 'PACIENTE', prop: 'nombre_paciente', width: 240 },
+                { name: 'F. REGISTRO', prop: 'fecha_registro', width: 80 },
+                { name: 'PLAN', prop: 'plan_descripcion', width: 210 },
+                { name: 'TIEMPO TRANSCURRIDO', prop: '', width: 100 },
+                { name: 'FARMACIA APOYO', prop: '', width: 150 },
+                { name: 'OPC', prop: '', width: 50 },
+                { name: 'ENVIAR', prop: '', width: 50 },
             ];
         }
 

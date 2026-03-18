@@ -32,8 +32,8 @@
                 </mat-icon>
             </mat-form-field>
         </div>
-        <ngx-datatable #myTable_ class="material" [rows]="listaMedicamentos" [columnMode]="tabla.ColumnMode.force"
-            [headerHeight]="50" [rowHeight]="35" [limit]="10" [footerHeight]="50" [scrollbarH]="true"
+        <ngx-datatable #myTable_ class="material tabla-medicamentos " [rows]="listaMedicamentos"
+            [columnMode]="tabla.ColumnMode.force" [headerHeight]="50" [rowHeight]="35" [limit]="10" [footerHeight]="50"
             [loadingIndicator]="loading">
             <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnasProductos.cols;"
                 class="dft_row_width striped" [name]="col['name']" [width]="col['width']">
@@ -50,16 +50,18 @@
                         <ng-container [ngSwitch]="col.name">
                             <ng-container *ngSwitchCase="'Cantidad'">
                                 <input matInput type="number" class="_input" placeholder="0" [(ngModel)]="row.cantidad"
-                                    style="width: 100%; padding: 2px 4px;" (keydown)="_global.bloquearTeclasCampoNum($event)"/>
+                                    style="width: 100%; padding: 2px 4px;"
+                                    (keydown)="_global.bloquearTeclasCampoNum($event)" />
                             </ng-container>
 
                             <ng-container *ngSwitchCase="'Tratamiento'">
                                 <input matInput type="number" class="_input" placeholder="0"
-                                    [(ngModel)]="row.tratamiento" style="width: 100%; padding: 2px 4px;" (keydown)="_global.bloquearTeclasCampoNum($event)"/>
+                                    [(ngModel)]="row.tratamiento" style="width: 100%; padding: 2px 4px;"
+                                    (keydown)="_global.bloquearTeclasCampoNum($event)" />
                             </ng-container>
 
                             <ng-container *ngSwitchDefault>
-                                <div class="cell-padding">
+                                <div class="cell-padding" [ngClass]="{'wrap-text': col.prop === 'descripcion' || col.prop === 'molecula'}">
                                     {{ col.prop ? row[col.prop] : '' }}
                                 </div>
                             </ng-container>
@@ -143,4 +145,3 @@
 
     </div> -->
 </div>
-

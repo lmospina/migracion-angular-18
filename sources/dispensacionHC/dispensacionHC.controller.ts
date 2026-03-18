@@ -570,6 +570,8 @@ export default class dispensacionHCController {
             {op: 'numeracion', txt: 'numeracion'},
             {op: 'codigo_producto', txt: 'codigo_producto'},
             {op: 'observacion', txt: 'observacion'},
+            {op: 'lote', txt: 'lote'},
+            {op: 'fecha_vencimiento', txt: 'fecha vencimiento'},
         ];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};        

@@ -288,7 +288,7 @@ class firmaPacienteHelper {
             if (guardarFirma.length == 0) throw {msg: 'No se pudo guardar la firma.'};
 
             let parametrosSms = {
-                telefono: obj.numero_telefono, 
+                telefono: obj.numero_telefono || '', 
                 nombre: obj.nombre_paciente,
                 formula_id: obj.numero_formula,
                 evolucion_id: obj.evolucion_id? obj.evolucion_id : null,
@@ -298,7 +298,7 @@ class firmaPacienteHelper {
 
             console.log("parametrosSms >>>>>>>>>>>  ", parametrosSms);
             
-            if (esEntregaPendientes) {
+            if (esEntregaPendientes &&  !!(obj.numero_telefono)) {
                 var enviarSms = await this.__enviarNotificacionSms(parametrosSms);
             }
 

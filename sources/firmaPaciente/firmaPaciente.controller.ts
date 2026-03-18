@@ -96,7 +96,7 @@ export default class firmaPacienteController {
             // {op: 'tipo_formula_hc', txt: 'tipo de formula'},
             // {op: 'evolucion_id', txt: 'evolucion'},
             {op: 'numero_formula', txt: 'numero de formula'},
-            {op: 'numero_telefono', txt: 'numero de telefono'},
+            // {op: 'numero_telefono', txt: 'numero de telefono'},
             {op: 'tipo_id_paciente', txt: 'tipo de identificacion'},
             {op: 'paciente_id', txt: '# de identificacion'},
             {op: 'firma', txt: 'firma'},

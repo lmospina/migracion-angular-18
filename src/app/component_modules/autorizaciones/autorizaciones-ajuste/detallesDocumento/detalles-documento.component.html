@@ -57,6 +57,23 @@
                     <input #inputRef6 matInput placeholder="Coordinador o Auxiliar de establecimiento"
                         [(ngModel)]="coordinadorAuxiliar" (click)="inputRef6.select()" readonly>
                 </mat-form-field>
+
+                <mat-form-field style="width: 22%;" class="dft_mr_right_5 dft_mr_left_5">
+                    <mat-label>Aut. Jefe Bodega</mat-label>
+                    <mat-select [(ngModel)]="opcionSeleccionadaJF" class="custom-select-disabled"
+                        [disabled]="autorizadoJF || tipo_usuario != 'usuario_jefe_bodega'" (selectionChange)="asignar($event.value, 'autorizadoJF')">
+                        <mat-option *ngFor="let opcion of autorizacion" [value]="opcion">
+                            {{ opcion.text }}
+                        </mat-option>
+                    </mat-select>
+                </mat-form-field>
+
+                <mat-form-field style="width: 22%;" class="dft_mr_right_5 dft_mr_left_5">
+                    <mat-label>Auditor gestión control interno</mat-label>
+                    <input #inputRef6 matInput placeholder="Auditor gestión control interno"
+                        [(ngModel)]="controlInterno" (click)="inputRef6.select()" readonly>
+                </mat-form-field>
+
                 <mat-form-field style="width: 22%;" class="dft_mr_right_5 dft_mr_left_5">
                     <mat-label>Aut. Control Interno</mat-label>
                     <mat-select [(ngModel)]="opcionSeleccionadaCI" class="custom-select-disabled"
@@ -66,11 +83,7 @@
                         </mat-option>
                     </mat-select>
                 </mat-form-field>
-                <mat-form-field style="width: 22%;" class="dft_mr_right_5 dft_mr_left_5">
-                    <mat-label>Auditor gestión control interno</mat-label>
-                    <input #inputRef6 matInput placeholder="Auditor gestión control interno"
-                        [(ngModel)]="controlInterno" (click)="inputRef6.select()" readonly>
-                </mat-form-field>
+
                 <mat-form-field style="width: 22%;" class="dft_mr_right_5 dft_mr_left_5">
                     <mat-label>Aut. Jefe Bodega</mat-label>
                     <mat-select [(ngModel)]="opcionSeleccionadaJF" class="custom-select-disabled"

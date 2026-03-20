@@ -216,7 +216,7 @@ export class I003Component implements OnInit {
         const documentoCreado = await this.I003Service.crearDocumento(obj);
 
         if (documentoCreado.error == true) {
- 
+
             this._snackBar.open(documentoCreado.payload, 'e');
         } else {
             this._snackBar.open(`El documento  ${this.doc_tmp_id} se guardo correctamente`);
@@ -238,16 +238,20 @@ export class I003Component implements OnInit {
                 tipoEngreso: JSON.stringify(tipoEngreso),
                 numero_doc_cliente: '',
                 prefijo_doc_cliente: '',
+                tipo_pdf: 'GENERAL'
             });
 
-            if (this._snackBar.valError(pdf)) return;
+            if (this._snackBar.valError(pdf)) {
+                this.I003Service.comunicacionesService.hideLoader();
+                return;
+            }
             var response_html = pdf.payload.namePdf.replace('.pdf', '.html')
             let namePdf = '../../../../assets/documents_generated/generals/' + response_html
             window.open(namePdf, '_blank')
 
         }
-        this.router.navigate(['/documentosbodegas/DocumentosBodegas']);
         this.I003Service.comunicacionesService.hideLoader();
+        this.router.navigate(['/documentosbodegas/DocumentosBodegas']);
     }
 
     /**

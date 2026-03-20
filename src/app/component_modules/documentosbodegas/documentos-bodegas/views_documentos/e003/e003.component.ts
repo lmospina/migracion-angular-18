@@ -233,6 +233,7 @@ export class E003Component implements OnInit {
                 tipoEngreso: JSON.stringify(tipoEngreso),
                 numero_doc_cliente: '',
                 prefijo_doc_cliente: '',
+                tipo_pdf: 'GENERAL'
             });
 
             if (this._snackBar.valError(pdf)) return;

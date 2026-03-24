@@ -31,12 +31,12 @@ export class FirmaPacienteComponent implements  OnInit, AfterViewInit {
   ];
 
   tiposBusqueda = [
+    { id: 'FE', descripcion: "F. Externa" },
     { id: 'EV', descripcion: 'Evolucion' },
     { id: '0', descripcion: 'Formulacion' },
     { id: '1', descripcion: 'Transcripcion' },
     { id: '2', descripcion: 'Form. Insumo' },
     { id: '3', descripcion: 'Trans. Insumo' },
-    { id: 'FE', descripcion: "F. Externa" },
   ];
 
   mostrarFormulario:Boolean = false
@@ -45,7 +45,7 @@ export class FirmaPacienteComponent implements  OnInit, AfterViewInit {
   checkAutorizacion = false;
 
   
-  filtroBusqueda: string = '6908138';
+  filtroBusqueda: string = '';
   filtroEmpresa: any = this.filtrosEmpresas[0];
   tipoBusqueda: any = this.tiposBusqueda[0];
   documento_paciente: string = "";
@@ -101,6 +101,7 @@ export class FirmaPacienteComponent implements  OnInit, AfterViewInit {
     let lista_TipoDocumento = await this.service.get('listarTipoDocumento', {}, 'dispensacionHc' );
     console.log( "lista_TipoDocumento >>>> ", lista_TipoDocumento);
     this.listaTipoDocumento = lista_TipoDocumento.payload;
+    this.tipoDocumento=this.listaTipoDocumento[0]
     
   }
   async busquedaOnclick(BuscarEntrega) {
@@ -347,7 +348,7 @@ export class FirmaPacienteComponent implements  OnInit, AfterViewInit {
       if (
       // this.firstFormGroup.value['id_representante'] == '' ||
       // this.firstFormGroup.value['nombre_representante'] == '' ||
-      this.firstFormGroup.value['parentesco'] == '' ||
+      // this.firstFormGroup.value['parentesco'] == '' ||
       this.firstFormGroup.value['telefono'] == ''  ||
       this.checkAutorizacion == false) {
          return true;

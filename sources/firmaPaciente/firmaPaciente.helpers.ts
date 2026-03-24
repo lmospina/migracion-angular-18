@@ -52,7 +52,7 @@ class firmaPacienteHelper {
 
             var formula = await this.fpQuery.buscarFormula(obj);
             console.log("formula >>>>>>>>> ", formula);
-            if (formula.length == 0) throw {msg: 'Consulta sin resultados.'};
+            if (formula.length == 0) throw {msg: 'No se encontró la formula.'};
             evolucion = formula[0].evolucion_id;
 
             /**
@@ -72,7 +72,6 @@ class firmaPacienteHelper {
 
             entrega = (entrega_especifica)? entrega: lista_entregas[0];
 
-            
             // console.log("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n");
             // console.log(" obj >>>>>>>>>> ", obj);
             // console.log(" entrega >>>>>>>>>> ", entrega);
@@ -81,7 +80,7 @@ class firmaPacienteHelper {
             // console.log("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n");
             
             var productosDispensados =await this.fpQuery.obtenerDetalleEntrega({tipoBusqueda: obj.tipoBusqueda, ...entrega});
-            if (productosDispensados.length == 0) throw {msg: 'Consulta sin resultados.'};
+            if (productosDispensados.length == 0) throw {msg: 'No se pudo obtener el detalle de la entrega.'};
 
 
             var firma = await this.fpQuery.validarFirma({...obj, formula_id: entrega.formula_id, 
@@ -224,17 +223,11 @@ class firmaPacienteHelper {
             let formulaRef =(obj.tipo_formula_hc)? obj.evolucion_id: obj.numero_formula;
             let entrega = obj.entrega;
             // let entrega_especifica = (entrega).length !== 0;
-            
-            // var lista_entregas = (obj.tipoBusqueda != 'FE')? await this.fpQuery.listar_entregas({entrega_especifica, ...entrega, evolucion_id: formulaRef})
-            //                                                 :await this.fpQuery.listar_entregas_formulacion_externa({entrega_especifica, ...entrega, formula_id: formulaRef});
-
-            // lista_entregas = 
-
 
             var productosDispensados =await this.fpQuery.obtenerDetalleEntrega({tipoBusqueda, ...entrega});
 
             console.log("productosDispensados >>>>>>>>>>>>>>> ", productosDispensados);
-            if (productosDispensados.length == 0) throw {msg: 'Consulta sin resultados.'};
+            if (productosDispensados.length == 0) throw {msg: 'No pudo obtener el detalle de la entrega.'};
                 
                 
             var bodegasDocId = productosDispensados[0].bodegas_doc_id;
@@ -289,7 +282,7 @@ class firmaPacienteHelper {
             if (guardarFirma.length == 0) throw {msg: 'No se pudo guardar la firma.'};
 
             let parametrosSms = {
-                telefono: obj.numero_telefono, 
+                telefono: obj.numero_telefono || '', 
                 nombre: obj.nombre_paciente,
                 formula_id: obj.numero_formula,
                 evolucion_id: obj.evolucion_id? obj.evolucion_id : null,
@@ -299,7 +292,7 @@ class firmaPacienteHelper {
 
             console.log("parametrosSms >>>>>>>>>>>  ", parametrosSms);
             
-            if (esEntregaPendientes) {
+            if (esEntregaPendientes &&  !!(obj.numero_telefono)) {
                 var enviarSms = await this.__enviarNotificacionSms(parametrosSms);
             }
 

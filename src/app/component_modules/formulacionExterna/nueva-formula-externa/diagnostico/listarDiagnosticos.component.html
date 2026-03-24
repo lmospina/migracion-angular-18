@@ -32,7 +32,7 @@
                 </mat-icon>
             </mat-form-field>
         </div>
-        <ngx-datatable *ngIf="listaDiagnosticos.length > 0" class="material striped" [rows]="listaDiagnosticos"
+        <ngx-datatable *ngIf="listaDiagnosticos.length > 0" class="material striped tabla-diagnostico" [rows]="listaDiagnosticos"
             #my_table_1 [columnMode]="'flex'" [headerHeight]="0" [rowHeight]="45" [limit]="7" [footerHeight]="50">
 
             <!-- Columna con ID y nombre del diagnóstico -->

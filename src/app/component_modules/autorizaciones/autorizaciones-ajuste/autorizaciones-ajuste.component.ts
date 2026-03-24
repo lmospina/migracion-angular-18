@@ -9,7 +9,7 @@ import { AutorizacionesAjusteService } from 'src/app/services/autorizaciones/aut
 import ComunicacionesService from 'src/app/services/comunicaciones.service';
 import { DetallesDocumentoComponent } from './detallesDocumento/detalles-documento.component';
 import { MatDialog } from '@angular/material/dialog';
-
+import * as XLSX from 'xlsx';
 @Component({
     selector: 'app-autorizaciones-ajuste',
     templateUrl: './autorizaciones-ajuste.component.html',
@@ -29,6 +29,7 @@ export class AutorizacionesAjusteComponent implements OnInit {
     fechaFinal = "";
     docTemporal = "";
     usuario = "";
+    informacionDocumento: any = []
     @ViewChild('my_table_1', { static: false, read: ElementRef }) my_table_1: ElementRef;
 
     constructor(
@@ -172,6 +173,43 @@ export class AutorizacionesAjusteComponent implements OnInit {
         dialogRef.afterClosed().subscribe(async result => {
             this.listarDocumentosPorAutorizar()
         })
+    }
+
+    async exportarExcel(informacionDocumento: any) {
+        const obj = {
+            doc_tmp_id: informacionDocumento.doc_tmp_id,
+            usuario_id: informacionDocumento.usuario_id
+        };
+
+        const productos = await this.srvc.get('consultarItemsDocumento', obj);
+        const data = productos?.payload || [];
+
+        if (!Array.isArray(data) || data.length === 0) {
+            console.warn('No hay datos para exportar');
+            return;
+        }
+
+        const headerMapping: { [key: string]: string } = {
+            codigo_producto: 'CODIGO',
+            descripcion: 'DESCRIPCION',
+            cantidad: 'CANTIDAD',
+            lote: 'LOTE',
+            fecha_vencimiento: 'FECHA_VENCIMIENTO',
+        };
+
+        const dataFormateada = data.map((item: any) => {
+            const nuevo: any = {};
+            Object.keys(headerMapping).forEach((key) => {
+                nuevo[headerMapping[key]] = item[key];
+            });
+            return nuevo;
+        });
+
+        const worksheet = XLSX.utils.json_to_sheet(dataFormateada);
+        const workbook = XLSX.utils.book_new();
+
+        XLSX.utils.book_append_sheet(workbook, worksheet, 'Productos');
+        XLSX.writeFile(workbook, 'Productos.xlsx');
     }
 
     /**

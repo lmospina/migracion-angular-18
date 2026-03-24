@@ -13,6 +13,7 @@ import { glob } from '../global_helpers/glob';
 //import {ErrorHandler} from '../global_helpers/middlewares/errorHandler';
 //import asyncHandler  from '../global_helpers/middlewares/errorHandler';
 import Decimal from 'decimal.js';
+import logger from './../global_helpers/logger';
 
 import { createRequire } from "module";
 const require = createRequire(import.meta.url);
@@ -348,6 +349,7 @@ var setvalidarUsuario = async function(req, res, next) {
     var url = req.originalUrl;
     var base = "";
     base = url.split("/");
+    logger.info(`[${req.method}] ${url}`, {isApi: true});
 
     if (base[1] == "apiRoutes") {
         console.log("------------------- entramos en la validacion de setvalidarUsuario  -------------------");

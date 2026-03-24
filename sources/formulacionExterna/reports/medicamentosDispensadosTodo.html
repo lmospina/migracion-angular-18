@@ -240,7 +240,17 @@
                         <td align="LEFT">
                             FIRMA PACIENTE</td>
                     </tr>
-
+                    <tr align='right' class="footer">
+                        <td width='50%' align="right" class="footer">
+                            FECHA DE IMPRESION {{:datos.fecha_impresion}}&nbsp;
+                        </td>
+                    </tr>
+                    <tr align='right' class="footer">
+                        <td align="right"> USUARIO REALIZA DESPACHO: {{:datos.formula.nombre}}</td>
+                        <td width='50%' align="right">
+                            {{:datos.formula.descripcion}}
+                        </td>
+                    </tr>
                 </table>
 
                 {{else}}
@@ -299,7 +309,7 @@
                 <table width="100%" class="label">
                     <tr align='right' class="footer">
                         <td width='50%' align="right" class="footer">
-                            FECHA DE IMPRESION {{:datos.formula.fecha_impresion}}&nbsp;
+                            FECHA DE IMPRESION {{:datos.fecha_impresion}}&nbsp;
                         </td>
                     </tr>
                     <tr align='right' class="footer">

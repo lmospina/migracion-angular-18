@@ -122,7 +122,7 @@ export default class autorizacionesAjusteQry {
             "invD"."total_costo",
             "invenPro"."tipo_producto_id",
             fc_descripcion_producto("invD"."codigo_producto") as descripcion,
-            "invD"."cantidad",
+            TRUNC("invD"."cantidad") as "cantidad",
             "invD"."fecha_vencimiento",
             "invD"."lote",
             "invD"."cantidad_sistema" as "cantidad_disponible",

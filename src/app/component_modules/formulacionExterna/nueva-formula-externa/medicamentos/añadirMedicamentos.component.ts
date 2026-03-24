@@ -161,12 +161,12 @@ export class AñadirMedicamentosComponent implements OnInit {
     inicializarTabla() {
         this.columnasProductos.cols = [
             { name: 'Codigo', prop: 'codigo_producto', width: 130 },
-            { name: 'Descripcion', prop: 'descripcion', width: 550 },
+            { name: 'Descripcion', prop: 'descripcion', width: 500 },
             { name: 'Existencia', prop: 'existencia', width: 100 },
             { name: 'Molecula', prop: 'molecula', width: 330 },
             { name: 'Cantidad', prop: 'cantidad', width: 100 },
             { name: 'Tratamiento', prop: 'tratamiento', width: 100 },
-            { name: 'Opc.', prop: 'dft_action', width: 60 },
+            { name: 'Opc.', prop: 'dft_action', width: 80 },
         ];
     }
 }

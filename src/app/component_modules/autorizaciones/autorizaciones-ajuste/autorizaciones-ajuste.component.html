@@ -52,6 +52,9 @@
                         <button class="icon-button" (click)="detallesDocumento(row)">
                             <mat-icon class="icon-blue">visibility</mat-icon>
                         </button>
+                        <button class="icon-button" (click)="exportarExcel(row)">
+                            <mat-icon class="icon-green">table_view</mat-icon>
+                        </button>
                     </div>
                 </div>
                 <span style="padding-left: 5px;"> {{ col.val ? col.val(row) : row[col.prop] }} </span>

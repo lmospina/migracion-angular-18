@@ -462,7 +462,14 @@ class Global {
     async generateBrowser() {
         const browser = await puppeteer.launch({
             headless: true,
-            args: ['--no-sandbox', '--disable-setuid-sandbox', '--allow-file-access-from-files']
+            args: [
+                '--no-sandbox',
+                '--disable-setuid-sandbox',
+                '--allow-file-access-from-files',        
+                '--disable-dev-shm-usage',
+                '--disable-bluetooth',
+                '--disable-features=Bluetooth',
+            ]
         });
         return browser;
     }

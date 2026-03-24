@@ -84,15 +84,6 @@
                     </mat-select>
                 </mat-form-field>
 
-                <mat-form-field style="width: 22%;" class="dft_mr_right_5 dft_mr_left_5">
-                    <mat-label>Aut. Jefe Bodega</mat-label>
-                    <mat-select [(ngModel)]="opcionSeleccionadaJF" class="custom-select-disabled"
-                        [disabled]="autorizadoJF || tipo_usuario != 'usuario_jefe_bodega'" (selectionChange)="asignar($event.value, 'autorizadoJF')">
-                        <mat-option *ngFor="let opcion of autorizacion" [value]="opcion">
-                            {{ opcion.text }}
-                        </mat-option>
-                    </mat-select>
-                </mat-form-field>
             </div>
         </div>
         <div style="width: 100%;">

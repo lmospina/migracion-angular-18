@@ -108,29 +108,18 @@ class E003Helper {
         }
     }
 
-    async getDocumentoAjuste(parametros){
+    async getDocumentoAjuste(parametros) {
         // let trx = await this.E003Query.knex.transaction();
         try {
             await this.E003Query.getDocumentoAjuste(parametros);
             // trx.commit()
-        }catch (error) {
+        } catch (error) {
             // trx.rollback();
             console.log("\n\n\n\n\n\n\n error ---- >>> ", error);
             throw error;
         }
     }
 
-    async crearDocumentoAjuste(parametros){
-        // let trx = await this.E003Query.knex.transaction();
-        try {
-            await this.E003Query.crearDocumentoAjuste(parametros);
-            // trx.commit()
-        }catch (error) {
-            // trx.rollback();
-            console.log("\n\n\n\n\n\n\n error ---- >>> ", error);
-            throw error;
-        }
-    }
 
     async crearDocumento(obj) {
         let trx = await this.Glb.crearTrx();
@@ -163,29 +152,9 @@ class E003Helper {
             console.log("SE ELIMINÓ EL DETALLE MOVIMIENTO BODEGA TEMPORAL")
             await this.docBodHelpers.dsbsQry.eliminarMovimientoBodegaTemporal(obj.docTempId, obj.usuarioId, trx);
             console.log("SE ELIMINÓ EL MOVIMIENTO BODEGA TEMPORAL")
+
+            await this.E003Query.crearDocumentoAjuste(parametros, trx);
             trx.commit();
-
-            await this.crearDocumentoAjuste(parametros)
-
-            //CREAR PDF PARA LOS DOCUMENTOS CREADOS
-
-            // var nombreUsuario = JSON.parse(localStorage.getItem('data') || '{}').nombreUsuario;
-
-            // var objDoc =
-            // {
-            //     empresa_id: _crearDocumento.empresaId,
-            //     prefijo: _crearDocumento.prefijoDocumento,
-            //     numero: _crearDocumento.numeracionDocumento,
-            //     tipo_doc_bodega_id: 'E003',
-            //     nombreUsuario: nombreUsuario,
-            // }
-            // var pdf = await this.docBodHelpers.generarPDfDocumentoBodega(objDoc);
-            // console.log("doc >>>>>>>>>>> ",pdf);
-
-            // if (pdf.error) return;
-            // var response_html = pdf.payload.namePdf.replace('.pdf', '.html')
-            // let namePdf = '../../../../assets/documents_generated/generals/' + response_html
-            // window.open(namePdf, '_blank')
 
             return _crearDocumento;
 

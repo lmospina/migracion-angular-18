@@ -348,7 +348,7 @@ export class FirmaPacienteComponent implements  OnInit, AfterViewInit {
       if (
       // this.firstFormGroup.value['id_representante'] == '' ||
       // this.firstFormGroup.value['nombre_representante'] == '' ||
-      this.firstFormGroup.value['parentesco'] == '' ||
+      // this.firstFormGroup.value['parentesco'] == '' ||
       this.firstFormGroup.value['telefono'] == ''  ||
       this.checkAutorizacion == false) {
          return true;

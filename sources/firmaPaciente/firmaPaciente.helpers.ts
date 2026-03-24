@@ -223,12 +223,6 @@ class firmaPacienteHelper {
             let formulaRef =(obj.tipo_formula_hc)? obj.evolucion_id: obj.numero_formula;
             let entrega = obj.entrega;
             // let entrega_especifica = (entrega).length !== 0;
-            
-            // var lista_entregas = (obj.tipoBusqueda != 'FE')? await this.fpQuery.listar_entregas({entrega_especifica, ...entrega, evolucion_id: formulaRef})
-            //                                                 :await this.fpQuery.listar_entregas_formulacion_externa({entrega_especifica, ...entrega, formula_id: formulaRef});
-
-            // lista_entregas = 
-
 
             var productosDispensados =await this.fpQuery.obtenerDetalleEntrega({tipoBusqueda, ...entrega});
 

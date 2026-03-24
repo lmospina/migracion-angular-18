@@ -156,10 +156,6 @@ export class SubirDocumentosComponent implements OnInit {
 
     }
 
-    //-----------------------------------Tabla-----------------------------------//
-
-
-    //---------------------------------Servicios---------------------------------//
     resetFileInput() {
         if (this.fileInput) {
             this.fileInput.nativeElement.value = '';

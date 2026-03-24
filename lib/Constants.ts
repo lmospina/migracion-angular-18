@@ -13,7 +13,7 @@ const Cnts = {
     authentication : 'authentication',
     rutaUploadNovedadesOc: Settings.prod ? '/var/www/html/dusoft/assets/documents_uploaded/ocNovedades/' : 'src/assets/documents_uploaded/ocNovedades/', //Produccion - //Pruebas
     rutaUploadDocumentosRepositorio: Settings.prod ? '/home/duanaltda/aplicaciones/prod/dusoft-nuevo-prod/src/assets/documents_uploaded/repositorio/' : 'src/assets/documents_uploaded/repositorio/',
-    rutaUploadDocumentosPqrs: Settings.prod ? shared.rutaUploadDocumentosPqrsProd : shared.rutaUploadDocumentosPqrsDev,
+    rutaUploadDocumentosPqrs: Settings.prod ? '/home/duanaltda/aplicaciones/prod/dusoft-nuevo-prod/src/assets/documents_uploaded/pqrs/' : 'src/assets/documents_uploaded/pqrs/',//Produccion - //Pruebas
     // rutaUploadFiles: Settings.prod ? '/var/www/html/dusoft/assets/documents_uploaded/validacionDespachos/' : 'src/assets/documents_uploaded/validacionDespachos/', //Produccion - //Pruebas
     rutaUploadFiles: Settings.prod ? '/home/duanaltda/aplicaciones/imagenes_seguridad/validacionDespachos/' : '/home/duanaltda/aplicaciones/imagenes_seguridad/validacionDespachosPrb/', //Produccion - //Pruebas
     rutaUploadFilesBackup: Settings.prod ? '/home/duanaltda/aplicaciones/prod/dusoft-nuevo-prod/src/assets/documents_uploaded/validacionDespachos/' : '/home/duanaltda/aplicaciones/dev/dusoft-nuevo-dev/src/assets/documents_uploaded/validacionDespachos/', //Produccion - //Pruebas
@@ -39,7 +39,7 @@ const Cnts = {
         CODIGO_DEPARTAMENTO : "76",
         CODIGO_DEPARTAMENTO_BQ : "08",
         NOMBRE_DEPARTAMENTO : "Valle del Cauca",
-        NOMBRE_DEPARTAMENTO_BQ : "Atlántico", 
+        NOMBRE_DEPARTAMENTO_BQ : "Atlántico",
         CODIGO_CIUDAD : "76001",
         CODIGO_CIUDAD_BQ : "08001",
         NOMBRE_CIUDAD : "CALI",

@@ -82,7 +82,7 @@ class PqrsHelper {
             this.pqrsQuery.insertarDetalleCasos(observacionInsert)
         }
         trx.commit();
-        return { datos, nombreArchivo, rutaArchivoFinal, trx};
+        return { datos, nombreArchivo, rutaArchivoFinal, trx, codigo};
     }
 
     /**

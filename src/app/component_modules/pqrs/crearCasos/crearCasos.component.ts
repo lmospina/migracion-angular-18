@@ -130,6 +130,8 @@ export class CrearCasosComponent implements OnInit {
         this.pqrsService.setRouteKey('pqrs');
         this.listarCliente();
         this.listarAreaEmpresa();
+        this.listarDocumentos();
+        this.listarNovedades();
     }
 
     abrirDialogAdjuntarArchivo() {
@@ -496,8 +498,6 @@ export class CrearCasosComponent implements OnInit {
         } else {
             this.productos = [];
         }
-        this.listarDocumentos();
-        this.listarNovedades();
     }
 
     hayArchivosParaSubir() {
@@ -575,7 +575,8 @@ export class CrearCasosComponent implements OnInit {
         this.guardando = false;
 
         if (this._snackBar.valError(response)) return;
-        this._snackBar.open('Caso registrado correctamente', 'success', 3000);
+        const codigoCaso = response.payload?.codigo ?? 'Sin código';
+        this._snackBar.open(`Caso registrado correctamente - N° ${codigoCaso}`,'success', 3000);
         this.dialogRef.close({ actualizar: true, caso: response.payload });
     }
 

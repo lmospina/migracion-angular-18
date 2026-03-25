@@ -15,7 +15,10 @@ export class DispensarFormulangService {
   constructor(public comunicacionesService: ComunicacionesService) { }
 
   async get(api, obj: any, adic = null) {
-    var url = ApiRoutes.dispensacionHc[api];
+
+    var modulo = adic?.modulo ?? 'dispensacionHc';
+    
+    var url = ApiRoutes[modulo][api];
     if(adic?.loader) this.comunicacionesService.showLoader();
     const response = await this.comunicacionesService.getRequest(url, obj, this.emp);    
     if(adic?.loader) this.comunicacionesService.hideLoader();

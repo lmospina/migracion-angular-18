@@ -46,6 +46,7 @@ import notasProveedores from '../routes/notasProveedores.routes';
 import trazabilidadPendientesRoutes from '../routes/trazabilidadPendientes.routes'
 import pqrs from '../routes/pqrs.routes';
 import temperaturas from '../routes/temperaturas.routes';
+import openFilesExternals from '../routes/openFilesExternals.routes';
 
 import formulacionExterna from '../routes/formulacionExterna.routes';
 import I007Controller from '../routes/documentosBodegas/I007.routes';
@@ -65,7 +66,9 @@ import { z } from "zod"
 
 //controller
 import AuthenticationController from '../sources/authentication/authentication.controller';
+import openFilesExternalsController from '../sources/openFilesExternals/openFilesExternals.controller';
 const Authentication: AuthenticationController = new AuthenticationController();
+const openFilesExternal: openFilesExternalsController = new openFilesExternalsController();
 
 //import PostRoutes from '../routes/post.routes'
 
@@ -254,6 +257,7 @@ export class App {
         this.app.use((req, res, next) => {
             const originHeader = req.headers.origin;
             const method = req.method;
+            const url = req.url;
             // const requestedHeaders = req.headers['access-control-request-headers'] || 'N/A';
 
             // console.log('----------------------------------------------------');
@@ -263,7 +267,7 @@ export class App {
             //     console.log(`[CORS DEBUG] Cabeceras Solicitadas (Preflight): ${requestedHeaders}`);
             // }
             // console.log('----------------------------------------------------');
-            if (!originHeader) {
+            if (!originHeader && !url.includes('/api/documents/files/')) {
                 console.log(`[BLOQUEO] Intento de acceso sin origen (Posible N/A o Postman): ${method}`);
                 return res.status(401).send({ error: true, payload: 'Acceso Denegado.' });
             }
@@ -330,12 +334,18 @@ export class App {
         this.app.use(_path+'/T001', T001Controller);
         this.app.use(_path+'/sincronizacionDocumentos', sincronizacionDocumentos);
         this.app.use(_path + '/temperaturas', temperaturas);
+        this.app.use(_path+'/openFilesExternals', openFilesExternals);
 
         //     let filename = file.replace('.ts','')
         //     let name = file.replace('.routes.ts','')
         //     let tmp = require('../' + path + filename);
         //     _this.app.use('/' + (name == 'index' ? '' :  name.toLowerCase()), tmp);
         // });
+
+        /**
+         * api con una ruta diferente para abrir archvivos externos
+         */
+        this.app.get('/api/documents/files/:carpeta/:filename', openFilesExternal.apiOpenExternaFiles);
     }
 
     async listen(): Promise<void> {
@@ -351,12 +361,20 @@ var setvalidarUsuario = async function(req, res, next) {
     base = url.split("/");
     logger.info(`[${req.method}] ${url}`, {isApi: true});
 
+    // 1. valida si esta logeado para consumir las api del dusoft 
     if (base[1] == "apiRoutes") {
         console.log("------------------- entramos en la validacion de setvalidarUsuario  -------------------");
         await Authentication.validarSesion(req, res, next);
         // await console.log("salimos de la valicacion *************************");
         // next();
     }
+    // 2.Permitir la ruta de archivos externos(api/documents/files)
+    else if (base[1] == "api" && base[2] == "documents" && base[3] == "files") {
+        // await Authentication.validarSesion(req, res, next);
+        return next(); 
+    }
+
+    // 3. permite realizar el login
     else if (base[1] == "authentication") {
         next();
     }

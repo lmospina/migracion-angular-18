@@ -44,6 +44,7 @@ let I015 = 'I015';
 let notasProveedores = 'notasProveedores'
 let firmaPaciente = 'firmaPaciente';
 let temperaturas = 'temperaturas';
+let openFilesExternals = 'openFilesExternals';
 
 //Funcion que retorna la ruta
 //patam: api - para saber si se le debe incluir el 'path' o no
@@ -904,6 +905,11 @@ const ApiRoutes = {
         descargarArchivo: ruta('descargarArchivo', pqrs),
         generarPDF: ruta('generarPDF', pqrs),
     },
+    
+    openFilesExternals: {
+        getUrlExternalFiles: ruta('getUrlExternalFiles', openFilesExternals),
+        
+    }
 
 
 }

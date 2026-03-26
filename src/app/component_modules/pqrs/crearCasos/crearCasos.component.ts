@@ -595,6 +595,8 @@ export class CrearCasosComponent implements OnInit, OnDestroy {
         if (!this.validarDatos(tipo)) return;
 
         const formData = new FormData();
+        const pacienteId = this.datosPaciente.paciente_id;
+        const tipoPaciente = this.datosPaciente.tipo_id_paciente;
         formData.append('tipo', tipo);
         formData.append('observacion', tipo === 'Logistica' ? this.novedad : this.observacion);
         formData.append('prioridad',   this.prioriCaso.idPrioridad);
@@ -656,13 +658,12 @@ export class CrearCasosComponent implements OnInit, OnDestroy {
                     this.guardando = false;
                     return;
                 }
-                const pacienteId = this.datosPaciente.paciente_id;
-                const tipoPaciente = this.datosPaciente.tipo_id_paciente;
+
                 formData.append('paciente_id', pacienteId);
                 formData.append('tipo_id_paciente', tipoPaciente);
             } else if (this.tipoCliente === 'Farmacia') {
-                formData.append('paciente_id', '');
-                formData.append('tipo_id_paciente', '');
+                formData.append('paciente_id', pacienteId);
+                formData.append('tipo_id_paciente', tipoPaciente);
             } else {
                 this._snackBar.open('Tipo de cliente no válido para servicio al cliente', 'warning', 3000);
                 this.guardando = false;

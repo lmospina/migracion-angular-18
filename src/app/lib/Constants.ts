@@ -1,3 +1,8 @@
+import { environment } from '../../environments/environment';
+let rutaArchivosSubidosDev = environment.baseUrlApi + 'api/documents/files';
+let rutaArchivosSubidosProd = environment.baseUrlApi + 'api/documents/files';
+let rutaDusoftPhpProd = 'https://dusoftv1.duanaltda.com/';
+let rutaDusoftPhpDev = 'http://10.90.0.2/APP/APP_2021/';
 const Constants = {
     // BASEURLAPI : 'http://' + window.location.hostname + ':4005/',
     /*headerRequest : {
@@ -30,7 +35,12 @@ const Constants = {
         const empresa = data ? JSON.parse(data) : undefined;
         console.log(empresa);
         return empresa;
-    }
+    },
+    rutaArchivosSubidosDev,
+    rutaUploadDocumentosPqrsDev: rutaArchivosSubidosDev + '/pqrs/',
+    rutaUploadDocumentosPqrsProd: rutaArchivosSubidosProd + '/pqrs/',
+    rutaDusoftPhpPqrsProd: rutaDusoftPhpProd + '/pqrs/',
+    rutaDusoftPhpPqrsDev: rutaDusoftPhpDev + '/pqrs/',
 }
 
 export default Constants;

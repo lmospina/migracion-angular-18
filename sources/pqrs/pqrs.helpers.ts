@@ -68,8 +68,16 @@ class PqrsHelper {
                 }))
                 await this.pqrsQuery.insertarProductosCasoLogistica(productosInserts)
             }
-        }else{
-           codigo =  await this.pqrsQuery.crearCasoCliente(datos, trx)
+        } else {
+            if (!datos.paciente_id || !datos.tipo_id_paciente) {
+                throw { error: true, msg: 'No se puede crear caso, paciente no ha sido ingresado' };
+            }
+            // Verificar que el paciente existe en la base de datos
+            const patientData = await this.pqrsQuery.listarPaciente({ paciente_id: datos.paciente_id, tipo_id_paciente: datos.tipo_id_paciente });
+            if (!patientData || (Array.isArray(patientData) && patientData.length === 0)) {
+                throw { error: true, msg: 'El paciente no existe en la base de datos' };
+            }
+            codigo = await this.pqrsQuery.crearCasoCliente(datos, trx);
         }
 
         if (datos.observacion) {
@@ -89,9 +97,10 @@ class PqrsHelper {
      * Validar que el documento exista y liste el tipo cliente
      */
     async validarDocumentos(obj) {
-        let [resultCliente, resultFcia] = await Promise.all([
+        let [resultCliente, resultFciaConPermisos, resultFciaSinPermisos] = await Promise.all([
             this.pqrsQuery.validarDocumentoClientes(obj),
-            this.pqrsQuery.validarDocumentoFarmacia(obj)
+            this.pqrsQuery.validarDocumentoFarmacia(obj),
+            this.pqrsQuery.validarDocumentoFarmaciaSinPermisos(obj)
         ]);
 
         if (resultCliente) {
@@ -102,12 +111,21 @@ class PqrsHelper {
                     data: resultCliente,
             };
         }
-        else if (resultFcia) {
+        else if (resultFciaConPermisos) {
             return {
                    tipo: 'Farmacia',
                    esCliente: false,
                    esFarmacia: true,
-                   data: resultFcia,
+                   data: resultFciaConPermisos,
+            };
+        }
+        else if (resultFciaSinPermisos) {
+            // El documento existe como farmacia pero el usuario no tiene permisos
+            return {
+                   tipo: 'FarmaciaSinPermisos',
+                   esCliente: false,
+                   esFarmacia: false,
+                   data: resultFciaSinPermisos,
             };
         }
         else {

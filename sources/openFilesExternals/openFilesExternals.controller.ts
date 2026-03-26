@@ -24,22 +24,24 @@ export default class openFilesExternalsController {
     {
             const { carpeta, filename } = req.params;
             console.log(`Buscando en carpeta: ${carpeta}, archivo: ${filename}`);
-            
+
             // const UPLOADS_DIR = '/home/duanaltda/aplicaciones/files_upload_systems';
             const UPLOADS_DIR = Cnts.urlFileExternalUpload;
             console.log("UPLOADS_DIR >>>>>>>>> ", UPLOADS_DIR);
-            
-    
+
+
             if (filename.includes('..') || carpeta.includes('..')) {
                 return res.status(400).send('Nombre de archivo inválido.');
             }
-    
+
             // const filePath = path.resolve(UPLOADS_DIR, filename);
             const filePath = `${UPLOADS_DIR}/${carpeta}/${filename}`;
+            console.log('filePath :::::::::::::::::::::', filePath);
+
             fs.access(filePath, fs.constants.F_OK, (err) => {
                 if (err) return res.status(404).send('Archivo no encontrado.');
                 res.sendFile(filePath);
-            }); 
+            });
     }
 
     async getUrlExternalFiles(req: Request, res: Response)

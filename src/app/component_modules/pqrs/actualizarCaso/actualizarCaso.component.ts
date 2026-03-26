@@ -1,11 +1,8 @@
 import { Component, Inject, OnInit } from '@angular/core';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 import { BaseApiService } from '../../../services/base-api.service';
-import {
-    MAT_DIALOG_DATA,
-    MatDialogRef,
-    MatDialog,
-} from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialogRef, MatDialog } from '@angular/material/dialog';
+import { HostListener } from '@angular/core';
 import Tabla from '../../../helpers_g/tabla';
 import Texto from '../../../helpers_g/texto';
 
@@ -110,6 +107,7 @@ export class ActualizarCasoComponent implements OnInit {
         const response = await this.pqrsService.get('obtenerDetalleCaso', {...obj});
         this.datosCaso = response.payload.payload;
         this.productos = response.payload.payload.productos;
+        console.log('Detalle del caso:', this.datosCaso);
         if (response.payload.payload) {
             this.actualizaciones = this.datosCaso.actualizaciones || [];
         } else {
@@ -183,6 +181,10 @@ export class ActualizarCasoComponent implements OnInit {
         this.dialogRef.close({ actualizar: true });
     }
 
+    @HostListener('document:keydown.escape')
+    onEscapeKey() {
+        this.volver();
+    }
     volver() {
         this.dialogRef.close();
     }

@@ -11,7 +11,7 @@
         <!-- FILA 1: Responsable y Tipo Cliente -->
         <mat-form-field appearance="outline">
             <mat-label>Responsable de Resolución</mat-label>
-            <mat-select [(ngModel)]="responsableCaso" (selectionChange)="onPrioridadChange()">
+            <mat-select [(ngModel)]="responsableCaso" name="responsableCaso" (selectionChange)="onPrioridadChange()">
                 <mat-option *ngFor="let resp of listaResponsables" [value]="resp">
                     {{ resp.descripcion }}
                 </mat-option>
@@ -20,7 +20,7 @@
 
         <mat-form-field appearance="outline">
             <mat-label>Tipo Cliente</mat-label>
-            <mat-select [(ngModel)]="tipoCliente" (selectionChange)="onTipoClienteChange()">
+            <mat-select [(ngModel)]="tipoCliente" name="tipoCliente" (selectionChange)="onTipoClienteChange()">
                 <mat-option *ngFor="let tipo of listaTiposCliente" [value]="tipo">
                     {{ tipo }}
                 </mat-option>
@@ -34,7 +34,7 @@
         <!-- FILA 2: Prefijo y Número Documento (solo cuando responsableCaso es Logistica) -->
         <mat-form-field appearance="outline" *ngIf="responsableCaso?.descripcion === 'Logistica'">
             <mat-label>Prefijo</mat-label>
-            <mat-select [(ngModel)]="prefijoDoc" required>
+            <mat-select [(ngModel)]="prefijoDoc" name="prefijoDoc" required>
                 <mat-option *ngFor="let opcion of opcionDocum" [value]="opcion">
                     {{ opcion.prefijo }}
                 </mat-option>
@@ -43,7 +43,7 @@
 
         <mat-form-field appearance="outline" *ngIf="responsableCaso?.descripcion === 'Logistica'">
             <mat-label>Número Documento</mat-label>
-            <input matInput type="number" [(ngModel)]="numDoc" (keyup.enter)="validarDocumentos()" onkeypress="return event.charCode >= 48 && event.charCode <= 57" placeholder="Ej: 1234"
+            <input matInput type="number" [(ngModel)]="numDoc" name="numDoc" (keyup.enter)="validarDocumentos()" (blur)="validarDocumentos()" onkeypress="return event.charCode >= 48 && event.charCode <= 57" placeholder="Ej: 1234"
                 required>
             <mat-icon class="cursor-pointer" matSuffix (click)="validarDocumentos()">search</mat-icon>
         </mat-form-field>
@@ -96,7 +96,7 @@
             <!-- Listar farmacia -->
             <mat-form-field appearance="outline">
                 <mat-label>Farmacia</mat-label>
-                <mat-select [(ngModel)]="listarFarma">
+                <mat-select [(ngModel)]="listarFarma" name="listarFarma">
                     <mat-option *ngFor="let farmacia of listarFcia" [value]="farmacia"
                         (valueChange)="onFarmaciaSelec($event)">
                         {{ farmacia.descripcion }}
@@ -116,12 +116,14 @@
             <!-- FECHA RECEPCIÓN (ÚNICA) -->
             <mat-form-field appearance="outline">
                 <mat-label>Fecha Recepción</mat-label>
-                <input matInput type="date" [(ngModel)]="fechaRecepcion" required>
+                <input matInput [matDatepicker]="pickerFechaRecepcion" [(ngModel)]="fechaRecepcion" name="fechaRecepcion" readonly required (keydown)="$event.preventDefault()">
+                <mat-datepicker-toggle matSuffix [for]="pickerFechaRecepcion"></mat-datepicker-toggle>
+                <mat-datepicker #pickerFechaRecepcion></mat-datepicker>
             </mat-form-field>
 
             <mat-form-field appearance="outline">
                 <mat-label>Prioridad Caso Reportado</mat-label>
-                <mat-select [(ngModel)]="prioriCaso">
+                <mat-select [(ngModel)]="prioriCaso" name="prioriCaso">
                     <mat-option *ngFor="let prioridad of prioridadCaso" [value]="prioridad">
                         {{ prioridad.nombre }}
                     </mat-option>
@@ -129,8 +131,8 @@
             </mat-form-field>
 
             <mat-form-field appearance="outline" class="select-con-borde">
-                <mat-label>Seleccione los productos</mat-label>
-                <mat-select [(ngModel)]="codProdcutoSel" multiple (selectionChange)="onSeleccionCambio()"
+                <mat-label>Seleccione los productos del documento:</mat-label>
+                <mat-select [(ngModel)]="codProdcutoSel" name="codProdcutoSel" multiple (selectionChange)="onSeleccionCambio()"
                     [compareWith]="compararProductos" #selectProductos>
                     <mat-select-trigger>
                         {{codProdcutoSel?.length || 0}} producto(s) seleccionado(s)
@@ -164,15 +166,13 @@
 
             <!-- Número productos -->
             <mat-form-field appearance="outline">
-                <mat-label># de Productos por Caso:</mat-label>
-                <input matInput type="number" placeholder="Ingrese cantidad" [(ngModel)]="numProductos"
-                    (input)="agregarProductos($event)" min="0">
+                <mat-label>Ingrese el # de productos manual:</mat-label>
+                <input matInput type="number" placeholder="Ingrese cantidad" [(ngModel)]="numProductos" name="numProductos" (input)="agregarProductos($event)" min="0">
                 <mat-icon class="cursor-pointer" matSuffix>add</mat-icon>
             </mat-form-field>
         </div>
-
-        <div *ngIf="productos.length > 0 || productosDelSelect.length > 0" style="margin-top: 20px; overflow-x: auto;">
-            <table border="1" width="100%" style="border-collapse: collapse;">
+        <ng-container *ngIf="productos.length > 0 || productosDelSelect.length > 0" [style.min-height]="(productos.length + productosDelSelect.length) > 0 ? 'auto' : '0px'" style="margin-top: 20px;">
+            <table border="1" width="100%" style="border-collapse: collapse; table-layout: fixed;">
                 <thead style="background: #0d47a1; color: white;">
                     <tr>
                         <th style="padding: 10px; width: 40%;">PRODUCTO</th>
@@ -187,29 +187,35 @@
                     <tr *ngFor="let item of productos; let i = index">
 
                         <td style="width: 100%;">
-                            <app-dft-select-srch-ngx _width="90%" class="dft_mr_right_10" [metodo]="listarProducto" [config]="config" [data]="productos" placeholder="Producto"
-                            [(ngModel)]="productos[i].codigoProdcutoSel" (valueChange)="onProductoSeleccionado($event, i)">
+                            <app-dft-select-srch-ngx
+                                _width="100%"
+                                class="dft_mr_right_10"
+                                [metodo]="buscarProductos"
+                                [config]="config"
+                                [data]="listarProd"
+                                placeholder="Producto"
+                                (valueChange)="onProductoSeleccionado($event, i)">
                             </app-dft-select-srch-ngx>
                         </td>
 
                         <td style="padding: 5px;">
                             <mat-form-field appearance="outline" subscriptSizing="dynamic">
                                 <mat-label>Cant. Despachada</mat-label>
-                                <input matInput type="number" [(ngModel)]="productos[i].cantidadDespachada" min="0" placeholder="0"/>
+                                <input matInput type="number" [(ngModel)]="productos[i].cantidadDespachada" [name]="'cantDespachada_' + i" min="0" placeholder="0"/>
                             </mat-form-field>
                         </td>
 
                         <td style="padding: 5px;">
                             <mat-form-field appearance="outline" subscriptSizing="dynamic">
                                 <mat-label>Cant. Recibida</mat-label>
-                                <input matInput type="number" [(ngModel)]="productos[i].cantidadRecibida" min="0" placeholder="0"/>
+                                <input matInput type="number" [(ngModel)]="productos[i].cantidadRecibida" [name]="'cantRecibida_' + i" min="0" placeholder="0"/>
                             </mat-form-field>
                         </td>
 
                         <td style="padding: 5px;">
                             <mat-form-field appearance="outline" style="width: 100%;">
                                 <mat-label>Seleccionar</mat-label>
-                                <mat-select [(ngModel)]="productos[i].novedadCaso">
+                                <mat-select [(ngModel)]="productos[i].novedadCaso" [name]="'novedad_' + i">
                                     <mat-option *ngFor="let opcion of opcionNovedad" [value]="opcion">
                                         {{ opcion.descripcion }}
                                     </mat-option>
@@ -234,21 +240,21 @@
                         <td style="padding: 5px;">
                             <mat-form-field appearance="outline" subscriptSizing="dynamic">
                                 <mat-label>Cant. Despachada</mat-label>
-                                <input matInput type="number" [(ngModel)]="producto.cantidadDespachada" min="0" step="1" placeholder="0"/>
+                                <input matInput type="number" [(ngModel)]="producto.cantidadDespachada" [name]="'selDespachada_' + j" min="0" step="1" placeholder="0"/>
                             </mat-form-field>
                         </td>
 
                         <td style="padding: 5px;">
                             <mat-form-field appearance="outline" subscriptSizing="dynamic">
                                 <mat-label>Cant. Recibida</mat-label>
-                                <input matInput type="number" [(ngModel)]="producto.cantidadRecibida" min="0" placeholder="0"/>
+                                <input matInput type="number" [(ngModel)]="producto.cantidadRecibida" [name]="'selRecibida_' + j" min="0" placeholder="0"/>
                             </mat-form-field>
                         </td>
 
                         <td style="padding: 5px;">
                             <mat-form-field appearance="outline" style="width: 100%;">
                                 <mat-label>Seleccionar</mat-label>
-                                <mat-select [(ngModel)]="producto.novedadCaso">
+                                <mat-select [(ngModel)]="producto.novedadCaso" [name]="'selNovedad_' + j">
                                     <mat-option *ngFor="let opcion of opcionNovedad" [value]="opcion">
                                         {{ opcion.descripcion }}
                                     </mat-option>
@@ -264,12 +270,12 @@
                     </tr>
                 </tbody>
             </table>
-        </div>
+        </ng-container>
 
         <!-- Novedad -->
         <mat-form-field appearance="outline" style="width: 100%; margin-top: 20px;">
             <mat-label>Novedad</mat-label>
-            <textarea matInput rows="4" [(ngModel)]="novedad"></textarea>
+            <textarea matInput rows="4" [(ngModel)]="novedad" name="novedad"></textarea>
         </mat-form-field>
 
         <!--  SECCIÓN DE ARCHIVO ADJUNTO CON DIALOG -->
@@ -306,12 +312,12 @@
 <!-- Bloque Atención Cliente -->
 <div *ngIf="responsableCaso && responsableCaso.descripcion === 'Servicio al cliente'" style="margin-top: 30px;">
     <div style="border: solid 0.5px #dcdcdc; border-radius: 15px; padding: 20px; max-width: 1200px; margin: 0 auto;">
-        <h3 style="margin-bottom: 20px; color: #0d47a1;">Datos del Cliente</h3>
+        <h3 style="margin-bottom: 20px; color: #0d47a1;">Datos del paciente</h3>
 
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px 20px;">
             <mat-form-field appearance="outline">
                 <mat-label>Tipo Identificacion</mat-label>
-                <mat-select [(ngModel)]="tipoIden">
+                <mat-select [(ngModel)]="tipoIden" name="tipoIden">
                     <mat-option *ngFor="let tipoDoc of tipoIdentificacion" [value]="tipoDoc">
                         {{ tipoDoc }}
                     </mat-option>
@@ -321,8 +327,8 @@
             <!-- Numero de identificacion -->
             <mat-form-field appearance="outline">
                 <mat-label>No Documento:</mat-label>
-                <input matInput type="text" placeholder="Ingrese documento" [(ngModel)]="numDocPaci"
-                    (keydown.enter)="listarPaciente()">
+                <input matInput type="text" placeholder="Ingrese documento" [(ngModel)]="numDocPaci" name="numDocPaci"
+                    (keydown.enter)="listarPaciente()" (blur)="listarPaciente()">
                 <mat-icon class="cursor-pointer" matSuffix (click)="listarPaciente()">search</mat-icon>
             </mat-form-field>
 
@@ -409,7 +415,7 @@
 
             <mat-form-field appearance="outline">
                 <mat-label>Categoría</mat-label>
-                <mat-select [(ngModel)]="categoria">
+                <mat-select [(ngModel)]="categoria" name="categoria">
                     <mat-option *ngFor="let listCat of listarCategoria" [value]="listCat">
                         {{ listCat.descripcion }}
                     </mat-option>
@@ -418,7 +424,7 @@
 
             <mat-form-field appearance="outline" style="grid-column: 1 / -1;">
                 <mat-label>Observación y/o seguimiento caso</mat-label>
-                <textarea matInput rows="4" [(ngModel)]="observacion"></textarea>
+                <textarea matInput rows="4" [(ngModel)]="observacion" name="observacion"></textarea>
             </mat-form-field>
         </div>
 

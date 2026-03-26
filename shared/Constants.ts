@@ -1,13 +1,13 @@
-let rutaArchivosSubidosDev = '/assets/documents_uploaded';
-let rutaArchivosSubidosProd = '/api/documents/files/';
-let rutaDusoftPhpProd = 'https://dusoftv1.duanaltda.com/';
-let rutaDusoftPhpDev = 'http://10.90.0.2/APP/APP_2021/';
+//let rutaArchivosSubidosDev = '/assets/documents_uploaded';
+//let rutaArchivosSubidosProd = '/api/documents/files/';
+//let rutaDusoftPhpProd = 'https://dusoftv1.duanaltda.com/';
+//let rutaDusoftPhpDev = 'http://10.90.0.2/APP/APP_2021/';
 export const Cnts = {
-    rutaArchivosSubidosDev,
-    rutaUploadDocumentosPqrsDev: rutaArchivosSubidosDev + '/pqrs/',
-    rutaUploadDocumentosPqrsProd: rutaArchivosSubidosProd + '/pqrs/',
-    rutaDusoftPhpPqrsProd: rutaDusoftPhpProd + '/pqrs/',
-    rutaDusoftPhpPqrsDev: rutaDusoftPhpDev + '/pqrs/',
+    //rutaArchivosSubidosDev,
+    //rutaUploadDocumentosPqrsDev: rutaArchivosSubidosDev + '/pqrs/',
+    //rutaUploadDocumentosPqrsProd: rutaArchivosSubidosProd + '/pqrs/',
+    //rutaDusoftPhpPqrsProd: rutaDusoftPhpProd + '/pqrs/',
+    //rutaDusoftPhpPqrsDev: rutaDusoftPhpDev + '/pqrs/',
 }
 
 export const SINCRONIZACION = {

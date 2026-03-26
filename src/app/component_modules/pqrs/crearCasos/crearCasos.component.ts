@@ -1,25 +1,25 @@
-import { Component, Inject, OnInit } from '@angular/core';
+import { Component, Inject, OnInit, OnDestroy, HostListener } from '@angular/core';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
-import {
-    MAT_DIALOG_DATA,
-    MatDialogRef,
-    MatDialog,
-} from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialogRef, MatDialog,} from '@angular/material/dialog';
 import { DialogExcelUploadNewComponent } from '../../../component_utilities/dialog-excel-upload-new/dialog-excel-upload-new.component';
 import { BaseApiService } from '../../../services/base-api.service'
 import Tabla from '../../../helpers_g/tabla';
 import Texto from '../../../helpers_g/texto';
 import Form from '../../../helpers_g/form';
 import { SubirDocumentosComponent } from '../subir-documentos/subir-documentos.component';
+import { Subject } from 'rxjs';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { setDayWithOptions } from 'date-fns/fp';
 
 @Component({
     selector: 'app-crear-casos',
     templateUrl: './crearCasos.component.html',
     styleUrls: ['./crearCasos.component.scss'],
-    providers: [BaseApiService]
+    providers: [BaseApiService],
 })
-export class CrearCasosComponent implements OnInit {
+
+export class CrearCasosComponent implements OnInit, OnDestroy {
+    private buscadorSubject = new Subject<string>();
     tipoDoc: Array<any> = [
         { text: 'tipoDoc', value: 0, placeholder: 'Tipo Documento' },
         { text: 'Documento', value: 1, placeholder: 'No. Documento' },
@@ -70,6 +70,9 @@ export class CrearCasosComponent implements OnInit {
     novedadCaso: any = null;
     opcionDocum: any[] = [];
     listarProd: any[] = [];
+
+    /** Métodos de búsqueda */
+    buscarProductos = (term: string) => this.busqueda(term, 'productos');
     codigoProductom: string = '';
     numDoc: number | null = null;
     opcionDocu: any[] = [];
@@ -90,27 +93,24 @@ export class CrearCasosComponent implements OnInit {
     documentosConfig = [{ key: 'otro', label: 'Otro', url: 'namePdf' }];
     listaResponsables: any = [];
     prioriCaso: any = [];
-    listaTiposCliente: string[] = ['Cliente', 'Farmacia'];
+    listaTiposCliente: string[] = ['Farmacia']; //['Cliente', 'Farmacia'];
     listarFarmacias: any[] = [];
-    tipoIdentificacion: string[] = [
-        'CC',
-        'TI',
-        'CE',
-        'PA',
-        'RC',
-        'MS',
-        'AS',
-        'NIT',
-        'CN',
-        'SC',
-        'PT',
-        'PPT',
-        'PE',
-    ];
-
+    tipoIdentificacion: string[] = ['CC', 'TI', 'CE', 'PA', 'RC', 'MS', 'AS', 'NIT', 'CN', 'SC', 'PT', 'PPT', 'PE'];
     // Estados
     loading: boolean = false;
     guardando: boolean = false;
+
+    @HostListener('document:keydown.escape')
+    onEscapeKey() {
+        this.volver();
+    }
+
+     /**
+     * Cerrar modal
+     */
+    volver() {
+        this.dialogRef.close();
+    }
 
     constructor(
         public dialogRef: MatDialogRef<CrearCasosComponent>,
@@ -124,6 +124,13 @@ export class CrearCasosComponent implements OnInit {
     ) {
         this.pqrsService.setRouteKey('pqrs');
         this.empresa_id = this.pqrsService.emp.empresa_id;
+        this.buscadorSubject.pipe(
+            debounceTime(500),
+            distinctUntilChanged()
+        ).subscribe({
+            next: (termino) => this.listarProducto(termino),
+            error: (error) => console.error('Error en búsqueda de productos:', error)
+        });
     }
 
     async ngOnInit(): Promise<void> {
@@ -132,6 +139,16 @@ export class CrearCasosComponent implements OnInit {
         this.listarAreaEmpresa();
         this.listarDocumentos();
         this.listarNovedades();
+    }
+
+    onInputBusqueda(evento: any) {
+        const texto = evento.target.value;
+        if (texto.length >= 3) {
+            this.buscadorSubject.next(texto);
+        } else {
+            // Limpiar la lista cuando hay menos de 3 caracteres
+            this.listarProd = [];
+        }
     }
 
     abrirDialogAdjuntarArchivo() {
@@ -234,14 +251,37 @@ export class CrearCasosComponent implements OnInit {
      * Listar paciente
      */
     async listarPaciente() {
+        if (!this.tipoIden) {
+            this._snackBar.open('Debe seleccionar el tipo de identificación', 'warning', 3000);
+            return;
+        }
+        if (!this.numDocPaci) {
+            this._snackBar.open('Debe ingresar el número de documento', 'warning', 3000);
+            return;
+        }
+
         let obj = {
             tipo_id_paciente: this.tipoIden,
             paciente_id: this.numDocPaci,
         };
 
-        const listarPaciente = await this.pqrsService.get('listarPaciente', {...obj});
-        const datos = listarPaciente.payload;
-        this.datosPaciente = datos;
+        const response = await this.pqrsService.get('listarPaciente', { ...obj });
+
+        if (!obj || !obj.paciente_id) {
+            this._snackBar.open('No se encontró ningún paciente con ese documento', 'warning', 3000);
+            this.datosPaciente = null;
+            return;
+        }
+
+        const datos = response.payload;
+
+        if (!datos || (Array.isArray(datos) && datos.length === 0)) {
+            this.datosPaciente = null;
+            this._snackBar.open('Paciente no existe', 'warning', 3000);
+            return;
+        }
+
+        this.datosPaciente = Array.isArray(datos) ? datos[0] : datos;
         this._snackBar.open('Paciente encontrado', 'success', 3000);
     }
 
@@ -333,6 +373,7 @@ export class CrearCasosComponent implements OnInit {
         let obj = {
             tipoBusqueda: this.prefijoDoc.prefijo,
             terminoBusqueda: this.numDoc,
+            usuarioId: this.pqrsService.modulo.usuario_id,
         };
 
         const response = await this.pqrsService.get('validarDocumentos', {...obj});
@@ -381,14 +422,41 @@ export class CrearCasosComponent implements OnInit {
                 }
                 if (farmaciaEncontrada) {
                     this.farmaciaSeleccionada = farmaciaEncontrada;
+                    this.ListarProductosDoc();
                 } else {
                     this.farmaciaSeleccionada = null;
+                    // Limpiar campos y mostrar alerta
+                    this.numDoc = null;
+                    this.nombreFarmacia = '';
+                    this.documento = null;
+                    this.tipoCliente = null;
+                    this._snackBar.open(
+                        'Este documento no pertenece a esta farmacia, por favor valide',
+                        'warning',
+                        5000,
+                    );
+                    return;
                 }
             }
             this._snackBar.open(
                 'Documento válido - Farmacia encontrada',
                 'success',
                 3000,
+            );
+        } else if (
+            resultado.tipo === 'FarmaciaSinPermisos' &&
+            resultado.data
+        ) {
+            // Limpiar campos y mostrar alerta
+            this.numDoc = null;
+            this.nombreFarmacia = '';
+            this.documento = null;
+            this.tipoCliente = null;
+            this.farmaciaSeleccionada = null;
+            this._snackBar.open(
+                'Este documento no pertenece a esta farmacia, por favor valide',
+                'warning',
+                5000,
             );
         }
     }
@@ -401,15 +469,33 @@ export class CrearCasosComponent implements OnInit {
     }
 
     /**
+     * Búsqueda genérica para productos
+     */
+    async busqueda(terminoBusqueda, tipoBusqueda) {
+        if (tipoBusqueda === 'productos') {
+            const response = await this.pqrsService.get('listarProducto', {terminoBusqueda});
+            if (this._snackBar.valError(response)) return [];
+            const productos = response.payload && response.payload.payload ? response.payload.payload : [];
+            this.listarProd = Array.isArray(productos) ? productos : [];
+            return this.listarProd;
+        }
+        return [];
+    }
+
+    /**
      * Listar productos por docuemtos
      */
     async ListarProductosDoc() {
         let obj = {
             prefijo: this.prefijoDoc.prefijo,
             numero: this.numDoc,
+            empresa_id: this.pqrsService.emp.empresa_id,
+            centro_utilidad: this.documento.data.centro_utilidad,
+            bodega: this.documento.data.bodega,
         };
-        const ListarProductosDoc = await this.pqrsService.get('ListarProductosDoc',obj);
-        this.listarProdDoc = ListarProductosDoc.payload;
+        const response = await this.pqrsService.get('ListarProductosDoc', obj);
+        if (this._snackBar.valError(response)) return;
+        this.listarProdDoc = response.payload;
     }
 
     /**
@@ -481,22 +567,19 @@ export class CrearCasosComponent implements OnInit {
      * @param event Agreagr productos manualmente
      */
     agregarProductos(event: any) {
-        const valor = event.target.value;
-        const cantidad = parseInt(valor);
+        const cantidad = +event.target.value;
 
-        if (cantidad && cantidad > 0) {
-            this.productos = [];
+        if (cantidad > 0) {
             for (let i = 0; i < cantidad; i++) {
                 this.productos.push({
-                    codProdcutoSel: '',
-                    codigoProdcutoSel: '',
-                    cantidadDespachada: null,
-                    cantidadRecibida: null,
-                    novedadCaso: '',
+                    codigoProdcutoSel: null,
+                    codigoProductom: '',
+                    cantidadDespachada: 0,
+                    cantidadRecibida: 0,
+                    novedadCaso: null
                 });
             }
-        } else {
-            this.productos = [];
+            this.numProductos = null;
         }
     }
 
@@ -523,6 +606,18 @@ export class CrearCasosComponent implements OnInit {
             formData.append('tieneArchivo', 'false');
         }
 
+        if (tipo === 'Servicio al cliente' && this.tipoCliente === 'Cliente') {
+
+            if (!this.tipoIden || !this.numDocPaci) {
+                this._snackBar.open('No se puede crear caso, paciente no ha sido ingresado', 'warning', 3000);
+                return;
+            }
+            if (!this.datosPaciente || !this.datosPaciente.paciente_id || !this.datosPaciente.tipo_id_paciente) {
+                this._snackBar.open('No se puede crear caso, paciente no ha sido ingresado', 'warning', 3000);
+                return;
+            }
+        }
+
         if (tipo === 'Logistica') {
             formData.append('responsable',      this.responsableCaso.id);
             formData.append('usuarioCreacion',  this.pqrsService.modulo.usuario_id);
@@ -530,7 +625,7 @@ export class CrearCasosComponent implements OnInit {
             formData.append('prefijoDoc',       this.prefijoDoc.prefijo);
             formData.append('tercero_id',       this.numDocCli);
             formData.append('tipo_cliente',     this.tipoIden);
-            formData.append('fecha_recepcion',  this.fechaRecepcion);
+            formData.append('fecha_recepcion', this.fechaRecepcion ? new Date(this.fechaRecepcion).toISOString().split('T')[0] : '');
 
             const productosParaEnviar = this.todosLosProductos.map((prod) => ({
                 codigoProductom:    prod.codigo_producto || prod.codigoProductom,
@@ -553,10 +648,28 @@ export class CrearCasosComponent implements OnInit {
             formData.append('areas_empresa_id', this.responsableCaso.id);
             formData.append('categoria_id', this.categoria.id);
             formData.append('usuario_id', this.pqrsService.modulo.usuario_id);
-            formData.append('paciente_id', this.datosPaciente.paciente_id);
-            formData.append('tipo_id_paciente', this.datosPaciente.tipo_id_paciente);
+            formData.append('tipo_cliente_pqrs', this.tipoCliente);
 
-            if (this.tipoCliente == 'Farmacia' ) {
+            if (this.tipoCliente === 'Cliente') {
+                if (!this.datosPaciente || !this.datosPaciente.paciente_id || !this.datosPaciente.tipo_id_paciente) {
+                    this._snackBar.open('No se ha ingresado un paciente válido', 'warning', 3000);
+                    this.guardando = false;
+                    return;
+                }
+                const pacienteId = this.datosPaciente.paciente_id;
+                const tipoPaciente = this.datosPaciente.tipo_id_paciente;
+                formData.append('paciente_id', pacienteId);
+                formData.append('tipo_id_paciente', tipoPaciente);
+            } else if (this.tipoCliente === 'Farmacia') {
+                formData.append('paciente_id', '');
+                formData.append('tipo_id_paciente', '');
+            } else {
+                this._snackBar.open('Tipo de cliente no válido para servicio al cliente', 'warning', 3000);
+                this.guardando = false;
+                return;
+            }
+
+            if (this.tipoCliente === 'Farmacia' ) {
                 formData.append('empresa_id', this.listarFarma.empresa_id  || '');
                 formData.append('centro_utilidad', this.listarFarma.centro_utilidad  || '');
                 formData.append('bodega', this.listarFarma.bodega || '');
@@ -580,14 +693,15 @@ export class CrearCasosComponent implements OnInit {
         this.dialogRef.close({ actualizar: true, caso: response.payload });
     }
 
-    /**Obtener el producto seleccionado */
     onProductoSeleccionado(productoSeleccionado: any, index: number) {
-        const codigoCompleto = productoSeleccionado.codigo_producto;
+        if (!productoSeleccionado) return;
+
+        const codigoCompleto = productoSeleccionado.codigo_producto || '';
         const codigoLimpio = codigoCompleto.split(' - ')[0].trim();
 
-        this.codigoProdcutoSel = codigoLimpio;
         if (this.productos[index]) {
             this.productos[index].codigoProductom = codigoLimpio;
+            this.productos[index].nombreProducto = productoSeleccionado.descripcion;
         }
     }
 
@@ -614,6 +728,32 @@ export class CrearCasosComponent implements OnInit {
         if (!this.tipoCliente) {
             this._snackBar.open('Debe seleccionar un tipo de cliente', 'warning', 3000);
             return false;
+        }
+
+        if (tipo === 'Servicio al cliente' && this.tipoCliente === 'Cliente') {
+            if (!this.tipoIden) {
+                this._snackBar.open('Debe seleccionar el tipo de identificación del paciente', 'warning', 3000);
+                return false;
+            }
+            if (!this.numDocPaci) {
+                this._snackBar.open('No se ha ingresado el documento del paciente', 'warning', 3000);
+                return false;
+            }
+
+            if (!this.datosPaciente || !this.datosPaciente.paciente_id) {
+                this._snackBar.open('Paciente no existe', 'warning', 3000);
+                return false;
+            }
+
+        } else if (tipo === 'Servicio al cliente' && this.tipoCliente === 'Farmacia') {
+                if (!this.datosPaciente) {
+                this._snackBar.open('Debe buscar el paciente presionando el ícono de búsqueda', 'warning', 3000);
+                return false;
+            }
+            if (!this.datosPaciente.paciente_id) {
+                this._snackBar.open('No se encontró el paciente, verifique el documento ingresado', 'warning', 3000);
+                return false;
+            }
         }
 
         // ── 2. Validaciones Logística
@@ -707,7 +847,7 @@ export class CrearCasosComponent implements OnInit {
                     return false;
                 }
                 if (!this.numDocPaci) {
-                    this._snackBar.open('Debe ingresar el número de documento y presionar buscar', 'warning', 3000);
+                    this._snackBar.open('No se ha ingresado el documento del paciente', 'warning', 3000);
                     return false;
                 }
                 if (!this.datosPaciente) {
@@ -766,10 +906,7 @@ export class CrearCasosComponent implements OnInit {
         this.archivoCliente = null;
     }
 
-    /**
-     * Cerrar modal
-     */
-    volver() {
-        this.dialogRef.close();
+    ngOnDestroy() {
+        this.buscadorSubject.complete();
     }
 }

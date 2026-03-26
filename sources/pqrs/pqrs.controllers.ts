@@ -25,7 +25,7 @@ export default class PqrsController {
      */
     async crearCaso(req: Request, res: Response, next: NextFunction) {
         const request = req.body;
-        const archivo = (req as any).file;
+        const archivo = (req as any).files && (req as any).files.length > 0 ? (req as any).files[0] : null;
 
         if (archivo) {
             request.archivoFile = archivo;

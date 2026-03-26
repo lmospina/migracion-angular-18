@@ -23,7 +23,7 @@ const upload = multer({
 });
 
 router.route('/crearCaso')
-    .post(upload.single('archivo'), (req: any, res: any) => tcWrapper(pqrs.crearCaso, wrap, req, res)());
+    .post(upload.any(), (req: any, res: any) => tcWrapper(pqrs.crearCaso, wrap, req, res)());
 
 router.route('/generarPDF')
     .get((req: any, res: any) => tcWrapper(pqrs.generarPDF, wrap, req, res)());

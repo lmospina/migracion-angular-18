@@ -1,8 +1,14 @@
 import Settings  from './Settings';
-import {Cnts as shared }  from './../shared/Constants';
+//import {Cnts as shared }  from './../shared/Constants';
+import path from 'path';
+const root = process.cwd();
 const PREFIJO_FACT_1 = 'FCD';
 const PREFIJO_FACT_2 = 'FED';
 const PREFIJO_FACT_BQ = 'FBD';
+//const urlFileExternalUploadDev = '../src/assets/documents_uploaded';
+const urlFileExternalUploadDev = path.join(root, 'src', 'assets', 'documents_uploaded');
+const urlFileExternalUploadProd = '/home/duanaltda/aplicaciones/files_upload_systems';
+const urlFileExternalUpload = Settings.prod ? urlFileExternalUploadProd : urlFileExternalUploadDev
 const Cnts = {
     prod: Settings.prod,
     db : {
@@ -13,12 +19,12 @@ const Cnts = {
     authentication : 'authentication',
     rutaUploadNovedadesOc: Settings.prod ? '/var/www/html/dusoft/assets/documents_uploaded/ocNovedades/' : 'src/assets/documents_uploaded/ocNovedades/', //Produccion - //Pruebas
     rutaUploadDocumentosRepositorio: Settings.prod ? '/home/duanaltda/aplicaciones/prod/dusoft-nuevo-prod/src/assets/documents_uploaded/repositorio/' : 'src/assets/documents_uploaded/repositorio/',
-    rutaUploadDocumentosPqrs: Settings.prod ? '/home/duanaltda/aplicaciones/prod/dusoft-nuevo-prod/src/assets/documents_uploaded/pqrs/' : 'src/assets/documents_uploaded/pqrs/',//Produccion - //Pruebas
+    rutaUploadDocumentosPqrs: urlFileExternalUpload + '/pqrs/',
     // rutaUploadFiles: Settings.prod ? '/var/www/html/dusoft/assets/documents_uploaded/validacionDespachos/' : 'src/assets/documents_uploaded/validacionDespachos/', //Produccion - //Pruebas
     rutaUploadFiles: Settings.prod ? '/home/duanaltda/aplicaciones/imagenes_seguridad/validacionDespachos/' : '/home/duanaltda/aplicaciones/imagenes_seguridad/validacionDespachosPrb/', //Produccion - //Pruebas
     rutaUploadFilesBackup: Settings.prod ? '/home/duanaltda/aplicaciones/prod/dusoft-nuevo-prod/src/assets/documents_uploaded/validacionDespachos/' : '/home/duanaltda/aplicaciones/dev/dusoft-nuevo-dev/src/assets/documents_uploaded/validacionDespachos/', //Produccion - //Pruebas
     rutaCopiaArchivos: Settings.prod ? '/home/duanaltda/aplicaciones/prod/dusoft-nuevo-prod/src/assets/documents_uploaded/validacionDespachos/' : '/home/desarrollo/projects/angular/dusoft-nuevo',
-    urlFileExternalUpload:  Settings.prod ? '/home/duanaltda/aplicaciones/files_upload_systems' : '/home/desarrollo1/proyectos/dusoft_local_nuevo',
+    urlFileExternalUpload,
     DIAN:{
         COD_IVA: '01',
         COD_RTIVA: '05',

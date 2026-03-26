@@ -49,7 +49,7 @@ class PqrsQuery {
                     'ud.bodega', '=', 'bod.bodega');
             })
             .where('ud.usuario_id', obj.usuarioId)
-            .andWhere('ud.sw_activo', 1)
+            .andWhere('ud.sw_activo', '1')
             .orderBy('bod.descripcion', 'ASC');
 
         let result = await this.Glb.builderSelectResponse(query);
@@ -157,6 +157,40 @@ class PqrsQuery {
     }
 
     /*
+    *Validar que el documento exista y liste el tipo cliente, si es farmacia (sin validar permisos)
+    */
+    async validarDocumentoFarmaciaSinPermisos(obj) {
+        let query = this.knex(
+            'inv_bodegas_movimiento_despachos_farmacias as a',
+        )
+            .select(
+                'a.prefijo',
+                'a.numero',
+                'c.descripcion as nombreFarmacia',
+                'b.farmacia_id',
+                'b.bodega',
+                'b.centro_utilidad',
+            )
+            .innerJoin(
+                'solicitud_productos_a_bodega_principal as b',
+                'a.solicitud_prod_a_bod_ppal_id',
+                'b.solicitud_prod_a_bod_ppal_id',
+            )
+            .innerJoin('bodegas as c', function () {
+                this.on('b.farmacia_id', '=', 'c.empresa_id').andOn(
+                    'b.bodega',
+                    '=',
+                    'c.bodega',
+                );
+            })
+            .where('a.prefijo', obj.tipoBusqueda)
+            .andWhere('a.numero', obj.terminoBusqueda);
+
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result, null, true);
+    }
+
+    /*
     *Validar que el documento exista y liste el tipo cliente, si es farmacia
     */
     async validarDocumentoFarmacia(obj) {
@@ -183,8 +217,15 @@ class PqrsQuery {
                     'c.bodega',
                 );
             })
+            .innerJoin('userpermisos_dispensacion as ud', function () {
+                this.on('b.farmacia_id', '=', 'ud.empresa_id')
+                .andOn('b.bodega', '=', 'ud.bodega')
+                .andOn('b.centro_utilidad', '=', 'ud.centro_utilidad');
+            })
             .where('a.prefijo', obj.tipoBusqueda)
-            .andWhere('a.numero', obj.terminoBusqueda);
+            .andWhere('a.numero', obj.terminoBusqueda)
+            .andWhere('ud.usuario_id', obj.usuarioId)
+            .andWhere('ud.sw_activo', '1');
 
         let result = await this.Glb.builderSelectResponse(query);
         return this.Glb.checkQueryAll(result, null, true);
@@ -227,7 +268,7 @@ class PqrsQuery {
                 codigo: this.knex.raw("'SC' || lastval()"),
                 estado_codigo: 'A001',
                 fecha_registro: 'now()',
-                usuario_id: datos.usuario_id,
+                usuario_id: datos.usuarioId,
                 areas_empresa_id: datos.areas_empresa_id,
                 categoria_id:  datos.categoria_id,
                 prioridad: datos.prioridad,
@@ -239,7 +280,7 @@ class PqrsQuery {
                 archivo: datos.nombreArchivo,
                 dusoft_nuevo: true,
             }).returning('codigo');
-
+            console.log("=== QUERY CREAR CASO SERVICIO AL CLIENTE ===", query.toString());
         let resultado = await this.Glb.builderSelectResponseTrx(query, transaccion);
         return await this.Glb.checkQueryAll(resultado, 'No se pudo insertar el caso', 'codigo');
     }
@@ -258,7 +299,7 @@ class PqrsQuery {
 
     /*
     * LISTAR TODOS LOS CASOS CON FILTROS
-     */
+
     async listarCasos(filtros: any){
         let queryLogisticaCompleta = this.knex(
             'esm_registro_pqrs_logistica as erpl',
@@ -445,6 +486,189 @@ class PqrsQuery {
 
        let result = await this.Glb.builderSelectResponseTrx(query);
        return this.Glb.checkQueryAll(result, 'No registros que listar');
+    }*/
+
+    async listarCasos(filtros: any){
+         Object.keys(filtros).forEach(key => {
+            if (filtros[key] === '' || filtros[key] === 'null' || filtros[key] === 'undefined') {
+                filtros[key] = null;
+            }
+        });
+        filtros.usuarioId = filtros.usuarioId ? parseInt(filtros.usuarioId) : null;
+        filtros.pagina = filtros.pagina ? parseInt(filtros.pagina) : 1;
+        let queryLogisticaCompleta = this.knex(
+            'esm_registro_pqrs_logistica as erpl',
+        )
+            .select(
+                'erpl.codigo',
+                'erpl.archivo',
+                'ae.descripcion as asignado',
+                'epc.dias_vigencia',
+                this.knex.raw('epc.nombre as "prioridad_caso"'),
+                this.knex.raw('ecp.descripcion as "estado_caso"'),
+                this.knex.raw('erpl.fecha_registro as "fecha_caso"'),
+                this.knex.raw('cpqn.descripcion as "categoria"'),
+                this.knex.raw(
+                    'COALESCE(ter.nombre_tercero, bod.descripcion) as bodega',
+                ),
+                this.knex.raw("'Logística' as tipo_caso"),
+                this.knex.raw(
+                    `FLOOR(CURRENT_DATE - erpl.fecha_registro::date) as dias_diferencia`,
+                ),
+                'su.usuario as creador',
+                'erpl.empresa_id',
+                'erpl.dusoft_nuevo'
+            )
+            .innerJoin('areas_empresa as ae', 'erpl.areas_empresa_id', 'ae.id')
+            .innerJoin('esm_prioridades_caso as epc', 'erpl.prioridad', 'epc.id')
+            .innerJoin('estados_casos_pqrs as ecp', 'erpl.estado_codigo', 'ecp.codigo')
+            .leftJoin('terceros as ter', function () {
+                this.on('erpl.tipo_id_tercero', '=', 'ter.tipo_id_tercero',)
+                .andOn('erpl.tercero_id', '=', 'ter.tercero_id');
+            })
+            .leftJoin('bodegas as bod', function () {
+                this.on('erpl.empresa_id', 'bod.empresa_id')
+                .andOn('erpl.bodega', 'bod.bodega');
+            })
+            .innerJoin('system_usuarios as su', 'erpl.usuario_id', 'su.usuario_id')
+            .innerJoin('userpermisos_pqrs as up', function() {
+                this.onVal('up.usuario_id', '=', filtros.usuarioId)
+                .andOn('erpl.empresa_id', '=', 'up.empresa_id')
+            })
+            .leftJoin(
+                this.knex('esm_registro_pqrs_logistica_productos')
+                    .distinctOn('codigo')
+                    .select('codigo', 'categoria_id', 'codigo_producto')
+                    .orderBy('codigo')
+                    .orderBy('esm_registro_pqrs_logistica_productos_id', 'desc')
+                    .as('erplp'),
+                'erpl.codigo',
+                'erplp.codigo',
+            )
+            .leftJoin('categoria_casos_pqrs_novedad as cpqn', 'erplp.categoria_id', 'cpqn.id')
+            .where(function() {
+                this.where('up.sw_mostrar_todos', '1')
+                .orWhere(function() {
+                    this.where('up.sw_mostrar_todos', '0')
+                    .andWhere('erpl.usuario_id', filtros.usuarioId)
+                })
+            });
+
+        let queryServicioCompleta = this.knex(
+            'esm_registro_pqrs_servicio_al_cliente as erpsc',
+        )
+            .select(
+                'erpsc.codigo',
+                'erpsc.archivo',
+                'ae.descripcion as asignado',
+                'epc.dias_vigencia',
+                this.knex.raw('epc.nombre as "prioridad_caso"'),
+                this.knex.raw('ecp.descripcion as "estado_caso"'),
+                this.knex.raw('erpsc.fecha_registro as "fecha_caso"'),
+                this.knex.raw('ccp.descripcion as "categoria"'),
+                this.knex.raw(                    `COALESCE(bod.descripcion, pac.primer_nombre || ' ' || pac.segundo_nombre || ' ' || pac.primer_apellido || ' ' || pac.segundo_apellido) as bodega`,
+                ),
+                this.knex.raw("'Servicio al Cliente' as tipo_caso"),
+                this.knex.raw(`FLOOR(CURRENT_DATE - erpsc.fecha_registro::date) as dias_diferencia`),
+                'su.usuario as creador',
+                'erpsc.empresa_id',
+                'erpsc.dusoft_nuevo'
+            )
+            .innerJoin('areas_empresa as ae', 'erpsc.areas_empresa_id', 'ae.id')
+            .innerJoin('esm_prioridades_caso as epc', 'erpsc.prioridad', 'epc.id')
+            .innerJoin('estados_casos_pqrs as ecp', 'erpsc.estado_codigo', 'ecp.codigo')
+            .leftJoin('bodegas as bod', function () {
+                this.on('erpsc.empresa_id', '=', 'bod.empresa_id').andOn(
+                    'erpsc.bodega',
+                    '=',
+                    'bod.bodega',
+                );
+            })
+            .innerJoin('pacientes as pac', function () {
+                this.on('erpsc.tipo_id_paciente', 'pac.tipo_id_paciente').andOn(
+                    'erpsc.paciente_id',
+                    'pac.paciente_id',
+                );
+            })
+            .innerJoin('categoria_casos_pqrs as ccp', 'erpsc.categoria_id', 'ccp.id')
+            .innerJoin('system_usuarios as su', 'erpsc.usuario_id', 'su.usuario_id')
+            .innerJoin('userpermisos_pqrs as up', function() {
+                this.onVal('up.usuario_id', '=', filtros.usuarioId)
+                .andOn('erpsc.empresa_id', '=', 'up.empresa_id')
+            })
+            .where(function() {
+                this.where('up.sw_mostrar_todos', '1')
+                .orWhere(function() {
+                    this.where('up.sw_mostrar_todos', '0')
+                    .andWhere('erpsc.usuario_id', filtros.usuarioId)
+                })
+            })
+
+        if (filtros.estadoCodigo && filtros.estadoCodigo !== null) {
+            queryLogisticaCompleta.where('erpl.estado_codigo', filtros.estadoCodigo);
+            queryServicioCompleta.where('erpsc.estado_codigo', filtros.estadoCodigo);
+        }
+
+        if (filtros.fechaInicial && filtros.fechaFinal) {
+            queryLogisticaCompleta = queryLogisticaCompleta
+                .whereRaw('erpl.fecha_registro::date >= ?', [
+                    filtros.fechaInicial,
+                ])
+                .whereRaw('erpl.fecha_registro::date <= ?', [
+                    filtros.fechaFinal,
+                ]);
+
+            queryServicioCompleta = queryServicioCompleta
+                .whereRaw('erpsc.fecha_registro::date >= ?', [
+                    filtros.fechaInicial,
+                ])
+                .whereRaw('erpsc.fecha_registro::date <= ?', [
+                    filtros.fechaFinal,
+                ]);
+        }
+
+        if (filtros.valor_busqueda) {
+            const valorBusqueda = `%${filtros.valor_busqueda}%`;
+
+            if (filtros.tipo_busqueda === 'CODIGO') {
+                queryLogisticaCompleta = queryLogisticaCompleta.where(
+                    'erpl.codigo',
+                    'ILIKE',
+                    valorBusqueda,
+                );
+                queryServicioCompleta = queryServicioCompleta.where(
+                    'erpsc.codigo',
+                    'ILIKE',
+                    valorBusqueda,
+                );
+            } else if (filtros.tipo_busqueda === 'DESCRIPCION_PRODUCTO') {
+                const subqueryCodigos = this.knex(
+                    'esm_registro_pqrs_logistica_productos as erplp',
+                )
+                    .select('erplp.codigo')
+                    .innerJoin('inventarios_productos as ip', 'erplp.codigo_producto', 'ip.codigo_producto')
+                    .whereRaw('fc_descripcion_producto(ip.codigo_producto) ILIKE ?', [valorBusqueda]);
+
+                queryLogisticaCompleta = queryLogisticaCompleta.whereIn(
+                    'erpl.codigo',
+                    subqueryCodigos,
+                );
+                queryServicioCompleta = queryServicioCompleta.whereRaw('1 = 0');
+            }
+        }
+        console.log('=== QUERY LOGISTICA ===');
+        console.log(queryLogisticaCompleta.toString());
+        console.log('=== QUERY SERVICIO ===');
+        console.log(queryServicioCompleta.toString());
+        console.log('=== FILTROS ===', filtros);
+        const unionSql = `(${queryLogisticaCompleta.toString()}) UNION ALL (${queryServicioCompleta.toString()})`;
+        let query = this.knex.select('*')
+                .from(this.knex.raw(`(${unionSql}) as total_casos`))
+                .orderBy('fecha_caso', 'desc')
+                .limit(Cnts.db.limit).offset((filtros.pagina - 1) * Cnts.db.limit)
+
+       let result = await this.Glb.builderSelectResponseTrx(query);
+       return this.Glb.checkQueryAll(result, 'No registros que listar');
     }
 
     /*
@@ -499,43 +723,36 @@ class PqrsQuery {
         return this.Glb.checkQueryAll(result, 'No documentos que mostrar');
     }
 
-    /**
-     * Listar productos manual para agregar al caso, lista todos los productos en general
-     */
-    async listarProducto(terminoBusqueda: string) {
-        const columnas = [
-            'b.codigo_producto',
-            knex.raw(
-                "a.codigo_producto || ' - ' || fc_descripcion_producto(b.codigo_producto) AS descripcion",
-            ),
-            'a.unidad_id',
-            'c.descripcion as descripcion_unidad',
-            'a.contenido_unidad_venta',
-            'h.descripcion as laboratorio',
-        ];
+    async listarProducto(terminoBusqueda: string, pagina: number = 1) {
+        const limite = 8;
+        const offset = (pagina - 1) * limite;
 
         const query = knex
             .distinct('b.codigo_producto')
-            .select(columnas)
+            .select([
+                'b.codigo_producto',
+                knex.raw("a.codigo_producto || ' - ' || fc_descripcion_producto(b.codigo_producto) AS descripcion"),
+                'a.unidad_id',
+                'c.descripcion as descripcion_unidad'
+            ])
             .from('inventarios as b')
             .innerJoin('inventarios_productos as a', 'b.codigo_producto', 'a.codigo_producto')
             .innerJoin('unidades as c', 'a.unidad_id', 'c.unidad_id')
-            .innerJoin('inv_laboratorios as h', 'a.clase_id', 'h.laboratorio_id');
+            .limit(limite)
+            .offset(offset);
 
         if (terminoBusqueda) {
-            const termino = `%${terminoBusqueda}%`;
+            const termino = `${terminoBusqueda}%`;
             query.where(function () {
                 this.where('a.codigo_producto', 'ILIKE', termino)
-                    .orWhereRaw(
-                        `fc_descripcion_producto(a.codigo_producto) ILIKE ?`,
-                        [termino]
-                    );
+                    .orWhereRaw(`fc_descripcion_producto(a.codigo_producto) ILIKE ?`, [`%${terminoBusqueda}%`]);
             });
         }
-        query.limit(10);
 
         let result = await this.Glb.builderSelectResponse(query);
-        return this.Glb.checkQueryAll(result, 'No hay productos que mostrar');
+        // Asegurar que payload siempre sea un array
+        result.payload = Array.isArray(result.payload) ? result.payload : [];
+        return result;
     }
 
     /**
@@ -550,11 +767,7 @@ class PqrsQuery {
                 ),
             ])
             .from('inv_bodegas_movimiento_d as a')
-            .leftJoin(
-                'inventarios_productos as b',
-                'a.codigo_producto',
-                'b.codigo_producto',
-            )
+            .leftJoin('inventarios_productos as b', 'a.codigo_producto', 'b.codigo_producto')
             .where('a.prefijo', obj.prefijo)
             .andWhere('a.numero', obj.numero);
 

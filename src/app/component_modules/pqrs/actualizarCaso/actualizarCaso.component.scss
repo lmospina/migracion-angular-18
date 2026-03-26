@@ -80,9 +80,20 @@ ngx-datatable {
     overflow: hidden;
 }
 
+// Estilo global para el componente, font-size uniforme y un poco más pequeño
+:host {
+    font-size: 14px;
+    line-height: 1.4;
+}
+
 // Estilos para formularios en modales
 mat-form-field {
     width: 100%;
+    font-size: 14px;
+}
+
+mat-label, input, textarea, select, .mat-select-value {
+    font-size: 14px;
 }
 
 // Botones
@@ -128,19 +139,22 @@ mat-spinner {
     width: 100%;
     border-collapse: collapse;
     margin-top: 10px;
+    font-size: 13px; /* Tamaño de fuente más pequeño */
 }
 
 .productos-tabla th,
 .productos-tabla td {
     border: 1px solid #ddd;
-    padding: 12px;
+    padding: 6px 8px; /* Padding más pequeño */
     text-align: left;
+    font-size: 13px; /* Tamaño de fuente más pequeño */
 }
 
 .productos-tabla th {
     background-color: #3f51b5;
     color: white;
     font-weight: bold;
+    font-size: 13px; /* Tamaño de fuente más pequeño para headers */
 }
 
 .productos-tabla tr:nth-child(even) {

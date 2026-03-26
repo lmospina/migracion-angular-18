@@ -11,6 +11,7 @@ import { ActualizarCasoComponent } from '../../pqrs/actualizarCaso/actualizarCas
 import { ChangeDetectorRef } from '@angular/core';
 import { Cnts } from '@shared/Constants';
 import { environment } from 'src/environments/environment';
+import Constants from '../../../lib/Constants';
 
 @Component({
     selector: 'app-pqrs',
@@ -113,13 +114,13 @@ export class PqrsComponent implements OnInit {
 
         const nombreArchivo = row.archivo;
         if (!environment.production) {
-            const rutaArchivo = row.dusoft_nuevo ? `${Cnts.rutaUploadDocumentosPqrsDev}${nombreArchivo}`
-            : `${Cnts.rutaDusoftPhpPqrsDev}${nombreArchivo}`;
+            const rutaArchivo = row.dusoft_nuevo ? `${Constants.rutaUploadDocumentosPqrsDev}${nombreArchivo}`
+            : `${Constants.rutaDusoftPhpPqrsDev}${nombreArchivo}`;
             console.log("****environment.desarrollador*****", rutaArchivo);
             window.open(rutaArchivo, '_blank');
         }else{
-            const rutaArchivo = row.dusoft_nuevo ? `${Cnts.rutaUploadDocumentosPqrsProd}${nombreArchivo}`
-            : `${Cnts.rutaDusoftPhpPqrsProd}${nombreArchivo}`;
+            const rutaArchivo = row.dusoft_nuevo ? `${Constants.rutaUploadDocumentosPqrsProd}${nombreArchivo}`
+            : `${Constants.rutaDusoftPhpPqrsProd}${nombreArchivo}`;
             console.log("****environment.production*****", rutaArchivo);
             window.open(rutaArchivo, '_blank');
         }
@@ -162,7 +163,8 @@ export class PqrsComponent implements OnInit {
             estadoCodigo: this.valueEstado || null,
             empresa_id: this.obj.empresa.empresa_id,
             bodega_id: this.obj.empresa.bodega_id,
-            pagina: this.page.number
+            pagina: this.page.number,
+            usuarioId: this.pqrsService.modulo.usuario_id
         };
         this.loading = true;
         const response = await this.pqrsService.get('listarCasos', obj);
@@ -172,23 +174,38 @@ export class PqrsComponent implements OnInit {
             return;
         }
 
-        this.listarCaso = response.payload;
+        this.listarCaso = response.payload || [];
         this.listarCaso.forEach((caso) => {
             if (caso.fecha_caso) {
                 caso.fecha_caso = this.formatearFecha(caso.fecha_caso);
             }
         });
         this.getEstadoVigencia(this.listarCaso);
+
+        // Si no hay resultados en esta página, ajustar paginación
+        if (this.listarCaso.length === 0) {
+            if (this.page.number > 1) {
+                // Si estamos en página > 1, reducir el count para volver atrás
+                this.page.count -= this.page.limit;
+            } else {
+                // Si estamos en página 1 y no hay datos, resetear
+                this.page.count = 0;
+            }
+        }
     }
 
     /**
      * Cambiar página en el datatable
      */
-    cambiarPagina(event: any) {
-        if (this.page.number > event.offset + 1) this.page.count -= this.page.limit
-        else this.page.count += this.page.limit
+    async cambiarPagina(event: any) {
+        if (this.page.number > event.offset + 1) {
+            this.page.count -= this.page.limit;
+        } else {
+            this.page.count += this.page.limit;
+        }
         this.page.number = event.offset + 1;
-        this.buscarCasos();
+        this.page.offset = event.offset;
+        await this.buscarCasos();
     }
 
     /**
@@ -209,6 +226,15 @@ export class PqrsComponent implements OnInit {
 
         dialogRef.afterClosed().subscribe(async (result) => {
             if (result && result.actualizar) {
+                // Limpiar filtros para listar todos los casos
+                this.fechaInicial = null;
+                this.fechaFinal = null;
+                this.valueTipoBusqueda = null;
+                this.valorBusqueda = '';
+                this.valueEstado = null;
+                this.page.offset = 0;
+                this.page.number = 1;
+                this.page.count = this.page.limit * 2;
                 await this.buscarCasos();
             }
         });
@@ -282,7 +308,10 @@ export class PqrsComponent implements OnInit {
         this.valueTipoBusqueda = null;
         this.valorBusqueda = '';
         this.valueEstado = null;
+        // Resetear completamente la paginación para mostrar todos los casos
         this.page.offset = 0;
+        this.page.number = 1;
+        this.page.count = this.page.limit * 2; // Resetear count a valor inicial
         this.paginaActual = 1;
         await this.buscarCasos();
     }

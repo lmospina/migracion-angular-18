@@ -78,6 +78,7 @@
                 <table class="productos-tabla">
                     <thead>
                         <tr>
+                            <th>Documento</th>
                             <th>Código Producto</th>
                             <th>Descripción</th>
                             <th>Cant. Despachada</th>
@@ -87,6 +88,7 @@
                     </thead>
                     <tbody>
                         <tr *ngFor="let producto of productos">
+                            <td>{{ datosCaso.tipo_documento }}-{{ datosCaso.numero_documento }}</td>
                             <td>{{ producto.codigo_producto || '' }}</td>
                             <td>{{ producto.producto_descripcion || '' }}</td>
                             <td>{{ producto.cantidad_despachada || 0 }}</td>

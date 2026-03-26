@@ -23,6 +23,12 @@ const knex = require('knex')({
         /*ssl: {
             rejectUnauthorized: false
         }*/
+    },
+    pool: {
+        min: 1,
+        max: 5,
+        idleTimeoutMillis:  30000,
+        reapIntervalMillis: 2000
     }
 });
 

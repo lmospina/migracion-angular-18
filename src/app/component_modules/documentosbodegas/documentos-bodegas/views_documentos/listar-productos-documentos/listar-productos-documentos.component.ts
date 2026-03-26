@@ -22,6 +22,7 @@ export class ListarProductosDocumentosComponent implements OnInit {
 
 
     producto: string = "";
+    empresaId: any = JSON.parse(localStorage.getItem("usuario") || '{}').rol.empresa_id;
     listaTipoBusquedaProducto: any = [];
     tipobusquedaProducto: object = {};
     listProducto: any = [];
@@ -40,7 +41,21 @@ export class ListarProductosDocumentosComponent implements OnInit {
         { name: 'Gerencia', class: '_bg_info', id: '9', cod: 'Ge' },
     ];
     tipoProducto: string = '';
-    opcionesJustificacion: Array<any> = [
+    opcionesJustificacionBodega: Array<any> = [
+        { value: 'A-TROCADO', label: 'A-TROCADO' },
+        { value: 'B-FACTURA NO INGRESADA', label: 'B-FACTURA NO INGRESADA' },
+        { value: 'C-DOBLE INGRESO', label: 'C-DOBLE INGRESO' },
+        { value: 'D-ERROR EN INGRESO', label: 'D-ERROR EN INGRESO' },
+        { value: 'E-NOVEDAD EN DESPACHO', label: 'E-NOVEDAD EN DESPACHO' },
+        { value: 'F-DEVOLUCION NO INGRESADA', label: 'F-DEVOLUCION NO INGRESADA' },
+        { value: 'G-PRODUCTO EN CUARENTENA', label: 'G-PRODUCTO EN CUARENTENA' },
+        { value: 'H-TABLETEADO', label: 'H-TABLETEADO' },
+        { value: 'I-SOBRANTE EN SELECTIVO', label: 'I-SOBRANTE EN SELECTIVO' },
+        { value: 'J-FALTANTE EN SELECTIVO', label: 'J-FALTANTE EN SELECTIVO' },
+        // Agrega más opciones según sea necesario
+    ];
+
+    opcionesJustificacionFarmacia: Array<any> = [
         { value: 'A-TROCADO POR DIGITACION', label: 'A-TROCADO POR DIGITACION' },
         { value: 'B-TROCADO POR DISPENSACION', label: 'B-TROCADO POR DISPENSACION' },
         { value: 'C-DOBLE INGRESO', label: 'C-DOBLE INGRESO' },
@@ -58,6 +73,8 @@ export class ListarProductosDocumentosComponent implements OnInit {
         { value: 'A3-RECIBIDO AVERIADO', label: 'A3-RECIBIDO AVERIADO' },
         // Agrega más opciones según sea necesario
     ];
+
+    opcionesJustificacion: Array<any> = []
 
     constructor(
         private ListarClientesDocumentosService: ListarClientesDocumentosService,
@@ -112,6 +129,16 @@ export class ListarProductosDocumentosComponent implements OnInit {
         this.listaTipoBusquedaProducto = await this.ListarClientesDocumentosService.tiposBusquedaProductos();
         this.tipobusquedaProducto = this.listaTipoBusquedaProducto[0];
 
+    }
+
+    asignarOpcionesJustificacion() {
+        if (this.empresaId === 'FD' || this.empresaId === 'FC') {
+            this.opcionesJustificacion = this.opcionesJustificacionFarmacia;
+        } else if (this.empresaId === '03' || this.empresaId === 'EC') {
+            this.opcionesJustificacion = this.opcionesJustificacionBodega;
+        } else {
+            this.opcionesJustificacion = [];
+        }
     }
 
 
@@ -310,7 +337,7 @@ export class ListarProductosDocumentosComponent implements OnInit {
             msg: ''
         }
 
-        if(tipoDoc == 'E'){
+        if (tipoDoc == 'E') {
             if (
                 !('cantidad' in producto && producto.cantidad != null && producto.cantidad != undefined) ||
                 !('justificacion' in producto && producto.justificacion != null && producto.justificacion != undefined && producto.justificacion != "")
@@ -322,10 +349,10 @@ export class ListarProductosDocumentosComponent implements OnInit {
             }
 
             return validacion;
-        } else if(tipoDoc == 'I'){
+        } else if (tipoDoc == 'I') {
             if (
                 !('cantidad' in producto && producto.cantidad != null && producto.cantidad != undefined) ||
-                !('justificacion' in producto && producto.justificacion != null && producto.justificacion != undefined && producto.justificacion != "")||
+                !('justificacion' in producto && producto.justificacion != null && producto.justificacion != undefined && producto.justificacion != "") ||
                 !('lote' in producto && producto.lote != null && producto.lote != undefined && producto.lote != "") ||
                 !('fecha_vencimiento' in producto && producto.fecha_vencimiento != null && producto.fecha_vencimiento != undefined && producto.fecha_vencimiento != "")
             ) {
@@ -385,7 +412,7 @@ export class ListarProductosDocumentosComponent implements OnInit {
 
         var autorizadoCI = this.data.autorizaciones.usuario_control_interno
 
-        if(autorizadoCI != null){
+        if (autorizadoCI != null) {
             obj = {
                 doc_tmp_id: this.data.doc_tmp_id
             }
@@ -445,7 +472,7 @@ export class ListarProductosDocumentosComponent implements OnInit {
 
         var autorizadoCI = this.data.autorizaciones.usuario_control_interno
 
-        if(autorizadoCI != null){
+        if (autorizadoCI != null) {
             obj = {
                 doc_tmp_id: this.data.doc_tmp_id
             }
@@ -558,6 +585,7 @@ export class ListarProductosDocumentosComponent implements OnInit {
         this.tiposBusquedaProducto()
         console.log("data en listarProductosBodegas>>> ", this.data);
         this.tipoProducto = (this.tipo_doc == 'E009') ? this.data.tipoProducto : null;
+        this.asignarOpcionesJustificacion();
 
     }
 

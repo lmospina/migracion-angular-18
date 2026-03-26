@@ -2,13 +2,13 @@ import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild, Input, SimpleCh
 import { FormControl } from '@angular/forms';
 import { MatSelect } from '@angular/material/select';
 import { ReplaySubject, Subject } from 'rxjs';
-import { take, takeUntil } from 'rxjs/operators';
+import { take, takeUntil, debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { OrdenesCompraService } from '../../services/ordenescompra/ordenesCompra.service';
 
 @Component({
-  selector: 'app-dft-select-srch-ngx',
-  templateUrl: './dft-select-srch-ngx.component.html',
-  styleUrls: ['./dft-select-srch-ngx.component.scss']
+    selector: 'app-dft-select-srch-ngx',
+    templateUrl: './dft-select-srch-ngx.component.html',
+    styleUrls: ['./dft-select-srch-ngx.component.scss']
 })
 
 export class DftSelectSrchNgxComponent implements OnInit, AfterViewInit, OnDestroy {
@@ -32,7 +32,7 @@ export class DftSelectSrchNgxComponent implements OnInit, AfterViewInit, OnDestr
     @Input() set value(value) {
         console.log('value', value);
         this.selectedItem = '';
-        if(value){
+        if (value) {
             this.selectedItem = value.descripcion || '';
             console.log('this.selectedItem', this.selectedItem);
         }
@@ -40,6 +40,7 @@ export class DftSelectSrchNgxComponent implements OnInit, AfterViewInit, OnDestr
 
     @Input() activo: any = false;
     @Output() valueChange = new EventEmitter();
+    private requestSequence = 0;
     selectedItem: any;
     objData: any;
 
@@ -71,12 +72,22 @@ export class DftSelectSrchNgxComponent implements OnInit, AfterViewInit, OnDestr
         //this.filteredItems.next(this.data.slice());
         this.filteredItems.next(this.data);
 
-        // Escucha los cambios en el campo de bisqueda0
+        // Escucha los cambios en el campo de bisqueda0   DESCOMENTAR
+        // this.listFilterCtrl.valueChanges
+        // .pipe(takeUntil(this._onDestroy))
+        // .subscribe(() => {
+        //     this.filterItems();
+        // });
+
         this.listFilterCtrl.valueChanges
-        .pipe(takeUntil(this._onDestroy))
-        .subscribe(() => {
-            this.filterItems();
-        });
+            .pipe(
+                debounceTime(350),
+                distinctUntilChanged(),
+                takeUntil(this._onDestroy)
+            )
+            .subscribe(() => {
+                this.filterItems();
+            });
 
         //Evento que se ejecuta cuando cambia el valor del select
         // this.listCtrl.valueChanges
@@ -116,7 +127,7 @@ export class DftSelectSrchNgxComponent implements OnInit, AfterViewInit, OnDestr
         }
 
         //pasa los el array de data a un objeto
-        if(this.data){
+        if (this.data) {
             let obj = {};
             this.data.forEach(itm => {
                 obj[itm.descripcion] = itm;
@@ -130,69 +141,115 @@ export class DftSelectSrchNgxComponent implements OnInit, AfterViewInit, OnDestr
      */
     protected setInitialValue() {
         this.filteredItems
-        .pipe(take(1), takeUntil(this._onDestroy))
-        .subscribe(() => {
-            // setting the compareWith property to a comparison function
-            // triggers initializing the selection according to the initial value of
-            // the form control (i.e. _initializeSelection())
-            // this needs to be done after the filteredItems are loaded initially
-            // and after the mat-option elements are available
-            //this.singleSelect.compareWith = (a: Bank, b: Bank) => a && b && a.id === b.id;
-        });
+            .pipe(take(1), takeUntil(this._onDestroy))
+            .subscribe(() => {
+                // setting the compareWith property to a comparison function
+                // triggers initializing the selection according to the initial value of
+                // the form control (i.e. _initializeSelection())
+                // this needs to be done after the filteredItems are loaded initially
+                // and after the mat-option elements are available
+                //this.singleSelect.compareWith = (a: Bank, b: Bank) => a && b && a.id === b.id;
+            });
     }
+
+    // async filterItems() {    DESCOMENTAR
+    //     let search = this.listFilterCtrl.value || '';
+    //     let _this = this;
+
+    //     if (!this.data) {
+    //         return;
+    //     }
+    //     if (!this.metodo) {
+    //         if (search) {
+    //             search = search.toLowerCase();
+    //             this.filteredItems.next(
+    //                 this.data.filter(item => item.descripcion.toLowerCase().indexOf(search) > -1)
+    //             );
+    //         }
+    //     } else {
+    //         if (search.length > 2) {
+
+    //             this.data = await this.metodo.apply(this.config.ctrl, [search]);
+    //             console.log("this.data search ---------------------------- ", this.data);
+
+    //             let obj = {};
+    //             this.data.forEach(itm => {
+    //                 obj[itm.descripcion] = itm;
+    //             });
+    //             this.objData = obj;
+    //             console.log('this.objData *******************************', this.objData);
+    //             this.filteredItems.next(this.data);
+    //         }
+
+
+    //         //this.metodo(search);
+
+    //     }
+    // }
 
     async filterItems() {
-        let search = this.listFilterCtrl.value || '';
-        let _this = this;
+        let search = (this.listFilterCtrl.value || '').trim();
 
-        if (!this.data) {
-        return;
+        if (!this.data && !this.metodo) {
+            return;
         }
+
         if (!this.metodo) {
-            if(search){
-                search = search.toLowerCase();
-                this.filteredItems.next(
-                    this.data.filter(item => item.descripcion.toLowerCase().indexOf(search) > -1)
-                );
+            if (!search) {
+                this.filteredItems.next(this.data || []);
+                return;
             }
-        } else {
-        if (search.length > 2) {
 
-            this.data = await this.metodo.apply(this.config.ctrl, [search]);
-            console.log("this.data search ---------------------------- ", this.data);
-
-            let obj = {};
-            this.data.forEach(itm => {
-                obj[itm.descripcion] = itm;
-            });
-            this.objData = obj;
-            console.log('this.objData *******************************', this.objData);
-            this.filteredItems.next(this.data);
+            const searchLower = search.toLowerCase();
+            this.filteredItems.next(
+                (this.data || []).filter(item =>
+                    (item.descripcion || '').toLowerCase().indexOf(searchLower) > -1
+                )
+            );
+            return;
         }
 
-
-        //this.metodo(search);
-
+        if (search.length <= 2) {
+            this.filteredItems.next([]);
+            return;
         }
+
+        const currentRequest = ++this.requestSequence;
+
+        const result = await this.metodo.apply(this.config?.ctrl, [search]);
+
+        if (currentRequest !== this.requestSequence) {
+            return;
+        }
+
+        this.data = Array.isArray(result) ? result : [];
+
+        const obj = {};
+        this.data.forEach(itm => {
+            obj[itm.descripcion] = itm;
+        });
+
+        this.objData = obj;
+        this.filteredItems.next(this.data);
     }
 
-    itemSeleccionado($event){
+    itemSeleccionado($event) {
         this.selectedItem = $event.value;
-        if(Array.isArray(this.selectedItem)){
+        if (Array.isArray(this.selectedItem)) {
             let values = this.selectedItem.map(item => this.objData[item])
             this.valueChange.emit(values);
-        } else if(this.objData[$event.value])
+        } else if (this.objData[$event.value])
             this.valueChange.emit(this.objData[$event.value]);
     }
     //La solcion va a ser convertiala en un objeto
 
 
-//   public objectComparisonFunction = function( option, value ) : boolean {
-//     console.log('option **************************************', option);
-//     console.log('valu **************************************e', value);
-//     console.log('option === value', option === value);
-//     return option === value;
-//   }
+    //   public objectComparisonFunction = function( option, value ) : boolean {
+    //     console.log('option **************************************', option);
+    //     console.log('valu **************************************e', value);
+    //     console.log('option === value', option === value);
+    //     return option === value;
+    //   }
 
 
 }

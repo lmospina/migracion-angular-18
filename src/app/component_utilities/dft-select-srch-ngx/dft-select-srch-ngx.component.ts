@@ -29,12 +29,14 @@ export class DftSelectSrchNgxComponent implements OnInit, AfterViewInit, OnDestr
     @Input() placeholder: any = "Seleccionar";
     @Input() _width: any = "";
     @Input() _height: any = "";
-    @Input() set value(value) {
-        console.log('value', value);
+    @Input() set value(value: any) {
         this.selectedItem = '';
+
         if (value) {
             this.selectedItem = value.descripcion || '';
-            console.log('this.selectedItem', this.selectedItem);
+            this.listCtrl.setValue(this.selectedItem, { emitEvent: false });
+        } else {
+            this.listCtrl.setValue(this.multiple ? [] : '', { emitEvent: false });
         }
     }
 
@@ -72,12 +74,8 @@ export class DftSelectSrchNgxComponent implements OnInit, AfterViewInit, OnDestr
         //this.filteredItems.next(this.data.slice());
         this.filteredItems.next(this.data);
 
-        // Escucha los cambios en el campo de bisqueda0   DESCOMENTAR
-        // this.listFilterCtrl.valueChanges
-        // .pipe(takeUntil(this._onDestroy))
-        // .subscribe(() => {
-        //     this.filterItems();
-        // });
+        // Escucha los cambios en el campo de bisqueda
+
 
         this.listFilterCtrl.valueChanges
             .pipe(
@@ -152,40 +150,6 @@ export class DftSelectSrchNgxComponent implements OnInit, AfterViewInit, OnDestr
             });
     }
 
-    // async filterItems() {    DESCOMENTAR
-    //     let search = this.listFilterCtrl.value || '';
-    //     let _this = this;
-
-    //     if (!this.data) {
-    //         return;
-    //     }
-    //     if (!this.metodo) {
-    //         if (search) {
-    //             search = search.toLowerCase();
-    //             this.filteredItems.next(
-    //                 this.data.filter(item => item.descripcion.toLowerCase().indexOf(search) > -1)
-    //             );
-    //         }
-    //     } else {
-    //         if (search.length > 2) {
-
-    //             this.data = await this.metodo.apply(this.config.ctrl, [search]);
-    //             console.log("this.data search ---------------------------- ", this.data);
-
-    //             let obj = {};
-    //             this.data.forEach(itm => {
-    //                 obj[itm.descripcion] = itm;
-    //             });
-    //             this.objData = obj;
-    //             console.log('this.objData *******************************', this.objData);
-    //             this.filteredItems.next(this.data);
-    //         }
-
-
-    //         //this.metodo(search);
-
-    //     }
-    // }
 
     async filterItems() {
         let search = (this.listFilterCtrl.value || '').trim();
@@ -210,7 +174,7 @@ export class DftSelectSrchNgxComponent implements OnInit, AfterViewInit, OnDestr
         }
 
         if (search.length <= 2) {
-            this.filteredItems.next([]);
+            this.filteredItems.next(this.data || []);
             return;
         }
 
@@ -233,13 +197,17 @@ export class DftSelectSrchNgxComponent implements OnInit, AfterViewInit, OnDestr
         this.filteredItems.next(this.data);
     }
 
-    itemSeleccionado($event) {
+
+    itemSeleccionado($event: any) {
         this.selectedItem = $event.value;
+        this.listCtrl.setValue(this.selectedItem, { emitEvent: false });
+
         if (Array.isArray(this.selectedItem)) {
-            let values = this.selectedItem.map(item => this.objData[item])
+            const values = this.selectedItem.map(item => this.objData[item]);
             this.valueChange.emit(values);
-        } else if (this.objData[$event.value])
+        } else if (this.objData?.[$event.value]) {
             this.valueChange.emit(this.objData[$event.value]);
+        }
     }
     //La solcion va a ser convertiala en un objeto
 

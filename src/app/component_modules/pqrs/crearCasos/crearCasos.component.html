@@ -279,30 +279,26 @@
         </mat-form-field>
 
         <!--  SECCIÓN DE ARCHIVO ADJUNTO CON DIALOG -->
-        <div class="archivo-adjunto-section"
-            style="margin-top: 20px; padding: 15px; border: 1px dashed #ccc; border-radius: 4px;">
-            <label style="display: block; font-weight: 500; margin-bottom: 10px; color: #666;">
-                Archivo Adjunto (Opcional):
-            </label>
+        <div class="archivo-adjunto-section" style="margin-top: 20px; padding: 15px; border: 1px dashed #ccc; border-radius: 4px;">
+            <label style="display: block; font-weight: 500; margin-bottom: 10px; color: #666;"> Archivo Adjunto (Opcional): </label>
 
-            <button mat-raised-button color="primary" type="button" (click)="abrirDialogAdjuntarArchivo()"
-                [disabled]="guardando">
-                <mat-icon>attach_file</mat-icon>
-                {{ archivoAdjunto ? 'Cambiar Archivo' : 'Adjuntar Archivo' }}
-            </button>
+            <!-- Botón + nombre del archivo en la misma línea -->
+            <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                <button mat-raised-button color="primary" type="button" (click)="abrirDialogAdjuntarArchivo()"
+                    [disabled]="guardando">
+                    <mat-icon>attach_file</mat-icon>
+                    {{ archivoAdjunto ? 'Cambiar Archivo' : 'Adjuntar Archivo' }}
+                </button>
 
-            <!-- Mostrar archivo adjuntado -->
-            <div *ngIf="archivoAdjunto" class="archivo-info"
-                style="display: flex; align-items: center; gap: 10px; margin-top: 15px; padding: 10px; background-color: #f5f5f5; border-radius: 4px;">
-                <div class="doc-item" *ngFor="let doc of documentosConfig">
-                    <mat-icon style="color: #1976d2;">description</mat-icon>
-                    <span class="nombre-archivo" style="flex: 1; font-weight: 500;">{{ archivoAdjunto.originalname
-                        }}</span>
-                    <span class="tamaño-archivo" style="color: #666; font-size: 12px;"> </span>
-                    s
-                    <button mat-icon-button color="warn" type="button" (click)="eliminarAdjunto(doc.key)"
-                        matTooltip="Eliminar archivo">
-                        <mat-icon>delete</mat-icon>
+                <!-- Nombre del archivo al lado del botón -->
+                <div *ngIf="archivoAdjunto" style="display: flex; align-items: center; gap: 8px; background-color: #f5f5f5; padding: 6px 12px; border-radius: 4px; border: 1px solid #e0e0e0;">
+                    <mat-icon style="color: #1976d2; font-size: 18px;">description</mat-icon>
+                    <span style="font-weight: 500; font-size: 14px;">{{ archivoAdjunto.originalname }}</span>
+                    <button mat-icon-button color="warn" type="button"
+                            (click)="eliminarAdjunto(documentosConfig[0]?.key)"
+                            matTooltip="Eliminar archivo"
+                            style="width: 24px; height: 24px; line-height: 24px;">
+                        <mat-icon style="font-size: 16px;">close</mat-icon>
                     </button>
                 </div>
             </div>
@@ -429,59 +425,31 @@
         </div>
 
         <!-- SECCIÓN DE ARCHIVO ADJUNTO PARA SERVICIO AL CLIENTE -->
-        <div class="archivo-adjunto-section"
-            style="margin-top: 20px; padding: 15px; border: 1px dashed #ccc; border-radius: 4px;">
-            <label style="display: block; font-weight: 500; margin-bottom: 10px; color: #666;">
-                Archivo Adjunto (Opcional):
-            </label>
+        <div class="archivo-adjunto-section" style="margin-top: 20px; padding: 15px; border: 1px dashed #ccc; border-radius: 4px;">
+            <label style="display: block; font-weight: 500; margin-bottom: 10px; color: #666;"> Archivo Adjunto (Opcional): </label>
 
-            <button mat-raised-button color="primary" type="button" (click)="abrirDialogAdjuntarArchivo()"
-                [disabled]="guardando">
-                <mat-icon>attach_file</mat-icon>
-                {{ archivoCliente ? 'Cambiar Archivo' : 'Adjuntar Archivo' }}
-            </button>
+            <!-- Botón + nombre del archivo en la misma línea -->
+            <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                <button mat-raised-button color="primary" type="button" (click)="abrirDialogAdjuntarArchivo()"
+                    [disabled]="guardando">
+                    <mat-icon>attach_file</mat-icon>
+                    {{ archivoAdjunto ? 'Cambiar Archivo' : 'Adjuntar Archivo' }}
+                </button>
 
-            <!-- Mostrar archivo adjuntado -->
-             <div *ngIf="archivoAdjunto" class="archivo-info"
-                style="display: flex; align-items: center; gap: 10px; margin-top: 15px; padding: 10px; background-color: #f5f5f5; border-radius: 4px;">
-                <div class="doc-item" *ngFor="let doc of documentosConfig">
-                    <mat-icon style="color: #1976d2;">description</mat-icon>
-                    <span class="nombre-archivo" style="flex: 1; font-weight: 500;">{{ archivoAdjunto.originalname
-                        }}</span>
-                    <span class="tamaño-archivo" style="color: #666; font-size: 12px;"> </span>
-                    s
-                    <button mat-icon-button color="warn" type="button" (click)="eliminarAdjunto(doc.key)"
-                        matTooltip="Eliminar archivo">
-                        <mat-icon>delete</mat-icon>
+                <!-- Nombre del archivo al lado del botón -->
+                <div *ngIf="archivoAdjunto"
+                    style="display: flex; align-items: center; gap: 8px; background-color: #f5f5f5;
+                        padding: 6px 12px; border-radius: 4px; border: 1px solid #e0e0e0;">
+                    <mat-icon style="color: #1976d2; font-size: 18px;">description</mat-icon>
+                    <span style="font-weight: 500; font-size: 14px;">{{ archivoAdjunto.originalname }}</span>
+                    <button mat-icon-button color="warn" type="button"
+                            (click)="eliminarAdjunto(documentosConfig[0]?.key)"
+                            matTooltip="Eliminar archivo"
+                            style="width: 24px; height: 24px; line-height: 24px;">
+                        <mat-icon style="font-size: 16px;">close</mat-icon>
                     </button>
                 </div>
             </div>
-
-          <!--  <div *ngIf="archivoAdjunto" class="archivo-info"
-                style="display: flex; align-items: center; gap: 10px; margin-top: 15px; padding: 10px; background-color: #f5f5f5; border-radius: 4px;">
-                <div class="doc-item" *ngFor="let doc of documentosConfig">
-                    <mat-icon style="color: #1976d2;"> {{ esImagen(docs[doc.key]) ? 'image' : 'description' }}</mat-icon>
-
-                     Preview de imagen si es imagen
-                    <img *ngIf="esImagen(docs[doc.key])" [src]="obtenerPreview(docs[doc.key])"
-                        style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px;"
-                        alt="preview"/>
-
-                    <span class="nombre-archivo" style="flex: 1; font-weight: 500;">
-                        {{ archivoAdjunto.originalname }}
-                    </span>
-
-                    <span class="tamaño-archivo" style="color: #666; font-size: 12px;">
-                        {{ docs[doc.key]?.type }}
-                    </span>
-
-                    <button mat-icon-button color="warn" type="button"
-                        (click)="eliminarAdjunto(doc.key)"
-                        matTooltip="Eliminar archivo">
-                        <mat-icon>delete</mat-icon>
-                    </button>
-                </div>
-            </div> -->
         </div>
     </div>
 </div>

@@ -93,7 +93,7 @@ export class CrearCasosComponent implements OnInit, OnDestroy {
     documentosConfig = [{ key: 'otro', label: 'Otro', url: 'namePdf' }];
     listaResponsables: any = [];
     prioriCaso: any = [];
-    listaTiposCliente: string[] = ['Farmacia']; //['Cliente', 'Farmacia'];
+    listaTiposCliente: string[] = ['Cliente', 'Farmacia']; //['Cliente', 'Farmacia'];
     listarFarmacias: any[] = [];
     tipoIdentificacion: string[] = ['CC', 'TI', 'CE', 'PA', 'RC', 'MS', 'AS', 'NIT', 'CN', 'SC', 'PT', 'PPT', 'PE'];
     // Estados
@@ -162,6 +162,14 @@ export class CrearCasosComponent implements OnInit, OnDestroy {
         dialogRef.afterClosed().subscribe(async (result) => {
             if (result && result.success === true && result.files) {
                 this.archivos = result.files;
+                const archivo = result.files?.otro;
+            if (archivo) {
+                this.archivoAdjunto = {
+                    originalname: archivo.name,
+                    size: archivo.size,
+                    type: archivo.type
+                };
+            }
                 this._snackBar.open('Archivo adjuntado exitosamente', 'success', 3000);
             }
         });
@@ -183,6 +191,7 @@ export class CrearCasosComponent implements OnInit, OnDestroy {
         if (this.archivos) {
             this.archivos[key] = null;
         }
+        this.archivoAdjunto = null;
     }
 
     /**
@@ -595,8 +604,7 @@ export class CrearCasosComponent implements OnInit, OnDestroy {
         if (!this.validarDatos(tipo)) return;
 
         const formData = new FormData();
-        const pacienteId = this.datosPaciente.paciente_id;
-        const tipoPaciente = this.datosPaciente.tipo_id_paciente;
+
         formData.append('tipo', tipo);
         formData.append('observacion', tipo === 'Logistica' ? this.novedad : this.observacion);
         formData.append('prioridad',   this.prioriCaso.idPrioridad);
@@ -608,7 +616,7 @@ export class CrearCasosComponent implements OnInit, OnDestroy {
             formData.append('tieneArchivo', 'false');
         }
 
-        if (tipo === 'Servicio al cliente' && this.tipoCliente === 'Cliente') {
+        if (tipo === 'Servicio al cliente' && (this.tipoCliente === 'Cliente' || this.tipoCliente === 'Farmacia')) {
 
             if (!this.tipoIden || !this.numDocPaci) {
                 this._snackBar.open('No se puede crear caso, paciente no ha sido ingresado', 'warning', 3000);
@@ -653,15 +661,18 @@ export class CrearCasosComponent implements OnInit, OnDestroy {
             formData.append('tipo_cliente_pqrs', this.tipoCliente);
 
             if (this.tipoCliente === 'Cliente') {
+                 const pacienteId = this.datosPaciente.paciente_id;
+                 const tipoPaciente = this.datosPaciente.tipo_id_paciente;
                 if (!this.datosPaciente || !this.datosPaciente.paciente_id || !this.datosPaciente.tipo_id_paciente) {
                     this._snackBar.open('No se ha ingresado un paciente válido', 'warning', 3000);
                     this.guardando = false;
                     return;
                 }
-
                 formData.append('paciente_id', pacienteId);
                 formData.append('tipo_id_paciente', tipoPaciente);
             } else if (this.tipoCliente === 'Farmacia') {
+                const pacienteId = this.datosPaciente.paciente_id;
+                const tipoPaciente = this.datosPaciente.tipo_id_paciente;
                 formData.append('paciente_id', pacienteId);
                 formData.append('tipo_id_paciente', tipoPaciente);
             } else {

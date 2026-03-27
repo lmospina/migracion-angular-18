@@ -34,7 +34,7 @@
 
             <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
                 <mat-label>Buscar</mat-label>
-                <input matInput placeholder="Buscar"  [(ngModel)]="filtroBusqueda" (keydown.enter)="busquedaOnclick(filtroBusqueda)">
+                <input matInput placeholder="Buscar"  [(ngModel)]="filtroBusqueda" (keyup.enter)="busquedaOnclick(filtroBusqueda)">
                 <mat-icon class="cursor-pointer" matSuffix (click)="busquedaOnclick(filtroBusqueda)" >search</mat-icon>
             </mat-form-field>
         </div>

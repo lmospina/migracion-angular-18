@@ -160,7 +160,7 @@ export class DispensarFormulaComponent implements OnInit, AfterViewInit {
 
     console.log(" >>>>>>>>>>>>>>>> obj:", obj);
 
-    let listadoFormulas = await this.service.get('listarFormulas', obj);
+    let listadoFormulas = await this.service.get('listarFormulas', obj,{loader:true});
     this.loading = false;
     if (this._snackBar.valError(listadoFormulas)) return;
     console.log("enserio > listadoFormulas %%%%%%%%%%%%%% ", listadoFormulas);
@@ -184,7 +184,7 @@ export class DispensarFormulaComponent implements OnInit, AfterViewInit {
       fechaFinal: this.fechaFinal,
     }
 
-    let listadoFormulaspendientes = await this.service.get('listarFormulasPendientes', obj);
+    let listadoFormulaspendientes = await this.service.get('listarFormulasPendientes', obj, {loader:true});
     this.loading = false
     if (this._snackBar.valError(listadoFormulaspendientes)) return;
 
@@ -231,7 +231,7 @@ export class DispensarFormulaComponent implements OnInit, AfterViewInit {
     console.log("obj en listarFormulaUtimaEntrega >> ", obj);
 
 
-    let listadoFormulaUtimaEntrega = await this.service.get('listarFormulaUtimaEntrega', obj);
+    let listadoFormulaUtimaEntrega = await this.service.get('listarFormulaUtimaEntrega', obj,{loader:true});
     this.loading = false;
     if (this._snackBar.valError(listadoFormulaUtimaEntrega)) return;
     console.log("listadoFormulas >>>>  ", listadoFormulaUtimaEntrega);
@@ -250,7 +250,7 @@ export class DispensarFormulaComponent implements OnInit, AfterViewInit {
       generarPdf: false
     }
 
-    let listarDispensadosSincronizar = await this.service.get('listarDispensadosSincronizar', obj);
+    let listarDispensadosSincronizar = await this.service.get('listarDispensadosSincronizar', obj, {loader:true});
     this.loading = false;
     this.listaDispensadosSincronizaron = listarDispensadosSincronizar.payload;
     // console.log("this.listaDispensadosSincronizaron >>>>>>>>>> ", this.listaDispensadosSincronizaron);
@@ -326,7 +326,7 @@ export class DispensarFormulaComponent implements OnInit, AfterViewInit {
     var obj = {
       filtro: value
     }
-    let listaFA = await this.service.get('listarFarmaciasApoyo', {});
+    let listaFA = await this.service.get('listarFarmaciasApoyo', {}, {loader:true});
 
 
     this.listaFarmaciasApoyo = listaFA.payload;
@@ -351,7 +351,7 @@ export class DispensarFormulaComponent implements OnInit, AfterViewInit {
 
   async obtenerBodegasFD()
   {
-    let bodegasFD = await this.service.get('obtenerBodegasFD', {});
+    let bodegasFD = await this.service.get('obtenerBodegasFD', {}, {loader:true});
     if (this._snackBar.valError(bodegasFD)) return;
     this.listaFarmaciasDuana = bodegasFD.payload;
     console.log("obtenerBodegasFD>>>> ", this.listaFarmaciasDuana);
@@ -638,7 +638,7 @@ export class DispensarFormulaComponent implements OnInit, AfterViewInit {
     if(imprimirDespacho && row?.bodegas_doc_id && row?.numeracion) obj = {...obj, bodegasDocId : row.bodegas_doc_id, numeracion : row.numeracion}
     
   
-    let medicamentos_PDF = await this.service.get('listarMedicamentosDispensados', obj);
+    let medicamentos_PDF = await this.service.get('listarMedicamentosDispensados', obj, {loader:true});
     if (this._snackBar.valError(medicamentos_PDF)) {
       this.service.comunicacionesService.hideLoader();
       return;}

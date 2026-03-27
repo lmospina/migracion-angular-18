@@ -70,8 +70,10 @@ export class CrearCasosComponent implements OnInit, OnDestroy {
     novedadCaso: any = null;
     opcionDocum: any[] = [];
     listarProd: any[] = [];
+    resetNumProductos: boolean = false;
 
     /** Métodos de búsqueda */
+    buscarProductosPorFila: Array<(term: string) => Promise<any[]>> = [];
     buscarProductos = (term: string) => this.busqueda(term, 'productos');
     codigoProductom: string = '';
     numDoc: number | null = null;
@@ -368,15 +370,10 @@ export class CrearCasosComponent implements OnInit, OnDestroy {
      */
     async validarDocumentos() {
         if (!this.numDoc) {
-            this._snackBar.open(
-                'Ingrese un número de documento',
-                'warning',
-                3000,
-            );
+            this._snackBar.open('Ingrese un número de documento', 'warning', 3000);
             return;
         }
-        if (!this.prefijoDoc) {
-            this._snackBar.open('Seleccione un prefijo', 'warning', 3000);
+        if (!this.prefijoDoc) {this._snackBar.open('Seleccione un prefijo', 'warning', 3000);
             return;
         }
         let obj = {
@@ -544,17 +541,17 @@ export class CrearCasosComponent implements OnInit, OnDestroy {
 
     eliminarProducto(index: number, esDelSelect: boolean) {
         if (esDelSelect) {
-            const indexReal = index - this.productos.length;
-            const producto = this.productosDelSelect[indexReal];
-
+            const producto = this.productosDelSelect[index];
+            if (!producto) return;
             this.codProdcutoSel = this.codProdcutoSel.filter(
                 (p) =>
                     p.movimiento_id !== producto.movimiento_id &&
                     p.codigo_producto !== producto.codigo_producto,
             );
-            this.productosDelSelect.splice(indexReal, 1);
+            this.productosDelSelect.splice(index, 1);
         } else {
             this.productos.splice(index, 1);
+            this.buscarProductosPorFila.splice(index, 1);
         }
     }
 
@@ -577,19 +574,46 @@ export class CrearCasosComponent implements OnInit, OnDestroy {
      */
     agregarProductos(event: any) {
         const cantidad = +event.target.value;
-
         if (cantidad > 0) {
             for (let i = 0; i < cantidad; i++) {
+                const index = this.productos.length; // índice real antes de push
+
                 this.productos.push({
                     codigoProdcutoSel: null,
                     codigoProductom: '',
-                    cantidadDespachada: 0,
-                    cantidadRecibida: 0,
-                    novedadCaso: null
+                    cantidadDespachada: null,
+                    cantidadRecibida: null,
+                    novedadCaso: null,
+                    listarProdFila: []
                 });
+                this.buscarProductosPorFila.push(
+                    (term: string) => this.buscarProductosEnFila(term, index)
+                );
             }
-            this.numProductos = null;
         }
+        this.numProductos = null;
+    }
+
+    async buscarProductosEnFila(term: string, index: number) {
+    if (!term || term.length < 3) {
+        if (this.productos[index]) {
+            this.productos[index].listarProdFila = [];
+        }
+        return [];
+    }
+
+    const response = await this.pqrsService.get('listarProducto', { terminoBusqueda: term });
+        if (this._snackBar.valError(response)) return [];
+        const resultado = Array.isArray(response.payload) ? response.payload : Array.isArray(response?.payload?.payload) ? response.payload.payload : [];
+
+        if (this.productos[index]) {
+            this.productos[index].listarProdFila = resultado;
+        }
+        return resultado;
+    }
+
+    getBuscarProductosFila(index: number) {
+        return (term: string) => this.buscarProductosEnFila(term, index);
     }
 
     hayArchivosParaSubir() {
@@ -887,6 +911,39 @@ export class CrearCasosComponent implements OnInit, OnDestroy {
             }
         }
         return true;
+    }
+
+    onPrefijoChange() {
+        this.numDoc = null;
+        this.productos = [];
+        this.productosDelSelect = [];
+        this.codProdcutoSel = [];
+        this.listarProdDoc = [];
+        this.nombreCliente = '';
+        this.nombreFarmacia = '';
+        this.documento = null;
+        this.tipoCliente = '';
+        this.numProductos = 0;
+        setTimeout(() => { this.numProductos = null; }, 0);
+        this.buscarProductosPorFila = [];
+    }
+
+    onNumDocChange() {
+        // Limpia productos cada vez que cambia el número de documento
+        this.productos = [];
+        this.productosDelSelect = [];
+        this.codProdcutoSel = [];
+        this.listarProdDoc = [];
+        this.numProductos = 0;
+        setTimeout(() => { this.numProductos = null; }, 0);
+        // Limpia también los datos del cliente/farmacia encontrados
+        this.nombreCliente = '';
+        this.nombreFarmacia = '';
+        this.numDocCli = '';
+        this.tipoIden = '';
+        this.tipoCliente = '';
+        this.documento = null;
+        this.buscarProductosPorFila = [];
     }
 
     /**

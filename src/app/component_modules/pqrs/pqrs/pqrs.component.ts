@@ -181,31 +181,16 @@ export class PqrsComponent implements OnInit {
             }
         });
         this.getEstadoVigencia(this.listarCaso);
-
-        // Si no hay resultados en esta página, ajustar paginación
-        if (this.listarCaso.length === 0) {
-            if (this.page.number > 1) {
-                // Si estamos en página > 1, reducir el count para volver atrás
-                this.page.count -= this.page.limit;
-            } else {
-                // Si estamos en página 1 y no hay datos, resetear
-                this.page.count = 0;
-            }
-        }
     }
 
     /**
      * Cambiar página en el datatable
      */
-    async cambiarPagina(event: any) {
-        if (this.page.number > event.offset + 1) {
-            this.page.count -= this.page.limit;
-        } else {
-            this.page.count += this.page.limit;
-        }
+    cambiarPagina(event: any) {
+        if (this.page.number > event.offset + 1) this.page.count -= this.page.limit
+        else this.page.count += this.page.limit
         this.page.number = event.offset + 1;
-        this.page.offset = event.offset;
-        await this.buscarCasos();
+        this.buscarCasos();
     }
 
     /**
@@ -226,15 +211,6 @@ export class PqrsComponent implements OnInit {
 
         dialogRef.afterClosed().subscribe(async (result) => {
             if (result && result.actualizar) {
-                // Limpiar filtros para listar todos los casos
-                this.fechaInicial = null;
-                this.fechaFinal = null;
-                this.valueTipoBusqueda = null;
-                this.valorBusqueda = '';
-                this.valueEstado = null;
-                this.page.offset = 0;
-                this.page.number = 1;
-                this.page.count = this.page.limit * 2;
                 await this.buscarCasos();
             }
         });

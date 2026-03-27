@@ -43,7 +43,7 @@
 
         <mat-form-field appearance="outline" *ngIf="responsableCaso?.descripcion === 'Logistica'">
             <mat-label>Número Documento</mat-label>
-            <input matInput type="number" [(ngModel)]="numDoc" name="numDoc" (keyup.enter)="validarDocumentos()" (blur)="validarDocumentos()" onkeypress="return event.charCode >= 48 && event.charCode <= 57" placeholder="Ej: 1234"
+            <input matInput type="number" [(ngModel)]="numDoc" name="numDoc" (selectionChange)="onPrefijoChange()" (ngModelChange)="onNumDocChange()" (keyup.enter)="validarDocumentos()" (blur)="validarDocumentos()" onkeypress="return event.charCode >= 48 && event.charCode <= 57" placeholder="Ej: 1234"
                 required>
             <mat-icon class="cursor-pointer" matSuffix (click)="validarDocumentos()">search</mat-icon>
         </mat-form-field>
@@ -185,14 +185,13 @@
                 <tbody>
                     <!-- PRODUCTOS MANUALES -->
                     <tr *ngFor="let item of productos; let i = index">
-
                         <td style="width: 100%;">
                             <app-dft-select-srch-ngx
                                 _width="100%"
                                 class="dft_mr_right_10"
-                                [metodo]="buscarProductos"
+                                [metodo]="buscarProductosPorFila[i]"
                                 [config]="config"
-                                [data]="listarProd"
+                                [data]="productos[i].listarProdFila || []"
                                 placeholder="Producto"
                                 (valueChange)="onProductoSeleccionado($event, i)">
                             </app-dft-select-srch-ngx>
@@ -201,14 +200,14 @@
                         <td style="padding: 5px;">
                             <mat-form-field appearance="outline" subscriptSizing="dynamic">
                                 <mat-label>Cant. Despachada</mat-label>
-                                <input matInput type="number" [(ngModel)]="productos[i].cantidadDespachada" [name]="'cantDespachada_' + i" min="0" placeholder="0"/>
+                                <input matInput type="number" [(ngModel)]="productos[i].cantidadDespachada" onkeypress="return event.charCode >= 48 && event.charCode <= 57" [name]="'cantDespachada_' + i" min="0" placeholder="0"/>
                             </mat-form-field>
                         </td>
 
                         <td style="padding: 5px;">
                             <mat-form-field appearance="outline" subscriptSizing="dynamic">
                                 <mat-label>Cant. Recibida</mat-label>
-                                <input matInput type="number" [(ngModel)]="productos[i].cantidadRecibida" [name]="'cantRecibida_' + i" min="0" placeholder="0"/>
+                                <input matInput type="number" [(ngModel)]="productos[i].cantidadRecibida" onkeypress="return event.charCode >= 48 && event.charCode <= 57" [name]="'cantRecibida_' + i" min="0" placeholder="0"/>
                             </mat-form-field>
                         </td>
 
@@ -240,14 +239,14 @@
                         <td style="padding: 5px;">
                             <mat-form-field appearance="outline" subscriptSizing="dynamic">
                                 <mat-label>Cant. Despachada</mat-label>
-                                <input matInput type="number" [(ngModel)]="producto.cantidadDespachada" [name]="'selDespachada_' + j" min="0" step="1" placeholder="0"/>
+                                <input matInput type="number" [(ngModel)]="producto.cantidadDespachada" onkeypress="return event.charCode >= 48 && event.charCode <= 57"[name]="'selDespachada_' + j" min="0" step="1" placeholder="0"/>
                             </mat-form-field>
                         </td>
 
                         <td style="padding: 5px;">
                             <mat-form-field appearance="outline" subscriptSizing="dynamic">
                                 <mat-label>Cant. Recibida</mat-label>
-                                <input matInput type="number" [(ngModel)]="producto.cantidadRecibida" [name]="'selRecibida_' + j" min="0" placeholder="0"/>
+                                <input matInput type="number" [(ngModel)]="producto.cantidadRecibida" onkeypress="return event.charCode >= 48 && event.charCode <= 57" [name]="'selRecibida_' + j" min="0" placeholder="0"/>
                             </mat-form-field>
                         </td>
 

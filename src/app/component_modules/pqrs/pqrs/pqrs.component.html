@@ -22,7 +22,7 @@
 
         <mat-form-field appearance="outline" subscriptSizing="dynamic" class="select-field">
             <mat-label>Estado caso</mat-label>
-            <mat-select [(ngModel)]="valueEstado" (selectionChange)="asignar('estadoCodigo', $event.value)">
+            <mat-select [(ngModel)]="valueEstado">
                 <mat-option *ngFor="let est of estados" [value]="est.value">
                     {{ est.label }}
                 </mat-option>

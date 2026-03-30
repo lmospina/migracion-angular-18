@@ -929,14 +929,12 @@ export class CrearCasosComponent implements OnInit, OnDestroy {
     }
 
     onNumDocChange() {
-        // Limpia productos cada vez que cambia el número de documento
         this.productos = [];
         this.productosDelSelect = [];
         this.codProdcutoSel = [];
         this.listarProdDoc = [];
         this.numProductos = 0;
         setTimeout(() => { this.numProductos = null; }, 0);
-        // Limpia también los datos del cliente/farmacia encontrados
         this.nombreCliente = '';
         this.nombreFarmacia = '';
         this.numDocCli = '';

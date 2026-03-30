@@ -52,6 +52,8 @@ export class ListarProductosDocumentosComponent implements OnInit {
         { value: 'H-TABLETEADO', label: 'H-TABLETEADO' },
         { value: 'I-SOBRANTE EN SELECTIVO', label: 'I-SOBRANTE EN SELECTIVO' },
         { value: 'J-FALTANTE EN SELECTIVO', label: 'J-FALTANTE EN SELECTIVO' },
+        { value: 'K-VENCIMIENTO', label: 'J-VENCIMIENTO' },
+        { value: 'L-AVERIA', label: 'J-AVERIA' },
         // Agrega más opciones según sea necesario
     ];
 

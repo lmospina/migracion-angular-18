@@ -1,5 +1,5 @@
 import { Component, OnInit, Inject } from '@angular/core';
-import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
 import { ListaDocumentosBodegasComponent } from '../../lista-documentos-bodegas/lista-documentos-bodegas.component';
 import { Router } from "@angular/router";
 // import { ActivatedRoute, Router } from ;
@@ -160,15 +160,14 @@ export class E007Component implements OnInit {
    * @returns boolean
    */
   habilitar_btn_seleccionar_productos() {
+    const tipoEngresoVacio = !this.tipoEngreso || this.tipoEngreso.length === 0;
+    const clienteInvalido = !this.cliente || Object.keys(this.cliente).length === 0 || this.cliente['nombre'] === 'no hay cliente seleccionado';
+    const observacionVacia = !this.observacion || (this.observacion as string).trim() === "";
 
-    if (
-      (this.tipoEngreso ==  [] || this.tipoEngreso == null || this.tipoEngreso == undefined) ||
-      (this.cliente == {} || this.cliente == null || this.cliente == undefined || this.cliente['nombre'] == 'no hay cliente seleccionado') ||
-      (this.observacion == "" || this.observacion == null || this.observacion == undefined)) {
-      return true;
-    }
-    else {
-      return false;
+    if (tipoEngresoVacio || clienteInvalido || observacionVacia) {
+        return true;
+    } else {
+        return false;
     }
   }
 

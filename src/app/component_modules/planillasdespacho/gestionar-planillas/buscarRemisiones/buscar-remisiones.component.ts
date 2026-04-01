@@ -2,7 +2,7 @@ import { Component, Inject, OnInit } from '@angular/core';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service'
 import ComunicacionesService from 'src/app/services/comunicaciones.service';
 import { planillasDespachoService } from 'src/app/services/planillasDespacho/planillasDespacho.service'
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dialog';
 import { GenerarPlantilla } from '../generarPlantilla/generar-plantilla.component'
 import  { NgDialogAnimationService }  from '../../../../services/dialog.service';
 import Tabla from '../../../../helpers_g/tabla';

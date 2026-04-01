@@ -5,7 +5,7 @@ import { Component, OnInit, ViewChild, ElementRef, AfterViewInit   } from '@angu
 // import { ListarCotizacionesClientesService } from '../../../services/pedidos/listar-cotizaciones-clientes/listar-cotizaciones-clientes.service';
 import { BaseApiService } from '../../../services/base-api.service'
 import { global } from '../../../helpers_g/global';
-import { MatDialog } from '@angular/material/dialog';
+import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import Fecha from '../../../helpers_g/fecha';
 import Texto from '../../../helpers_g/texto';
 import Tabla from '../../../helpers_g/tabla';

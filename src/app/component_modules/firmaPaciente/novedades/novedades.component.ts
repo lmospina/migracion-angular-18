@@ -1,5 +1,5 @@
 import { AfterViewInit, Component, ElementRef, Inject, OnInit, ViewChild } from '@angular/core';
-import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
 import { global } from '../../../helpers_g/global';
 import upload from 'src/app/helpers_g/global';
 import { FirmaPacienteService } from 'src/app/services/firmaPaciente/firma-paciente.service';

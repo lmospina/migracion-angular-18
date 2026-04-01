@@ -1,6 +1,6 @@
 import { Component, OnInit, Inject, ViewChild, ElementRef, AfterViewInit  } from '@angular/core';
 import { global } from '../../../../helpers_g/global';
-import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
 import Form from '../../../../helpers_g/form';
 // import { ListarProductosClientesService } from '../../../../services/pedidos/gestionar-pedidos-clientes/listar-productos-clientes/listar-productos-clientes.service';
 import { BaseApiService } from '../../../../services/base-api.service'

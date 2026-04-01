@@ -3,7 +3,7 @@ import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 import Tabla from '../../../../helpers_g/tabla';
 import { TemporalesDocumentosBodegasService } from 'src/app/services/bodegas/temporales-documentos-bodegas/temporales-documentos-bodegas.service';
 import { Router } from "@angular/router";
-import { MatDialog } from '@angular/material/dialog';
+import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import { I002Service } from 'src/app/services/bodegas/I002/i002.service';
 import { I011Service } from 'src/app/services/bodegas/I011/i011.service';
 import { DialogConfirmarComponent } from 'src/app/component_utilities/dialog-confirmar/dialog-confirmar.component';

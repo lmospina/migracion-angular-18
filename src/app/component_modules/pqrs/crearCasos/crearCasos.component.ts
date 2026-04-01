@@ -1,6 +1,6 @@
 import { Component, Inject, OnInit, OnDestroy, HostListener } from '@angular/core';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
-import { MAT_DIALOG_DATA, MatDialogRef, MatDialog,} from '@angular/material/dialog';
+import { MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialogRef as MatDialogRef, MatLegacyDialog as MatDialog,} from '@angular/material/legacy-dialog';
 import { DialogExcelUploadNewComponent } from '../../../component_utilities/dialog-excel-upload-new/dialog-excel-upload-new.component';
 import { BaseApiService } from '../../../services/base-api.service'
 import Tabla from '../../../helpers_g/tabla';

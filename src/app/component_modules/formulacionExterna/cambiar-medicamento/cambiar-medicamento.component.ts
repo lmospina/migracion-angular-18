@@ -2,7 +2,7 @@ import { Component, Inject, OnInit } from '@angular/core';
 import Tabla from 'src/app/helpers_g/tabla';
 import { FormulacionExternaService } from 'src/app/services/formulacionExterna/formulacion-externa.service';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
-import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
 import { FormulacionExternaPendientesComponent } from '../formulacion-externa-pendientes/formulacion-externa-pendientes.component';
 import { DialogConfirmarComponent } from 'src/app/component_utilities/dialog-confirmar/dialog-confirmar.component';
 import { NgDialogAnimationService } from 'src/app/services/dialog.service';

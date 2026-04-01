@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
+import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import { Router } from '@angular/router';
 import Tabla from 'src/app/helpers_g/tabla';
 import { E017Service } from 'src/app/services/bodegas/E017/e017.service';

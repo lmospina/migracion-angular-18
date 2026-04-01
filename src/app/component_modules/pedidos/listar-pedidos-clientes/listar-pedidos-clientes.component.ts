@@ -2,7 +2,7 @@ import { Component, OnInit, Inject } from '@angular/core';
 import { ListarPedidosClientesService } from '../../../services/pedidos/listar-pedidos-clientes/listar-pedidos-clientes.service';
 import { Router } from "@angular/router";
 import { global } from '../../../helpers_g/global';
-import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
 import Fecha from '../../../helpers_g/fecha';
 import Texto from '../../../helpers_g/texto';
 import Tabla from '../../../helpers_g/tabla';

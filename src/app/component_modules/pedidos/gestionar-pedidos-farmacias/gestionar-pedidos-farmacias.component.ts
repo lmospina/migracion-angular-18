@@ -11,7 +11,7 @@ import { DialogConfirmarComponent } from '../../../component_utilities/dialog-co
 import { SnackBarService } from '../../../services/snackBar/snack-bar.service';
 import { ListarProductosFarmaciaComponent } from './listar-productos-farmacia/listar-productos-farmacia.component'
 import { DialogExcelUploadComponent } from '../../../component_utilities/dialog-excel-upload/dialog-excel-upload.component';
-import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
 
 @Component({
   selector: 'app-gestionar-pedidos-farmacias',

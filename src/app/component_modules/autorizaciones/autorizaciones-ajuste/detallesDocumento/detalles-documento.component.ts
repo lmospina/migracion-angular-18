@@ -1,5 +1,5 @@
 import { Component, OnInit, Inject, ViewChild, QueryList, ContentChildren, ChangeDetectorRef, ElementRef } from '@angular/core';
-import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
 import { ColumnMode, DataTableColumnDirective } from '@swimlane/ngx-datatable';
 import Texto from 'src/app/helpers_g/texto';
 import { ListarClientesDocumentosService } from 'src/app/services/bodegas/ListarClientesDocumentos/listar-clientes-documentos.service';

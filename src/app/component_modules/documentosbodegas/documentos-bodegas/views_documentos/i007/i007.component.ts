@@ -5,7 +5,7 @@ import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 // import Tabla from 'src/helpers_g/tabla';
 import Tabla from 'src/app/helpers_g/tabla';
 import { ListarProductosDocumentosComponent } from '../listar-productos-documentos/listar-productos-documentos.component';
-import { MatDialog } from '@angular/material/dialog';
+import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 
 
 @Component({

@@ -1,7 +1,7 @@
 import { Component, OnInit, Input } from '@angular/core';
 import { SnackBarService } from '../../../../../services/snackBar/snack-bar.service';
 import ComunicacionesService from '../../../../../services/comunicaciones.service';
-import { MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
 import { TrazabilidadPendientesService } from '../../../../../services/trazabilidadPendientes/trazabilidadPendientes.service';
 
 @Component({

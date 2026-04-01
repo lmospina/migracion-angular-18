@@ -1,6 +1,6 @@
 import { Component, Inject, OnInit } from '@angular/core';
 import { Abc1Service } from 'src/app/services/bodegas/ABC1/abc1.service';
-import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
 import { AjustarPrecioAbc1Component } from '../abc1/ajustar-precio-abc1/ajustar-precio-abc1.component';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 

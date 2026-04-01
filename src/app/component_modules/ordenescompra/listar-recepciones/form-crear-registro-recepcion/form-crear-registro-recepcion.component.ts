@@ -1,5 +1,5 @@
 import { Component, OnInit, Inject} from '@angular/core'
-import {MatDialog, MatDialogRef, MAT_DIALOG_DATA} from '@angular/material/dialog'
+import {MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA} from '@angular/material/legacy-dialog'
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service'
 import { ListarRecepcionesComponent} from '../listar-recepciones.component'
 import {FormBuilder, FormControl, FormGroup, FormArray, Validators} from '@angular/forms'

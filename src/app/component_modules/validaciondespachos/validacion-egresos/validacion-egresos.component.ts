@@ -6,7 +6,7 @@ import Tabla from '../../../helpers_g/tabla';
 import Ramdom from '../../../helpers_g/random';
 import Texto from '../../../helpers_g/texto';
 import  ComunicacionesService  from '../../../services/comunicaciones.service';
-import { MatDialogRef, MAT_DIALOG_DATA, MatDialog } from '@angular/material/dialog';
+import { MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import  { NgDialogAnimationService }  from '../../../services/dialog.service';
 import { DialogFileUploadComponent } from 'src/app/component_utilities/dialog-file-upload/dialog-file-upload.component';
 import { NgxGalleryOptions, NgxGalleryImage, NgxGalleryAnimation } from '@kolkov/ngx-gallery';

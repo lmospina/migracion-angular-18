@@ -7,7 +7,7 @@ import Ramdom from '../../../helpers_g/random';
 import Tabla from '../../../helpers_g/tabla';
 import Fecha from '../../../helpers_g/fecha';
 import { environment } from '../../../../environments/environment';
-import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
 import { FormCrearOrdenCompraComponent } from './form-crear-orden-compra/form-crear-orden-compra.component';
 import { FormCargaOrdenCompra } from './form-cargar-orden-compra/form-cargar-orden-compra.component';
 import { FormCorreoEnvio } from './form-correo-envio/form-correo-envio.component'

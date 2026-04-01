@@ -1,5 +1,5 @@
 import { Component, OnInit, Inject } from '@angular/core';
-import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
 import { OrdenesCompraService } from '../../../../../services/ordenescompra/ordenesCompra.service';
 import { FormBuilder } from '@angular/forms';
 import { FormCrearOrdenCompraComponent } from '../form-crear-orden-compra.component'

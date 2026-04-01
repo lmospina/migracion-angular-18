@@ -4,7 +4,7 @@ import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 import { ColumnMode } from '@swimlane/ngx-datatable';
 import Texto from '../../../../helpers_g/texto';
 import Tabla from '../../../../helpers_g/tabla';
-import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
 import { E007Component } from '../views_documentos/e007/e007.component';
 import { Router } from "@angular/router";
 

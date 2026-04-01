@@ -4,10 +4,10 @@ import Tabla from '../../../../../helpers_g/tabla';
 import { CodificacionProductosService } from '../../../../../services/ordenescompra/codificacion-productos/codificacionProductos.service'
 import { SnackBarService } from '../../../../../services/snackBar/snack-bar.service';
 import  ComunicacionesService  from '../../../../../services/comunicaciones.service';
-import { MatDialogRef, MAT_DIALOG_DATA, MatDialog } from '@angular/material/dialog';
+import { MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import { FormBuilder, FormControl, FormGroup, Validators } from "@angular/forms";
 import {STEPPER_GLOBAL_OPTIONS} from '@angular/cdk/stepper';
-import { MatSelect } from "@angular/material/select";
+import { MatLegacySelect as MatSelect } from "@angular/material/legacy-select";
 import { MatStepper } from "@angular/material/stepper";
 import { timer } from "rxjs";
 import { format } from 'date-fns';

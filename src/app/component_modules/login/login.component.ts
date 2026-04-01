@@ -2,7 +2,7 @@ import { AfterViewInit, Component, ElementRef, Inject, OnInit, ViewChild } from 
 import  ComunicacionesService  from '../../services/comunicaciones.service';
 import { Router } from "@angular/router";
 import { DftAlertMessageOneBtnComponent } from '../../component_utilities/dft-alert-message-one-btn/dft-alert-message-one-btn.component';
-import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dialog';
 import ApiRoutes from '../../lib/API_routes';
 import Tabla from 'src/app/helpers_g/tabla';
 import { CambiarPasswordComponent } from '../../component_utilities/cambiar-password/cambiar-password.component';

@@ -6,7 +6,7 @@ import { SnackBarService } from "src/app/services/snackBar/snack-bar.service";
 // import Tabla from '../../../helpers_g/tabla';
 import Tabla from '../../../../../helpers_g/tabla';
 import { DialogConfirmarComponent } from "src/app/component_utilities/dialog-confirmar/dialog-confirmar.component";
-import { MatDialog } from "@angular/material/dialog";
+import { MatLegacyDialog as MatDialog } from "@angular/material/legacy-dialog";
 
 
 

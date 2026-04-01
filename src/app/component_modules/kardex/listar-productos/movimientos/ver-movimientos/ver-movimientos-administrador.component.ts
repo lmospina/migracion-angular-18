@@ -3,7 +3,7 @@ import Tabla from '../../../../../helpers_g/tabla';
 import Form from '../../../../../helpers_g/form';
 import { kardexService } from '../../../../../services/kardex/kardex.service'
 import { SnackBarService } from '../../../../../services/snackBar/snack-bar.service';
-import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
 
 @Component({
     selector: 'app-ver-movimientos-administrador',

@@ -4,7 +4,7 @@ import Tabla from 'src/app/helpers_g/tabla';
 import { BaseApiService } from '../../../../../services/base-api.service'
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 import { Router } from "@angular/router";
-import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
 import { DialogConfirmarComponent } from 'src/app/component_utilities/dialog-confirmar/dialog-confirmar.component';
 
 @Component({

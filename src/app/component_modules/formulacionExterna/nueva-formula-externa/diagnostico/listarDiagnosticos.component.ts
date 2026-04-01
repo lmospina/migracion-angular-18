@@ -1,5 +1,5 @@
 import { Component, OnInit, Inject, ViewChild, QueryList, ContentChildren } from '@angular/core';
-import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
 import { ColumnMode, DataTableColumnDirective } from '@swimlane/ngx-datatable';
 import { FormulacionExternaService } from 'src/app/services/formulacionExterna/formulacion-externa.service';
 import Tabla from 'src/app/helpers_g/tabla';

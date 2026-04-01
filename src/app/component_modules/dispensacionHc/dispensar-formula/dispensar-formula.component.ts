@@ -9,7 +9,7 @@ import { DispensacionMovimientoFormulasPacienteComponent } from '../dispensacion
 import { ObservacioncancelDomicilioComponent } from '../observacioncancel-domicilio/observacioncancel-domicilio.component';
 import { global } from '../../../helpers_g/global';
 import { ColumnMode } from '@swimlane/ngx-datatable';
-import { MatDialogRef, MAT_DIALOG_DATA, MatDialog } from '@angular/material/dialog';
+import { MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import { FormsModule } from '@angular/forms';
 import { VentanaDispensacionComponent } from '../ventana-dispensacion/ventana-dispensacion.component';
 // import { autorizaciones } from '../../ordenescompra/listar-autorizaciones/listar-autorizaciones.component';

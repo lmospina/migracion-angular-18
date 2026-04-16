@@ -14,7 +14,7 @@ import { trigger, state, style, animate, transition } from '@angular/animations'
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
 import { Observable } from 'rxjs';
-import { HttpClientModule } from '@angular/common/http';
+import {} from '@angular/common/http';
 import { BrowserModule } from '@angular/platform-browser';
 import { DialogExcelUploadComponent } from '../../../component_utilities/dialog-excel-upload/dialog-excel-upload.component';
 import { MatSlideToggleChange } from '@angular/material/slide-toggle'; // La nueva ruta

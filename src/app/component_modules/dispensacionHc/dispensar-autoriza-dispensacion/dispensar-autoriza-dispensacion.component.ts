@@ -1,5 +1,6 @@
 import { Component, Inject, OnInit } from '@angular/core';
-import { MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';    //Angular 15
+//import { MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
 import { DispensarFormulangService } from 'src/app/services/dispensacionHc/dispensar-formula/dispensar-formulang.service';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 import { DispensarFormulaDetalleComponent } from '../dispensar-formula-detalle/dispensar-formula-detalle.component';
@@ -49,7 +50,7 @@ export class DispensarAutorizaDispensacionComponent implements OnInit {
     }
   }
 
- 
+
 
   onClose(data = null) {
     this.dialogRef.close(data);
@@ -58,7 +59,7 @@ export class DispensarAutorizaDispensacionComponent implements OnInit {
   ngOnInit(): void {
     console.log("vamos que nos trajeron en el data DispensarAutorizaDispensacionComponent >>>>  ", this.data);
     this.ultimoRegistro = this.data.ultimoRegistro[0]
-    
+
   }
 
 }

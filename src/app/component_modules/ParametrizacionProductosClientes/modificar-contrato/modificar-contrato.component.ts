@@ -1,7 +1,9 @@
 import { Component, OnInit, AfterViewInit, ElementRef, Inject, ViewChild, Input, NgModule } from '@angular/core';
-import { MatLegacySnackBar as MatSnackBar } from '@angular/material/legacy-snack-bar';
+import { MatSnackBar } from '@angular/material/snack-bar'; //Angular 15
+//import { MatLegacySnackBar as MatSnackBar } from '@angular/material/legacy-snack-bar';    //Angular 14
 import { DatatableComponent } from '@swimlane/ngx-datatable';
-import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';    //Angular 15
+//import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
 import { ParametrizacionProductosClientesComponent } from '../parametrizacion-productos-clientes/parametrizacion-productos-clientes.component';
 import { ParametrizacionProductosClientesService } from '../../../services/parametrizacion/parametrizacion-productos-clientes/parametrizacion-productos-clientes.service';
 import Tabla from '../../../helpers_g/tabla';
@@ -15,7 +17,8 @@ import { Observable } from 'rxjs';
 import { HttpClientModule } from '@angular/common/http';
 import { BrowserModule } from '@angular/platform-browser';
 import { DialogExcelUploadComponent } from '../../../component_utilities/dialog-excel-upload/dialog-excel-upload.component';
-import { MatLegacySlideToggleChange as MatSlideToggleChange } from '@angular/material/legacy-slide-toggle';
+import { MatSlideToggleChange } from '@angular/material/slide-toggle'; // La nueva ruta
+//import { MatLegacySlideToggleChange as MatSlideToggleChange } from '@angular/material/legacy-slide-toggle';
 
 
 interface Food {

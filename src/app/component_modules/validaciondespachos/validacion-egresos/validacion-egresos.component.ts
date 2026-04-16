@@ -6,7 +6,8 @@ import Tabla from '../../../helpers_g/tabla';
 import Ramdom from '../../../helpers_g/random';
 import Texto from '../../../helpers_g/texto';
 import  ComunicacionesService  from '../../../services/comunicaciones.service';
-import { MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';   //Angular 15
+//import { MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import  { NgDialogAnimationService }  from '../../../services/dialog.service';
 import { DialogFileUploadComponent } from 'src/app/component_utilities/dialog-file-upload/dialog-file-upload.component';
 import { NgxGalleryOptions, NgxGalleryImage, NgxGalleryAnimation } from '@kolkov/ngx-gallery';
@@ -30,9 +31,9 @@ export class ValidacionEgresosComponent implements OnInit {
   fechaFinal: any
   fechaInicial: any
   listaEmpresas: any = []
-  valueEmpresas: any  
+  valueEmpresas: any
   listaDesAprobados: any = []
-  // valueDesAprobados: any  
+  // valueDesAprobados: any
   tiposBusqueda: Array<any> = [
     { text: "Prefijo", value: 1, placeholder: "Prefijo" },
     { text: "Numero", value: 2, placeholder: "Numero" }
@@ -60,7 +61,7 @@ export class ValidacionEgresosComponent implements OnInit {
     public texto: Texto,
     public dialog: NgDialogAnimationService,
     private cdr: ChangeDetectorRef
-  ) { }  
+  ) { }
 
   //---------------------------------Funciones---------------------------------//
 
@@ -70,7 +71,7 @@ export class ValidacionEgresosComponent implements OnInit {
     this.tabla.resizeTable(600);
   }
 
-  async asignar(campo:string, $event){    
+  async asignar(campo:string, $event){
     this[campo] = $event
   }
 
@@ -100,7 +101,7 @@ export class ValidacionEgresosComponent implements OnInit {
 
     dialogRef.afterClosed().subscribe(async result => {
       await this.buscarProductos()
-    })   
+    })
   }
 
   async aprobarDespacho(){
@@ -154,13 +155,13 @@ export class ValidacionEgresosComponent implements OnInit {
   async listarEmpresas(terminoBusqueda){
     let result = await this.vdService.get('listarEmpresas', {empresaNombre: terminoBusqueda})
     if(this._snackBar.valError(result)) return []
-    return this.listaEmpresas = result.payload    
+    return this.listaEmpresas = result.payload
   }
 
   async listarDespachosAprobados(obj){
     let result = await this.vdService.post('listarDespachosAprobados', obj)
     if(this._snackBar.valError(result)) return []
-    return this.listaDesAprobados = result.payload    
+    return this.listaDesAprobados = result.payload
   }
 
 }
@@ -229,10 +230,10 @@ export class AprobacionDespachoComponent implements OnInit, AfterViewInit {
     public _dialog: NgDialogAnimationService,
     public random: Ramdom,
     private cdr: ChangeDetectorRef,
-  ) {}  
+  ) {}
 
   @ViewChild('my_table_', { static: false, read: ElementRef }) my_table_: ElementRef;
-  
+
   //---------------------------------Funciones---------------------------------//
 
   ngAfterViewInit(): void {
@@ -243,9 +244,9 @@ export class AprobacionDespachoComponent implements OnInit, AfterViewInit {
       }).observe(item);
     }
   }
-  
+
   async ngOnInit(): Promise<void> {
-            
+
     if (this.data?.row != undefined) {
       this.selectSalida = true
       await this.listarEmpresas(this.nombreEmpresa)
@@ -290,7 +291,7 @@ export class AprobacionDespachoComponent implements OnInit, AfterViewInit {
     return this.documentosSeleccionados === undefined || this.platillaIdCreada !== undefined;
   }
 
-  async asignar(campo:string, $event){    
+  async asignar(campo:string, $event){
     this[campo] = $event
     if (campo == 'selectSalida') {
       if ($event.checked) {
@@ -323,7 +324,7 @@ export class AprobacionDespachoComponent implements OnInit, AfterViewInit {
 
     await this.validarExistenciaDocumento()
     let multiplesDocumentosOtros = await this.__multiplesDocumentosOtros(1)
-    
+
 
     // if (multiplesDocumentosOtros[0].prefijo?.length > 0 && multiplesDocumentosOtros[0].numero > 0) {
     multiplesDocumentosOtros.forEach(element => {
@@ -387,7 +388,7 @@ export class AprobacionDespachoComponent implements OnInit, AfterViewInit {
       this._snackBar.open('El campo numero es obligatorio y no puede ser 0', 'e')
       this.valueNumero = undefined
     }
-    
+
     multiplesDocumentosOtros.push({
       prefijo: prefijo,
       numero: numeroIngresado,
@@ -405,7 +406,7 @@ export class AprobacionDespachoComponent implements OnInit, AfterViewInit {
     if (this.selectSalida) {
       prefijo = this.PrefijoM.toUpperCase()
     }else{
-      prefijo = this.valueDocumentos.prefijo  
+      prefijo = this.valueDocumentos.prefijo
     }
     return prefijo
   }
@@ -473,7 +474,7 @@ export class AprobacionDespachoComponent implements OnInit, AfterViewInit {
 
     if (this.documentosSeleccionados) {
       if (this.documentosSeleccionados.length > 0) {
-        
+
         if (multiplesDocumentosOtros.length > 1) {
           multiplesDocumentosOtros.forEach(function (row) {
             this.documentosSeleccionados.push(row);
@@ -491,7 +492,7 @@ export class AprobacionDespachoComponent implements OnInit, AfterViewInit {
           detalle: this.documentosSeleccionados,
           selectSalida: this.selectSalida
         };
-  
+
         await this.ejecutarServicioRegistroAprobacion(obj);
       }else {
         this.llenarObservacion(1);
@@ -533,9 +534,9 @@ export class AprobacionDespachoComponent implements OnInit, AfterViewInit {
             var s = parseInt(data.cantidadBolsas) > 1 ? "S" : "";
             observacion += " | BOLSA" + s + ": " + parseInt(data.cantidadBolsas);
         }
-        
+
         this.observacionValidacion += "(" + data.prefijo + "-" + data.numero + " " + observacion + ") ";
-        
+
         totalCajas = totalCajas + data.cantidadCajas;
         totalNeveras = totalNeveras + data.cantidadNeveras;
         totalBolsas = totalBolsas + data.cantidadBolsas;
@@ -557,12 +558,12 @@ export class AprobacionDespachoComponent implements OnInit, AfterViewInit {
       };
 
       console.log("this.valueNumero --------------------------- ", );
-      
+
 
       await this.ejecutarServicioRegistroAprobacion(obj);
-      
+
     }
-    
+
   }
 
   async verImagenes(){
@@ -584,7 +585,7 @@ export class AprobacionDespachoComponent implements OnInit, AfterViewInit {
     const partes = nombreArchivo.split('.');
     return partes.length >  1 ? partes[partes.length -  1] : '';
   }
-  
+
   seleccionMultiple(){
     const dialogRef = this.dialog.open(DepachoMultiple,{
       data: {documentosSeleccionados: this.documentosSeleccionados, validaGuardarODistribuir: this.validaGuardarODistribuir},
@@ -597,7 +598,7 @@ export class AprobacionDespachoComponent implements OnInit, AfterViewInit {
     })
 
     dialogRef.afterClosed().subscribe(async result => {
-      
+
       if (result.multiplesDespachos) {
         result.multiplesDespachos.forEach(element => {
           element['cantidadCajas'] = element.cajas
@@ -609,7 +610,7 @@ export class AprobacionDespachoComponent implements OnInit, AfterViewInit {
         this.valueObservacion = ''
         await this.llenarObservacion(0)
       }
-      
+
     })
   }
 
@@ -660,7 +661,7 @@ export class AprobacionDespachoComponent implements OnInit, AfterViewInit {
     this.valueBolsa = cantidadBolsas
     this.valueObservacion = this.observacionValidacion
   }
- 
+
 
   //-----------------------------------Tabla-----------------------------------//
 
@@ -709,7 +710,7 @@ export class AprobacionDespachoComponent implements OnInit, AfterViewInit {
 
     let resultado = await this.listarDespachosAprobados(info)
     console.log("listarDespachosAprobados ---------------- ", resultado);
-    
+
 
     this.platillaIdCreada = resultado[0].id_aprobacion_planillas
     this.valuePrefijoM = resultado[0].prefijo
@@ -720,7 +721,7 @@ export class AprobacionDespachoComponent implements OnInit, AfterViewInit {
     this.valueObservacion = resultado[0].observacion
 
     console.log("this.valueNumero -------------------------- ", this.valueNumero, '\nthis.valuePrefijoM ------------------ ', this.valuePrefijoM);
-    
+
     return
     // return this.listaEmpresas = result.payload
   }
@@ -764,40 +765,40 @@ export class AprobacionDespachoComponent implements OnInit, AfterViewInit {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.readAsDataURL(file);
-      
+
       reader.onload = (event) => {
         const img = new Image();
         img.src = event.target.result as string;
-        
+
         img.onload = () => {
           const canvas = document.createElement('canvas');
           const ctx = canvas.getContext('2d');
-  
+
           // Configuración de compresión
           const MAX_WIDTH = 1200; // Tamaño máximo de ancho
           let width = img.width;
           let height = img.height;
-  
+
           if (width > MAX_WIDTH) {
             height = (MAX_WIDTH / width) * height;
             width = MAX_WIDTH;
           }
-  
+
           canvas.width = width;
           canvas.height = height;
           ctx.drawImage(img, 0, 0, width, height);
-  
+
           // Aquí ocurre la magia: 0.7 es el 70% de calidad
           // Puedes usar 'image/jpeg' o 'image/webp' para mayor ahorro
           const compressedBase64 = canvas.toDataURL('image/jpeg', 0.7);
           resolve(compressedBase64);
         };
       };
-      
+
       reader.onerror = error => reject(error);
     });
   }
-  
+
   async cargarArchivo(file: any){
     const formData = new FormData();
     formData.append('files', file);
@@ -876,7 +877,7 @@ export class AprobacionDespachoComponent implements OnInit, AfterViewInit {
     let result = await this.vdService.post('listarDespachosAprobados', obj)
     this.vdService.comunicacionesService.hideLoader()
     if(this._snackBar.valError(result)) return []
-    return result.payload    
+    return result.payload
   }
 }
 
@@ -894,7 +895,7 @@ export class galleryImageComponent implements OnInit {
   galleryOptions: NgxGalleryOptions[];
   galleryImages: any[];
   arrayImagenes: any = []
- 
+
   constructor(public dialogRefG: MatDialogRef<galleryImageComponent>,
     @Inject(MAT_DIALOG_DATA) public data: any,
     private vdService:validacionDespachosService,
@@ -918,11 +919,11 @@ export class galleryImageComponent implements OnInit {
     ];
 
   }
-  
+
   ngOnInit(): void {
 
     const baseUrl = "../../../assets/documents_uploaded/"
-  
+
     this.galleryImages = this.data.map(img => {
       return {
         small: img.img_base64,  // Puedes cambiar por diferentes URLs si es necesario

@@ -1,5 +1,6 @@
 import { Component, Inject, OnInit, ElementRef, ViewChild, AfterViewInit } from '@angular/core';
-import { MatLegacyDialogRef as MatDialogRef ,MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';    //Angular 15
+//import { MatLegacyDialogRef as MatDialogRef ,MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
 import Tabla from 'src/app/helpers_g/tabla';
 import { DispensarFormulangService } from 'src/app/services/dispensacionHc/dispensar-formula/dispensar-formulang.service';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
@@ -34,7 +35,7 @@ export class LotesMedicamentosFormuladosComponent implements OnInit, AfterViewIn
   {
 
     console.log("row en temporalLotes >>> ", row);
-    
+
     if (!this.validacionCamposFarmaciaApoyo(row)) {
       this._snackBar.open("Por favor verifique que todos los campos esten diligenciados", "e");
     } else if (row.loteseleccionado == false) {
@@ -61,7 +62,7 @@ export class LotesMedicamentosFormuladosComponent implements OnInit, AfterViewIn
   async eliminarTemporalFormula(row,index) {
 
     console.log("row >>>>>>>>>>> ", row);
-    
+
     var obj = {
       evolucion_id: this.data.cabecera.evolucion_Id,
       codigo_producto: row.codigo_producto,
@@ -116,7 +117,7 @@ export class LotesMedicamentosFormuladosComponent implements OnInit, AfterViewIn
     console.log("fecha30Dias >>> ", fecha30Dias);
     console.log("fecha_vencimiento >>> ", fecha_vencimiento);
     console.log("((fecha_vencimiento > fecha30Dias) ? 0 : 1) >>> ", (fecha_vencimiento > fecha30Dias) ? 0 : 1);
-    
+
     return (fecha_vencimiento > fecha30Dias) ? 0 : 1;
   }
 
@@ -147,7 +148,7 @@ export class LotesMedicamentosFormuladosComponent implements OnInit, AfterViewIn
   }
 
   /********************** INICIA CODIGO TABLA **********************/
-  
+
   columnasLotes:any = {...this.tabla.columnas};
 
   /**
@@ -158,9 +159,9 @@ export class LotesMedicamentosFormuladosComponent implements OnInit, AfterViewIn
     // let width = 150;
     let columns:any = [];
     console.log("inicio el iniciar tabla");
-    
+
     console.log("this.esFormulaFarmaciaApoyo >>>>>>>> ", this.esFormulaFarmaciaApoyo);
-    
+
     if (this.esFormulaFarmaciaApoyo == false) {
       columns=[
         {name: 'Codigo', prop: 'codigo_producto', porcent: 10 },
@@ -188,7 +189,7 @@ export class LotesMedicamentosFormuladosComponent implements OnInit, AfterViewIn
         {name: 'add', porcent: 6},
     ];
     }
-    
+
     this.columnasLotes.cols = columns;
   }
 
@@ -206,7 +207,7 @@ export class LotesMedicamentosFormuladosComponent implements OnInit, AfterViewIn
       this.tabla.resizeTable(600);
     })
   }
-  
+
   // administrarVisibilidad(administrarColumnas) {
   //   administrarColumnas.width_tabla = (administrarColumnas.width_tabla == "100%") ? "calc(100% - 200px)" : "100%";
   //   administrarColumnas.display_menu = (administrarColumnas.display_menu == "none") ? "block" : "none";

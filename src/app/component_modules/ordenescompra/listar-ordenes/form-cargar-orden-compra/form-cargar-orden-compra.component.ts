@@ -1,6 +1,8 @@
 import { Component, Inject} from '@angular/core';
-import {MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA} from '@angular/material/legacy-dialog';
-import { MatLegacySnackBar as MatSnackBar } from '@angular/material/legacy-snack-bar';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';    //Angular 15
+//import {MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA} from '@angular/material/legacy-dialog';
+import { MatSnackBar } from '@angular/material/snack-bar'; //Angular 15
+//import { MatLegacySnackBar as MatSnackBar } from '@angular/material/legacy-snack-bar';
 import { DialogConfirmComponent } from './dialog-confirm/dialog-confirm.component';
 import { OrdenesCompraService } from '../../../../services/ordenescompra/ordenesCompra.service';
 import upload from '../../../../helpers_g/global'
@@ -44,7 +46,7 @@ export class FormCargaOrdenCompra{
 
       let file;
       this.respuestaUpload = upload.fileList(fileList, 'xls')
-      
+
       if (this.respuestaUpload.valida == 1) {
         this.files = this.respuestaUpload.files;
         file = this.files[0];
@@ -55,11 +57,11 @@ export class FormCargaOrdenCompra{
       }
 
       const target: DataTransfer = <DataTransfer>fileList.target;
-      
+
       const reader: FileReader = new FileReader();
 
       reader.onloadend = (e: any) => {
-        
+
         const bstr: string = e.target.result;
         const wb: XLSX.WorkBook = XLSX.read(bstr, { type: 'binary' });
 
@@ -79,7 +81,7 @@ export class FormCargaOrdenCompra{
         const duplicados = this.validarDuplicados(this.data);
 
         console.log("duplicados ---------------------- ", duplicados);
-        
+
 
         if (duplicados.length > 0) {
           this._snackBar.open('Hay productos duplicados validar el archivo de cargue','e')
@@ -95,10 +97,10 @@ export class FormCargaOrdenCompra{
     validarDuplicados(data: any[][]): string[] {
       const productosDuplicados: string[] = [];
       const codigosSet = new Set<string>();
-  
+
       for (let i = 1; i < data.length; i++) {
         const codigoProducto = data[i][2]; // índice 2: codigo_producto
-  
+
         if (codigosSet.has(codigoProducto)) {
           // Si ya existe, agregarlo al arreglo de duplicados
           if (!productosDuplicados.includes(codigoProducto)) {
@@ -109,14 +111,14 @@ export class FormCargaOrdenCompra{
           codigosSet.add(codigoProducto);
         }
       }
-  
+
       return productosDuplicados;
     }
 
     validaCargueArchivo(fileList, formato){
 
       let file: any;
-      
+
       if (fileList.length == undefined ) {
         file = fileList.target.files;
       }else{
@@ -136,12 +138,12 @@ export class FormCargaOrdenCompra{
         this._snackBar.open("No se selecciono ningun archivo", 'w');
       }
     }
-  
+
     deleteFile(f){
       this.files = this.files.filter(function(w){ return w.name != f.name });
       this.disableButton = true;
     }
-  
+
     openConfirmDialog(pIndex): void {
       const dialogRef = this.dialog.open(DialogConfirmComponent, {
         panelClass: 'modal-xs'
@@ -155,8 +157,8 @@ export class FormCargaOrdenCompra{
         }
       });
     }
-  
-    deleteFromArray(index) {      
+
+    deleteFromArray(index) {
       this.files.splice(index, 1);
     }
 
@@ -177,7 +179,7 @@ export class FormCargaOrdenCompra{
     async aceptClick(event) {
 
       console.log("valueBodegas >>>> ", this.valueBodegas);
-      
+
       let infoExcel: any[] = [];
 
       this.cabecera = this.data[0]
@@ -211,10 +213,10 @@ export class FormCargaOrdenCompra{
         empresa_id: JSON.parse(localStorage.getItem("data")).empresa_id,
         usuario_id: JSON.parse(localStorage.getItem("usuario")).rol.usuario_id
       }
-      
+
       const subirArchivoOrdenes = await this.OrdenesCompraService.subirArchivoOrdenes(parametros)
       this.OrdenesCompraService.comunicacionesService.hideLoader()
-      
+
       if (subirArchivoOrdenes.error == false) {
         this._snackBar.open("Se cargo correctamente la platilla de Excel!", "s")
       }
@@ -224,7 +226,7 @@ export class FormCargaOrdenCompra{
       setTimeout(() => {
         this.dialogRef.close();
       }, 2000);
-      
+
     }
 
     asignar(model: string, event: any) {

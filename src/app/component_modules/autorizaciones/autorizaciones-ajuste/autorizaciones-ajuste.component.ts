@@ -8,7 +8,8 @@ import { global } from '../../../helpers_g/global';
 import { AutorizacionesAjusteService } from 'src/app/services/autorizaciones/autorizaciones-ajuste/autorizaciones-ajuste.service';
 import ComunicacionesService from 'src/app/services/comunicaciones.service';
 import { DetallesDocumentoComponent } from './detallesDocumento/detalles-documento.component';
-import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';    //Angular 15
+//import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import * as XLSX from 'xlsx';
 @Component({
     selector: 'app-autorizaciones-ajuste',

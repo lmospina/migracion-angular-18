@@ -1,5 +1,6 @@
 import { Component, ElementRef, Input, OnInit, ViewChild, AfterViewInit } from '@angular/core';
-import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';    //Angular 15
+//import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import Tabla from 'src/app/helpers_g/tabla';
 import { FacturacionProveedoresService } from 'src/app/services/FacturacionDespachos/facturacion-proveedores/facturacion-proveedores.service';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
@@ -12,7 +13,7 @@ import { FacturarRecepcionesParcialesComponent } from '../facturar-recepciones-p
   styleUrls: ['./recepciones-parciales-fact-proveedores.component.scss']
 })
 export class RecepcionesParcialesFactProveedoresComponent implements OnInit, AfterViewInit {
-  
+
   @Input() tipos_terceros: any = [];
   terminoBusqueda: string = '';
   tipoBusqueda: any = [];
@@ -78,7 +79,7 @@ export class RecepcionesParcialesFactProveedoresComponent implements OnInit, Aft
     }
 
     console.log("obj de listarOrdenesCompraProveedor >>>>>> ", obj);
-    
+
 
     let consultar_productos_traslados = await this.service.get('listarOrdenesCompraProveedor', obj);
     this.loading = false;
@@ -95,7 +96,7 @@ export class RecepcionesParcialesFactProveedoresComponent implements OnInit, Aft
 
   async seleccionarPedido(row) {
     var check = row.seleccionado ? !row.seleccionado : true;
-    
+
     if (check) {
       this.pedidosSeleccionados.forEach(pedido => {
         if (row.recepcion_parcial_id === pedido.recepcion_parcial_id) {
@@ -122,7 +123,7 @@ export class RecepcionesParcialesFactProveedoresComponent implements OnInit, Aft
 
   seleccionarTodosPedidos() {
     const todosSeleccionados = this.ordenProveedores.every(p => p.seleccionado);
-  
+
     if (todosSeleccionados) {
       // Deseleccionar todos los pedidos
       this.ordenProveedores.forEach(pedido => pedido.seleccionado = false);
@@ -131,22 +132,22 @@ export class RecepcionesParcialesFactProveedoresComponent implements OnInit, Aft
       // Seleccionar todos los pedidos con validaciones
       const prefijoConsistente = this.ordenProveedores[0].prefijo;
       const proveedorConsistente = this.ordenProveedores[0].codigo_proveedor_id;
-  
+
       this.ordenProveedores.forEach(pedido => {
         let seleccionValida = true;
-  
+
         // Validación de prefijo
         if (pedido.prefijo !== prefijoConsistente) {
           this._snackBar.open("Se deben Facturar Documentos con el mismo prefijo", 'e');
           seleccionValida = false;
         }
-  
+
         // Validación de proveedor
         if (pedido.codigo_proveedor_id !== proveedorConsistente) {
           this._snackBar.open("Se deben Facturar Documentos del mismo proveedor", 'e');
           seleccionValida = false;
         }
-  
+
         // Si todas las validaciones pasan, selecciona el pedido
         if (seleccionValida) {
           pedido.seleccionado = true;
@@ -154,15 +155,15 @@ export class RecepcionesParcialesFactProveedoresComponent implements OnInit, Aft
           pedido.seleccionado = false;
         }
       });
-  
+
       // Actualizar la lista de pedidos seleccionados
       this.pedidosSeleccionados = this.ordenProveedores.filter(p => p.seleccionado);
-      
+
     }
   }
 
   ver_detalleRecepcion(row)
-  {    
+  {
     const dialogRef = this.dialog.open(DetalleRecepcionComponent, {
       maxWidth: 'none !important',
       width: '90%',
@@ -172,7 +173,7 @@ export class RecepcionesParcialesFactProveedoresComponent implements OnInit, Aft
   }
 
   async generarFactura()
-  {    
+  {
     var obj = {
       proveedor: this.pedidosSeleccionados[0].nombre_tercero,
       pedidosSeleccionados: this.pedidosSeleccionados
@@ -187,7 +188,7 @@ export class RecepcionesParcialesFactProveedoresComponent implements OnInit, Aft
       dialogRef.afterClosed().subscribe(async result => {
         this.buscarFacturas();
     })
-    
+
   }
 
   ngOnInit(): void {

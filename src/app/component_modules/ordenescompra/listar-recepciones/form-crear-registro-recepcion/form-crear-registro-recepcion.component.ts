@@ -1,5 +1,6 @@
 import { Component, OnInit, Inject} from '@angular/core'
-import {MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA} from '@angular/material/legacy-dialog'
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';    //Angular 15
+//import {MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA} from '@angular/material/legacy-dialog'
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service'
 import { ListarRecepcionesComponent} from '../listar-recepciones.component'
 import {FormBuilder, FormControl, FormGroup, FormArray, Validators} from '@angular/forms'
@@ -42,7 +43,7 @@ export class FormCrearRegistroRecepcionComponent implements OnInit {
 
 
   //---------------------------------Funciones---------------------------------//
-    
+
   async ngOnInit(){
     this.agregarFormulario()
     this.listarTransportadoras('')
@@ -58,7 +59,7 @@ export class FormCrearRegistroRecepcionComponent implements OnInit {
     }else if(campo == 'fechaIngreso'){
       this.formularios[index].get(campo).setValue($event)
       this[campo] = $event
-    }else if(campo == 'horaIngreso'){      
+    }else if(campo == 'horaIngreso'){
       this.formularios[index].get(campo).setValue($event)
     }else if(campo == 'proveedor'){
       await this.listarOrdenesCompraProveedor('', index)
@@ -92,7 +93,7 @@ export class FormCrearRegistroRecepcionComponent implements OnInit {
     this.validaAgregarForm = true
     this.idRecepcion = undefined
   }
-  
+
   eliminarFormulario(): void {
     let index = this.formularios.length-1
     this.formularios.splice(index, 1)
@@ -150,7 +151,7 @@ export class FormCrearRegistroRecepcionComponent implements OnInit {
       this.idRecepcion = undefined
     }
   }
-  
+
   async guardarFormulario(index: number): Promise<boolean>{
     if (!this.formularios[index].get('transportadora').value) {
       this._snackBar.open('Se debe seleccionar una transportadora','e')
@@ -217,7 +218,7 @@ export class FormCrearRegistroRecepcionComponent implements OnInit {
   //-----------------------------------Tabla-----------------------------------//
 
 
-  
+
   //---------------------------------Servicios---------------------------------//
 
   async listarTransportadoras(obj){
@@ -238,7 +239,7 @@ export class FormCrearRegistroRecepcionComponent implements OnInit {
     if (result.payload.length > 0) {
       result.payload.forEach(element => {
         element.descripcion = element.id+'-'+element.descripcion
-      })      
+      })
     }
     return this.listaNovedades = result.payload
   }

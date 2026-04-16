@@ -2,12 +2,12 @@
     <hr style="width:100%;">
     <div>
         <p></p>
-        <mat-chip-list aria-label="Fish selection" style="width: 100%;">
-            <mat-chip class="chip-base" 
+        <mat-chip-grid aria-label="Fish selection" style="width: 100%;">
+            <mat-chip-row class="chip-base"
               [ngClass]="{'chip-con-info': docTemporal}">
                 PREFIJO {{data?.prefijo}} | No. TMP # {{ docTemporal ? docTemporal.doc_tmp_id : '00000' }}
-            </mat-chip>
-        </mat-chip-list>
+            </mat-chip-row>
+        </mat-chip-grid>
         <p></p>
     </div>
     <hr style="width:100%;">
@@ -24,7 +24,7 @@
         <app-dft-select _width="calc(17% - 5px)" [data]="tiposBusqueda" [label]="'Tipo Ingreso: '"  class="dft_mr_right_10"
         [value]="valueTipoIngreso" (onValueChange)="asignar('valueTipoIngreso', $event)"></app-dft-select> -->
 
-        
+
 
         <!-- <app-dft-select-srch-ngx _width="calc(17% - 5px)" [metodo]="obtenerClientes" [value]="valueCliente" [config]="config" *ngIf="valueTipoIngreso == '2'" [deshabilitar]="deshabilitar"
         [data]="listaClientes" placeholder = "Seleccionar Cliente: " class="dft_mr_right_10" (valueChange)="asignar('valueCliente', $event)"></app-dft-select-srch-ngx>

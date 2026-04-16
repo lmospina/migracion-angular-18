@@ -1,5 +1,6 @@
 import { Component, OnInit, Inject } from '@angular/core';
-import { MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';    //Angular 15
+//import { MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
 import { SnackBarService } from '../../../../../services/snackBar/snack-bar.service';
 import { SeparacionProductosService } from '../../../../../services/pedidos/separacion-productos/separacion-productos.service';
 import Tabla from '../../../../../helpers_g/tabla';
@@ -157,7 +158,7 @@ export class SelcccionarLoteComponent implements OnInit {
                 if(temporalId)
                     this.pedido.temporal = { documento_temporal_id: temporalId };
             }
-            
+
             if(this.pedido.temporal?.documento_temporal_id){
                 if(await this.agregarItemADocumento(row)){
                     this.pedido.producto.cantidad_pendiente = parseInt(this.pedido.producto.cantidad_pendiente) - cantidadIngresada;

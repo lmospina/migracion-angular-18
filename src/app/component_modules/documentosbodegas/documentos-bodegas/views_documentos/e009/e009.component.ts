@@ -3,7 +3,8 @@ import { Router } from "@angular/router";
 import { E009Service } from 'src/app/services/bodegas/E009/e009.service';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 import Tabla from 'src/app/helpers_g/tabla';
-import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';    //Angular 15
+//import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import { ListarProductosDocumentosComponent } from '../listar-productos-documentos/listar-productos-documentos.component';
 
 @Component({

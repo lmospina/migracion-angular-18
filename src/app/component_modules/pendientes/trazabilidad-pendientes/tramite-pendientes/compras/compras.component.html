@@ -1,6 +1,6 @@
 <div class="dft_flex dft_column dft_mr_top_10">
     <div style="width: 100%; display: flex; justify-content: center;">
-        <mat-form-field style="width: 60%; padding: 6px" appearance="legacy" class="dft_mr_right_5">
+        <mat-form-field style="width: 60%; padding: 6px" appearance="outline" class="dft_mr_right_5">
             <mat-label>Numero de orden de compra</mat-label>
             <mat-select [(ngModel)]="ordenCompraSeleccionado" name="traslado">
                 <mat-option *ngFor="let ordenCompra of listaOrdenesCompra" [value]="ordenCompra.orden_id">

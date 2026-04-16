@@ -2,11 +2,11 @@
     <hr style="width:100%;">
     <div>
         <p></p>
-        <mat-chip-list aria-label="Fish selection" style="width: 100%;">
+        <mat-chip-set aria-label="Fish selection" style="width: 100%;">
             <mat-chip [ngClass]="doc_tmp_id ? 'chipStylesConInfo' : 'chipStylesSinInfo'">
                 PREFIJO {{data?.prefijo}} - {{data?.descripcion}} | No. TMP # {{ doc_tmp_id ? doc_tmp_id : '00000' }}
             </mat-chip>
-        </mat-chip-list>
+        </mat-chip-set>
         <p></p>
     </div>
     <hr style="width:100%;">
@@ -26,7 +26,7 @@
 
         <mat-form-field style="width: calc(25% - 5px);" class="dft_mr_right_10">
             <mat-label>Observacion</mat-label>
-            <textarea matInput placeholder="Ingresar observacion" [(ngModel)]="valueObservacion" id="observacion" 
+            <textarea matInput placeholder="Ingresar observacion" [(ngModel)]="valueObservacion" id="observacion"
                 (ngModelChange)="asignar('valueObservacion', $event)" required></textarea>
         </mat-form-field>
 
@@ -38,7 +38,7 @@
 
         <mat-form-field style="width: 20%" class="dft_mr_left_10 dft_mr_rigth_20" >
             <mat-label>Fecha registro</mat-label>
-            <input matInput placeholder="Fecha registro" id="fecha_reg" [value]="this.fecha_reg" 
+            <input matInput placeholder="Fecha registro" id="fecha_reg" [value]="this.fecha_reg"
                 [disabled]="true" >
         </mat-form-field>
 
@@ -79,17 +79,17 @@
                 <button class="buttonEstdos _color_white {{ obtenerTipoProdcucto(row.tipo_producto_id)?.class }}">{{ obtenerTipoProdcucto(row.tipo_producto_id)?.cod }}</button>
                 {{ row.codigo_producto }}
                 <i class="bi bi-lock-fill"style="height: 12px;color: #A93A42;"  *ngIf="(row.estado == '0')"></i>
-            </div> 
+            </div>
             <div *ngIf="(col.name != 'Opciones' && col.prop != 'total_costo' && col.prop != 'codigo_producto' && col.prop != 'cantidad')">
                 {{row[col.prop]}}
             </div>
             <div *ngIf="(col.prop == 'cantidad')">
-                <input #inputRef4 step="any" class="_input" type="number" (keypress)="texto.valNum($event, false)" (keypress)="texto.onKeyPressAll($event)" 
+                <input #inputRef4 step="any" class="_input" type="number" (keypress)="texto.valNum($event, false)" (keypress)="texto.onKeyPressAll($event)"
                 (click)="inputRef4.select()" placeholder="Ingrese cantidad" [(ngModel)]="row.cantidad"/>
-            </div> 
+            </div>
             <div *ngIf="(col.prop == 'total_costo')">
                 {{row[col.prop] | currency}}
-            </div> 
+            </div>
             <div *ngIf="(col.name == 'Opciones')" style="text-align: center;">
                 <button mat-icon-button style="color: #004aad;" (click)="actualizarProducto(row)" title="Actualizar Producto">
                     <mat-icon>autorenew</mat-icon>
@@ -103,7 +103,7 @@
 </ngx-datatable>
 
 <div style="position: fixed; bottom: 0; width: 86%; padding-bottom: 1%; text-align: right;" >
-    <!-- <button mat-button type="button" style="background-color: #5cbc5c;" class="_bg_primary _color_white dft_mr_right_5" 
+    <!-- <button mat-button type="button" style="background-color: #5cbc5c;" class="_bg_primary _color_white dft_mr_right_5"
         [disabled]="!esTemporal()" *ngIf="esTemporal() && listaProductosSeleccionados.length > 0" (click)="generarDocumento()">
         <span class="glyphicon glyphicon-plus"></span> Crear Documento
     </button> -->

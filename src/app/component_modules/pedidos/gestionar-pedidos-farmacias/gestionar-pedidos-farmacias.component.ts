@@ -11,7 +11,8 @@ import { DialogConfirmarComponent } from '../../../component_utilities/dialog-co
 import { SnackBarService } from '../../../services/snackBar/snack-bar.service';
 import { ListarProductosFarmaciaComponent } from './listar-productos-farmacia/listar-productos-farmacia.component'
 import { DialogExcelUploadComponent } from '../../../component_utilities/dialog-excel-upload/dialog-excel-upload.component';
-import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';    //Angular 15
+//import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
 
 @Component({
   selector: 'app-gestionar-pedidos-farmacias',
@@ -85,7 +86,7 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
     ) { }
 
     ngOnInit(): void {
-        
+
         this.consultarTiposUrgencia();
         this.listarLaboratorios();
         const state:any = this.location.getState();
@@ -572,7 +573,7 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
     async onGenerarPedido(){
         this.service.comunicacionesService.showLoader();
         if(this.pedido.productos.length){
-            if(!(this.pedido.multiple != null && this.pedido.multiple != this.pedido.tipo)){ 
+            if(!(this.pedido.multiple != null && this.pedido.multiple != this.pedido.tipo)){
                 let pedidos = await this.generarPedido();
                 if(pedidos){
                     this.pedido.esTemporal = false;

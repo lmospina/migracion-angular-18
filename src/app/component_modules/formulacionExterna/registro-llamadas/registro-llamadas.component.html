@@ -4,12 +4,12 @@
         <hr style="width:100%;">
         <div>
             <p></p>
-            <mat-chip-list aria-label="Fish selection" style="width: 100%;">
+            <mat-chip-set aria-label="Fish selection" style="width: 100%;">
                 <mat-chip style="width: max-content;
                             display: block;
                             text-align: center;">
                     Registro Llamadas</mat-chip>
-            </mat-chip-list>
+            </mat-chip-set>
             <p></p>
         </div>
         <hr style="width:100%;">
@@ -136,7 +136,7 @@
         </div>
         <div>
             <button type="button" class="_bg_primary _color_white dft_mr_right_5 mat-button mat-button-base" (click)="insertarLlamadaPacientes()"   [disabled]="validarCampos()" [ngStyle]="{'background-color': (validarCampos()==true) ? '' : '#5cbc5c'}"  >
-                <i class="bi-box-arrow-down-right"></i> 
+                <i class="bi-box-arrow-down-right"></i>
                 <span class="glyphicon glyphicon-plus"></span> Guardar
             </button>
         </div>

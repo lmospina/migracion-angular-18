@@ -4,12 +4,12 @@
         <hr style="width:100%;">
         <div>
             <p></p>
-            <mat-chip-list aria-label="Fish selection" style="width: 100%;">
+            <mat-chip-set aria-label="Fish selection" style="width: 100%;">
                 <mat-chip style="width: max-content;
                             display: block;
                             text-align: center;">
                    Modificar Producto</mat-chip>
-            </mat-chip-list>
+            </mat-chip-set>
             <p></p>
         </div>
         <hr style="width:100%;">
@@ -20,7 +20,7 @@
                     <mat-form-field class="dft_mr_right_5 dft_mr_top_0" style="width: 100%;"   _width="calc(100% - 5px)">
                         <mat-label>PRODUCTO:</mat-label>
                         <input matInput [(ngModel)]="descripcion" [disabled]="true" style="color: #000; width: 100%;"
-                            _width="calc(100% - 5px)"> 
+                            _width="calc(100% - 5px)">
                     </mat-form-field>
                 </fieldset>
                 <!-- <h3>PRODUCTO</h3>
@@ -110,12 +110,12 @@
                     </mat-form-field>
                 </fieldset>
             </div>
-            
+
         </div>
     <div>
         <button type="button" class="pull-right _bg_primary _color_white dft_mr_right_5 mat-button mat-button-base"
             (click)="bajaCosto()">Guardar</button>
-        
+
             <button type="button" class="pull-right _bg_primary _color_white dft_mr_right_5 mat-button mat-button-base"
             (click)="onClose()">Cerrar</button>
     </div>

@@ -8,13 +8,13 @@ max-width: -webkit-fill-available;">
     <hr style="width:100%;">
     <div>
       <p></p>
-      <mat-chip-list aria-label="Fish selection" style="width: 100%;">
+      <mat-chip-set aria-label="Fish selection" style="width: 100%;">
         <mat-chip style="width: max-content;
                         display: block;
                         text-align: center;
                         min-width: 800px;">
           Acta Tecnica Recepción de Productos | No. Orden: {{data.ordenDetalle}}</mat-chip>
-      </mat-chip-list>
+      </mat-chip-set>
       <p></p>
     </div>
     <hr style="width:100%;">
@@ -64,7 +64,7 @@ max-width: -webkit-fill-available;">
               <mat-label>Lote</mat-label>
               <input matInput formControlName="lote" required>
             </mat-form-field>
-            
+
             <!-- <mat-checkbox color="primary" class="dft_mr_right_5" formControlName="loteC">C/NC</mat-checkbox> -->
             <mat-slide-toggle style="width: calc(12%);; margin-left: 5px;" color="primary" class="si-no-toggle dft_mr_right_5" formControlName="loteC">{{ firstFormGroup.get('loteC')?.value ? 'Cumple' : 'No Cumple' }}</mat-slide-toggle>
 
@@ -273,12 +273,12 @@ max-width: -webkit-fill-available;">
                         <input type="number" min="1" matInput formControlName="maximoPermitidoRelacion">
                       </mat-form-field>
                     </div>
-                  </div>                  
+                  </div>
                 </div>
               </li>
 
               <mat-divider class="_divider_separation_20"></mat-divider>
-              
+
               <li>
                 <div class="dft_flex_nowrap">
                   <mat-form-field appearance="fill" style="width: 100%;" class="dft_mr_top_5">
@@ -334,7 +334,7 @@ max-width: -webkit-fill-available;">
               </li>
 
               <mat-divider class="_divider_separation_20"></mat-divider>
-              
+
               <li>
                 <div class="dft_flex_nowrap">
                   <mat-form-field appearance="fill" style="width: 100%;" class="dft_mr_top_5">
@@ -345,7 +345,7 @@ max-width: -webkit-fill-available;">
               </li>
 
               <mat-divider class="_divider_separation_20"></mat-divider>
-              
+
               <li>
                 <div class="dft_flex_nowrap">
                   <mat-form-field appearance="fill" style="width: 100%;" class="dft_mr_top_5">
@@ -353,7 +353,7 @@ max-width: -webkit-fill-available;">
                     <textarea matInput formControlName="observacionDiligenciar"></textarea>
                   </mat-form-field>
                 </div>
-              </li>              
+              </li>
 
             </ul>
 

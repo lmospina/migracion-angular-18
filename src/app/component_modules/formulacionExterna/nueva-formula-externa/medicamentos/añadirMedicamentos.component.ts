@@ -1,5 +1,5 @@
 import { Component, OnInit, Inject, ViewChild, QueryList, ContentChildren } from '@angular/core';
-import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';    //Angular 15
 import { ColumnMode, DataTableColumnDirective } from '@swimlane/ngx-datatable';
 import { FormulacionExternaService } from 'src/app/services/formulacionExterna/formulacion-externa.service';
 import Tabla from 'src/app/helpers_g/tabla';
@@ -15,6 +15,8 @@ import { global } from '../../../../helpers_g/global';
 // import { differenceInDays, format } from 'date-fns';
 // import { E003Service } from 'src/app/services/bodegas/E003/e003.service';
 // import { I003Service } from 'src/app/services/bodegas/I003/i003.service';
+//import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
+
 
 @Component({
     selector: 'app-añadirMedicamentos',

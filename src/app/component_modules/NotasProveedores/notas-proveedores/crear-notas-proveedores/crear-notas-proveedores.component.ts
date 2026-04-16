@@ -1,7 +1,8 @@
 import { AfterViewInit, Component, ElementRef, Inject, OnInit, ViewChild } from '@angular/core';
 import { notasProveedoresService } from 'src/app/services/notasProveedores/notasProveedores.service'
 import { NotasProveedoresComponent } from '../notas-proveedores.component';
-import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';    //Angular 15
+//import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 import Tabla from 'src/app/helpers_g/tabla';
 import Texto from 'src/app/helpers_g/texto';
@@ -57,7 +58,7 @@ export class CrearNotasProveedoresComponent implements OnInit, AfterViewInit {
             }).observe(item2);
         }
     }
-    
+
     async ngOnInit(): Promise<void> {
         this.subscribeOpenedMenu()
         this.inicializarTabla()
@@ -104,7 +105,7 @@ export class CrearNotasProveedoresComponent implements OnInit, AfterViewInit {
         const objetosCoincidentes = this.multiplesProductos.filter(objeto => {
             return Object.keys(row).every(clave => objeto[clave] === row[clave]);
         });
-        
+
         if (!row.check && objetosCoincidentes.length == 0) {
             this.table1.rowDetail.toggleExpandRow(row);
             this.notaTemporal?.factura.detalle.forEach(element => {
@@ -130,7 +131,7 @@ export class CrearNotasProveedoresComponent implements OnInit, AfterViewInit {
         let producto = this.notaTemporal?.factura.detalle
         let errores = 0
         let toUpdate = []
-        
+
         producto.forEach(element => {
             if (element.check) {
                 if (!element.valorConcepto) {
@@ -165,7 +166,7 @@ export class CrearNotasProveedoresComponent implements OnInit, AfterViewInit {
 
     inicializarTabla() {
         let width = 150;
-        let columns:any = [            
+        let columns:any = [
           {name: 'Codigo Producto', prop: 'codigo_producto', porcent: 2},
           {name: 'Descripcion', prop: 'descripcion', porcent: 40},
           {name: 'Cantidad', prop: 'cantidad', porcent: 1},
@@ -178,7 +179,7 @@ export class CrearNotasProveedoresComponent implements OnInit, AfterViewInit {
     }
 
     inicializarTabla2(){
-        let columns2:any = [            
+        let columns2:any = [
             {name: 'Producto', prop: 'descripcionConCodigo', porcent: 30},
             {name: 'Tipo de Nota', prop: 'tipoNota', porcent: 4},
             {name: 'Concepto General', prop: 'conceptoGeneral', porcent: 3},
@@ -221,7 +222,7 @@ export class CrearNotasProveedoresComponent implements OnInit, AfterViewInit {
                 this.notaTemporal.factura.detalle.splice(index, 1);
             }
         });
-        
+
         return this.notaTemporal
     }
 

@@ -859,15 +859,60 @@ hr.style-gradient-blue {
 }
 
 .btn-mini {
-  line-height: 24px !important; 
+  line-height: 24px !important;
   padding: 0 8px !important;
-  min-width: auto !important; 
+  min-width: auto !important;
   font-size: 12px !important;
-  height: 28px !important; 
+  height: 28px !important;
 }
 
 .link-fake {
     color: blue;
     text-decoration: underline;
     cursor: pointer;
+}
+
+//Angular 15 Material List Fixes
+.mat-mdc-form-field:not(.mat-form-field-no-animations) .mat-mdc-floating-label {
+    transition: transform 200ms cubic-bezier(0, 0, 0.2, 1), color 200ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.mat-mdc-form-field-can-float.mat-form-field-should-float .mat-mdc-floating-label {
+    transform: translateY(-26px) scale(0.75) !important;
+    background-color: white;
+    padding: 0 4px;
+}
+
+.mat-mdc-text-field-wrapper.mdc-text-field--outlined {
+    height: 45px !important;
+    display: flex;
+    align-items: center;
+}
+
+.mat-mdc-form-field-icon-suffix {
+    padding: 0 !important;
+    align-self: center;
+}
+
+.mat-mdc-input-element {
+    margin-top: 10px !important;
+}
+
+* {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.mat-tree {
+    .mat-tree-node,
+    .mat-mdc-tree-node,
+    .cdk-tree-node {
+        min-height: 28px !important;
+        height: 28px !important;
+        max-height: 28px !important;
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
+    }
 }

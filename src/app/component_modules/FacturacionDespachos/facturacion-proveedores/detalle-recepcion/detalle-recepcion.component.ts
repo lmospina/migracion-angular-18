@@ -1,5 +1,6 @@
 import { AfterViewInit, Component, ElementRef, Inject, OnInit, ViewChild } from '@angular/core';
-import { MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';    //Angular 15
+//import { MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
 import { FacturacionProveedoresService } from 'src/app/services/FacturacionDespachos/facturacion-proveedores/facturacion-proveedores.service';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 import { RecepcionesParcialesFactProveedoresComponent } from '../recepciones-parciales-fact-proveedores/recepciones-parciales-fact-proveedores.component';
@@ -21,7 +22,7 @@ export class DetalleRecepcionComponent implements OnInit, AfterViewInit {
 
   @ViewChild('my_table_', { static: false, read: ElementRef }) my_table_: ElementRef;
   opened_: any;
-  
+
   constructor(
     @Inject(MAT_DIALOG_DATA) public data: any,
     public tabla: Tabla,
@@ -41,12 +42,12 @@ export class DetalleRecepcionComponent implements OnInit, AfterViewInit {
     }
 
     console.log("consullta en detalleRecepcionParcial >>>> ", obj);
-    
+
 
     let detalle_recepcion_parcial = await this.service.get('detalleRecepcionParcial', obj);
-    console.log("detalle_recepcion_parcial >>>> ", detalle_recepcion_parcial);    
+    console.log("detalle_recepcion_parcial >>>> ", detalle_recepcion_parcial);
     if (this._snackBar.valError(detalle_recepcion_parcial)) return;
-    
+
     this.totales=detalle_recepcion_parcial.payload['impuestos'][0];
     this.listaProductos=detalle_recepcion_parcial.payload['recepcionDetalle'];
     this.inicializarTabla();
@@ -54,7 +55,7 @@ export class DetalleRecepcionComponent implements OnInit, AfterViewInit {
 
   onClose() {
     this.dialogRef.close();
-} 
+}
 
   ngOnInit(): void {
     console.log("data >>>>>>> ", this.data);

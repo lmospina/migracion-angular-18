@@ -1,5 +1,6 @@
 import { Component, OnInit, Inject, Input, Output, EventEmitter } from '@angular/core';
-import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';    //Angular 15
+//import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
 import { I002Service } from '../../../../../../services/bodegas/I002/i002.service'
 import { Router } from "@angular/router";
 import Texto from '../../../../../../helpers_g/texto';
@@ -59,7 +60,7 @@ export class listaProductosIngresados implements OnInit {
         this.ComunicacionesService.data$.subscribe((data) => {
             this.info = data;
             if (this.info.length > 0) {
-                let productosEncontrados = this.listaDetalleOrdenCompra.filter(producto => 
+                let productosEncontrados = this.listaDetalleOrdenCompra.filter(producto =>
                     this.info.some(codigoBuscado => codigoBuscado.codigo_producto === producto.codigo_producto)
                 )
                 productosEncontrados.forEach(producto =>{
@@ -79,7 +80,7 @@ export class listaProductosIngresados implements OnInit {
     onKeyPressAll(event: KeyboardEvent) {
         const inputChar = String.fromCharCode(event.keyCode);
         const pattern = /^[0-9]*$/;
-    
+
         if (!pattern.test(inputChar)) {
           event.preventDefault();
         }
@@ -88,7 +89,7 @@ export class listaProductosIngresados implements OnInit {
     async asignarFecha(rowIndex){
         Object.assign(this.listaDetalleOrdenCompra[rowIndex], { fechaVencimiento: this.fechaVencimiento });
     }
-    
+
     async asignarCantidadRecibida(valor, rowIndex){
         console.log("vemaos si funciona >>>> ", valor.target.value );
         Object.assign(this.listaDetalleOrdenCompra[rowIndex], { cantidad_recibida: valor.target.value });
@@ -108,7 +109,7 @@ export class listaProductosIngresados implements OnInit {
 
     addNuevoLote(obj){
         const dialogRef = this.dialog.open(addNuevoLote, {data: obj,maxWidth: '41vw',maxHeight: '45vh',height: '100%',width: '100%', animation: { to: 'top' }});
-        
+
         dialogRef.afterClosed().subscribe(async result => {
             this.listarDetalleOrdenCompra()
         })
@@ -131,7 +132,7 @@ export class listaProductosIngresados implements OnInit {
 
     deshabilitarFilas(){
         let validaDocTemp
-        
+
         if (this.data.listaGetDocTempotal == undefined) {
 
             validaDocTemp = 0
@@ -139,29 +140,29 @@ export class listaProductosIngresados implements OnInit {
             this.listaDetalleOrdenCompra.forEach(objeto => {
                 objeto.validadetalle = validaDocTemp
             })
-            
+
         }else if(this.data.listaGetDocTempotal != undefined){
 
             if (this.listaDetalleOrdenCompra.length > 0) {
-                
+
                 this.listaDetalleOrdenCompra.forEach(objeto => {
                     objeto.validadetalle = validaDocTemp
                 })
 
                 if (this.data.validaTabla) {
-                    
+
                     const itemIdsADeshabilitar = this.data.validaTabla.map(objeto => objeto.item_id_compras);
-            
-            
+
+
                     this.listaDetalleOrdenCompra.forEach(objeto => {
                         if (itemIdsADeshabilitar.includes(objeto.item_id)) {
                           objeto.validadetalle = 2;
                         }
-                    });                
+                    });
                 }
             }
         }
-        
+
     }
 
     async limpiarDatos(){
@@ -176,7 +177,7 @@ export class listaProductosIngresados implements OnInit {
     validarTmp(row)
     {
         // console.log("validarTmp == ",(row.tmp == true && row.item_id==row.item_id_compras));
-        
+
         return (row.tmp == true && row.item_id==row.item_id_compras)?true:false;
     }
 
@@ -202,17 +203,17 @@ export class listaProductosIngresados implements OnInit {
     // -------------------------- Servicios -------------------------- \\
 
     async listarDetalleOrdenCompra(){
-        
+
         if (this.data.valueOrdenesCompra != undefined) {
-            
+
             this.loading = true;
             const response = await this.service.listarDetalleOrdenCompra({ordenCompra: this.data.valueOrdenesCompra.numero_orden});
             if(this._snackBar.valError(response)) return [];
             this.listaDetalleOrdenCompra = response.payload
 
-            
+
             if (this.listaDetalleOrdenCompra.length > 0) {
-                    
+
                 this.listaDetalleOrdenCompra.forEach(objeto => {
                     // objeto.validadetalle = 0
                     // this.ejecutarEnPadre.emit()
@@ -224,7 +225,7 @@ export class listaProductosIngresados implements OnInit {
                 await this.deshabilitarFilas()
                 await this.validacionProductoXAutorizar()
             }
-    
+
             this.loading = false;
             this.inicializarTabla()
             this.tabla.resizeTable(200);
@@ -234,7 +235,7 @@ export class listaProductosIngresados implements OnInit {
 
     async addItemDocTemporal(datos){
 
-        console.log("addItemDocTemporal ------------------------ ", datos);        
+        console.log("addItemDocTemporal ------------------------ ", datos);
 
         if (datos.fechaVencimiento !== null && datos.fechaVencimiento !== undefined) {
             const fecha_actual = format(new Date(), 'dd/MM/yyyy');
@@ -244,8 +245,8 @@ export class listaProductosIngresados implements OnInit {
                 new Date(fecha_vencimiento.split('/').reverse().join('-')),
                 new Date(fecha_actual.split('/').reverse().join('-'))
                 );
-                
-                if (parseInt(datos.cantidad_recibida) <= 0) {                    
+
+                if (parseInt(datos.cantidad_recibida) <= 0) {
                     this._snackBar.open('La cantidad debe ser mayor 0','e')
                     return;
                 }
@@ -265,11 +266,11 @@ export class listaProductosIngresados implements OnInit {
                     return
                 }
 
-                if (parseInt(datos.cantidad_recibida) > parseInt(datos.cantidadpendiente)) {                    
+                if (parseInt(datos.cantidad_recibida) > parseInt(datos.cantidadpendiente)) {
                     this._snackBar.open('La cantidad de unidades ingresada es mayor a la cantidad de unidades pendientes. Cantidad Pendientes: '+datos.cantidadpendiente,'e')
                     return;
                 }
-                
+
                 if (datos.valor > (datos.valor_unitario + 0.999) || diasDiferencia >= 0 && diasDiferencia <= this.data.listaGetDocTempotal.dias_venc || datos.valor < (datos.valor_unitario - 0.999)) {
                     let mensaje = "";
                     let validacionprecio = false;
@@ -278,7 +279,7 @@ export class listaProductosIngresados implements OnInit {
                     if(parseInt(datos.cantidad_recibida) !== parseInt(datos.cantidad_solicitada)){
                         datos.cantidad_solicitada=parseInt(datos.cantidad_recibida);
                     }
-            
+
                     if (datos.valor > (datos.valor_unitario + 0.999)) {
                         mensaje = " - El Precio Unitario es Mayor al de la Orden de Compra";
                         this._snackBar.open('El Precio Unitario es Mayor al de la Orden de Compra','w')
@@ -327,9 +328,9 @@ export class listaProductosIngresados implements OnInit {
                     bodegaDestino: ''
                 }
                 console.log("obj >>>>>>>>>> ", obj);
-                
+
                 // if (true) {
-                //     this._snackBar.open('error controlado!', 'w')     
+                //     this._snackBar.open('error controlado!', 'w')
                 //     return;
                 // }
 
@@ -338,8 +339,8 @@ export class listaProductosIngresados implements OnInit {
                 if(this._snackBar.valError(response)) return [];
 
                 if (!response.error) {
-                    this._snackBar.open('Se agrega producto', 's')     
-                    Object.assign(this.data, { productoIngresado: obj });    
+                    this._snackBar.open('Se agrega producto', 's')
+                    Object.assign(this.data, { productoIngresado: obj });
                     this.ejecutarEnPadre.emit()
                 }
 
@@ -347,12 +348,12 @@ export class listaProductosIngresados implements OnInit {
             this._snackBar.open('La fecha de vencimiento es obligatoria','e')
             return
         }
-        
+
     }
 
     async solicitarAprobacion(datos){
         let mensaje = ''
-        
+
         if (datos.validacionfecha) {
             mensaje = 'El Producto esta Proximo a Vencer '+datos.fechaVencimiento+'\nDesea solicitar Autorizacion?'
         }else if(datos.validacionprecio){
@@ -385,7 +386,7 @@ export class listaProductosIngresados implements OnInit {
         var valorMasPorcentaje = valor + porcentaje;
         var total_costo = valorMasPorcentaje * producto.cantidad_solicitada;
         const porc_iva = producto.porc_iva;
-        const porc_iva_float = parseFloat(porc_iva.replace(",", ".")); 
+        const porc_iva_float = parseFloat(porc_iva.replace(",", "."));
 
         let obj = {
             codProducto: producto.codigo_producto,
@@ -406,7 +407,7 @@ export class listaProductosIngresados implements OnInit {
         const response = await this.service.post('insertItemFOC', obj);
         if(this._snackBar.valError(response)) return [];
         if (!response.error) {
-            if (response.payload === '1') {                
+            if (response.payload === '1') {
                 this._snackBar.open('Temporal FOC guardado correctamente', 's')
             }else if (response.payload === '2') {
                 this._snackBar.open('El producto '+obj.codProducto+' no se encuentra en bodegas_existencias', 'e')
@@ -441,7 +442,7 @@ export class addNuevoLote implements OnInit {
 
     onKeyPressAll(event: KeyboardEvent) {
         const inputChar = String.fromCharCode(event.keyCode);
-        const pattern = /^[0-9]*$/;    
+        const pattern = /^[0-9]*$/;
         if (!pattern.test(inputChar)) {
           event.preventDefault();
         }
@@ -473,12 +474,12 @@ export class addNuevoLote implements OnInit {
             itemId: this.data.item_id,
             nuevoLote: true,
         }
-        
+
         const response = await this.service.insertarDetalleOrdenCompra(obj)
         if(this._snackBar.valError(response)) return [];
         if (!response.error) {
-            this._snackBar.open('Se inserta producto para nuevo lote', 's')     
-            this.dialog.closeAll();     
+            this._snackBar.open('Se inserta producto para nuevo lote', 's')
+            this.dialog.closeAll();
         }
     }
 

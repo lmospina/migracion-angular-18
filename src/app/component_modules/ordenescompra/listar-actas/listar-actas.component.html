@@ -23,13 +23,13 @@
 <div >
   <div class="dft_flex_nowrap ">
 
-    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" 
+    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
         #my_table_ class="material striped"
         [rows]="listadoOrdenes"
-        [headerHeight]="50" 
+        [headerHeight]="50"
         [columnMode]="tabla.ColumnMode.force"
         [rowHeight]="45"
-        [limit]="5" 
+        [limit]="5"
         [footerHeight]="50"
         [scrollbarH]="tabla.scrollH"
         [reorderable]="true">
@@ -70,24 +70,24 @@
 <!-- Información de detalle de orden seleccionada -->
 
 <p></p>
-  <mat-chip-list aria-label="Fish selection" >
+  <mat-chip-set aria-label="Fish selection" >
     <!-- <mat-chip style="border: solid 1px #80b7ff;">Proveedor: Laboratorios BAXTER / Orden No. 309</mat-chip> -->
     <mat-chip style="border: solid 1px #80b7ff;">Proveedor: {{proveedorDetalle}}</mat-chip>
     <mat-chip style="border: solid 1px #80b7ff;">Orden No. {{ordenDetalle}}</mat-chip>
-  </mat-chip-list>
+  </mat-chip-set>
 <p></p>
 
 <!-- Listado detalle de orden seleccionada -->
 
 <div >
   <div class="dft_flex_nowrap ">
-    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" 
+    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
         #my_table_ class="material striped"
         [rows]="detalleOrden"
-        [headerHeight]="50" 
+        [headerHeight]="50"
         [columnMode]="tabla.ColumnMode.force"
         [rowHeight]="45"
-        [limit]="5" 
+        [limit]="5"
         [footerHeight]="50"
         [scrollbarH]="tabla.scrollH"
         [reorderable]="true">
@@ -138,7 +138,7 @@
 
 
 <!-- PARA EL SELECT SEARCH
-  
+
 https://www.npmjs.com/package/ngx-mat-select-search
 
 https://stackblitz.com/github/bithost-gmbh/ngx-mat-select-search-example?file=src%2Fapp%2Fapp.component.html

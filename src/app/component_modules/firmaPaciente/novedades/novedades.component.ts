@@ -1,5 +1,6 @@
 import { AfterViewInit, Component, ElementRef, Inject, OnInit, ViewChild } from '@angular/core';
-import { MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';    //Angular 15
+//import { MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
 import { global } from '../../../helpers_g/global';
 import upload from 'src/app/helpers_g/global';
 import { FirmaPacienteService } from 'src/app/services/firmaPaciente/firma-paciente.service';
@@ -96,7 +97,7 @@ export class NovedadesComponent implements  OnInit, AfterViewInit {
       pariente: (this.novedad == 'Entrega a pariente')? this.parentesco: null,
       tipo_formula_hc: this.tipo_formula_hc,
     }
-    
+
 
     console.log("obj >>>>>> ", obj);
 
@@ -104,12 +105,12 @@ export class NovedadesComponent implements  OnInit, AfterViewInit {
 
     let ingresarNovedadEntrega = await this.service.post('ingresarNovedadEntrega', obj);
     console.log("ingresarNovedadEntrega >>>>>>>>> ", ingresarNovedadEntrega);
-    
+
     this.service.comunicacionesService.hideLoader();
     if (this._snackBar.valError(ingresarNovedadEntrega)) return;
     this._snackBar.open('Se guardo la novedad correctamente.', 's')
 
-    
+
     this.onClose(ingresarNovedadEntrega)
   }
 
@@ -169,7 +170,7 @@ visualizarBASE64(base64)
       this.tipo_formula_hc = this.data.tipo_formula_hc;
     }
     // console.log("this.novedades >>>> ", this.novedades);
-    
+
   }
 
   inicializarTabla() {
@@ -185,7 +186,7 @@ visualizarBASE64(base64)
 
   ngAfterViewInit(): void {
     const item = this.my_table_.nativeElement;
-    
+
     new ResizeObserver((entries) => {
       this.colums.cols = this.tabla.responseTabla(this.colums.cols, entries);
     }).observe(item);

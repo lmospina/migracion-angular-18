@@ -6,7 +6,8 @@ import { Location } from '@angular/common';
 import Fecha from '../../../helpers_g/fecha';
 import Tabla from '../../../helpers_g/tabla';
 import Texto from '../../../helpers_g/texto';
-import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';    //Angular 15
+//import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
 import { GestionarPedidosClientesService } from '../../../services/pedidos/gestionar-pedidos-clientes/gestionar-pedidos-clientes.service';
 import { SnackBarService } from '../../../services/snackBar/snack-bar.service';
 import { ListarProductosClientesComponent } from './listar-productos-clientes/listar-productos-clientes.component';

@@ -2,12 +2,12 @@
     <hr style="width:100%;">
     <div>
         <p></p>
-        <mat-chip-list aria-label="Fish selection" style="width: 100%;">
-            <mat-chip class="chip-base" 
+        <mat-chip-set aria-label="Fish selection" style="width: 100%;">
+            <mat-chip class="chip-base"
               [ngClass]="{'chip-con-info': docTemp}">
                  {{formula?.formula_papel ? 'Paciente: ' + formula?.paciente + ' | Numero Formula: ' + formula?.formula_papel : ''}} Prefijo: {{ datos.text || datos.prefijo }} | No. TMP # {{ docTemp?.doc_tmp_id ? docTemp.doc_tmp_id : '00000' }}
             </mat-chip>
-        </mat-chip-list>
+        </mat-chip-set>
         <p></p>
     </div>
     <hr style="width:100%;">
@@ -15,7 +15,7 @@
 
 <div class="dft_flex dft_column dft_mr_top_10">
     <div style="width: 100%; text-align: center; margin-left: -12px;">
-         
+
         <div style="width: calc(12% - 5px); display: inline-table;">
             <mat-form-field  style="width: 100%;" >
                 <input matInput  [(ngModel)]="data.formulaPapel" placeholder = "numero formula" (keypress)="buscadorFormulas($event)">

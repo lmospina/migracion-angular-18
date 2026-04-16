@@ -1,6 +1,7 @@
 import { Component, Inject, OnInit } from '@angular/core';
 import { Abc1Service } from 'src/app/services/bodegas/ABC1/abc1.service';
-import { MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';    //Angular 15
+//import { MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
 import { AjustarPrecioAbc1Component } from '../abc1/ajustar-precio-abc1/ajustar-precio-abc1.component';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 
@@ -57,7 +58,7 @@ export class ModificarEntregadoABCASCComponent implements OnInit {
       this.data.totalDiferencia = await parseFloat(this.data.diferencia).toFixed(2);
     }
     this.data.diferencia = await parseFloat((this.data.newPrice - this.data.costo).toFixed(2));
-    
+
   }
 
   async bajaCosto()
@@ -79,14 +80,14 @@ export class ModificarEntregadoABCASCComponent implements OnInit {
       empresa_nombre: this.service.emp.empresa_nombre,
       usuario_nombre: this.service.emp.nombreUsuario,
       tipo_doc_general_id: (( this.data.tipo_documento == 'ABC')?'ABC1':'ASC1'),
-      titulo: (( this.data.tipo_documento == 'ABC')?'AJUSTE BAJA COSTO': 'AJUSTE SUBE COSTO') 
+      titulo: (( this.data.tipo_documento == 'ABC')?'AJUSTE BAJA COSTO': 'AJUSTE SUBE COSTO')
     }
 
     this.service.comunicacionesService.showLoader();
     let actualiza_costo = await this.service.post('bajaCosto', obj);
     this.service.comunicacionesService.hideLoader();
     if (this._snackBar.valError(actualiza_costo)) return;
-    
+
     var response_html = await actualiza_costo.payload.namePdf.replace('.pdf', '.html')
     let namePdf =await '../../../../assets/documents_generated/generals/' + response_html
     await window.open(namePdf, '_blank');
@@ -96,27 +97,27 @@ export class ModificarEntregadoABCASCComponent implements OnInit {
 
   _valdiar_campos()
   {
-    
+
     var continuar = true;
     var msj = '';
 
     if(this.aprobacion.length==0)
-    { 
-      continuar = false 
+    {
+      continuar = false
       msj='no hay aprobacion'
     }
 
-    
+
     if(this.justificacion=='')
-    { 
-      continuar = false 
+    {
+      continuar = false
       msj=`falta la justificacion`
     }else if (this.justificacion.length<20) {
-      continuar = false 
+      continuar = false
       msj=`La justificacion debe tener al menos 20 caracteres.`
     }
 
-    
+
     if ((this.nuevo_costo >= this.data.costo || this.nuevo_costo <= 0) && this.data.tipo_documento == 'ABC') {
       continuar = false
       msj = `el nuevo costo no puede ser mayor o igual a ${this.data.costo}, ni menor o igual 0`

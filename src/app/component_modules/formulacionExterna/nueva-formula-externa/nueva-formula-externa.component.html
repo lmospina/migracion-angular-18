@@ -4,7 +4,7 @@
         <hr style="width:100%;">
         <div>
             <p></p>
-            <mat-chip-list aria-label="Fish selection" style="width: 100%;">
+            <mat-chip-set aria-label="Fish selection" style="width: 100%;">
                 <mat-chip style="width: max-content;
                             display: block;
                             text-align: center;
@@ -13,13 +13,13 @@
                             color: white;">
                     Nueva Formula
                 </mat-chip>
-            </mat-chip-list>
+            </mat-chip-set>
             <p></p>
         </div>
         <hr style="width:100%;">
     </div>
     <div class="input-group">
-        <mat-form-field appearance="legacy" class="dft_mr_right_5">
+        <mat-form-field appearance="outline" class="dft_mr_right_5">
             <mat-label>Tipo de identificación</mat-label>
             <mat-select [(ngModel)]="tipoBusquedaSeleccionado" name="TipoBusqueda">
                 <mat-option *ngFor="let tipo of tiposBusqueda" [value]="tipo">
@@ -32,7 +32,7 @@
             <mat-label>Numero Identificación</mat-label>
             <input matInput placeholder="Buscar" [(ngModel)]="identificacion_busqueda">
         </mat-form-field>
-        <mat-form-field appearance="legacy" class="dft_mr_right_5">
+        <mat-form-field appearance="outline" class="dft_mr_right_5">
             <mat-label>Plan paciente</mat-label>
             <mat-select [(ngModel)]="planSeleccionado" name="TipoPlan" (selectionChange)="buscarAfiliado()">
                 <mat-option *ngFor="let plan of listaTiposPlanes" [value]="plan">
@@ -100,7 +100,7 @@
                 (keypress)="_global.bloquearTeclaDiferenteDeNum($event)">
         </mat-form-field>
 
-        <mat-form-field appearance="legacy" class="dft_mr_right_5" style="width: 100px;">
+        <mat-form-field appearance="outline" class="dft_mr_right_5" style="width: 100px;">
             <mat-label># Entrega</mat-label>
             <mat-select [(ngModel)]="numeroEntregaSeleccionado" name="NumeroEntrega">
                 <mat-option *ngFor="let numero of numerosEntrega" [value]="numero">
@@ -116,7 +116,7 @@
         </app-dft-select-srch-ngx>
 
         <!-- Tipo formula -->
-        <mat-form-field appearance="legacy" class="dft_mr_right_5">
+        <mat-form-field appearance="outline" class="dft_mr_right_5">
             <mat-label>Tipo Formula</mat-label>
             <mat-select [(ngModel)]="tipoFormulaSeleccionado" name="TipoFormula">
                 <mat-option *ngFor="let tipo of listaTipoFormula" [value]="tipo">
@@ -132,7 +132,7 @@
         </mat-form-field>
 
         <!-- Rango plan -->
-        <mat-form-field appearance="legacy" class="dft_mr_right_5" style="width: 100px;"
+        <mat-form-field appearance="outline" class="dft_mr_right_5" style="width: 100px;"
             *ngIf="swMipress? false : planSeleccionado?.plan_id != '0' ">
             <mat-label>Rango plan</mat-label>
             <mat-select [(ngModel)]="rangoPlanSeleccionado" name="RangoPlan"

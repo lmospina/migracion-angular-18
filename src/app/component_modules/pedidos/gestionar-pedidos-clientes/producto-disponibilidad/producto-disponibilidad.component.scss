@@ -1,6 +1,9 @@
 /* Centra el contenido dentro de cada ítem */
-mat-list-item {
+.mat-mdc-list-item .mdc-list-item__content {
   text-align: center;
+//   display: flex !important;
+//   flex-direction: row !important;
+//   align-items: center !important;
 }
 
 /* En Angular Material 14, a veces es necesario forzar el flex interno */

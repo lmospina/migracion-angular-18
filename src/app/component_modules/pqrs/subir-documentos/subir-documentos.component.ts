@@ -1,7 +1,8 @@
 import { Component, OnInit, Inject, ViewChild, ElementRef } from '@angular/core';
 import { SnackBarService } from '../../../services/snackBar/snack-bar.service';
 import ComunicacionesService from '../../../services/comunicaciones.service';
-import { MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dialog';
+import { MAT_DIALOG_DATA, MatDialogRef, MatDialog } from '@angular/material/dialog';    //Angular 15
+//import { MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dialog';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import Tabla from '../../../helpers_g/tabla';
 import Texto from '../../../helpers_g/texto';

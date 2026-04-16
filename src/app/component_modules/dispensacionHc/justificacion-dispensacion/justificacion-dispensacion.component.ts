@@ -2,7 +2,8 @@ import { Component, OnInit, Inject, ElementRef, ViewChild, AfterViewInit  } from
 import { DispensarFormulangService } from 'src/app/services/dispensacionHc/dispensar-formula/dispensar-formulang.service';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 import { DispensarFormulaDetalleComponent } from '../dispensar-formula-detalle/dispensar-formula-detalle.component';
-import { MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';    //Angular 15
+//import { MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
 import Tabla from '../../../helpers_g/tabla';
 
 @Component({
@@ -45,7 +46,7 @@ export class JustificacionDispensacionComponent implements OnInit, AfterViewInit
   {
 
     console.log("this.Observacion.isEmpty >>> ", this.Observacion.length );
-    
+
     if (this.Observacion.length == 0) {
 
       this._snackBar.valError({ error: true, msg: "seleccione una opcion." });
@@ -63,17 +64,17 @@ export class JustificacionDispensacionComponent implements OnInit, AfterViewInit
 
     console.log("veamos que hay en el descartarProductoPendiente >>>> ", listadoTipoDocumento);
     if (this._snackBar.valError(listadoTipoDocumento)) return;
-    // this.listaTipoDocumento = listadoTipoDocumento.payload;   
+    // this.listaTipoDocumento = listadoTipoDocumento.payload;
     this.onClose()
   }
- 
+
   onClose(data = null) {
     this.dialogRef.close(data);
   }
 
   async ngOnInit(): Promise<void> {
     console.log("veamos esea data en JustificacionDispensacionComponent >>>>>>>>>>> ", this.data);
-    
+
     await this.inicializarTablapendiente();
     await this.ngAfterViewInit();
   }
@@ -83,7 +84,7 @@ export class JustificacionDispensacionComponent implements OnInit, AfterViewInit
     let width = 150;
     let columns: any = [
       { name: 'Descripcion', prop: 'descripcion', porcent: 100}
-      
+
     ];
     this.colums.cols = columns;
     console.log('this.colums.cols', this.colums.cols);
@@ -92,7 +93,7 @@ export class JustificacionDispensacionComponent implements OnInit, AfterViewInit
   ngAfterViewInit(): void {
     const item = this.my_table_.nativeElement;
     console.log("item >>> ", item);
-    
+
     new ResizeObserver((entries) => {
         this.colums.columns = this.tabla.responseTabla(this.colums.cols, entries);
     }).observe(item);

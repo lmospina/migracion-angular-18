@@ -6,7 +6,8 @@ import { SnackBarService } from "src/app/services/snackBar/snack-bar.service";
 // import Tabla from '../../../helpers_g/tabla';
 import Tabla from '../../../../../helpers_g/tabla';
 import { DialogConfirmarComponent } from "src/app/component_utilities/dialog-confirmar/dialog-confirmar.component";
-import { MatLegacyDialog as MatDialog } from "@angular/material/legacy-dialog";
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';    //Angular 15
+//import { MatLegacyDialog as MatDialog } from "@angular/material/legacy-dialog";
 
 
 
@@ -31,7 +32,7 @@ export class I015Component implements  OnInit, AfterViewInit {
   observacion: string = "";
 
   colums: any = { ...this.tabla.columnas };
-  
+
   constructor(
     private router: Router,
     private _snackBar: SnackBarService,
@@ -57,7 +58,7 @@ export class I015Component implements  OnInit, AfterViewInit {
   esTemporal() {
     return (this.doc_tmp_id != null && this.doc_tmp_id != "") ? true : false;
   }
-  
+
    async listarBodegas()
    {
      this.service.comunicacionesService.showLoader();
@@ -206,7 +207,7 @@ export class I015Component implements  OnInit, AfterViewInit {
           numero_documento: this.traslado['numero'],
           prefijo_documento: this.traslado['prefijo'],
         }
-        
+
         this.service.comunicacionesService.showLoader();
         const eliminarGetDocTemporal = await this.service.post('eliminarGetDocTemporal', obj);
         this.service.comunicacionesService.hideLoader();
@@ -289,7 +290,7 @@ export class I015Component implements  OnInit, AfterViewInit {
       this.traslado = this.listaTraslados[0];
       this.listarProductosTraslados();
       this.listarProductosValidados();
-      
+
     }
   }
 

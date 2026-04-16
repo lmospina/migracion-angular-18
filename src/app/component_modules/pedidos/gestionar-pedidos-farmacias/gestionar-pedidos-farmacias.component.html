@@ -2,7 +2,7 @@
     <hr style="width:100%;">
     <div>
         <p></p>
-        <mat-chip-list aria-label="Fish selection" style="width: 100%;">
+        <mat-chip-set aria-label="Fish selection" style="width: 100%;">
             <mat-chip  style="width: max-content;
                             display: block;
                             text-align: center;
@@ -10,7 +10,7 @@
                             color: white;
                             background: hsl(223, 61%, 47%);">BODEGA DUANA  | Tipo : {{ pedido.tipo == 0 ? 'Individual' : (pedido.tipo == 1 ? 'Multiple' : 'No identidicado' )}} | Fecha Creacion: {{ pedido.fechaCreacion }}
             </mat-chip>
-        </mat-chip-list>
+        </mat-chip-set>
         <p></p>
     </div>
     <hr style="width:100%;">
@@ -85,7 +85,7 @@
                             <mat-icon>cancel</mat-icon>
                         </button>
                     </div>
-                    
+
                     <span class="{{ col.type ?  tabla.obtenerClase(col.type) : '' }}">  {{ col.type ? tabla.obtenerValor((col.val ? col.val(row) : row[col.prop]), col.type) : (col.val ? col.val(row) : row[col.prop])}}  </span>
                 </ng-template>
             </ngx-datatable-column>

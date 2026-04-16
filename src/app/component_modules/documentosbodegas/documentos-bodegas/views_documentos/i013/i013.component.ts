@@ -4,7 +4,8 @@ import Tabla from 'src/app/helpers_g/tabla';
 import { BaseApiService } from '../../../../../services/base-api.service'
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 import { Router } from "@angular/router";
-import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';    //Angular 15
+//import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
 import { DialogConfirmarComponent } from 'src/app/component_utilities/dialog-confirmar/dialog-confirmar.component';
 
 @Component({
@@ -45,7 +46,7 @@ export class I013Component implements OnInit {
         // private comunicacionesService:ComunicacionesService,
 
     ) {
-        this.srvc.setRouteKey('I013'); 
+        this.srvc.setRouteKey('I013');
         console.log('this.srvc.modulo ::::::::::::::::::::::', this.srvc.modulo?.variables?.['tiposIdPaciente']);
         console.log('this.router.getCurrentNavigation().extras.state; ', this.router.getCurrentNavigation().extras.state);
         this.datos = this.router.getCurrentNavigation().extras.state;
@@ -55,7 +56,7 @@ export class I013Component implements OnInit {
         if(this.datos?.doc_tmp_id)
             this.getDocTemp(this.datos.doc_tmp_id);
 
-        
+
     }
 
     ngOnInit(): void {
@@ -121,7 +122,7 @@ export class I013Component implements OnInit {
         this.data.pacienteId = '31468555';
         this.data.tipoIdPaciente = this.tiposIdPaciente[0];
     }
-    
+
     async buscadorFormulas(event: any) {
         if (this.texto.enterOrNoButton(event.which)) await this.buscarFormula();
     }
@@ -163,8 +164,8 @@ export class I013Component implements OnInit {
                 this.atras();
             }
         })
-        
-        
+
+
     }
 
     async getDocTemp(docTempId){

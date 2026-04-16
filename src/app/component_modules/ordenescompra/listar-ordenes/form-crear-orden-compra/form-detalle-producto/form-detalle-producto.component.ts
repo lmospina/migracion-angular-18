@@ -1,5 +1,6 @@
 import { Component, OnInit, Inject } from '@angular/core';
-import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';    //Angular 15
+//import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
 import { OrdenesCompraService } from '../../../../../services/ordenescompra/ordenesCompra.service';
 import { FormBuilder } from '@angular/forms';
 import { FormCrearOrdenCompraComponent } from '../form-crear-orden-compra.component'
@@ -22,14 +23,14 @@ export class FormDetalleProducto implements OnInit{
     precioCompra : any = null;
     valorPresentacion : any = null;
     cantidad : any = null;
-    disableButton : boolean = true;   
+    disableButton : boolean = true;
     habilitarButton : boolean = true;
     cambios: any[] = [];
     // productosOrdenes : any[] = [];
 
     constructor(
         public dialogRef: MatDialogRef<FormCrearOrdenCompraComponent>,
-        @Inject(MAT_DIALOG_DATA) public data: any, 
+        @Inject(MAT_DIALOG_DATA) public data: any,
         public dialog: MatDialog)  {}
 
     ngOnInit(){
@@ -50,11 +51,11 @@ export class FormDetalleProducto implements OnInit{
         this.valorPresentacion = event;
         this.validarDatos();
     }
-    
+
     validarDatos(){
-        this.disableButton = (this.cantidad !== null && this.cantidadPresentacion !== null  && this.valorPresentacion !== null) ? false : true;        
+        this.disableButton = (this.cantidad !== null && this.cantidadPresentacion !== null  && this.valorPresentacion !== null) ? false : true;
     }
-    
+
     //Obtiene los datos a mostrar en ventana de detalle
     async dataDetalleProdcuto(){
         let data = this.data;
@@ -67,7 +68,7 @@ export class FormDetalleProducto implements OnInit{
         this.ultimaCompra = data.ultima_compra;
     }
 
-    //Calcula las unidades y precio de compra 
+    //Calcula las unidades y precio de compra
     calcularPrecioCompra(){
         this.unidades = (this.cantidadPresentacion * this.cantidad);
         this.precioCompra = ((this.cantidad * this.valorPresentacion) / (this.cantidadPresentacion * this.cantidad));
@@ -75,7 +76,7 @@ export class FormDetalleProducto implements OnInit{
 
         this.cambios.push({cantidad:this.unidades, ultima_compra:this.precioCompra})
     }
-    
+
     //Cierra ventana sin hacer ningun cambio
     cancelClick(): void {
         this.dialogRef.close();

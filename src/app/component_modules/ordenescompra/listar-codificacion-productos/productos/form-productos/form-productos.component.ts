@@ -4,10 +4,12 @@ import Tabla from '../../../../../helpers_g/tabla';
 import { CodificacionProductosService } from '../../../../../services/ordenescompra/codificacion-productos/codificacionProductos.service'
 import { SnackBarService } from '../../../../../services/snackBar/snack-bar.service';
 import  ComunicacionesService  from '../../../../../services/comunicaciones.service';
-import { MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';    //Angular 15
+//import { MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import { FormBuilder, FormControl, FormGroup, Validators } from "@angular/forms";
 import {STEPPER_GLOBAL_OPTIONS} from '@angular/cdk/stepper';
-import { MatLegacySelect as MatSelect } from "@angular/material/legacy-select";
+import { MatSelect } from '@angular/material/select'; //Angular 15
+//import { MatLegacySelect as MatSelect } from "@angular/material/legacy-select"; //Angula 14
 import { MatStepper } from "@angular/material/stepper";
 import { timer } from "rxjs";
 import { format } from 'date-fns';
@@ -138,7 +140,7 @@ export class FormProductos implements OnInit {
     constructor(
         public tabla: Tabla,
         private CPService: CodificacionProductosService,
-        private _snackBar: SnackBarService,        
+        private _snackBar: SnackBarService,
         public dialog: MatDialog,
         @Inject(MAT_DIALOG_DATA) public data: any,
     ){}
@@ -146,7 +148,7 @@ export class FormProductos implements OnInit {
     async ngOnInit() {
 
         console.log("this.data ---------------------------------- ", this.validacionPermisos);
-        
+
 
         this.currentStep = false
         // ESTADO 0 => CREAR, 1 => MODIFICAR
@@ -154,7 +156,7 @@ export class FormProductos implements OnInit {
         await this.listarPaises()
         await this.listarFabricante()
         await this.listarTipoProducto()
-        await this.listarTratamientosEspci() 
+        await this.listarTratamientosEspci()
         await this.listarUnidadMedida()
         await this.listarPresentacionComerc()
         await this.listarEstadoInvima()
@@ -175,7 +177,7 @@ export class FormProductos implements OnInit {
             this.valueFabricante = this.listaFabricante.filter(fabricante => fabricante.id == this.producto.fabricante_id)[0]
             this.valueTipoProducto = this.listaTipoProducto.filter(tipoP => tipoP.id == this.producto.tipo_producto_id)[0]
             this.valueCodAdminPres = this.listaCodAdminPres.filter(codAdm => codAdm.id == this.producto.cod_adm_presenta)[0]
-            this.valueTrtmientosEspc = this.listaTrtmientosEspc.filter(trataEspc => trataEspc.id == this.producto.tratamiento_id)[0]            
+            this.valueTrtmientosEspc = this.listaTrtmientosEspc.filter(trataEspc => trataEspc.id == this.producto.tratamiento_id)[0]
             this.descripFarmacoVig = this.producto.medicamentos[0]?.descripcion_alerta
             this.valueUnidadMedida = this.listaUnidadMedida.filter(unidaMed => unidaMed.id == this.producto.unidad_id)[0]
             this.valuePresentacionComerc = this.listaPresentacionComerc.filter(comercId => comercId.codigo == this.producto.presentacioncomercial_id)[0]
@@ -186,7 +188,7 @@ export class FormProductos implements OnInit {
             this.evaluacion_Visual('ventaDirecta',this.producto.sw_venta_directa == '1',this.producto.sw_venta_directa)
             this.evaluacion_Visual('liquidoElectrolitos',this.producto.medicamentos[0]?.sw_liquidos_electrolitos == '1',this.producto.medicamentos[0]?.sw_liquidos_electrolitos)
             this.evaluacion_Visual('alimentoEnteral',this.producto.medicamentos[0]?.sw_alimento_enteral == '1',this.producto.medicamentos[0]?.sw_alimento_enteral)
-            
+
             this.validaNivelAtencion()
             this.validaNivelUso()
 
@@ -207,7 +209,7 @@ export class FormProductos implements OnInit {
             })
         }else if (this.data.estado == 0) {
 
-            this.firstFormGroup = new FormGroup({      
+            this.firstFormGroup = new FormGroup({
                 consecutivo: new FormControl({value: this.listaConsecutivo.consecutivo_id, disabled: true }, Validators.required),
                 codProducto: new FormControl({value: '', disabled: true }, Validators.required),
                 descripcion: new FormControl({value: '', disabled: false }, Validators.required),
@@ -248,7 +250,7 @@ export class FormProductos implements OnInit {
             this.valueUnidadMedida = this.listaUnidadMedida.filter(unidaMed => unidaMed.id == this.producto.unidad_id)[0]
             this.valuePresentacionComerc = this.listaPresentacionComerc.filter(comercId => comercId.codigo == this.producto.presentacioncomercial_id)[0]
             this.valueTiposRiesgos = this.listaTiposRiesg.filter(riesgo => riesgo.id == this.producto.tipo_riesgo_id)[0]
-            this.valueTitularRI = this.listaTitularRI.filter(regInvima => regInvima.id == this.producto.titular_reginvima_id)[0]            
+            this.valueTitularRI = this.listaTitularRI.filter(regInvima => regInvima.id == this.producto.titular_reginvima_id)[0]
             this.valueEstadoInvima = this.listaEstadoInvima.filter(estadoInvma => estadoInvma.id == this.producto.estado_invima)[0]
             this.fechaVenRInvima = this.producto.vencimiento_codigo_invima
             // this.fechaVenRInvima = this.producto.fecha_vencimiento_invima
@@ -262,14 +264,14 @@ export class FormProductos implements OnInit {
             if (this.producto.descripcion_unspsc) {
 
                 this.listaCodigoUNSCP = [{
-                    id: this.producto.descripcion_unspsc.id, 
+                    id: this.producto.descripcion_unspsc.id,
                     descripcion: this.producto.descripcion_unspsc.descripcion
                 }]
 
                 this.valueCodigoUNSCP = this.listaCodigoUNSCP[0]
             }else{
                 this.listaCodigoUNSCP = [{
-                    id: '', 
+                    id: '',
                     descripcion: ''
                 }]
 
@@ -313,9 +315,9 @@ export class FormProductos implements OnInit {
         if (this.firstFormGroup.value.ripsNoPos === '') {
             this.firstFormGroup.value.ripsNoPos = null
         }
-        
+
         if (this.valueGruposCP.sw_medicamento == '0' && this.data.estado == 0) {
-            
+
 
             if (this.firstFormGroup.value.cantBlister == '' || this.firstFormGroup.value.cantBlister == null || this.firstFormGroup.value.cantBlister == undefined) {
                 this._snackBar.open("Campo cantidad blister es obligatorio", 'e')
@@ -383,15 +385,15 @@ export class FormProductos implements OnInit {
                 const dialogRef = this.dialog.open(DialogConfirmarComponent, {
                     data: {title: 'Mensaje Informativo', mensaje: 'Realice el cambio de la Fecha de Vencimiento R. Invima, si es posible.', _quitarBotones: true},
                 });
-    
+
                 dialogRef.afterClosed().subscribe(async result => {
                     this.validaFecha = true
                 })
             }else {
                 this.crearProductoInsumo()
             }
-        }else if (this.valueGruposCP.sw_medicamento == '0' && this.data.estado == 1){ 
-            
+        }else if (this.valueGruposCP.sw_medicamento == '0' && this.data.estado == 1){
+
             if (this.firstFormGroup.value.cantBlister == '' || this.firstFormGroup.value.cantBlister == null || this.firstFormGroup.value.cantBlister == undefined) {
                 this._snackBar.open("Campo cantidad blister es obligatorio", 'e')
             }else if (this.firstFormGroup.value.codFofo == '' || this.firstFormGroup.value.codFofo == null || this.firstFormGroup.value.codFofo == undefined) {
@@ -458,7 +460,7 @@ export class FormProductos implements OnInit {
                 const dialogRef = this.dialog.open(DialogConfirmarComponent, {
                     data: {title: 'Mensaje Informativo', mensaje: 'Realice el cambio de la Fecha de Vencimiento R. Invima, si es posible.', _quitarBotones: true},
                 });
-    
+
                 dialogRef.afterClosed().subscribe(async result => {
                     this.validaFecha = true
                 })
@@ -509,11 +511,11 @@ export class FormProductos implements OnInit {
 
                 let consecutivoValida
 
-                if (this.producto && this.producto.producto_id) {            
+                if (this.producto && this.producto.producto_id) {
                     consecutivoValida = this.producto.producto_id;
-                } else {        
+                } else {
                     consecutivoValida = this.consecutivo;
-                }        
+                }
 
                 let obj2 = {
                     consecutivo: consecutivoValida,
@@ -522,28 +524,28 @@ export class FormProductos implements OnInit {
                     subclaseId: this.valueSubClases.subclase_id
                 }
 
-                    
+
                 if (this.producto?.clase_id != this.valueClases?.clase_id) {
                     await this.validaClaseSub(obj2)
                     if (this.validaClaseSubclase.length > 0) {
                         this._snackBar.open('grupo, clase, subclase y consecutivo no se pueden asignar a este codigo producto', 'e')
                     }else{
-                        await this.listarViasAdministracion()   
-                        await this.listarPrincipiosActivos()     
-                        
+                        await this.listarViasAdministracion()
+                        await this.listarPrincipiosActivos()
+
                         if (this.data.estado == 0) {
-            
+
                             this.crearProductoMedicamento()
-        
+
                         }else if (this.data.estado == 1) {
-        
+
                             this.currentStep = true
 
                             console.log("this.firstFormGroup.value ------------------ ", this.firstFormGroup.value);
-                            
-        
+
+
                             timer(600).subscribe(async () => {
-                                
+
                                 this.stepper.next();
                                 if (this.producto && this.listaTiposRiesg) {
                                     const tipoRiesgo = this.listaTiposRiesg.filter(riesgo => riesgo.id == this.producto.tipo_riesgo_id)[0]
@@ -554,26 +556,26 @@ export class FormProductos implements OnInit {
                                 this.valueTitularRI = this.listaTitularRI.filter(regInvima => regInvima.id == this.producto.titular_reginvima_id)[0]
                                 this.valueEstadoInvima = this.listaEstadoInvima.filter(estadoInvma => estadoInvma.id == this.producto.estado_invima)[0]
                                 this.valuePerfilTera = this.listaPerfilTera.filter(perfilTera => perfilTera.id == this.producto.cod_anatofarmacologico)[0]
-                                
+
                                 if (this.producto.descripcion_unspsc) {
 
                                     this.listaCodigoUNSCP = [{
-                                        id: this.producto.descripcion_unspsc.id, 
+                                        id: this.producto.descripcion_unspsc.id,
                                         descripcion: this.producto.descripcion_unspsc.descripcion
                                     }]
-    
+
                                     this.valueCodigoUNSCP = this.listaCodigoUNSCP[0]
                                 }else{
                                     this.listaCodigoUNSCP = [{
-                                        id: '', 
+                                        id: '',
                                         descripcion: ''
                                     }]
-                    
+
                                     this.valueCodigoUNSCP = this.listaCodigoUNSCP[0]
                                 }
-                                
+
                                 this.selectedViasAdmin = this.producto.viasAdministracion
-                                // this.valuePrincipioActivo = this.listaPrincipioActivo.filter(priActivo => priActivo.cod_principio_activo == this.producto.medicamentos[0].cod_principio_activo)[0]                                
+                                // this.valuePrincipioActivo = this.listaPrincipioActivo.filter(priActivo => priActivo.cod_principio_activo == this.producto.medicamentos[0].cod_principio_activo)[0]
                                 this.valuePrincipioActivo = this.listaPrincipioActivo.filter(priActivo => priActivo.cod_principio_activo == this.valueSubClases.subclase_id)[0]
                                 // this.valueCodConcentracion = this.listaCodConcentracion.filter(codigoConc => codigoConc.id == this.producto.medicamentos[0].cod_concentracion)[0]
                                 this.valueCodConcentracion = this.listaCodConcentracion.filter(codigoConc => codigoConc.id == this.valueCodAdminPres.id)[0]
@@ -591,7 +593,7 @@ export class FormProductos implements OnInit {
                                 this.evaluacion_Visual('refrigerado',this.producto.medicamentos[0].sw_refrigerado == '1',this.producto.medicamentos[0].sw_refrigerado)
                                 this.evaluacion_Visual('alimentoParental',this.producto.medicamentos[0].sw_refrigerado == '1',this.producto.medicamentos[0].sw_refrigerado)
                                 this.evaluacion_Visual('farmacoVigilancia',this.producto.medicamentos[0].sw_farmacovigilancia == '1',this.producto.medicamentos[0].sw_farmacovigilancia)
-                                
+
                                 this.secondFormGroup = new FormGroup({
                                     grupo: new FormControl({value: this.valueGruposCP.descripcion, disabled: true }),
                                     clase: new FormControl({value: this.valueClases.descripcion, disabled: true }),
@@ -621,19 +623,19 @@ export class FormProductos implements OnInit {
                     if (this.validaClaseSubclase.length > 0) {
                         this._snackBar.open('grupo, clase, subclase y consecutivo no se pueden asignar a este codigo producto', 'e')
                     }else{
-                        await this.listarViasAdministracion()   
-                        await this.listarPrincipiosActivos()     
-                        
+                        await this.listarViasAdministracion()
+                        await this.listarPrincipiosActivos()
+
                         if (this.data.estado == 0) {
-            
+
                             this.crearProductoMedicamento()
-        
+
                         }else if (this.data.estado == 1) {
-        
+
                             this.currentStep = true
-        
+
                             timer(600).subscribe(async () => {
-                                
+
                                 this.stepper.next();
                                 if (this.producto && this.listaTiposRiesg) {
                                     const tipoRiesgo = this.listaTiposRiesg.filter(riesgo => riesgo.id == this.producto.tipo_riesgo_id)[0]
@@ -648,13 +650,13 @@ export class FormProductos implements OnInit {
                                 if (this.producto.descripcion_unspsc) {
 
                                     this.listaCodigoUNSCP = [{
-                                        id: this.producto.descripcion_unspsc.id, 
+                                        id: this.producto.descripcion_unspsc.id,
                                         descripcion: this.producto.descripcion_unspsc.descripcion
                                     }]
-    
+
                                     this.valueCodigoUNSCP = this.listaCodigoUNSCP[0]
                                 }
-                                
+
                                 this.selectedViasAdmin = this.producto.viasAdministracion
                                 this.valuePrincipioActivo = this.listaPrincipioActivo.filter(priActivo => priActivo.cod_principio_activo == this.valueSubClases.subclase_id)[0]
                                 // this.valueCodConcentracion = this.listaCodConcentracion.filter(codigoConc => codigoConc.id == this.producto.medicamentos[0].cod_concentracion)[0]
@@ -673,7 +675,7 @@ export class FormProductos implements OnInit {
                                 this.evaluacion_Visual('refrigerado',this.producto.medicamentos[0].sw_refrigerado == '1',this.producto.medicamentos[0].sw_refrigerado)
                                 this.evaluacion_Visual('alimentoParental',this.producto.medicamentos[0].sw_refrigerado == '1',this.producto.medicamentos[0].sw_refrigerado)
                                 this.evaluacion_Visual('farmacoVigilancia',this.producto.medicamentos[0].sw_farmacovigilancia == '1',this.producto.medicamentos[0].sw_farmacovigilancia)
-                                
+
                                 this.secondFormGroup = new FormGroup({
                                     grupo: new FormControl({value: this.valueGruposCP.descripcion, disabled: true }),
                                     clase: new FormControl({value: this.valueClases.descripcion, disabled: true }),
@@ -697,24 +699,24 @@ export class FormProductos implements OnInit {
                                 })
                             });
                         }
-                    }   
-                }else{            
+                    }
+                }else{
 
-                    await this.listarViasAdministracion()   
-                    await this.listarPrincipiosActivos()     
-                    
+                    await this.listarViasAdministracion()
+                    await this.listarPrincipiosActivos()
+
                     if (this.data.estado == 0) {
-        
+
                         this.crearProductoMedicamento()
-    
+
                     }else if (this.data.estado == 1) {
-    
+
                         this.currentStep = true
 
                         console.log("this.firstFormGroup.value ------------------ ", this.firstFormGroup.value);
-    
+
                         timer(600).subscribe(async () => {
-                            
+
                             this.stepper.next();
                             if (this.producto && this.listaTiposRiesg) {
                                 const tipoRiesgo = this.listaTiposRiesg.filter(riesgo => riesgo.id == this.producto.tipo_riesgo_id)[0]
@@ -729,13 +731,13 @@ export class FormProductos implements OnInit {
                             if (this.producto.descripcion_unspsc) {
 
                                 this.listaCodigoUNSCP = [{
-                                    id: this.producto.descripcion_unspsc.id, 
+                                    id: this.producto.descripcion_unspsc.id,
                                     descripcion: this.producto.descripcion_unspsc.descripcion
                                 }]
 
                                 this.valueCodigoUNSCP = this.listaCodigoUNSCP[0]
                             }
-                            
+
                             this.selectedViasAdmin = this.producto.viasAdministracion
                             this.valuePrincipioActivo = this.listaPrincipioActivo.filter(priActivo => priActivo.cod_principio_activo == this.valueSubClases.subclase_id)[0]
                             // this.valueCodConcentracion = this.listaCodConcentracion.filter(codigoConc => codigoConc.id == this.producto.medicamentos[0].cod_concentracion)[0]
@@ -754,7 +756,7 @@ export class FormProductos implements OnInit {
                             this.evaluacion_Visual('refrigerado',this.producto.medicamentos[0].sw_refrigerado == '1',this.producto.medicamentos[0].sw_refrigerado)
                             this.evaluacion_Visual('alimentoParental',this.producto.medicamentos[0].sw_refrigerado == '1',this.producto.medicamentos[0].sw_refrigerado)
                             this.evaluacion_Visual('farmacoVigilancia',this.producto.medicamentos[0].sw_farmacovigilancia == '1',this.producto.medicamentos[0].sw_farmacovigilancia)
-                            
+
                             this.secondFormGroup = new FormGroup({
                                 grupo: new FormControl({value: this.valueGruposCP.descripcion, disabled: true }),
                                 clase: new FormControl({value: this.valueClases.descripcion, disabled: true }),
@@ -778,7 +780,7 @@ export class FormProductos implements OnInit {
                             })
                         });
                     }
-                } 
+                }
             }
         }
     }
@@ -818,7 +820,7 @@ export class FormProductos implements OnInit {
             estadoInvimaId: this.valueEstadoInvima?.id,
             fechaRegInvima: this.fechaVenRInvima,
             titularRegInvimaId: this.valueTitularRI.id,
-            iva: this.firstFormGroup.value.iva,            
+            iva: this.firstFormGroup.value.iva,
             generico: this.item_evalucionVisual.generico.value !== null && this.item_evalucionVisual.generico.value !== 0 ? this.item_evalucionVisual.generico.value : 0,
             ventaDirecta: this.item_evalucionVisual.ventaDirecta.value !== null && this.item_evalucionVisual.ventaDirecta.value !== 0 ? this.item_evalucionVisual.ventaDirecta.value : 0,
             tipoProductoId: this.valueTipoProducto?.id,
@@ -831,12 +833,12 @@ export class FormProductos implements OnInit {
             codFofo: this.firstFormGroup.value.codFofo.trim().toUpperCase(),
             swTipoEmpresa: JSON.parse(localStorage.getItem('data')).sw_tipo_empresa
         }
-        
+
         let validaObj = {
             codigoProducto: this.codProducto
         }
         const validaCodProducto = await this.CPService.get('listaProductosCreadosBuscados', validaObj)
-        
+
         if (validaCodProducto.error == false) {
             if (validaCodProducto.payload.length > 0) {
                 this._snackBar.open('Ya se encuentra un producto creado con este codigo: '+this.codProducto, 'e')
@@ -908,7 +910,7 @@ export class FormProductos implements OnInit {
             tipoRiesgoId: this.valueTiposRiesgos.id,
             cantidadBlister: this.firstFormGroup.value.cantBlister.trim(),
             codFofo: this.firstFormGroup.value.codFofo.trim().toUpperCase(),
-            swTipoEmpresa: JSON.parse(localStorage.getItem('data')).sw_tipo_empresa,            
+            swTipoEmpresa: JSON.parse(localStorage.getItem('data')).sw_tipo_empresa,
             codProductoOld: this.producto.codigo_producto,
             codconsecutivoOld: this.producto.producto_id,
             claseIdOld: this.producto.clase_id,
@@ -955,7 +957,7 @@ export class FormProductos implements OnInit {
             generico: this.item_evalucionVisual.generico.value !== null && this.item_evalucionVisual.generico.value !== 0 ? this.item_evalucionVisual.generico.value : 0,
             ventaDirecta: this.item_evalucionVisual.ventaDirecta.value !== null && this.item_evalucionVisual.ventaDirecta.value !== 0 ? this.item_evalucionVisual.ventaDirecta.value : 0,
             electrolitos: this.item_evalucionVisual.liquidoElectrolitos.value !== null && this.item_evalucionVisual.liquidoElectrolitos.value !== 0 ? this.item_evalucionVisual.liquidoElectrolitos.value : 0,
-            alimentoEteral: this.item_evalucionVisual.alimentoEnteral.value !== null && this.item_evalucionVisual.alimentoEnteral.value !== '' ? this.item_evalucionVisual.alimentoEnteral.value : 0, 
+            alimentoEteral: this.item_evalucionVisual.alimentoEnteral.value !== null && this.item_evalucionVisual.alimentoEnteral.value !== '' ? this.item_evalucionVisual.alimentoEnteral.value : 0,
             codAnatoFarmacologico: '0000',
             codPrincipioActivo: this.valueSubClases.subclase_id,
             codFormaFarmacologica: 'XXXX',
@@ -1035,7 +1037,7 @@ export class FormProductos implements OnInit {
             generico: this.item_evalucionVisual.generico.value !== null && this.item_evalucionVisual.generico.value !== 0 ? this.item_evalucionVisual.generico.value : 0,
             ventaDirecta: this.item_evalucionVisual.ventaDirecta.value !== null && this.item_evalucionVisual.ventaDirecta.value !== 0 ? this.item_evalucionVisual.ventaDirecta.value : 0,
             electrolitos: this.item_evalucionVisual.liquidoElectrolitos.value !== null && this.item_evalucionVisual.liquidoElectrolitos.value !== 0 ? this.item_evalucionVisual.liquidoElectrolitos.value : 0,
-            alimentoEteral: this.item_evalucionVisual.alimentoEnteral.value !== null && this.item_evalucionVisual.alimentoEnteral.value !== '' ? this.item_evalucionVisual.alimentoEnteral.value : 0, 
+            alimentoEteral: this.item_evalucionVisual.alimentoEnteral.value !== null && this.item_evalucionVisual.alimentoEnteral.value !== '' ? this.item_evalucionVisual.alimentoEnteral.value : 0,
 
             // Segunda parte de envio de formulario
             codPrincipioActivo: this.valuePrincipioActivo.cod_principio_activo,
@@ -1077,8 +1079,8 @@ export class FormProductos implements OnInit {
         }
 
         console.log("actualizarProductoMedicamento --------------------- ", obj, " \nfechaRegInvima ---------- ", this.fechaVenRInvima);
-        
-        
+
+
         const response = await this.CPService.post('actualizaMedicamento', obj)
         // if(this._snackBar.valError(response)) return;
         if (response.error) this._snackBar.open(response.payload, 'e')
@@ -1086,7 +1088,7 @@ export class FormProductos implements OnInit {
             this._snackBar.open('Se Actualizo correctamente', 's')
             this.dialog.closeAll();
         }
-        
+
     }
 
     validaNivelAtencion(){
@@ -1109,7 +1111,7 @@ export class FormProductos implements OnInit {
         const inputChar = String.fromCharCode(event.keyCode);
         const pattern = /^[0-9]*$/;
         const newValue = this.ivaValue + inputChar;
-    
+
         if (!pattern.test(inputChar) || newValue.length > 2) {
           event.preventDefault();
         }
@@ -1118,7 +1120,7 @@ export class FormProductos implements OnInit {
     onKeyPressAll(event: KeyboardEvent) {
         const inputChar = String.fromCharCode(event.keyCode);
         const pattern = /^[0-9]*$/;
-    
+
         if (!pattern.test(inputChar)) {
           event.preventDefault();
         }
@@ -1128,7 +1130,7 @@ export class FormProductos implements OnInit {
         select.value = values;
         array = values;
     }
-    
+
     deselectAll(select: MatSelect) {
         this.selectedViasAdmin = [];
         select.value = [];
@@ -1183,36 +1185,36 @@ export class FormProductos implements OnInit {
         if(this._snackBar.valError(response)) return;
         this.listaEstadoInvima = response.payload
     }
-    
+
     async listarTitularInvima(){
         const response = await this.CPService.get('listarTitularInvima', {})
         if(this._snackBar.valError(response)) return;
         this.listaTitularRI = response.payload
     }
-    
+
     async listarTipoProducto(){
         const response = await this.CPService.get('listarTipoProducto', {})
         if(this._snackBar.valError(response)) return;
         this.listaTipoProducto = response.payload
     }
-    
+
     async listarPrincipiosActivos(){
         const response = await this.CPService.get('listarPrincipiosActivos', {})
         if(this._snackBar.valError(response)) return;
         this.listaPrincipioActivo = response.payload
     }
-    
+
     async listarTratamientosEspci(){
         const response = await this.CPService.get('listarTratamientosEspci', {})
-        if(this._snackBar.valError(response)) return;        
+        if(this._snackBar.valError(response)) return;
         response.payload.unshift({descripcion: '-- NO SE USA EN TRATAMIENTOS ESPECIALES --', id: null});
         this.listaTrtmientosEspc = response.payload
     }
-    
+
     async listarCUNSCP(terminoBusqueda){
         const response = await this.CPService.get('listarCUNSCP', {terminoBusqueda})
         if(this._snackBar.valError(response)) return;
-        this.listaCodigoUNSCP = response.payload        
+        this.listaCodigoUNSCP = response.payload
 
         if (this.listaCodigoUNSCP.length > 0) {
             if (terminoBusqueda.includes("-")) {
@@ -1251,14 +1253,14 @@ export class FormProductos implements OnInit {
             }else{
                 return false
             }
-        }        
+        }
     }
-    
+
     async listarViasAdministracion(){
         let obj = {
             codProducto: this.codProducto
         }
-        
+
         const response = await this.CPService.get('listarViasAdministracion', obj)
         if(this._snackBar.valError(response)) return;
         this.viasAdministracion = response.payload
@@ -1275,7 +1277,7 @@ export class FormProductos implements OnInit {
         if(this._snackBar.valError(response)) return;
         this.listaGruposCP = response.payload
     }
-    
+
     async listarClases(){
 
         let obj = {
@@ -1286,13 +1288,13 @@ export class FormProductos implements OnInit {
         const response = await this.CPService.get('listarClases', obj)
         if(this._snackBar.valError(response)) return;
         console.log("listarClases --------------------- ", response);
-        
-        this.listaClases = response.payload        
+
+        this.listaClases = response.payload
     }
 
     async listarSubClases(){
         console.log("que llega aqui ", this.valueClases);
-        
+
         let obj = {
             grupo_id: this.valueGruposCP.grupo_id,
             clase_id: this.valueClases.clase_id,
@@ -1314,16 +1316,16 @@ export class FormProductos implements OnInit {
         const response = await this.CPService.get('listarConsecutivoProducto', obj)
         if(this._snackBar.valError(response)) return;
         this.listaConsecutivo = response.payload
-        this.consecutivo = this.listaConsecutivo[0].consecutivo_id        
+        this.consecutivo = this.listaConsecutivo[0].consecutivo_id
         this.codProducto = this.valueGruposCP.grupo_id + this.valueClases.clase_id + this.valueSubClases.subclase_id + this.consecutivo
-        
+
         let consecutivoValida
 
-        if (this.producto && this.producto.producto_id) {            
+        if (this.producto && this.producto.producto_id) {
             consecutivoValida = this.producto.producto_id;
-        } else {        
+        } else {
             consecutivoValida = this.consecutivo;
-        }        
+        }
 
         let obj2 = {
             // consecutivo: this.producto.producto_id,
@@ -1343,17 +1345,17 @@ export class FormProductos implements OnInit {
             if (!validaCodProducto.error) {
                 if (validaCodProducto.payload.length > 0) {
                     this._snackBar.open('Ya se encuentra un producto creado con este codigo: '+this.codProducto, 'e')
-                }            
-            }            
+                }
+            }
         }
 
     }
-        
+
     async asignar(campo:string, $event){
 
-        
-        
-        this[campo] = $event;        
+
+
+        this[campo] = $event;
         console.log("campo -------------------- ", campo, " \n -------------------- ", this.valueSubClases);
         if (campo == 'valueGruposCP') {
             await this.listarClases()
@@ -1371,7 +1373,7 @@ export class FormProductos implements OnInit {
         }
     }
 
-    evaluacion_Visual(index, valor, value){        
+    evaluacion_Visual(index, valor, value){
         if (index == 'nivelesAtencion') {
             this.item_evaluacionNvlAtencion[valor].sw_cumple = this.item_evaluacionNvlAtencion[valor].sw_cumple == false ? true : false
             this.item_evaluacionNvlAtencion[valor].value = value
@@ -1379,7 +1381,7 @@ export class FormProductos implements OnInit {
             this.item_evaluacionNvlUso[valor].sw_cumple = this.item_evaluacionNvlUso[valor].sw_cumple == false ? true : false
             this.item_evaluacionNvlUso[valor].value = value
         }else {
-            
+
             let variable = index.trim()
             this.item_evalucionVisual[variable].sw_cumple = valor;
             this.item_evalucionVisual[variable].value = value;
@@ -1391,7 +1393,7 @@ export class FormProductos implements OnInit {
         const codIum = this.firstFormGroup.get('codIum');
         const value = codIum?.value || '';
         const isValidLength = this.codIumLengths.some(length => value.length === length);
-      
+
         if (!isValidLength) {
           codIum?.setErrors({ invalidLength: true });
           return false
@@ -1405,7 +1407,7 @@ export class FormProductos implements OnInit {
         const codIum = this.secondFormGroup.get('codIum');
         const value = codIum?.value || '';
         const isValidLength = this.codIumLengths.some(length => value.length === length);
-      
+
         if (!isValidLength) {
           codIum?.setErrors({ invalidLength: true });
           return false
@@ -1414,7 +1416,7 @@ export class FormProductos implements OnInit {
           return true
         }
     }
-      
+
 
     async finalizarStep(){
 
@@ -1484,7 +1486,7 @@ export class FormProductos implements OnInit {
             })
         }else{
             console.log("format(this.fechaActual, 'yyyy-M-dd') ---------------------- ", format(this.fechaActual, 'yyyy-M-d'), "\n fecha -------------- ", this.fechaVenRInvima);
-            
+
             this.actualizarProductoMedicamento()
         }
     }

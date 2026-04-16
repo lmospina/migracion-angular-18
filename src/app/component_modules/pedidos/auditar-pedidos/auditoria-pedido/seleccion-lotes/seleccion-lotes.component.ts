@@ -1,5 +1,6 @@
 import { Component, OnInit, Inject } from '@angular/core';
-import { MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';    //Angular 15
+//import { MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
 import Tabla from '../../../../../helpers_g/tabla';
 import  { NgDialogAnimationService }  from '../../../../../services/dialog.service';
 import { SnackBarService } from '../../../../../services/snackBar/snack-bar.service';
@@ -40,7 +41,7 @@ export class SeleccionLotesComponent implements OnInit {
 
     async ngOnInit(): Promise<void> {
         this.pedido.observacionAuditor = this.pedido.producto.justificaciones?.[0]?.['observacion_justificacion_separador'];
-        
+
         this.subscribeOpenedMenu()
         this.inicializarTabla()
         this.tabla.resizeTable(600);
@@ -69,7 +70,7 @@ export class SeleccionLotesComponent implements OnInit {
           this.opened_ = opened_;
           this.tabla.resizeTable(600);
         })
-    } 
+    }
 
     /**
       * +Descripcion: obtiene el listado de pedidos mediante el llamado al api
@@ -203,7 +204,7 @@ export class SeleccionLotesComponent implements OnInit {
     async auditarPedido(){
         let _prod = this.pedido.producto;
         const sin_caja = this.pedido.disponibilidad.existenciasProductos.filter(producto => producto.seleccionado && ( !('numero_caja' in producto) || producto.numero_caja <= 0) );
-        
+
         if (sin_caja.length>0) {
             this._snackBar.open('Hay lotes seleccionados sin caja', 'w');
             return;
@@ -280,7 +281,7 @@ export class SeleccionLotesComponent implements OnInit {
         });
         if(this._snackBar.valError(validarCajaProducto)) return []
         var caja_cerrada =  validarCajaProducto.payload.caja_valida
-        
+
         if (!caja_cerrada) {
             this._snackBar.open('La caja se encuentra cerrada', 'w');
             return;
@@ -296,9 +297,9 @@ export class SeleccionLotesComponent implements OnInit {
         if(this._snackBar.valError(actualizarCajaDeTemporales)) return;
 
         await this.consultarDisponibilidadProducto();
-        
-        
-    } 
+
+
+    }
 
     seleccionarLote (row)
     {
@@ -314,9 +315,9 @@ export class SeleccionLotesComponent implements OnInit {
             this._snackBar.open('Ya pertenece a una caja.', 'w');
             return;
         }
-        
+
         this.pedido.disponibilidad.existenciasProductos = this.pedido.disponibilidad.existenciasProductos.map(producto => {
-            if ( producto.item_id == row.item_id && continuar) { // busca el lote en el array 
+            if ( producto.item_id == row.item_id && continuar) { // busca el lote en el array
                 var lote_seleccionado = ('lote_seleccionado' in producto && producto.lote_seleccionado == true) ? false : true ; // Modificamos el lote_seleccionado
               return { ...producto, lote_seleccionado }; // agrega el lote_seleccionado al arrau
             }

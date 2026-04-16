@@ -1,5 +1,6 @@
 import { Component, OnInit, Inject, Input } from '@angular/core';
-import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';    //Angular 15
+//import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
 import { I002Service } from '../../../../../../services/bodegas/I002/i002.service'
 import { Router } from "@angular/router";
 import Texto from '../../../../../../helpers_g/texto';
@@ -47,9 +48,9 @@ export class listaBuscarProductos implements OnInit {
     ) {}
 
     // -------------------------- Funcionalidades -------------------------- \\
-    
+
     async ngOnInit(): Promise<void>  {
-        console.log("this.data ----------------------------- ", this.data);        
+        console.log("this.data ----------------------------- ", this.data);
         this.listarLaboratorios()
         this.inicializarTabla()
         this.tabla.resizeTable(200);
@@ -60,9 +61,9 @@ export class listaBuscarProductos implements OnInit {
     }
 
     async asignarFecha(rowIndex){
-        const fecha = new Date(this.fechaVencimiento) 
+        const fecha = new Date(this.fechaVencimiento)
         Object.assign(this.listaProductos[rowIndex], { fechaVencimiento: fecha });
-        
+
     }
 
     async listarLaboratorios(){
@@ -125,7 +126,7 @@ export class listaBuscarProductos implements OnInit {
     }
 
     // -------------------------- Servicios -------------------------- \\
-    
+
     async buscarProductos(){
         this.loading = true;
 
@@ -141,30 +142,30 @@ export class listaBuscarProductos implements OnInit {
         if(this._snackBar.valError(response)) return [];
         this.listaProductos = response.payload
         this.loading = false;
-        console.log("listarProductosParaAsignar ---------------------- ", this.listaProductos);        
+        console.log("listarProductosParaAsignar ---------------------- ", this.listaProductos);
         this.inicializarTabla()
         this.tabla.resizeTable(200);
     }
 
     async insertItemFOC(rowIndex){
-        
+
         if (this.data.listaGetDocTempotal) {
-            
+
             const diferencia: number = this.restaFechas(this.fechaActual, this.listaProductos[rowIndex].fechaVencimiento);
-    
+
             if (diferencia >= 0 && diferencia <= 45) {
                 // console.log("Producto próximo a vencer");
                 this._snackBar.open('Producto próximo a vencer', 'e')
                 // Aquí podrías usar un servicio para mostrar una alerta en lugar de imprimir en la consola
             }else{
-    
+
                 let valor = parseFloat(this.listaProductos[rowIndex].valorUniUpdate)
                 const porc_iva = this.listaProductos[rowIndex].porc_iva;
-                const porc_iva_float = parseFloat(porc_iva.replace(",", ".")); 
+                const porc_iva_float = parseFloat(porc_iva.replace(",", "."));
                 let porcentaje = ((valor + porc_iva_float) / 100)
                 let valorMasPorcentaje = valor + porcentaje
                 let totalCosto = valorMasPorcentaje * this.listaProductos[rowIndex].cantidadUpdate
-        
+
                 let obj = {
                     codProducto: this.listaProductos[rowIndex].codigo_producto,
                     cantidad: this.listaProductos[rowIndex].cantidadUpdate,
@@ -180,11 +181,11 @@ export class listaBuscarProductos implements OnInit {
                     porcentajeGravamen: porc_iva_float,
                     docTmpId: this.data.listaGetDocTempotal.doc_tmp_id,
                 }
-                
+
                 const response = await this.service.post('insertItemFOC', obj);
                 if(this._snackBar.valError(response)) return [];
                 if (!response.error) {
-                    if (response.payload === '1') {                
+                    if (response.payload === '1') {
                         this._snackBar.open('Temporal FOC guardado correctamente', 's')
                     }else if (response.payload === '2') {
                         this._snackBar.open('El producto '+obj.codProducto+' no se encuentra en bodegas_existencias', 'e')

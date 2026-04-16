@@ -3,7 +3,7 @@
         <hr style="width:100%;">
         <div>
             <p></p>
-            <mat-chip-list aria-label="Fish selection" style="width: 100%;">
+            <mat-chip-set aria-label="Fish selection" style="width: 100%;">
                 <mat-chip style="width: max-content;
                             display: block;
                             text-align: center;
@@ -11,7 +11,7 @@
                             background: hsl(223, 61%, 47%);
                             color: white;" [ngClass]="doc_tmp_id ? 'chipStylesConInfo' : 'chipStylesSinInfo'">
                     PREFIJO {{data?.prefijo}} | No. TMP # {{ doc_tmp_id ? doc_tmp_id : '00000' }}</mat-chip>
-            </mat-chip-list>
+            </mat-chip-set>
             <p></p>
         </div>
         <hr style="width:100%;">

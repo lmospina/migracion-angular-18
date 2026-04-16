@@ -1,5 +1,6 @@
 import { AfterViewInit, Component, ElementRef, Inject, OnInit, ViewChild } from '@angular/core';
-import { MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';    //Angular 15
+//import { MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dialog';
 import { Router } from "@angular/router";
 import { DialogConfirmarComponent } from 'src/app/component_utilities/dialog-confirmar/dialog-confirmar.component';
 import Tabla from 'src/app/helpers_g/tabla';
@@ -57,7 +58,7 @@ import { T001Service } from 'src/app/services/bodegas/T001/t001.service';
 
     async ngOnInit(): Promise<void> {
         console.log("this.data ------------------------- ", this.data);
-        
+
         this.doc_tmp_id = this.data.doc_tmp_id
         this.valueTipoBusqueda = this.tiposBusqueda.filter(item => item.value == '1')[0].value
         await this.listarProductos()
@@ -94,30 +95,30 @@ import { T001Service } from 'src/app/services/bodegas/T001/t001.service';
     async adicionarProducto(row){
 
         console.log("adicionarProducto --------------------------------- ", row);
-        
+
 
         if (row.cantida_ingresada <= row.existencia) {
-            
+
             if (this.doc_tmp_id > 0) {
-    
+
                 await this.addItemDocTemporal(row)
-    
+
                 this.dialogRef.close({doc_tmp_id: this.doc_tmp_id})
-    
+
             }else if(this.doc_tmp_id == 0){
-    
+
                 let result = await this.isExistenciaEnBodegaDestino(row)
-                
+
                 if (result.error) {
                     return
                 }else{
                     await this.newDocTemporal()
-        
+
                     await this.addItemDocTemporal(row)
-    
+
                     this.dialogRef.close({doc_tmp_id: this.doc_tmp_id, fecha_reg: this.fecha_reg})
                 }
-    
+
             }
         }else{
             this._snackBar.open('La cantidad ingresa no puede ser mayor a las existencias del producto','e')
@@ -175,17 +176,17 @@ import { T001Service } from 'src/app/services/bodegas/T001/t001.service';
         });
 
         if (this.data.listaProductosSeleccionados?.length > 0) {
-            console.log("Si llegaron producto seleccionado ------------------------"); 
+            console.log("Si llegaron producto seleccionado ------------------------");
             const productosFiltrados = result.payload.filter(producto => {
-                return !this.data.listaProductosSeleccionados.some(seleccionado => 
+                return !this.data.listaProductosSeleccionados.some(seleccionado =>
                   seleccionado.codigo_producto === producto.codigo_producto &&
                   seleccionado.lote === producto.lote &&
                   seleccionado.fecha_vencimiento === producto.fecha_vencimiento
                 );
-            }); 
+            });
             return this.listaProductos = productosFiltrados
         }else{
-            console.log("no hay ningun producto seleccionado ------------------------");            
+            console.log("no hay ningun producto seleccionado ------------------------");
             return this.listaProductos = result.payload
         }
 

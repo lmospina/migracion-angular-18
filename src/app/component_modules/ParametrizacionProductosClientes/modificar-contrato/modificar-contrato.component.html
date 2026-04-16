@@ -10,7 +10,7 @@
     <hr style="width:100%;">
     <div>
         <p></p>
-        <mat-chip-list aria-label="Fish selection" style="width: 100%;">
+        <mat-chip-set aria-label="Fish selection" style="width: 100%;">
             <mat-chip style="width: max-content;
                                 display: block;
                                 text-align: center;
@@ -18,7 +18,7 @@
                                 color: white;
                                 background: hsl(223, 61%, 47%);">ACTUALIZACIÓN DEL CONTRATO #{{data.numero_contrato}}
             </mat-chip>
-        </mat-chip-list>
+        </mat-chip-set>
         <p></p>
     </div>
     <hr style="width:100%;">
@@ -91,7 +91,7 @@
             <hr style="width:100%;">
             <div>
                 <p></p>
-                <mat-chip-list aria-label="Fish selection" style="width: 100%;">
+                <mat-chip-set aria-label="Fish selection" style="width: 100%;">
                     <mat-chip style="width: max-content;
                                         display: block;
                                         text-align: center;
@@ -99,7 +99,7 @@
                                         color: white;
                                         background: hsl(223, 61%, 47%);">Detalle del contrato
                     </mat-chip>
-                </mat-chip-list>
+                </mat-chip-set>
                 <p></p>
             </div>
             <hr style="width:100%;">
@@ -107,14 +107,14 @@
 
         <br>
 
-        <app-dft-select-srch-ngx style="width: 12%; height: 50%; margin-left: 20px;" 
-        [data]="tipoNegocio" 
+        <app-dft-select-srch-ngx style="width: 12%; height: 50%; margin-left: 20px;"
+        [data]="tipoNegocio"
         *ngIf="valueTipoBusqueda === '2'"
-        [value]="unidadesNegocio" 
-        (valueChange)="unidadesNegocio" 
-        placeholder="Unidad de negocio" 
-        class="dft_mr_right_5" 
-        [(ngModel)]="tipoNegocio" 
+        [value]="unidadesNegocio"
+        (valueChange)="unidadesNegocio"
+        placeholder="Unidad de negocio"
+        class="dft_mr_right_5"
+        [(ngModel)]="tipoNegocio"
         [disabled]="deshabilitar">
         </app-dft-select-srch-ngx>
 
@@ -168,7 +168,7 @@
             <mat-label>Porc. Marca</mat-label>
             <input type="number" matInput [(ngModel)]="data.porcentaje_marcas" (blur)="formatPercentageInput()"/>
         </mat-form-field>
-          
+
         <mat-form-field style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 " appearance="outline">
             <mat-label>Porc. Insumos</mat-label>
             <input type="number" matInput [(ngModel)]="data.porcentajes_insumos" (blur)="formatPercentageInput2()"/>
@@ -193,17 +193,17 @@
             <mat-slide-toggle style="width: 9%; margin-left: 0%;" color="primary" [(ngModel)]="ivaa" (change)="onChange()"
                 class=" dft_mr_right_5">Facturar Iva
             </mat-slide-toggle>
-            
+
             <mat-slide-toggle style="width: 13%; margin-left: 15%;" color="primary" [(ngModel)]="autorizacionn" (change)="onChange1()"
                 class=" dft_mr_right_5">Solicitar Autorización
             </mat-slide-toggle>
-            
+
             <mat-slide-toggle style="width: 9%; margin-left: 15%;" color="primary" [(ngModel)]="sincronizaa" (change)="onChange2()"
                 class=" dft_mr_right_5">Sincronizar
             </mat-slide-toggle>
-            
+
             </div>
-            
+
         </div>
         <br><br>
         <div class="div_center">
@@ -218,7 +218,7 @@
             <hr style="width:100%;">
             <div>
                 <p></p>
-                <mat-chip-list aria-label="Fish selection" style="width: 100%;">
+                <mat-chip-set aria-label="Fish selection" style="width: 100%;">
                     <mat-chip style="width: max-content;
                                         display: block;
                                         text-align: center;
@@ -226,7 +226,7 @@
                                         color: white;
                                         background: hsl(223, 61%, 47%);">Productos y medicamentos del contrato
                     </mat-chip>
-                </mat-chip-list>
+                </mat-chip-set>
                 <p></p>
             </div>
             <hr style="width:100%;">
@@ -243,19 +243,19 @@
 
 <br>
 
-<ngx-datatable 
-    [limit]="8" 
-    [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" 
+<ngx-datatable
+    [limit]="8"
+    [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
     class="material striped"
-    [headerHeight]="50" 
-    [columnMode]="tabla.ColumnMode.force" 
-    [rowHeight]="35" 
-    [footerHeight]="50" 
+    [headerHeight]="50"
+    [columnMode]="tabla.ColumnMode.force"
+    [rowHeight]="35"
+    [footerHeight]="50"
     [scrollbarV]="false"
-    [scrollbarH]="false" 
-    #my_table_5 
-    #ngxDatatable 
-    [rows]="listarProductosContrato" 
+    [scrollbarH]="false"
+    #my_table_5
+    #ngxDatatable
+    [rows]="listarProductosContrato"
     [headerHeight]="50">
 
     <ngx-datatable-column *ngFor="let col of columnas.cols" [name]="col.name" [width]="col.width">
@@ -284,7 +284,7 @@
             <div *ngIf="col.prop === 'precio_pactado'" class="datatable-cell cum">
                 <input class="datatable-input" *ngIf="isEditing(rowIndex)" type="number"
                 [(ngModel)]="row.precio_pactado" (blur)="onBlur(row, rowIndex)" step="0.01"
-                [ngModelOptions]="{ updateOn: 'blur' }" />                      
+                [ngModelOptions]="{ updateOn: 'blur' }" />
                 <mat-icon *ngIf="esPrecioVentaMasBajo(row['precio_pactado'], row['costo_ultima_compra'])"
                     matTooltip='"Precio venta" es más bajo que "última compra".'
                     style="top: -1px; color: darkred; position: absolute; right: 5%;">
@@ -325,7 +325,7 @@
     <hr style="width:100%;">
     <div>
         <p></p>
-        <mat-chip-list aria-label="Fish selection" style="width: 100%;">
+        <mat-chip-set aria-label="Fish selection" style="width: 100%;">
             <mat-chip style="width: max-content;
                                 display: block;
                                 text-align: center;
@@ -333,15 +333,15 @@
                                 color: white;
                                 background: hsl(223, 61%, 47%);">AGREGAR PRODUCTOS AL CONTRATO
             </mat-chip>
-        </mat-chip-list>
+        </mat-chip-set>
         <p></p>
     </div>
     <hr style="width:100%;">
 </div>
 
 <div class="div_center">
-    <mat-slide-toggle 
-        color="primary" 
+    <mat-slide-toggle
+        color="primary"
         class="modificar-parametrizacion-producto dft_mr_right_5"
         (change)="onToggleChange($event)">
         {{ toggleState ? 'archivo plano' : 'formato manual' }}
@@ -381,9 +381,9 @@
     <br>
 
 
-      
+
       <br>
-      
+
       <!-- Mostrar la tabla y el botón solo si mostrarTablaYBoton es verdadero -->
       <div *ngIf="mostrarTablaYBoton">
         <ngx-datatable
@@ -409,19 +409,19 @@
             [width]="col.width"
           >
             <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-      
+
               <div class="cum" *ngIf="(col.name != 'Precio venta' && col.name != 'justificación' && col.name != 'Agregar' && col.prop != 'costo_ultima_compra' && col.prop != 'descripcion' && col.name != 'Agregar')">
                 {{row[col.prop]}}
               </div>
-      
+
               <div *ngIf="(col.prop == 'costo_ultima_compra')" class="cum">
                 {{formatNumber(row[col.prop])}}
               </div>
-      
+
               <div id="scrollableDiv" class="scroll-descripcion cum" *ngIf="(col.prop == 'descripcion')">
                 {{row[col.prop]}}
               </div>
-      
+
               <!-- <div class="cum" *ngIf="(col.name == 'justificación')">
                 <input class="datatable-input" type="text" [(ngModel)]="row.justificacion" />
               </div> -->
@@ -436,17 +436,17 @@
             </div>
 
             <div *ngIf="col.name === 'Precio venta'" class="datatable-cell cum">
-                  <input class="datatable-input" type="number" [(ngModel)]="row.precio_venta" (blur)="onBlur(row, rowIndex)" 
+                  <input class="datatable-input" type="number" [(ngModel)]="row.precio_venta" (blur)="onBlur(row, rowIndex)"
                   />
                   <!-- Mostrar el icono de alerta si el precio venta es menor al costo de la última compra -->
-                  <mat-icon style="top: -1px; position: absolute; right: 5%;" 
+                  <mat-icon style="top: -1px; position: absolute; right: 5%;"
                   *ngIf=" row.precio_venta !== null && row.precio_venta < row.costo_ultima_compra"
                    color="warn"
                    matTooltip='"Precio venta" es más bajo que "última compra".'
                    >warning
                   </mat-icon>
             </div>
-              
+
 
 
             <div class="cum" *ngIf="(col.name == 'Agregar')">

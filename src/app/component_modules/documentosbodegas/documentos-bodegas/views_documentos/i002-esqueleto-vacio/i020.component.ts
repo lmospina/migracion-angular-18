@@ -35,8 +35,8 @@ export class I013Component implements OnInit {
             // private _snackBar: SnackBarService,
             // private tabChangeService: TabChangeService,
             // private comunicacionesService:ComunicacionesService,
-    
-        ) { 
+
+        ) {
             this.srvc.setRouteKey('I013');
             this.data = this.router.getCurrentNavigation().extras.state;
             this.data = this.data ? this.data : {};

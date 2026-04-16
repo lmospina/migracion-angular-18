@@ -5,7 +5,7 @@
 
 <div style="width:100%;">
 
-    <div class="dft_flex dft_justify_between dft_align_center" style="padding-top: 20px;"> 
+    <div class="dft_flex dft_justify_between dft_align_center" style="padding-top: 20px;">
 
         <div *ngIf="tipoBusqueda.id !== 'FE'">
             <app-dft-select-srch-ngx [data]="filtrosEmpresas" class="dft_mr_right_10" [value]="filtroEmpresa" (valueChange)="asignar('filtroEmpresa', $event)" >
@@ -19,7 +19,7 @@
                 <mat-label>No. documento</mat-label>
                 <input matInput placeholder="No. documento"  [(ngModel)]="documento_paciente">
             </mat-form-field>
-            
+
         </div>
 
         <div>
@@ -46,7 +46,7 @@
             <hr style="width:100%;">
             <div>
                 <p></p>
-                <mat-chip-list aria-label="Fish selection" style="width: 100%;">
+                <mat-chip-set aria-label="Fish selection" style="width: 100%;">
                     <mat-chip style="width: max-content;
                                 display: block;
                                 text-align: center;
@@ -55,7 +55,7 @@
                                 color: white;">
                         Informacion Formula
                     </mat-chip>
-                </mat-chip-list>
+                </mat-chip-set>
                 <p></p>
             </div>
             <hr style="width:100%;">
@@ -74,7 +74,7 @@
                     </mat-form-field>
                 </fieldset>
             </div>
-            
+
             <div class="quadrant mat-form-field">
                 <fieldset>
                     <mat-form-field class="dft_mr_right_5 dft_mr_top_0" _width="calc(100% - 5px)">
@@ -116,7 +116,7 @@
                     </mat-form-field>
                 </fieldset>
             </div>
-            
+
         </div>
 
     </div>
@@ -131,11 +131,11 @@
     <div class="dft_row">
         <legend>Medicamentos solicitados</legend>
 
-        <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" 
-            #my_table_ 
+        <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+            #my_table_
             class="material striped"
             [rows]="detalle"
-            [headerHeight]="50" 
+            [headerHeight]="50"
             [columnMode]="tabla.ColumnMode.force"
             [rowHeight]="32"
             [limit]="tabla.limit"
@@ -146,14 +146,14 @@
                 <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
                     <span title="row[col.prop]" class="ng-star-inserted" style="padding:0px; text-align: center;">
                         {{row[col['prop']]}}
-                    </span>                    
+                    </span>
                 </ng-template>
-        
+
             </ngx-datatable-column>
-        
+
         </ngx-datatable>
     </div>
-    
+
     <!-- necesita_autorizacion -->
     <div style="display: flex;flex-direction: column; margin:1px auto; max-width: 60%; padding: 1rem;">
         <div class="dft_row" style="width: 100%; align-items: center;" *ngIf="necesita_autorizacion === true && mostrarFormulario == true" >
@@ -172,12 +172,12 @@
                         <mat-label>Sede:</mat-label>
                         <input matInput formControlName="sede" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
                     </mat-form-field>
-                    
+
                     <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(23% - 5px);">
                         <mat-label>Nombre del usuario:</mat-label>
                         <input matInput formControlName="nombre_usuario" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
                     </mat-form-field>
-                    
+
                     <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(23% - 5px);">
                         <mat-label>Servicio:</mat-label>
                         <input matInput formControlName="servicio" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
@@ -187,27 +187,27 @@
                         <mat-label>Tipo de Identificación:</mat-label>
                         <input matInput formControlName="tipo_identificacion" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
                     </mat-form-field>
-                    
+
                     <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(23% - 5px);">
                         <mat-label>Número de Identificación:</mat-label>
                         <input matInput formControlName="identificacion" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
                     </mat-form-field>
-                    
+
                     <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(23% - 5px);">
                         <mat-label>Número de Teléfono:</mat-label>
                         <input matInput formControlName="telefono" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
                     </mat-form-field>
-                    
+
                     <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(23% - 5px);">
                         <mat-label>Parentesco:</mat-label>
                         <input matInput formControlName="parentesco" onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
                     </mat-form-field>
-                    
+
                     <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(23% - 5px);">
                         <mat-label>Nombre Representante (si aplica):</mat-label>
                         <input matInput formControlName="nombre_representante" onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
                     </mat-form-field>
-                    
+
                     <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(23% - 5px);">
                         <mat-label>Número de Identificación Representante:</mat-label>
                         <input matInput formControlName="id_representante" onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
@@ -241,7 +241,7 @@
         </div>
     </div>
 
-   
+
 
 
 

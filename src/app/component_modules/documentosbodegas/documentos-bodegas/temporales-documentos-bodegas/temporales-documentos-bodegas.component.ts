@@ -3,7 +3,8 @@ import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 import Tabla from '../../../../helpers_g/tabla';
 import { TemporalesDocumentosBodegasService } from 'src/app/services/bodegas/temporales-documentos-bodegas/temporales-documentos-bodegas.service';
 import { Router } from "@angular/router";
-import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';    //Angular 15
+//import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import { I002Service } from 'src/app/services/bodegas/I002/i002.service';
 import { I011Service } from 'src/app/services/bodegas/I011/i011.service';
 import { DialogConfirmarComponent } from 'src/app/component_utilities/dialog-confirmar/dialog-confirmar.component';
@@ -199,13 +200,13 @@ export class TemporalesDocumentosBodegasComponent implements OnInit,AfterViewIni
       numero_documento: row.numero_factura,
       prefijo_documento: row.prefijo_idc,
     }
-    
+
     const response = await this.service.post('eliminarGetDocTemporal', obj, 'I015');
     if (this._snackBar.valError(response)) return [];
     if (!response.error) {
       this._snackBar.open('Se elimino el documento correctamente', 's')
     }
-        
+
 }
 
   validarDelete(row)

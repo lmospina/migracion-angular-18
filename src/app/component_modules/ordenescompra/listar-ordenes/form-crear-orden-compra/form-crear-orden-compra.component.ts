@@ -1,5 +1,6 @@
 import { Component, OnInit, Inject, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
-import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';    //Angular 15
+//import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
 import { ListarOrdenesComponent } from '../listar-ordenes.component';
 import { OrdenesCompraService } from '../../../../services/ordenescompra/ordenesCompra.service';
 import { ColumnMode } from '@swimlane/ngx-datatable';
@@ -13,7 +14,8 @@ import { SnackBarService } from '../../../../services/snackBar/snack-bar.service
 import upload from 'src/app/helpers_g/global';
 import { DialogConfirmComponent } from '../form-cargar-orden-compra/dialog-confirm/dialog-confirm.component';
 import { COMMA, ENTER } from '@angular/cdk/keycodes';
-import { MatLegacyChipInputEvent as MatChipInputEvent } from '@angular/material/legacy-chips';
+import { MatChipInputEvent } from '@angular/material/chips'; // Importación moderna
+//import { MatLegacyChipInputEvent as MatChipInputEvent } from '@angular/material/legacy-chips';
 
 @Component({
     selector: 'app-form-crear-orden-compra',
@@ -1105,11 +1107,10 @@ export class novedadesProductos implements OnInit {
         }
     }
 
-    add(event: MatChipInputEvent): void {
+    add(event: MatChipInputEvent): void { // Cambia el tipo aquí
         const value = (event.value || '').trim();
         if (value) {
-            this.emails.push({ value: value });
-            this.correos
+            this.emails.push({value: value});
         }
         event.chipInput!.clear();
     }

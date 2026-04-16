@@ -1,5 +1,6 @@
 import { Component, Inject, OnInit } from '@angular/core';
-import { MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';    //Angular 15
+//import { MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
 import { FormulacionExternaService } from 'src/app/services/formulacionExterna/formulacion-externa.service';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 import Tabla from '../../../helpers_g/tabla';
@@ -11,7 +12,7 @@ import { FormulacionExternaComponent } from '../formulacion-externa/formulacion-
   styleUrls: ['./registro-llamadas.component.scss']
 })
 export class RegistroLlamadasComponent implements OnInit {
-  
+
   numero_formula:string = "";
   identificacion:string = "";
   paciente:string = "";
@@ -111,7 +112,7 @@ export class RegistroLlamadasComponent implements OnInit {
       { name: 'Cantidad',  prop:'cantidad', width:  150 },
       { name: 'Pendiente',  prop:'cantidad_pendiente', width:  150 },
     ];
-    
+
     let columns_registros_llamadas: any = [
       { name: 'Nombre contacto',  prop:'contacto_nombre', width:  150 },
       { name: 'Parentezco contacto',  prop:'contacto_parentezco', width:  150 },
@@ -121,7 +122,7 @@ export class RegistroLlamadasComponent implements OnInit {
       { name: 'Usuario',  prop:'usuario', width:  150 },
 
     ];
-    
+
 
     this.colums.colsPendientes = columns_pendientes;
     this.colums.colsLLamadas= columns_registros_llamadas;

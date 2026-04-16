@@ -1,5 +1,6 @@
 import { Component, OnInit, Inject, AfterViewInit } from '@angular/core';
-import {MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA} from '@angular/material/legacy-dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA} from '@angular/material/dialog';  //Angular 15
+//import {MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA} from '@angular/material/legacy-dialog';
 import Tabla from './../../helpers_g/tabla';
 import Form from './../../helpers_g/form';
 import Texto from './../../helpers_g/texto';
@@ -48,7 +49,7 @@ export class DialogDatatableComponent implements OnInit {
         this.page.number = event.offset + 1;
         this.info.campos.pagina = this.page.number;
         await this.busqueda();
-        
+
     }
     async busquedaEnter(event: any): Promise<void> {
         if (this.form.enterOrNoButton(event.which)) await this.busqueda();

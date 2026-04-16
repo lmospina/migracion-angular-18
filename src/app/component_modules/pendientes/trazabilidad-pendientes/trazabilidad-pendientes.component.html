@@ -5,7 +5,7 @@
         (valueChange)="obtenerFecha('I', $event)"></app-dft-date-picker>
     <app-dft-date-picker _typeFecha="_fechaFinal" class="dft_mr_right_5"
         (valueChange)="obtenerFecha('F', $event)"></app-dft-date-picker>
-    <mat-form-field appearance="legacy" class="dft_mr_right_5">
+    <mat-form-field appearance="outline" class="dft_mr_right_5">
         <mat-label>Empresa</mat-label>
         <mat-select [(ngModel)]="empresaSeleccionada" name="empresa"
             (selectionChange)="seleccionarEmpresa(empresaSeleccionada)">
@@ -14,7 +14,7 @@
             </mat-option>
         </mat-select>
     </mat-form-field>
-    <mat-form-field appearance="legacy" class="dft_mr_right_5">
+    <mat-form-field appearance="outline" class="dft_mr_right_5">
         <mat-label>Centro utilidad</mat-label>
         <mat-select [(ngModel)]="centroUtilidadSeleccionado" name="centroUtilidad"
             (selectionChange)="seleccionarCentroUtilidad(centroUtilidadSeleccionado)">
@@ -23,7 +23,7 @@
             </mat-option>
         </mat-select>
     </mat-form-field>
-    <mat-form-field appearance="legacy" class="dft_mr_right_5">
+    <mat-form-field appearance="outline" class="dft_mr_right_5">
         <mat-label>Bodega</mat-label>
         <mat-select [(ngModel)]="bodegaSeleccionada" name="bodega"
             (selectionChange)="seleccionarBodega(bodegaSeleccionada)">
@@ -32,7 +32,7 @@
             </mat-option>
         </mat-select>
     </mat-form-field>
-    <mat-form-field appearance="legacy" class="dft_mr_right_5">
+    <mat-form-field appearance="outline" class="dft_mr_right_5">
         <mat-label>Estado Formula</mat-label>
         <mat-select [(ngModel)]="estadoFormulaSeleccionado">
             <mat-option *ngFor="let opcion of opcionEstadoFormula" [value]="opcion.value" (data)="opcionEstadoFormula">
@@ -84,7 +84,7 @@
 <div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
     <!-- Primer div al lado izquierdo -->
     <div style="flex-grow: 1;">
-        <mat-form-field appearance="legacy" class="dft_mr_right_5">
+        <mat-form-field appearance="outline" class="dft_mr_right_5">
             <mat-label>Buscar por:</mat-label>
             <mat-select [(ngModel)]="tipoBusquedaSeleccionado">
                 <mat-option *ngFor="let opcion of opcionTipoBusqueda" [value]="opcion.value"

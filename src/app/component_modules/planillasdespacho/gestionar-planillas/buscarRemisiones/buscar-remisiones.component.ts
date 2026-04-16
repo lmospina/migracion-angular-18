@@ -2,7 +2,8 @@ import { Component, Inject, OnInit } from '@angular/core';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service'
 import ComunicacionesService from 'src/app/services/comunicaciones.service';
 import { planillasDespachoService } from 'src/app/services/planillasDespacho/planillasDespacho.service'
-import { MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dialog';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';   //Angular 15
+//import { MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dialog';
 import { GenerarPlantilla } from '../generarPlantilla/generar-plantilla.component'
 import  { NgDialogAnimationService }  from '../../../../services/dialog.service';
 import Tabla from '../../../../helpers_g/tabla';
@@ -32,7 +33,7 @@ export class BuscarRemisiones implements OnInit {
         { text: "Clientes", value: 1, placeholder: "Clientes" },
         { text: "Otras Empresas", value: 2, placeholder: "Otras Empresas" }
       ]
-    valueSeleccion: any 
+    valueSeleccion: any
     checkLios: boolean = false
     listaDocumentosBodegas: any = []
     valueSeleccionadoDB: any
@@ -113,7 +114,7 @@ export class BuscarRemisiones implements OnInit {
                     this.multipleLiosDB.splice(index, 1);
                 }
             }
-            console.log("this.multipleLiosDB --------------------- ", this.multipleLiosDB);            
+            console.log("this.multipleLiosDB --------------------- ", this.multipleLiosDB);
         }else if (campo == 'checkLios'){
             console.log("checkLios -------------- ", $event);
             this[campo] = $event.srcElement.checked
@@ -140,7 +141,7 @@ export class BuscarRemisiones implements OnInit {
         if ($event.srcElement.checked) {
             this.valueSeleccionadoCF = row
             console.log("valueSeleccionadoCF -------------------------- ", this.valueSeleccionadoCF);
-            
+
             if (this.valueSeleccion.value == 0) {
                 this.multipleLiosDB = []
                 await this.documentosDespachosPorFarmacia(row, '')
@@ -168,7 +169,7 @@ export class BuscarRemisiones implements OnInit {
             this.inicializarTablaDB();
             this.tabla.resizeTable(100)
         }
-    } 
+    }
 
     async buscarClientesFarmacias(){
         if (this.valueSeleccion.value == 0) {
@@ -204,10 +205,10 @@ export class BuscarRemisiones implements OnInit {
             numero: row.numero,
             esPlanillas: true
         }
-        
+
         let result = await this.consultarCantidadCajaNevera(obj);
         if (row.cajas == result.totalCajas && row.nevera == result.totalNeveras && row.bolsa == result.totalBolsas) {
-            
+
             row.cantidad_cajas = result.totalCajas
             row.cantidad_neveras = result.totalNeveras
             row.cantidad_bolsas = result.totalBolsas
@@ -222,14 +223,14 @@ export class BuscarRemisiones implements OnInit {
     async gestionarPlanillaDespacho(obj){
 
         console.log("this.valueSeleccion ---------------- ", this.valueSeleccion);
-        
+
         // if (this.data.numero_guia == 0) {
         if (this.numPlantillaGenerada == 0) {
 
-            if (this.valueSeleccion.value == 2) {                
+            if (this.valueSeleccion.value == 2) {
                 if (obj.cliente) {
                     await this.generarPlanillaDespacho()
-                    
+
                     await this.ingresarDocumentosPlantilla(obj)
                 }else{
                     this._snackBar.open('Se debe seleccionar el cliente', 'e')
@@ -237,14 +238,14 @@ export class BuscarRemisiones implements OnInit {
                 }
             }else{
                 await this.generarPlanillaDespacho()
-                    
+
                 await this.ingresarDocumentosPlantilla(obj)
             }
 
 
         }else {
 
-            if (this.valueSeleccion.value == 2) {                
+            if (this.valueSeleccion.value == 2) {
                 if (obj.cliente) {
                     await this.ingresarDocumentosPlantilla(obj)
                 }else{
@@ -258,7 +259,7 @@ export class BuscarRemisiones implements OnInit {
     }
 
     async modificarDocBodega(row){
-        console.log("modificarDocBodega -------------------------------- ", row);        
+        console.log("modificarDocBodega -------------------------------- ", row);
     }
 
     validaRowTablaDB(row, valida, lios):boolean{
@@ -286,11 +287,11 @@ export class BuscarRemisiones implements OnInit {
     }
 
     async documentosBodegasLios(){
-        
-        if (this.multipleLiosDB.length > 0) {            
+
+        if (this.multipleLiosDB.length > 0) {
             if (this.numPlantillaGenerada == 0) {
                 await this.generarPlanillaDespacho()
-                
+
                 let obj = {
                     documentos: this.multipleLiosDB,
                     tipo: this.valueSeleccion.value,
@@ -305,7 +306,7 @@ export class BuscarRemisiones implements OnInit {
                     height: '100%',
                     disableClose: true,
                 })
-          
+
                 dialogRef.afterClosed().subscribe(async result => {
                     if (result) {
                         this.multipleLiosDB = []
@@ -330,7 +331,7 @@ export class BuscarRemisiones implements OnInit {
                     height: '100%',
                     disableClose: true,
                 })
-          
+
                 dialogRef.afterClosed().subscribe(async result => {
                     if (result) {
                         this.multipleLiosDB = []
@@ -355,7 +356,7 @@ export class BuscarRemisiones implements OnInit {
           this.tabla.resizeTable(600);
         })
     }
-    
+
     inicializarTablaCF() {
         let width = 150;
         let columns:any = [
@@ -367,8 +368,8 @@ export class BuscarRemisiones implements OnInit {
 
     inicializarTablaDB() {
         let width = 150
-        let columns: any = []      
-        if (this.valueSeleccion.value == 2) {            
+        let columns: any = []
+        if (this.valueSeleccion.value == 2) {
             columns = [
                 {name: '', width: 1},
                 {name: 'Grupo', prop: 'id', width: 1},
@@ -403,7 +404,7 @@ export class BuscarRemisiones implements OnInit {
         this.loadingCF = false
         return this.listaClientesFarmacias = result.payload
     }
-    
+
     async listarClientesCiudad(terminoBusqueda){
         this.loadingCF = true
         let obj = {
@@ -418,7 +419,7 @@ export class BuscarRemisiones implements OnInit {
         this.loadingCF = false
         return this.listaClientesFarmacias = result.payload
     }
-    
+
     async listarDocumentosOtrasSalidas(terminoBusqueda){
         this.loadingCF = true
         let result = await this.pdService.get('listarDocumentosOtrasSalidas', {terminoBusqueda: terminoBusqueda})
@@ -437,7 +438,7 @@ export class BuscarRemisiones implements OnInit {
           page: this.paginaActual,
           pageSize: this.page.limit
         }
-    
+
         let result = await this.pdService.get('documentosDespachosPorFarmacia', obj)
         if(this._snackBar.valError(result)) return []
         return this.listaDocumentosBodegas = result.payload
@@ -451,7 +452,7 @@ export class BuscarRemisiones implements OnInit {
           page: this.paginaActual,
           pageSize: this.page.limit
         }
-    
+
         let result = await this.pdService.get('documentosDespachosPorCliente', obj)
         if(this._snackBar.valError(result)) return []
         return this.listaDocumentosBodegas = result.payload
@@ -465,7 +466,7 @@ export class BuscarRemisiones implements OnInit {
           page: this.paginaActual,
           pageSize: this.page.limit
         }
-    
+
         let result = await this.pdService.get('listarNumeroPrefijoOtrasSalidas', obj)
         if(this._snackBar.valError(result)) return []
         if (result.payload.length > 0) {
@@ -478,27 +479,27 @@ export class BuscarRemisiones implements OnInit {
                 element.observacion = ''
                 element.cliente = undefined
             });
-        }        
+        }
         this.loadingDB = false
         return this.listaDocumentosBodegas = result.payload
     }
-    
+
     //// --------------- ///////////////
-    
+
     async listarFarmaciasTerceros(terminoBusqueda){
         let result = await this.pdService.get('listarFarmaciasTerceros', {terminoBusqueda: terminoBusqueda})
         if(this._snackBar.valError(result)) return []
         result.payload.unshift({descripcion: '----------', empresa_id: null})
         return this.listaClientes = result.payload
     }
-    
+
     async listarCentrosUtilidadbodegaClientes(terminoBusqueda){
         let result = await this.pdService.get('listarCentrosUtilidadbodegaClientes', {terminoBusqueda: terminoBusqueda})
         if(this._snackBar.valError(result)) return []
         result.payload.unshift({descripcion: '----------', empresa_id: null})
         return this.listaClientes = result.payload
     }
-    
+
     async listarFarmaciasTercerosBodegas(terminoBusqueda){
         let result = await this.pdService.get('listarFarmaciasTercerosBodegas', {terminoBusqueda: terminoBusqueda})
         if(this._snackBar.valError(result)) return []
@@ -529,7 +530,7 @@ export class BuscarRemisiones implements OnInit {
         if(this._snackBar.valError(result)) return []
         if (!result.error) {
             this._snackBar.open('Planilla despacho regitrada correctamente')
-            this.numPlantillaGenerada = result.payload[0].id            
+            this.numPlantillaGenerada = result.payload[0].id
         }
 
         return result.payload
@@ -575,7 +576,7 @@ export class BuscarRemisiones implements OnInit {
         return result.payload
     }
 
-    
+
 }
 
 @Component({
@@ -591,7 +592,7 @@ export class BuscarRemisiones implements OnInit {
             </div>
         </div>
 
-        <div style="margin-top: 1%;">                
+        <div style="margin-top: 1%;">
             <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
                 #my_table class="material striped"
                 [columnMode]="tabla.ColumnMode.force"
@@ -600,7 +601,7 @@ export class BuscarRemisiones implements OnInit {
                 [rowHeight]="35"
                 [scrollbarV]="true"
                 [rows]="listaDocumentoLios"
-                [loadingIndicator]="loadin"                    
+                [loadingIndicator]="loadin"
             >
             <ngx-datatable-column *ngFor="let col of columnas.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
                     <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
@@ -620,7 +621,7 @@ export class BuscarRemisiones implements OnInit {
         <div style="margin-top: 10px;">
             <mat-form-field style="width: 100%;" class="dft_mr_right_5 dft_mr_left_5">
                 <mat-label>Observacion para los documentos</mat-label>
-                <textarea style="height: 80px;" matInput placeholder="Escriba una observacion" [(ngModel)]="valueObservacionLios" id="observacion" 
+                <textarea style="height: 80px;" matInput placeholder="Escriba una observacion" [(ngModel)]="valueObservacionLios" id="observacion"
                     (ngModelChange)="asignar('valueObservacionLios', $event)" required></textarea>
             </mat-form-field>
         </div>
@@ -746,7 +747,7 @@ export class seleccionDocumentosLios implements OnInit {
                 { nombre: 'Neveras', valor: totalNeveras },
                 { nombre: 'Bolsas', valor: totalBolsas }
             ];
-            
+
             valores = valores.filter(val => val.valor > 0);
 
             // Encontrar el objeto con el valor mínimo entre los valores mayores a cero
@@ -784,7 +785,7 @@ export class seleccionDocumentosLios implements OnInit {
           this.tabla.resizeTable(600);
         })
     }
-    
+
     inicializarTabla() {
         let width = 150;
         let columns:any = [
@@ -817,7 +818,7 @@ export class seleccionDocumentosLios implements OnInit {
     }
 
     async crearLio(){
-        
+
         let totalCajas = 0;
         let totalNeveras = 0;
         let totalBolsas = 0;
@@ -827,7 +828,7 @@ export class seleccionDocumentosLios implements OnInit {
             totalNeveras += element.cantidad_neveras;
             totalBolsas += element.cantidad_bolsas;
         });
-        
+
         if (totalCajas !== parseInt(this.valueCajas) || totalNeveras !== parseInt(this.valueNeveras) || totalBolsas !== parseInt(this.valueBolsas)) {
             this._snackBar.open('El número de cajas, neveras o bolsas es diferente al auditado.\n Nro cajas auditadas: '+totalCajas+'\n, Nro Neveras auditadas: '+totalNeveras+ ', Nro Bolsas auditadas: '+ totalBolsas, 'e')
             return
@@ -844,7 +845,7 @@ export class seleccionDocumentosLios implements OnInit {
             observacion: this.valueObservacionLios,
             temperatura: parseInt(this.valueNeveras) > 0 ? '3.2' : '0'
         }
-        
+
         let result = await this.pdService.post('gestionarLios',obj)
         this.pdService.csSrvc.hideLoader()
         if(this._snackBar.valError(result)) return []

@@ -1,5 +1,6 @@
 import { Component, Inject, OnInit } from '@angular/core';
-import { MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';    //Angular 15
+//import { MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
 import { DispensarFormulangService } from 'src/app/services/dispensacionHc/dispensar-formula/dispensar-formulang.service';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 import Tabla from '../../../helpers_g/tabla';
@@ -12,7 +13,7 @@ import { DispensarFormulaDetalleComponent } from '../dispensar-formula-detalle/d
 })
 
 /**
- * modulo creado para abrir todas las ventanas informativas de HC 
+ * modulo creado para abrir todas las ventanas informativas de HC
  */
 export class VentanaDispensacionComponent implements OnInit {
 
@@ -39,11 +40,11 @@ export class VentanaDispensacionComponent implements OnInit {
       case "detalle-dispensacion":
         this.despachados = this.datos.dispensados;
         break;
-    
+
       default:
         break;
     }
-    this.tabla.resizeTable(200);    
+    this.tabla.resizeTable(200);
     this.inicializarTablapendiente();
 
   }
@@ -59,15 +60,15 @@ export class VentanaDispensacionComponent implements OnInit {
       { name: 'Fecha Vencimiento', prop: 'fecha_vencimiento',  width: 160  },
       { name: 'Cantidad Total', prop: 'cantidadTotal',  width: 160  },
       { name: 'Costo', prop: 'costo',  width: 160  },
-      
-      
+
+
     ];
     this.colums.cols = columns;
     console.log('this.colums.cols', this.colums.cols);
   }
 
   cerrar() {
-    
+
     this.dialogRef.close();
   }
 

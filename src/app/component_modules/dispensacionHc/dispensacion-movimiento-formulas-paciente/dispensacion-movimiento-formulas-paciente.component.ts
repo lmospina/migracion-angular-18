@@ -1,5 +1,6 @@
 import { Component, Inject, OnInit } from '@angular/core';
-import { MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';    //Angular 15
+//import { MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
 import { DispensarFormulangService } from 'src/app/services/dispensacionHc/dispensar-formula/dispensar-formulang.service';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 import Tabla from '../../../helpers_g/tabla';
@@ -11,7 +12,7 @@ import { DispensarFormulaDetalleComponent } from '../dispensar-formula-detalle/d
   styleUrls: ['./dispensacion-movimiento-formulas-paciente.component.scss']
 })
 export class DispensacionMovimientoFormulasPacienteComponent implements OnInit {
-  
+
 listamovimientoFormulasPaciente: any = [];
 
   colums: any = { ...this.tabla.columnas };
@@ -63,7 +64,7 @@ listamovimientoFormulasPaciente: any = [];
       { name: 'Farmacia', prop: 'razon_social',  width: 160  },
       { name: 'Usuario', prop: 'nombre',  width: 160  },
       { name: 'Fecha', prop: 'fecha_registro',  width: 160  },
-      
+
     ];
     this.colums.cols = columns;
     console.log('this.colums.cols', this.colums.cols);

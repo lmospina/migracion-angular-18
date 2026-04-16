@@ -1,7 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { TemperaturasService } from '../../../services/temperaturas/temperaturas.service';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
-import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
+import { MatDialog } from '@angular/material/dialog';
+//import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import { ModalRegistrarTemperaturaComponent } from '../modal-registrar-temperatura/modal-registrar-temperatura.component';
 import Tabla from '../../../helpers_g/tabla';
 
@@ -106,7 +107,7 @@ export class RegistrarTemperaturaComponent implements OnInit {
         this.neveras = resp.payload;
     }
 
-    
+
     limpiarFiltros() {
         this.fechaInicial = null;
         this.fechaFinal = null;
@@ -188,7 +189,7 @@ export class RegistrarTemperaturaComponent implements OnInit {
 
             if (response && !response.error) {
                 console.log('✅ PDF generado exitosamente:', response);
-                
+
             } else {
                 console.error('❌ Error generando PDF:', response);
                 this._snackBar.open('Error generando PDF', 'e');

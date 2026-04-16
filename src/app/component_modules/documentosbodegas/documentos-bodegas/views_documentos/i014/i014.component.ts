@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
-import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';    //Angular 15
+//import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import { Router } from "@angular/router";
 import { DialogConfirmarComponent } from 'src/app/component_utilities/dialog-confirmar/dialog-confirmar.component';
 import Tabla from 'src/app/helpers_g/tabla';
@@ -45,7 +46,7 @@ export class I014Component implements OnInit {
     public dialog: MatDialog,
 
 
-  ) { 
+  ) {
     this.data = this.router.getCurrentNavigation().extras.state;
   }
 
@@ -80,7 +81,7 @@ export class I014Component implements OnInit {
   async listarRemisiones()
   {
 
-    var obj = 
+    var obj =
     {
       tipo_documento: this.cliente.tipo_id_tercero,
       documento: this.cliente.tercero_id,
@@ -91,7 +92,7 @@ export class I014Component implements OnInit {
       obj['numero']= this.data.numero
       obj['prefijo_idc']= this.data.prefijo_idc
     }
-    
+
     let listar_remisiones = await this.service.get('listarRemisiones', obj);
     if (this._snackBar.valError(listar_remisiones)) return;
     this.listaRemisiones = listar_remisiones.payload;
@@ -104,7 +105,7 @@ export class I014Component implements OnInit {
       numero_doc: this.remision.numero,
       prefijo: this.remision.prefijo
     }
-    
+
     let listar_productos_remision = await this.service.get('listarProductosRemision', obj);
     if (this._snackBar.valError(listar_productos_remision)) return;
     this.productosRemisiones = listar_productos_remision.payload;
@@ -113,7 +114,7 @@ export class I014Component implements OnInit {
 
   async newDocTemporal()
   {
-    
+
     var obj = {
       bodegas_doc_id: this.data.bodegas_doc_id,
       observacion: this.observacion,
@@ -187,7 +188,7 @@ export class I014Component implements OnInit {
 
   async ngOnInit(): Promise<void> {
     console.log("this.data in I014 >>> ", this.data);
-    
+
     this.doc_tmp_id = (this.data.doc_tmp_id != null && this.data.doc_tmp_id != "") ? this.data.doc_tmp_id : this.doc_tmp_id;
     if (this.esTemporal()) {
       this.observacion = this.data.observacion;
@@ -198,7 +199,7 @@ export class I014Component implements OnInit {
       await this.listarProductosRemision();
       await this.consultarProductosDevueltos();
     }
- 
+
   }
 
   inicializarTabla() {

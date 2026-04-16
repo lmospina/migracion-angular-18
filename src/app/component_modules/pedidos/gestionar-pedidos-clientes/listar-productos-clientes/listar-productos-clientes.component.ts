@@ -1,6 +1,7 @@
 import { Component, OnInit, Inject, ViewChild, ElementRef, AfterViewInit  } from '@angular/core';
 import { global } from '../../../../helpers_g/global';
-import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';    //Angular 15
+//import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
 import Form from '../../../../helpers_g/form';
 // import { ListarProductosClientesService } from '../../../../services/pedidos/gestionar-pedidos-clientes/listar-productos-clientes/listar-productos-clientes.service';
 import { BaseApiService } from '../../../../services/base-api.service'
@@ -92,7 +93,7 @@ export class ListarProductosClientesComponent implements OnInit, AfterViewInit {
         public texto: Texto,
         public dialog: MatDialog,
     ) {
-        this.srvc.setRouteKey('getionarPedidosClientes'); 
+        this.srvc.setRouteKey('getionarPedidosClientes');
         //Laboratorio seleccionado
         this.laboratorio = this.data.laboratorios[0];
         if(this.data.tipoProductoId){
@@ -228,7 +229,7 @@ export class ListarProductosClientesComponent implements OnInit, AfterViewInit {
                 empresa: row.empresa_id,
                 centroUtilidad: row.centro_utilidad,
                 bodega: row.bodega,
-                codigoProducto: row.codigo_producto, 
+                codigoProducto: row.codigo_producto,
                 meses: true,
                 activos: true,
                 dispobibilidad: true,
@@ -243,9 +244,9 @@ export class ListarProductosClientesComponent implements OnInit, AfterViewInit {
                 });
             } else this._snackBar.open('No se encontraron lotes para el producto ' + row.codigo_producto, 'e')
         } else this._snackBar.open('Canidad Disponible en 0 ', 'w')
-        
+
     }
-    
+
 
     obtenerTipoProdcucto(id){
         // console.log("obtenerTipoProdcucto ------------------ ",this.tiposProducto)

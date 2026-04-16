@@ -5,7 +5,8 @@
 */
 
 import { Component, ElementRef, Inject, Input, ViewChild} from '@angular/core';
-import {MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA} from '@angular/material/legacy-dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+//import {MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA} from '@angular/material/legacy-dialog';
 import { DialogConfirmComponent } from './../../../component_modules/ordenescompra/listar-ordenes/form-cargar-orden-compra/dialog-confirm/dialog-confirm.component';
 import * as XLSX from 'xlsx';
 import { SnackBarService } from './../../../services/snackBar/snack-bar.service';
@@ -53,38 +54,38 @@ export class DialogUploadExcelNewComponent {
     onChange(event: any): void {
         const file = event.target.files ? event.target.files[0] : event[0];
         if (!file) return;
-      
+
         this.selectedFileName = file.name;
         const reader: FileReader = new FileReader();
-      
+
         reader.onload = (e: any) => {
             const arrayBuffer: ArrayBuffer = e.target.result;
             const workbook: XLSX.WorkBook = XLSX.read(arrayBuffer, { type: 'array' });
-        
+
             const worksheetName: string = workbook.SheetNames[0];
             const worksheet: XLSX.WorkSheet = workbook.Sheets[worksheetName];
-        
+
             // Convertir a arreglo de arreglos (AOA)
             const rawData = <AOA>XLSX.utils.sheet_to_json(worksheet, { header: 1 });
             this.data = rawData.filter(row => {
                 // row.some() devuelve true si al menos una celda cumple la condición
                 return row.some(cell => cell !== null && cell !== undefined && cell !== '');
             });
-        
+
             // Convertir los encabezados a minúsculas y limpiar espacios
             this.data[0] = this.data[0].map((cell: any) =>
                 typeof cell === 'string' ? cell.toLowerCase().trim() : cell
             );
-        
+
             // Guardar archivo
             this.files = [file];
-        
+
             // Validar datos después de cargar el archivo
             this.validarDatos();
-        
+
             const headers = this.data[0] || [];
             this.headers = headers;
-        
+
             // Lista fija de columnas que representan tiempo
             const camposTiempo = [
                 'tiempo_manejo',
@@ -92,7 +93,7 @@ export class DialogUploadExcelNewComponent {
                 'hora_salida',
                 'tiempo_trabajo'
             ];
-        
+
             // Identificar índices de columnas de tiempo según encabezado exacto
             const timeColumnIndexes = headers.reduce((indexes, header, idx) => {
                 if (typeof header === 'string' && camposTiempo.includes(header)) {
@@ -100,38 +101,38 @@ export class DialogUploadExcelNewComponent {
                 }
                 return indexes;
             }, [] as number[]);
-        
+
           // Procesar filas
             for (let i = 1; i < this.data.length; i++) {
                 const row = this.data[i];
-        
+
                 for (let j = 0; j < headers.length; j++) {
                     let value = row[j];
-            
+
                     // Convertir número a hora si es una columna de tiempo
                     if (timeColumnIndexes.includes(j) && typeof value === 'number') {
                         row[j] = this.convertExcelTimeToString(value);
                     }
-            
+
                     // Reemplazar vacío o undefined con null
                     if (value === undefined || value === '') {
                         row[j] = null;
                     }
                 }
-        
+
                 // Completar la fila si tiene menos columnas
                 while (row.length < headers.length) {
                     row.push(null);
                 }
             }
-      
+
             console.log("this.headers:", this.headers);
             console.log("this.data:", this.data);
         };
-      
+
         reader.readAsArrayBuffer(file);
     }
-      
+
     /**
      * Limpia el archivo seleccionado y los datos del Excel cargados. Limpia
      * el input de archivo para permitir subir el mismo archivo nuevamente.
@@ -141,12 +142,12 @@ export class DialogUploadExcelNewComponent {
         this.selectedFileName = '';
         this.data = []; // Limpiamos el array de arrays que contiene los datos del Excel
         this.files = []; // Limpiamos el arreglo de archivos cargados
-      
+
         // Restablece el input de archivo para permitir volver a subir el mismo archivo
         if (this.fileInput) {
           this.fileInput.nativeElement.value = '';
         }
-      
+
         this.validarDatos(); // Actualiza el estado del botón según si hay archivos o no
     }
 
@@ -156,7 +157,7 @@ export class DialogUploadExcelNewComponent {
     triggerFileInput(): void {
         document.getElementById('fileDropRef')?.click();
     }
-      
+
     /**
      * Maneja el evento cuando un archivo se arrastra sobre el área de carga.
      * @param event Evento de arrastre
@@ -166,7 +167,7 @@ export class DialogUploadExcelNewComponent {
         event.stopPropagation();
         this.isDragOver = true; // Activa el resaltado del área de carga
     }
-    
+
     /**
      * Maneja el evento cuando un archivo deja de estar sobre el área de carga.
      * @param event Evento de arrastre
@@ -187,7 +188,7 @@ export class DialogUploadExcelNewComponent {
         this.isDragOver = false; // Quita el resaltado después de soltar
 
         if (event.dataTransfer && event.dataTransfer.files.length > 0) {
-            const file = event.dataTransfer.files[0]; 
+            const file = event.dataTransfer.files[0];
             this.onChange({ target: { files: [file] } });
         }
     }
@@ -211,16 +212,16 @@ export class DialogUploadExcelNewComponent {
         return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
     }
     // ----------------------------------------------------- OLD
-  
-    validaCargueArchivo(fileList, formato){  
+
+    validaCargueArchivo(fileList, formato){
         let file: any;
-  
+
         if (fileList.length == undefined ) {
           file = fileList.target.files;
         }else{
           file = fileList;
         }
-  
+
         if (fileList.length != 0 || fileList.length == undefined) {
           this.files = Object.keys(file).map(key => file[key]);
           let extension = this.files[0].name.split('.').pop();
@@ -234,12 +235,12 @@ export class DialogUploadExcelNewComponent {
           this._snackBar.open("No se selecciono ningun archivo", 'w');
         }
     }
-  
+
     deleteFile(f){
         this.files = this.files.filter(function(w){ return w.name != f.name });
         this.disableButton = true;
     }
-  
+
     openConfirmDialog(pIndex): void {
         const dialogRef = this.dialog.open(DialogConfirmComponent, {
             panelClass: 'modal-xs'
@@ -253,21 +254,21 @@ export class DialogUploadExcelNewComponent {
             }
         });
     }
-  
+
     deleteFromArray(index) {
         this.files.splice(index, 1);
     }
 
-    
-  
+
+
     ngOnInit(){}
 
     //Cierra ventana sin hacer ningun cambio
     async cancelClick() {
         this.dialogRef.close();
     }
-  
-  
+
+
     /**
      * Cierra ventana y envia los datos ajustados
      * Verifica si el botón está habilitado (para evitar múltiples clics)
@@ -287,7 +288,7 @@ export class DialogUploadExcelNewComponent {
             let close = true; // Bandera para saber si se debe cerrar el modal
             let data = [...this.data]; // Clona el arreglo de datos
             let keys = data[0]; // Obtiene los encabezados (cabecera)
-    
+
             // Valida que todas las columnas requeridas estén presentes en los headers
             this.info.columnas.forEach(item => {
                 let columna = keys.find(text => text == item);
@@ -297,11 +298,11 @@ export class DialogUploadExcelNewComponent {
                     return false; // Sale del forEach
                 }
             });
-    
+
             if (stop) return false; // Si hay error en columnas, detiene ejecución
-    
+
             data.shift(); // Elimina la primera fila (encabezados)
-    
+
             // Convierte cada fila en un objeto, con los headers como clave
             const obj = data.flatMap((item) => {
                 if (item.length) {
@@ -312,27 +313,27 @@ export class DialogUploadExcelNewComponent {
                     return []; // Si la fila está vacía, no devuelve nada
                 }
             });
-    
+
             data = obj; // Actualiza `data` con los objetos generados
-    
+
             // Prepara los datos para enviarlos al método
             let resp = [data];
             console.log('this.infoAdicional ::::::::::::::::::::::::::', this.infoAdicional);
             if (this.infoAdicional) resp.push(this.adicional); // Si hay info extra, la agrega
-    
+
             this.cService.showLoader(); // Muestra cargando
-    
+
             // Llama al método dinámico que fue pasado a este componente
             let response: any = await this.metodo.apply(this.ctrl, resp);
-    
+
             this.cService.hideLoader(); // Oculta cargando
-    
+
             // Verifica si se debe cerrar el modal según la respuesta
             if(typeof response == 'boolean')
                 close = response;
             else if(typeof response == 'object' && 'close' in response)
                 close = response.close;
-    
+
             // Si se debe cerrar, lo hace después de un pequeño delay
             if (close) {
                 setTimeout(() => {
@@ -346,7 +347,7 @@ export class DialogUploadExcelNewComponent {
             this.disableButton = false;
         }
     }
-    
+
     asignar(campo:string, $event, padre = undefined){
         if(padre)
             this[padre][campo] = $event;

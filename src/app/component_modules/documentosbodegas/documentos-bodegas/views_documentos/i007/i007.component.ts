@@ -5,7 +5,8 @@ import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 // import Tabla from 'src/helpers_g/tabla';
 import Tabla from 'src/app/helpers_g/tabla';
 import { ListarProductosDocumentosComponent } from '../listar-productos-documentos/listar-productos-documentos.component';
-import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';    //Angular 15
+//import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 
 
 @Component({
@@ -58,9 +59,9 @@ export class I007Component implements OnInit {
 
   camposPrefijos()
   {
-    return  (this.prestamo.tipo_prestamo_id =='03' || this.prestamo.tipo_prestamo_id =='01')? true:false; 
+    return  (this.prestamo.tipo_prestamo_id =='03' || this.prestamo.tipo_prestamo_id =='01')? true:false;
   }
-  
+
   reiniciarcamposPrefijos()
   {
     this.prefijoIngreso = [];
@@ -86,21 +87,21 @@ export class I007Component implements OnInit {
   {
     console.log("termino en buscarTercero >>> ", termino_busqueda);
 
-    var obj = 
+    var obj =
     {
       termino_busqueda,
       esTemporal: (this.doc_tmp_id == '')?false:true
     }
     let listarTerceros = await this.service.get('listarTerceros', obj);
-    
+
     console.log("listarTerceros>>>> ", listarTerceros);
     if (this._snackBar.valError(listarTerceros)) return;
     this.listaTerceros = listarTerceros.payload;
     var data = this.listaTerceros;
     return  data;
-    
+
   }
-  
+
   async listarPrestamos()
   {
     let listarPrestamos = await this.service.get('listarPrestamos', {});
@@ -109,7 +110,7 @@ export class I007Component implements OnInit {
     this.listaPrestamos = listarPrestamos.payload;
     this.prestamo = this.listaPrestamos[0];
   }
-  
+
   async listarPrefijosIngresos()
   {
     let listarPrefijosIngresos = await this.service.get('listarPrefijosIngresos', {});
@@ -139,9 +140,9 @@ export class I007Component implements OnInit {
       if (this._snackBar.valError(validarIngresoProveedor)) return;
     }
     this.abrirModalListarProductos();
-    
+
   }
-  
+
   async abrirModalListarProductos()
   {
 
@@ -149,7 +150,7 @@ export class I007Component implements OnInit {
     this.data.tercero = this.tercero;
     this.data.prestamo = this.prestamo;
     this.data.doc_tmp_id = this.doc_tmp_id;
-  
+
     this.data['tipo_doc']='I007';
     const dialogRef = this.dialog.open(ListarProductosDocumentosComponent, {
       maxWidth: 'none !important',
@@ -199,7 +200,7 @@ export class I007Component implements OnInit {
 
   async crearDocumento()
   {
-    
+
     var obj = {
       docTmpId: this.doc_tmp_id,
       tipo_id_tercero: this.tercero.tipo_id_tercero,

@@ -4,7 +4,7 @@
         <hr style="width:100%;">
         <div>
             <p></p>
-            <mat-chip-list aria-label="Fish selection" style="width: 100%;">
+            <mat-chip-set aria-label="Fish selection" style="width: 100%;">
                 <mat-chip style="width: max-content;
                             display: block;
                             text-align: center;
@@ -12,7 +12,7 @@
                             background: hsl(223, 61%, 47%);
                             color: white;">
                     PREFIJO {{data.prefijo}} | No. TMP # {{doc_tmp_id}}</mat-chip>
-            </mat-chip-list>
+            </mat-chip-set>
             <p></p>
         </div>
         <hr style="width:100%;">
@@ -55,11 +55,11 @@
             <div class="dft_row">
                 <legend>Lista Productos</legend>
 
-                <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" 
-                    #my_table_ 
+                <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+                    #my_table_
                     class="material striped"
                     [rows]="productosTraslados"
-                    [headerHeight]="50" 
+                    [headerHeight]="50"
                     [columnMode]="tabla.ColumnMode.force"
                     [rowHeight]="32"
                     [limit]="tabla.limit"
@@ -85,7 +85,7 @@
                             </span>
 
                         </ng-template>
-                        
+
                     </ngx-datatable-column>
 
                 </ngx-datatable>
@@ -94,11 +94,11 @@
 
                 <legend>Productos Validados</legend>
 
-                <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" 
-                    #my_table_ 
+                <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+                    #my_table_
                     class="material striped"
                     [rows]="productosValidados"
-                    [headerHeight]="50" 
+                    [headerHeight]="50"
                     [columnMode]="tabla.ColumnMode.force"
                     [rowHeight]="32"
                     [limit]="tabla.limit"

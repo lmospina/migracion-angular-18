@@ -4,13 +4,13 @@
         <hr style="width:100%;">
         <div>
             <p></p>
-            <mat-chip-list aria-label="Fish selection" style="width: 100%;">
+            <mat-chip-set aria-label="Fish selection" style="width: 100%;">
                 <mat-chip style="width: max-content;
                             display: block;
                             text-align: center;
                             min-width: 800px;">
                     RECEPCIONES PARCIALES</mat-chip>
-            </mat-chip-list>
+            </mat-chip-set>
             <p></p>
         </div>
         <hr style="width:100%;">
@@ -28,7 +28,7 @@
                         </mat-form-field>
                     </fieldset>
                 </div>
-                
+
                 <div class="quadrant mat-form-field">
                     <fieldset>
                         <mat-form-field class="dft_mr_right_5 dft_mr_top_0" _width="calc(100% - 5px)">
@@ -37,7 +37,7 @@
                         </mat-form-field>
                     </fieldset>
                 </div>
-                
+
                 <div class="quadrant mat-form-field">
                     <fieldset>
                         <mat-form-field class="dft_mr_right_5 dft_mr_top_0" _width="calc(100% - 5px)">
@@ -51,13 +51,13 @@
         </div>
         <br>
         <div>
-            <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" 
+            <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
                 #my_table_ class="material striped"
                 [rows]="listaProductos"
-                [headerHeight]="50" 
+                [headerHeight]="50"
                 [columnMode]="tabla.ColumnMode.force"
                 [rowHeight]="32"
-                [limit]="tabla.limit" 
+                [limit]="tabla.limit"
                 [footerHeight]="50"
                 [scrollbarH]="tabla.scrollH"
                 [loadingIndicator]="loading">
@@ -102,8 +102,8 @@
                     <div class="_totales">  <span>{{totales.impuesto_cree | currency}}</span></div>
                     <div class="_totales">  <span>{{totales.total | currency}}</span></div>
                 </div>
-                
-                
+
+
             </div>
         </div>
 

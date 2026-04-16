@@ -3,7 +3,7 @@
         <hr style="width:100%;">
         <div>
             <p></p>
-            <mat-chip-list aria-label="Fish selection" style="width: 100%;">
+            <mat-chip-set aria-label="Fish selection" style="width: 100%;">
                 <mat-chip style="width: max-content;
                             display: block;
                             text-align: center;
@@ -11,7 +11,7 @@
                             background: hsl(223, 61%, 47%);
                             color: white;">
                     PREFIJO {{data.prefijo}} | No. TMP # {{doc_tmp_id}}</mat-chip>
-            </mat-chip-list>
+            </mat-chip-set>
             <p></p>
         </div>
         <hr style="width:100%;">
@@ -45,18 +45,18 @@
         </div>
     </div>
     <br>
-    <h3 style="text-align: center;color:blue;" ng-if="doc_tmp_id === '00000'">Las remisiones que no sean listadas es por que estan facturadas o anuladas.</h3>                            
+    <h3 style="text-align: center;color:blue;" ng-if="doc_tmp_id === '00000'">Las remisiones que no sean listadas es por que estan facturadas o anuladas.</h3>
 
     <div>
         <legend>Productos de la Remision</legend>
 
-        <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" 
+        <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
                 #my_table_ class="material striped"
                 [rows]="productosRemisiones"
-                [headerHeight]="50" 
+                [headerHeight]="50"
                 [columnMode]="tabla.ColumnMode.force"
                 [rowHeight]="32"
-                [limit]="tabla.limit" 
+                [limit]="tabla.limit"
                 [footerHeight]="50"
                 [scrollbarH]="tabla.scrollH">
                 <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of colums.cols" class="dft_row_width"[name]="col['name']" [width]="col['width']">
@@ -78,13 +78,13 @@
     <br>
     <div>
         <legend>Productos Devueltos</legend>
-        <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" 
+        <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
                 #my_table_ class="material striped"
                 [rows]="productosDevueltos"
-                [headerHeight]="50" 
+                [headerHeight]="50"
                 [columnMode]="tabla.ColumnMode.force"
                 [rowHeight]="32"
-                [limit]="tabla.limit" 
+                [limit]="tabla.limit"
                 [footerHeight]="50"
                 [scrollbarH]="tabla.scrollH">
                 <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of colums.cols_devolucion" class="dft_row_width"[name]="col['name']" [width]="col['width']">

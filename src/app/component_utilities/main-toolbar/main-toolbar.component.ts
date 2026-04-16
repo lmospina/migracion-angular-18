@@ -1,7 +1,8 @@
 import { Component, OnInit, Input, SimpleChanges } from '@angular/core';
 import ComunicacionesService from '../../services/comunicaciones.service';
 import { DftAlertMessageOneBtnComponent } from '../../component_utilities/dft-alert-message-one-btn/dft-alert-message-one-btn.component';
-import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
+//import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog'; //Angular 14
+import { MatDialog } from '@angular/material/dialog'; //Angular 15
 
 import { Router } from "@angular/router";
 

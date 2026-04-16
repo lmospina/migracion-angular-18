@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
-import {MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef} from '@angular/material/legacy-dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+//import {MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef} from '@angular/material/legacy-dialog';
 import { Inject } from '@angular/core';
 
 @Component({
@@ -12,8 +13,8 @@ export class DftAlertMessageOneBtnComponent implements OnInit {
   constructor(
     @Inject(MAT_DIALOG_DATA) public data: any,
     public dialogRef: MatDialogRef<DftAlertMessageOneBtnComponent>
-  ) { 
-    
+  ) {
+
   }
 
   titulo = "titulo de ejemplo";
@@ -32,11 +33,11 @@ export class DftAlertMessageOneBtnComponent implements OnInit {
 
   closeModal(status: string){
     this.refresh();
-    this.dialogRef.close(status);    
+    this.dialogRef.close(status);
   }
 
-  refresh(): void { 
-    window.location.reload(); 
+  refresh(): void {
+    window.location.reload();
   }
 
 }

@@ -1,5 +1,6 @@
 import { Component, Inject, OnInit } from '@angular/core';
-import { MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';    //Angular 15
+//import { MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
 import { FormulacionExternaService } from 'src/app/services/formulacionExterna/formulacion-externa.service';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 import { FormulacionExternaPendientesComponent } from '../formulacion-externa-pendientes/formulacion-externa-pendientes.component';
@@ -10,7 +11,7 @@ import { FormulacionExternaPendientesComponent } from '../formulacion-externa-pe
   styleUrls: ['./cambio-cantidad-pendiente.component.scss']
 })
 export class CambioCantidadPendienteComponent implements OnInit {
-  
+
   cantidad:number = 0;
 
   constructor(
@@ -44,7 +45,7 @@ export class CambioCantidadPendienteComponent implements OnInit {
 
   ngOnInit(): void {
     console.log("data >>>>>>>> ", this.data);
-    
+
   }
 
 }

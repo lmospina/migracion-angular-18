@@ -1,5 +1,6 @@
 import { Component, OnInit, Inject, ViewChild, NgModule , ViewEncapsulation } from '@angular/core';
-import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';    //Angular 15
+//import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
 import { I002Service } from '../../../../../services/bodegas/I002/i002.service'
 import { Router } from "@angular/router";
 import Texto from 'src/app/helpers_g/texto';
@@ -17,7 +18,7 @@ import { CommonModule, CurrencyPipe } from '@angular/common';
   templateUrl: './i002.component.html',
   styleUrls: ['./i002.component.scss'],
   providers: [CurrencyPipe], // Agrega el filtro CurrencyPipe a los providers
-  
+
 })
 
 export class I002Component implements OnInit {
@@ -240,23 +241,23 @@ export class I002Component implements OnInit {
         }
 
         console.log("crearDocFacturar ----------------------- ", obj);
-        
+
         // Convertir el array de productos en un objeto agrupado por código_producto
         const gruposPorCodigoProducto = this.listaProductos.reduce((acumulador, productoActual) => {
             // Si el acumulador no tiene una clave para este código_producto, añádela
             if (!acumulador[productoActual.codigo_producto]) {
             acumulador[productoActual.codigo_producto] = [];
             }
-        
+
             // Añadir el producto actual al grupo correspondiente
             acumulador[productoActual.codigo_producto].push(productoActual);
-        
+
             return acumulador;
         }, {});
-        
+
         // Transformar el objeto agrupado en un array de objetos, manteniendo solo un producto por código
         const productosUnicos = Object.values(gruposPorCodigoProducto).map(group => group[0]);
-        
+
         console.log("productosUnicos --------------------- ", productosUnicos);
         let obj2 = {
             productosUnicos: productosUnicos,
@@ -264,9 +265,9 @@ export class I002Component implements OnInit {
             ordenId: this.data.valueOrdenesCompra.numero_orden,
         }
 
-      
+
         // return this.listaProveedores = response.payload;
-  
+
 
         const dialogRef = this._dialog.open(crearDocumentoFacturar, {
             data: obj,
@@ -298,12 +299,12 @@ export class I002Component implements OnInit {
                 window.open(namePdf, '_blank')
                 this.router.navigate(['/documentosbodegas/DocumentosBodegas']);
             }, 4000);
-            
+
             setTimeout(() => {
                 this._snackBar.open("SE CREO LA FACTURACION CORRECTAMENTE...")
             }, 2000);
-    
-    
+
+
             setTimeout(() => {
                 var response_html = result.facturacionArchivo.replace('.pdf', '.pdf')
                 let namePdf = '../../../../assets/documents_generated/generals/'+response_html
@@ -324,7 +325,7 @@ export class I002Component implements OnInit {
         this.valorSubtotal = 0
         this.valorTotal = 0
         this.total = 0
-        
+
         this.listaProductos.forEach(data => {
             this.gravamen += parseFloat(data.iva_total)
             this.cantidadTotal += parseFloat(data.cantidad)
@@ -375,7 +376,7 @@ export class I002Component implements OnInit {
 
     async validarProductos(productos) {
         const uniqueKeys = new Set();
-      
+
         for (const producto of productos) {
           const key = `${producto.codigo_producto}-${producto.lote}-${producto.fecha_vencimiento}-${producto.descripcion}`;
           if (uniqueKeys.has(key)) {
@@ -616,7 +617,7 @@ export class I002Component implements OnInit {
                         this.productosIngresadosTab.listarDetalleOrdenCompra();
                     }
                     console.log("Cuando entra aqui  -------------------------------------- ");
-                    
+
                     this.renderGetDocItemTemporal()
                 }else{
                     this.gravamen = 0
@@ -650,7 +651,7 @@ export class I002Component implements OnInit {
             tipoPedido: this.tipoPedido
         }
 
-        
+
         this._snackBar.open("Se encuentra en proceso espere ......")
         this.service.comunicacionesService.showLoader();
         const response = await this.service.post('execCrearDocumento', obj);
@@ -668,16 +669,16 @@ export class I002Component implements OnInit {
             if (!acumulador[productoActual.codigo_producto]) {
             acumulador[productoActual.codigo_producto] = [];
             }
-        
+
             // Añadir el producto actual al grupo correspondiente
             acumulador[productoActual.codigo_producto].push(productoActual);
-        
+
             return acumulador;
         }, {});
-        
+
         // Transformar el objeto agrupado en un array de objetos, manteniendo solo un producto por código
         const productosUnicos = Object.values(gruposPorCodigoProducto).map(group => group[0]);
-        
+
         console.log("productosUnicos --------------------- ", productosUnicos);
         let obj2 = {
             productosUnicos: productosUnicos,
@@ -692,12 +693,12 @@ export class I002Component implements OnInit {
 
 
         if (this.valueTipoIngreso == 1) {
-            
+
             setTimeout(() => {
                 this._snackBar.open("SE CREO EL DOCUMENTO CORRECTAMENTE...")
                 this.limpiarDatos()
             }, 2000);
-  
+
             var response_html = response.payload.namePdf.replace('.pdf', '.html')
             let namePdf = '../../../../assets/documents_generated/generals/'+response_html
             window.open(namePdf, '_blank')
@@ -889,7 +890,7 @@ export class crearDocumentoFacturar implements OnInit {
             nombreUsuario: JSON.parse(localStorage.getItem('data')).nombreUsuario,
         };
 
-        
+
 
         const response = await this.crearDocumento()
 
@@ -904,9 +905,9 @@ export class crearDocumentoFacturar implements OnInit {
         //     window.open(namePdf, '_blank')
         // }, 4000);
         // this.router.navigate(['/documentosbodegas/DocumentosBodegas']);
-        
+
         let datos = await this.recorreProductos(parametros, response.payload.recepcion_parcial_id)
-        
+
         const responseF = await this.ingresarFactura(datos)
 
         // setTimeout(() => {
@@ -1021,7 +1022,7 @@ export class crearDocumentoFacturar implements OnInit {
         //         var response_html = namePdf.replace('.pdf', '.html')
         //         window.open(response_html, '_blank')
         //     }, 4000);
-            
+
         // }else if (this.data.data.valueTipoIngreso == 2) {
 
         //     setTimeout(() => {

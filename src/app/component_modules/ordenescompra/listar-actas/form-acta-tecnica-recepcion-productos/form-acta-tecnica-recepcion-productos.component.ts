@@ -1,5 +1,6 @@
 import { Component, OnInit, Inject } from '@angular/core';
-import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';    //Angular 15
+//import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
 import { ListarActasComponent } from '../listar-actas.component';
 import { ListarActasService } from '../../../../services/ordenescompra/listar-actas/listar-actas.service';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
@@ -54,14 +55,14 @@ export class FormActaTecnicaRecepcionProductosComponent implements OnInit {
         empaqueC: {evaluacion_visual_id: 3, sw_cumple: true},
         otroC: {evaluacion_visual_id: 4, sw_cumple: true}
     }
-        
+
 
     firstFormGroup: FormGroup;
     secondFormGroup: FormGroup;
     thirdFormGroup: FormGroup;
 
 
-    isOptional = false; 
+    isOptional = false;
 
     constructor(
         public dialogRef: MatDialogRef<ListarActasComponent>,
@@ -74,7 +75,7 @@ export class FormActaTecnicaRecepcionProductosComponent implements OnInit {
     ) { }
 
     ngOnInit() {
-    
+
         console.log('epa ::::::::::::::::::::::', this.ListarActasService.modulo.variables);
         let obj = {
             'ordenPedido': this.data.ordenDetalle,
@@ -125,7 +126,7 @@ export class FormActaTecnicaRecepcionProductosComponent implements OnInit {
 
     }
 
-    
+
 
     obtenerFechaVencimiento($event) {
         this.fechaVencimiento = $event;
@@ -136,7 +137,7 @@ export class FormActaTecnicaRecepcionProductosComponent implements OnInit {
     }
 
     obtener_estado_medicamente ($event) {
-        this.estado_medicamente_seleccionado = $event;    
+        this.estado_medicamente_seleccionado = $event;
     }
 
     async guardarActa(firstFormGroup, secondFormGroup, thirdFormGroup) {
@@ -150,16 +151,16 @@ export class FormActaTecnicaRecepcionProductosComponent implements OnInit {
             nuevoRegistroSanitario = this.firstFormGroup.get('registroSanitario').value;
             nuevoRegistroSanitario = nuevoRegistroSanitario.trim();
             const dialogRef = this.dialog.open(DialogConfirmarComponent, {
-                disableClose: true, 
+                disableClose: true,
                 data: {title: 'Desea cambiar el codigo sanitario?', mensaje: `Esta seguro que desea cambiar el codigo sanitario de '${this.registro_sanitario}' a '${nuevoRegistroSanitario}' ?`},
             });
-            
+
             // dialogRef.afterClosed().subscribe(async result => {
             //     if(result === false){
             //         nuevoRegistroSanitario = '';
             //     }
             // })
-            // const result = await dialogRef.afterClosed().toPromise(); 
+            // const result = await dialogRef.afterClosed().toPromise();
             // if (result === false) {
             //     nuevoRegistroSanitario = '';
             // }
@@ -167,7 +168,7 @@ export class FormActaTecnicaRecepcionProductosComponent implements OnInit {
             if (resultado == false)
                 nuevoRegistroSanitario = '';
         }
-        
+
         var obj = {
             firstFormGroup: firstFormGroup,
             secondFormGroup: secondFormGroup,
@@ -205,6 +206,6 @@ export class FormActaTecnicaRecepcionProductosComponent implements OnInit {
         this.dialogRef.close();
     }
 
-    
+
 
 }

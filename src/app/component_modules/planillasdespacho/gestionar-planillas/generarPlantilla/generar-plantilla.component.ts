@@ -2,7 +2,8 @@ import { Component, Inject, OnInit } from '@angular/core';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service'
 // import ComunicacionesService from 'src/app/services/comunicaciones.service';
 import { planillasDespachoService } from 'src/app/services/planillasDespacho/planillasDespacho.service'
-import { MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialogRef as MatDialogRef, MatLegacyDialog as MatDialog} from '@angular/material/legacy-dialog';
+import { MAT_DIALOG_DATA, MatDialogRef, MatDialog } from '@angular/material/dialog';    //Angular 15
+//import { MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialogRef as MatDialogRef, MatLegacyDialog as MatDialog} from '@angular/material/legacy-dialog';
 import { GestionarPlanillasComponent } from '../gestionar-planillas.component'
 import { BuscarRemisiones } from './../buscarRemisiones/buscar-remisiones.component'
 import Tabla from '../../../../helpers_g/tabla';
@@ -64,10 +65,10 @@ export class GenerarPlantilla implements OnInit {
     async ngOnInit(): Promise<void> {
         this.numeroPlantilla = this.data.guiaId
         console.log('this.data :::::::::::::::::::::', this.data);
-        
+
         await this.listarTransportadoras('')
         await this.plantillaEstado()
-        
+
         if (this.data.modificar) {
             this.valueTransportadora = this.listaTransportadoras.find(item => item.id == this.data.row.transportadora_id)
             this.valueTipoGuia = this.listaTipoGuia.find(item => item.descripcion == this.data.row.tipo_planilla)
@@ -75,12 +76,12 @@ export class GenerarPlantilla implements OnInit {
             this.valueConductor = this.data.row.nombre_conductor
             this.valueNumPlaca = this.data.row.numero_placa_externo
             if (this.data.estadoPlantilla == '2') {
-                this.fechaPlantilla = this.data.row.fecha_despacho                
+                this.fechaPlantilla = this.data.row.fecha_despacho
             }else if (this.data.estadoPlantilla == '1'){
                 this.fechaPlantilla = this.data.fechaFinal
             }
         }else {
-            this.fechaPlantilla = this.data.fechaFinal            
+            this.fechaPlantilla = this.data.fechaFinal
         }
         this.subscribeOpenedMenu()
         this.inicializarTabla();
@@ -148,7 +149,7 @@ export class GenerarPlantilla implements OnInit {
             height: '100%',
             disableClose: true,
         })
-    
+
         dialogRef.afterClosed().subscribe(async result => {
             this.buscarProductos()
         })
@@ -176,10 +177,10 @@ export class GenerarPlantilla implements OnInit {
                 // animation: { to: 'top' },
                 disableClose: true,
             })
-          
+
             dialogRef.afterClosed().subscribe(async result => {
                 console.log("result buscarRemisiones ------------------------ ", result);
-                
+
                 if (Object.keys(result).length > 0) {
                     this.numeroPlantilla = result.idPlantilla
                     this.buscarProductos()
@@ -189,12 +190,12 @@ export class GenerarPlantilla implements OnInit {
             })
         }
     }
-    
+
     validaButton(notifi: boolean):boolean{
 
         if (this.valueTipoGuia == undefined || this.valueTipoGuia == '') {
             if (notifi) {
-                this._snackBar.open('Se debe seleccionar el tipo de guia', 'e')                
+                this._snackBar.open('Se debe seleccionar el tipo de guia', 'e')
             }
             return true
         }else if (this.valueTransportadora == undefined || this.valueTransportadora == '') {
@@ -225,7 +226,7 @@ export class GenerarPlantilla implements OnInit {
 
     eliminarDocumento(mensaje: string, url: string){
         console.log('this.listaDocPlantillaDespacho ::::::::', this.listaDocPlantillaDespacho);
-        
+
         const dialogRef = this.dialog.open(DialogConfirmarComponent, {
             data: {title: 'Mensaje del Sistema', mensaje: mensaje +  ' : ' + this.listaDocPlantillaDespacho.filter(item => item.check === true).map(item => item.prefijo + '-' + item.numero).join(', ')},
         });
@@ -253,7 +254,7 @@ export class GenerarPlantilla implements OnInit {
     async generarReporte(){
         await this.reportePlanillaDespacho()
     }
-    
+
     async despachar(){
         const dialogRef = this.dialog.open(DialogConfirmarComponent, {
             data: {title: 'Mensaje del Sistema', mensaje: '¿Desea despachar la Guía No '+ this.numeroPlantilla + ' ?'},
@@ -275,7 +276,7 @@ export class GenerarPlantilla implements OnInit {
           this.tabla.resizeTable(600);
         })
     }
-    
+
     inicializarTabla() {
         let width = 150;
         let columns:any = []
@@ -307,7 +308,7 @@ export class GenerarPlantilla implements OnInit {
                     {name: 'Opciones', width: 1},
                     {name: '', width: 1},
                 ];
-            }            
+            }
         }
         else{
             console.log("entra aqui descripcion_destino else else ---------------- ");
@@ -359,7 +360,7 @@ export class GenerarPlantilla implements OnInit {
 
                 if (element.descripcion_destinoc === '' || element.descripcion_destinoc === null || element.descripcion_destinoc === undefined) {
                     element.descripcion_destinoc = element.descripcion_destino
-                    element.direccion_destinoc = element.direccion_destino 
+                    element.direccion_destinoc = element.direccion_destino
                 }
             });
 

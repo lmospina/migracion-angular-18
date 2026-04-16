@@ -1,7 +1,8 @@
 import { AfterViewInit, Component, ElementRef, Inject, OnInit, ViewChild } from '@angular/core';
 import { notasProveedoresService } from 'src/app/services/notasProveedores/notasProveedores.service'
 import { NotasProveedoresComponent } from '../notas-proveedores.component';
-import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';    //Angular 15
+//import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 import Tabla from 'src/app/helpers_g/tabla';
 import Texto from 'src/app/helpers_g/texto';
@@ -37,14 +38,14 @@ export class VerNotasProveedoresComponent implements OnInit, AfterViewInit {
         public tabla: Tabla,
         public texto: Texto,
         public dialog: MatDialog,
-        public service: notasProveedoresService,        
-    ) { 
+        public service: notasProveedoresService,
+    ) {
         this.numFactura = this.data.facturaNumero
     }
 
-    
+
     //---------------------------------Funciones---------------------------------//
-    
+
     ngAfterViewInit(): void {
         const item = this.my_table_.nativeElement;
         new ResizeObserver((entries) => {
@@ -92,7 +93,7 @@ export class VerNotasProveedoresComponent implements OnInit, AfterViewInit {
 
     inicializarTabla() {
         let width = 150;
-        let columns:any = [            
+        let columns:any = [
           {name: 'Documento', prop: 'documento', porcent: 2},
           {name: 'Tipo Nota', prop: 'tipoDoc', porcent: 30},
           {name: 'Proveedor', prop: 'tercero', porcent: 3},
@@ -106,7 +107,7 @@ export class VerNotasProveedoresComponent implements OnInit, AfterViewInit {
 
     inicializarTabla2() {
         let width = 150;
-        let columns:any = [            
+        let columns:any = [
           {name: 'Documento', prop: 'documento', porcent: 2},
           {name: 'Tipo Nota', prop: 'tipoDoc', porcent: 30},
           {name: 'Proveedor', prop: 'tercero', porcent: 3},
@@ -120,7 +121,7 @@ export class VerNotasProveedoresComponent implements OnInit, AfterViewInit {
 
     inicializarTabla3() {
         let width = 150;
-        let columns:any = [            
+        let columns:any = [
           {name: 'Documento', prop: 'documento', porcent: 2},
           {name: 'Tipo Nota', prop: 'tipodoc', porcent: 30},
           {name: 'Proveedor', prop: 'tercero', porcent: 3},
@@ -136,7 +137,7 @@ export class VerNotasProveedoresComponent implements OnInit, AfterViewInit {
           this.opened_ = opened_;
           this.tabla.resizeTable(600);
         })
-    } 
+    }
 
 
     //---------------------------------Servicios---------------------------------//

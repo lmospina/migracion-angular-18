@@ -1,5 +1,6 @@
 import { Inject, Injectable, NgZone, Optional, TemplateRef } from '@angular/core';
-import { LegacyDialogPosition as DialogPosition, MatLegacyDialog as MatDialog, MatLegacyDialogConfig as _MatDialogConfig, MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dialog';
+import { DialogPosition, MatDialog, MatDialogConfig, MatDialogRef } from '@angular/material/dialog';  //Angular 15
+//import { LegacyDialogPosition as DialogPosition, MatLegacyDialogConfig as _MatDialogConfig } from '@angular/material/legacy-dialog';
 import { ComponentType } from '@angular/cdk/portal';
 import { Subject } from 'rxjs';
 
@@ -11,7 +12,8 @@ interface AnimationOption {
     keyframeAnimationOptions: KeyframeAnimationOptions;
 }
 
-export interface MatDialogConfig extends _MatDialogConfig {
+export interface MatDialogConfigAnimation extends MatDialogConfig {
+    direction?: 'ltr' | 'rtl';
     animation?:
         | {
               to: 'aside' | 'top' | 'bottom' | 'left' | 'right';
@@ -67,10 +69,10 @@ export class NgDialogAnimationService {
 
     open<T, D = any, R = any>(
         componentOrTemplateRef: ComponentType<T> | TemplateRef<T>,
-        config?: MatDialogConfig,
+        config?: MatDialogConfigAnimation,
     ): MatDialogRef<T, R> {
-        const dir: 'ltr' | 'rtl' = config.direction || (document.querySelectorAll('[dir="rtl"]').length ? 'rtl' : 'ltr');
-        config.direction = config.direction || dir;
+        const dir: 'ltr' | 'rtl' = config?.direction || (document.querySelectorAll('[dir="rtl"]').length ? 'rtl' : 'ltr');
+        config!.direction = config!.direction || dir;
         if (config.animation) {
             if (config.position && config.position.rowEnd) {
                 if (dir === 'rtl') {

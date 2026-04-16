@@ -1,6 +1,6 @@
 <div class="dft_flex dft_align_flex">
 
-    <mat-form-field appearance="legacy" class="dft_mr_right_5">
+    <mat-form-field appearance="outline" class="dft_mr_right_5">
         <mat-label>Seleccionar</mat-label>
         <mat-select [(ngModel)]="tipoOpcion">
             <mat-option *ngFor="let opcion of opcionesPedido" [value]="opcion" (data)="opcionesPedido" (click)="obtenerOpcionSelect(opcion)">

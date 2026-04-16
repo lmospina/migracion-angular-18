@@ -24,7 +24,7 @@
                 (valueChange) = "asignar('novedadSelecionada', $event,'datos')"  ></app-dft-select-srch-ngx>
             </div>
             <div style="width: 45%;">
-                <mat-form-field appearance="legacy" style="width: 100%; margin-top: -15px;">
+                <mat-form-field appearance="outline" style="width: 100%; margin-top: -15px;">
                     <mat-label>Observaciónes</mat-label>
                     <textarea matInput [(ngModel)]="datos.observacion" [disabled]="vistaDisable"></textarea>
                 </mat-form-field>
@@ -98,19 +98,19 @@
                     <mat-divider style="margin-top: -20; margin-bottom: 50px;"></mat-divider>
                     <mat-form-field appearance="fill" style="width: 100%;">
                         <mat-label>Correos</mat-label>
-                        <mat-chip-list #chipList aria-label="Correos seleccionados">
-                          <mat-chip *ngFor="let email of emails" (removed)="remove(email)">
+                        <mat-chip-grid #chipGrid aria-label="Correos seleccionados">
+                          <mat-chip-row *ngFor="let email of emails" (removed)="remove(email)">
                             {{email.value}}
                             <button matChipRemove>
                               <mat-icon>cancel</mat-icon>
                             </button>
-                          </mat-chip>
+                          </mat-chip-row>
                           <input placeholder="Correo electronico"
-                                 [matChipInputFor]="chipList"
+                                 [matChipInputFor]="chipGrid"
                                  [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
                                  [matChipInputAddOnBlur]="addOnBlur"
                                  (matChipInputTokenEnd)="add($event)">
-                        </mat-chip-list>
+                        </mat-chip-grid>
                     </mat-form-field>
                 </mat-tab>
             </mat-tab-group>

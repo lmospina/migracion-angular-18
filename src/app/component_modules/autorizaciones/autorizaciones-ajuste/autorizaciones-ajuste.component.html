@@ -15,13 +15,13 @@
     <app-dft-date-picker _typeFecha="_fechaFinal" class="dft_mr_right_5"
         (valueChange)="obtenerFecha('F', $event)"></app-dft-date-picker>
 
-    <mat-form-field appearance="legacy" class="dft_mr_right_5">
+    <mat-form-field appearance="outline" class="dft_mr_right_5">
         <mat-label># DOC TEMPORAL</mat-label>
         <input matInput [(ngModel)]="docTemporal" name="docTemporal">
     </mat-form-field>
 
     <!-- Campo USUARIO -->
-    <mat-form-field appearance="legacy" class="dft_mr_right_5">
+    <mat-form-field appearance="outline" class="dft_mr_right_5">
         <mat-label>USUARIO</mat-label>
         <input matInput [(ngModel)]="usuario" name="usuario">
     </mat-form-field>

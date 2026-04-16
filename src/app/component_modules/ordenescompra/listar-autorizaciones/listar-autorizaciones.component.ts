@@ -7,7 +7,8 @@ import Tabla from '../../../helpers_g/tabla';
 import Form from '../../../helpers_g/form';
 import { SnackBarService } from '../../../services/snackBar/snack-bar.service';
 import { Router } from "@angular/router";
-import { MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';    //Angular 15
+//import { MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import  { NgDialogAnimationService }  from '../../../services/dialog.service';
 import { DialogConfirmarComponent } from '../../../component_utilities/dialog-confirmar/dialog-confirmar.component';
 
@@ -21,7 +22,7 @@ export class ListarAutorizacionesComponent implements OnInit {
 
   //--------------------------Variables y Constructor--------------------------//
 
-  opened_:  boolean  
+  opened_:  boolean
   tiposBusqueda:Array<any> = [
     { text: "Orden", value: 0, placeholder: "No. Orden" },
     { text: "Cliente", value: 1, placeholder: "Cliente" }
@@ -37,9 +38,9 @@ export class ListarAutorizacionesComponent implements OnInit {
   valueEmpresa: any = this.listaEmpresa[0]
   listadoAutorizaciones : any[] = [];
   loading: boolean = false
-  
-  constructor(    
-    private AutorizacionesComprasService:AutorizacionesComprasService, 
+
+  constructor(
+    private AutorizacionesComprasService:AutorizacionesComprasService,
     private comunicacionesService:ComunicacionesService,
     public _dialog: NgDialogAnimationService,
     private texto: Texto,
@@ -48,12 +49,12 @@ export class ListarAutorizacionesComponent implements OnInit {
   ) { }
 
   //---------------------------------Funciones---------------------------------//
-  
+
   async ngOnInit(): Promise<void> {
     await this.listarAutorizaciones();
     this.inicializarTabla();
     this.tabla.resizeTable(600);
-    
+
     this.subscribeOpenedMenu();
   }
 
@@ -84,7 +85,7 @@ export class ListarAutorizacionesComponent implements OnInit {
     })
   }
 
-  noAutorizar(row){    
+  noAutorizar(row){
     let obj = {
       row: row,
       tipo: 0
@@ -140,7 +141,7 @@ export class ListarAutorizacionesComponent implements OnInit {
       this.opened_ = opened_;
       this.tabla.resizeTable(600);
     })
-  } 
+  }
 
 
   //---------------------------------Servicios---------------------------------//
@@ -181,9 +182,9 @@ export class autorizaciones implements OnInit {
   constructor(public dialogRef: MatDialogRef<ListarAutorizacionesComponent>,
     @Inject(MAT_DIALOG_DATA) public data: any,
     public dialog: MatDialog,
-    public _dialog: NgDialogAnimationService, 
-    private AutorizacionesComprasService:AutorizacionesComprasService, 
-    private comunicacionesService:ComunicacionesService,    
+    public _dialog: NgDialogAnimationService,
+    private AutorizacionesComprasService:AutorizacionesComprasService,
+    private comunicacionesService:ComunicacionesService,
     private texto: Texto,
     public tabla: Tabla,
     public form: Form,
@@ -214,7 +215,7 @@ export class autorizaciones implements OnInit {
       return
     }
 
-    
+
     autorizador1 = this.local.usuario_id;
     autorizador2 = this.local.usuario_id;
 
@@ -222,7 +223,7 @@ export class autorizaciones implements OnInit {
       swNoAutoriza = '1';
       swAutorizado = '2';
       if (this.data.row.sw_no_autoriza == '0') {
-        swNoAutoriza = '2';                           
+        swNoAutoriza = '2';
       }
       observacion = "EL Autorizador NO Aprueba: " + this.observacion;
     }else {
@@ -231,14 +232,14 @@ export class autorizaciones implements OnInit {
       observacion = "EL Autorizador Aprueba: " + this.observacion;
       // let result = await this.ingresarBodegaMovimientoTmpOrden(this.data.row);
     }
-    
+
     let result = await this.modificarAutorizacionCompras(this.data.row, autorizador1, swAutorizado, observacion, autorizador2, swNoAutoriza)
     if(this._snackBar.valError(result)) return [];
     if (!result.error) {
         this._snackBar.open('Proceso finalizo correctamente', 's')
         this.dialogRef.close()
     }
-    
+
   }
 
   async ingresarBodegaMovimientoTmpOrden(modeloAutorizacionOrdenCompra){
@@ -254,7 +255,7 @@ export class autorizaciones implements OnInit {
     let itemIdCompras = modeloAutorizacionOrdenCompra.item_id;
 
     let obj = {
-      usuarioIngreso : modeloAutorizacionOrdenCompra.usuario_ingreso,     
+      usuarioIngreso : modeloAutorizacionOrdenCompra.usuario_ingreso,
       usuario_id : modeloAutorizacionOrdenCompra.usuario_id,
       docTmpId: docTmpId,
       codProducto: codigoProducto,
@@ -295,7 +296,7 @@ export class autorizaciones implements OnInit {
         swNoAutoriza: swNoAutoriza,
         observacion: observacion,
 
-        usuarioIngreso : modeloAutorizacionOrdenCompra.usuario_ingreso,     
+        usuarioIngreso : modeloAutorizacionOrdenCompra.usuario_ingreso,
         usuario_id : modeloAutorizacionOrdenCompra.usuario_id,
         docTmpId: docTmpId,
         cantidad: cantidad,
@@ -306,7 +307,7 @@ export class autorizaciones implements OnInit {
         valorUnitario:0,
         totalCostoPed:0
     }
-    
+
     let response = await this.AutorizacionesComprasService.post('modificarAutorizacionCompras', obj)
     this.AutorizacionesComprasService.comunicacionesService.hideLoader()
     return response

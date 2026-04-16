@@ -11,7 +11,8 @@ import  ComunicacionesService  from '../../../services/comunicaciones.service';
 import { ListarActasService } from '../../../services/ordenescompra/listar-actas/listar-actas.service';
 import { ColumnMode } from '@swimlane/ngx-datatable';
 import Texto from '../../../helpers_g/texto';
-import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';    //Angular 15
+//import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
 import { FormActaTecnicaRecepcionProductosComponent } from './form-acta-tecnica-recepcion-productos/form-acta-tecnica-recepcion-productos.component';
 
 
@@ -120,7 +121,7 @@ export class ListarActasComponent implements OnInit {
             ordenPedido:  this.ordenDetalle
         };
         const orden_detalle = await this.WslistarActasService.get('listarDetalleOrden', obj);
-        if (this._snackBar.valError(orden_detalle)) return;        
+        if (this._snackBar.valError(orden_detalle)) return;
         this.detalleOrden = orden_detalle.payload;
         console.log('listarDetalleOrden :::::::::::::::::::', this.detalleOrden);
         let prodObj = {};
@@ -150,7 +151,7 @@ export class ListarActasComponent implements OnInit {
             item.unidades_restantes = parseInt(item.numero_unidades) - prodObj[item.codigo_producto];
         });
         console.log('prodObj ::::::::::::::::', prodObj);
-        
+
 
 
 
@@ -162,7 +163,7 @@ export class ListarActasComponent implements OnInit {
 
         const dialogRef = this.dialog.open(FormActaTecnicaRecepcionProductosComponent, {
             //width: '250px',
-            disableClose: true, 
+            disableClose: true,
             data: {name: "ejemplo nombre", lastName: "ejemplo", ordenDetalle: this.ordenDetalle, codigo_producto: codigo_producto}
         });
 
@@ -329,7 +330,7 @@ export class ListarActasComponent implements OnInit {
         this.resizeTable(100);
     }
 
-    listarProveedores(obj: any){     
+    listarProveedores(obj: any){
         this.proveedores = [
             { descripcion:"Seleccionar...", id:null },
         ];
@@ -343,7 +344,7 @@ export class ListarActasComponent implements OnInit {
                 });
             }
             return this.proveedores;
-        }      
+        }
     }
 
     // ngOnChanges(changes: SimpleChanges) {

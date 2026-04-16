@@ -1,25 +1,80 @@
+// ============================================
+// FIX ANGULAR 15 - MAT-TREE MENU
+// ============================================
+
+// ---- BOTÓN ICONO ----
 .mat-icon-button {
     padding: 0;
     min-width: 0;
-    width: 29px;
-    height: 29px;
     flex-shrink: 0;
-    line-height: 28px;
-    border-radius: 50%;
+    border-radius: 20%;
+    width: 20px !important;
+    height: 20px !important;
+    line-height: 20px !important;
+
+    .mat-icon {
+        font-size: 15px !important;
+        width: 15px !important;
+        height: 15px !important;
+    }
 }
-.mat-tree-node{
-    min-height: 29px;
+
+// ---- NODOS DEL ÁRBOL ----
+// Angular 15 - MDC
+::ng-deep {
+    .mat-mdc-icon-button,
+    .mat-icon-button {
+        padding: 0 !important;
+        min-width: 0 !important;
+        flex-shrink: 0 !important;
+        border-radius: 35% !important;
+        width: 35px !important;
+        height: 35px !important;
+        line-height: 35px !important;
+
+        // Fix MDC que agrega padding interno
+        --mdc-icon-button-state-layer-size: 25px !important;
+
+        .mat-icon {
+            font-size: 16px !important;
+            width: 16px !important;
+            height: 16px !important;
+            line-height: 16px !important;
+        }
+    }
 }
-.container_mat_tree_menu{
+
+// ---- TEXTOS DEL MENÚ ----
+._module_name {
+    font-weight: 500 !important;
+    font-size: 14px !important;
+    color: white;
+    text-decoration: none;
+    white-space: nowrap;
+    letter-spacing: 0.2px;
+    -webkit-font-smoothing: antialiased !important;
+    -moz-osx-font-smoothing: grayscale !important;
+}
+
+._module_father {
+    cursor: pointer;
+}
+
+._module_father button {
+    flex-shrink: 0;
+}
+
+// ---- BUSCADOR ----
+.container_mat_tree_menu {
     background: none;
 }
-.search_in_menu{
+
+.search_in_menu {
     display: inherit;
     background: white;
 }
 
-.input_search_module{
-    background: white;
+.input_search_module {
     background: #ffffff2b;
     border: solid 1px #ffffffad;
     display: flex;
@@ -27,7 +82,8 @@
     margin-bottom: 5px;
     margin-right: 11px;
 }
-.input_search_module input{
+
+.input_search_module input {
     background: transparent;
     width: 171px;
     height: 37px;
@@ -35,16 +91,16 @@
     padding-left: 14px;
     box-sizing: border-box;
     color: white;
+
+    &::placeholder {
+        color: white;
+    }
 }
-.input_search_module input::placeholder{
-    color:white;
-}
-.input_search_module .mat-icon{
+
+.input_search_module .mat-icon {
     padding-top: 3px;
     width: 24px;
     height: 27px;
     font-size: 33px;
-    color:white;
+    color: white;
 }
-
-

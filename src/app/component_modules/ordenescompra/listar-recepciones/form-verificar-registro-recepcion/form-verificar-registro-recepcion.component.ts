@@ -1,5 +1,6 @@
 import { Component, OnInit, Inject } from '@angular/core';
-import {MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA} from '@angular/material/legacy-dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';    //Angular 15
+//import {MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA} from '@angular/material/legacy-dialog';
 import { ListarRecepcionesComponent } from '../listar-recepciones.component';
 import { OrdenesCompraService } from '../../../../services/ordenescompra/ordenesCompra.service';
 import Texto from '../../../../helpers_g/texto';
@@ -99,16 +100,16 @@ export class FormVerificarRegistroRecepcionComponent implements OnInit {
         this.disabledItems = false
       }
     }
-    
+
     if (this.data.inv_transportador_id){
       this.transportadora = this.listaTransportadoras.find(item => item.id == this.data.inv_transportador_id)
     }
-    
+
     if (this.data.nombre_proveedor){
       await this.listarProveedores(this.data.nombre_proveedor)
       this.proveedor = this.listaProveedores[0]
     }
-    
+
     if (this.data.codigo_novedad) {
       this.novedad = this.listaNovedades.find(item => item.codigo == this.data.codigo_novedad)
     }
@@ -210,7 +211,7 @@ export class FormVerificarRegistroRecepcionComponent implements OnInit {
     this.columnas.cols = columns;
   }
 
-  
+
   //---------------------------------Servicios---------------------------------//
 
   async listarTransportadoras(obj){
@@ -224,7 +225,7 @@ export class FormVerificarRegistroRecepcionComponent implements OnInit {
     if(this._snackBar.valError(result)) return []
     return this.listaProveedores = result.payload
   }
-  
+
   async listarNovedades(){
     let result = await this.ocService.get('listarNovedades', {})
     if(this._snackBar.valError(result)) return []
@@ -232,11 +233,11 @@ export class FormVerificarRegistroRecepcionComponent implements OnInit {
       result.payload.forEach(element => {
         element.descripcionOld = element.descripcion
         element.descripcion = element.id+'-'+element.descripcion
-      })      
+      })
     }
     return this.listaNovedades = result.payload
   }
-  
+
   async listarProductosRecepcionMercancia(){
     this.loading = true
     let obj = {
@@ -252,7 +253,7 @@ export class FormVerificarRegistroRecepcionComponent implements OnInit {
         if (element.codigo_novedad != null) {
           element.novedad = this.listaNovedades.find(item => item.codigo == element.codigo_novedad)
         }
-      })      
+      })
     }
     return this.listaProductosR = result.payload
   }
@@ -277,7 +278,7 @@ export class FormVerificarRegistroRecepcionComponent implements OnInit {
   }
 
 
-  
+
   async actualizarCamposCabecera (event){
 
     if (this.form.enterOrNoButton(event.which)) {
@@ -292,7 +293,7 @@ export class FormVerificarRegistroRecepcionComponent implements OnInit {
     this.comunicacionesService.hideLoader()
     if(this._snackBar.valError(result)) return []
     this._snackBar.open('Temperatura actualizada correctamente')
-      
+
     }
 
   }

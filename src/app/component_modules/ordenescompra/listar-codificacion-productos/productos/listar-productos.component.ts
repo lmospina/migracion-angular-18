@@ -4,7 +4,8 @@ import Tabla from '../../../../helpers_g/tabla';
 import { CodificacionProductosService } from '../../../../services/ordenescompra/codificacion-productos/codificacionProductos.service'
 import { SnackBarService } from '../../../../services/snackBar/snack-bar.service';
 import  ComunicacionesService  from '../../../../services/comunicaciones.service';
-import { MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';    //Angular 15
+//import { MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
 import  { NgDialogAnimationService }  from '../../../../services/dialog.service';
 import { FormProductos } from './form-productos/form-productos.component'
 import { FormCreacion } from './form-creacion/form-creacion.component'

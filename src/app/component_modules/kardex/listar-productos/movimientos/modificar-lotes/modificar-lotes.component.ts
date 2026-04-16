@@ -3,7 +3,8 @@ import Tabla from '../../../../../helpers_g/tabla';
 import Form from '../../../../../helpers_g/form';
 import { kardexService } from '../../../../../services/kardex/kardex.service'
 import { SnackBarService } from '../../../../../services/snackBar/snack-bar.service';
-import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';    //Angular 15
+//import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
 import  ComunicacionesService  from '../../../../../services/comunicaciones.service';
 import { movimientos } from '../movimientos.component';
 import { formatDate } from '@angular/common';
@@ -60,7 +61,7 @@ export class modificarLotes implements OnInit {
         obj.existencias.forEach(element => {
             if (element.cantidad_nueva == 0 && element.cantidad_restar == 0) {
                 element.cantidad_nueva = element.existencia_actual
-            }            
+            }
         });
 
         const result = await this.kardexService.actualizarExistenciasProductos(obj)
@@ -88,11 +89,11 @@ export class modificarLotes implements OnInit {
         const response = await this.kardexService.consultarExistenciasProducto(obj)
         if(this._snackBar.valError(response)) return;
         this.listarlotesProducto = response.payload
-        
+
         this.listarlotesProducto.forEach(item =>{
             this.cantidadTotal += parseInt(item.existencia_actual)
         })
-        
+
     }
 
     inicializarTabla() {
@@ -141,7 +142,7 @@ export class modificarLotes implements OnInit {
         }else if (campo == 'cursorInput'){
             if (producto.existencia_actual != 0) {
                 this[campo] = ''
-                return this[campo]         
+                return this[campo]
             }else{
                 this[campo] = 'cursor: not-allowed;'
                 return this[campo]
@@ -167,7 +168,7 @@ export class modificarLotes implements OnInit {
                     codigoProducto: this.codigoProducto,
                     filtro: {fechaVencimiento: fechaCrearLote, codigoLote: this.codigoLote}
                 }
-        
+
                 const response = await this.kardexService.post('guardarExistenciaBodega', obj)
                 if(this._snackBar.valError(response)) return;
 
@@ -179,12 +180,12 @@ export class modificarLotes implements OnInit {
                 }
             }else{
                 this._snackBar.open('El codigo es requerido ', 'e')
-            }            
+            }
         }else{
             this._snackBar.open('La fecha de vencimiento no es válida', 'e')
         }
 
-        
+
 
     }
 

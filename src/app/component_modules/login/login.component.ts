@@ -2,7 +2,8 @@ import { AfterViewInit, Component, ElementRef, Inject, OnInit, ViewChild } from 
 import  ComunicacionesService  from '../../services/comunicaciones.service';
 import { Router } from "@angular/router";
 import { DftAlertMessageOneBtnComponent } from '../../component_utilities/dft-alert-message-one-btn/dft-alert-message-one-btn.component';
-import { MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dialog';
+import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
+//import { MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dialog';
 import ApiRoutes from '../../lib/API_routes';
 import Tabla from 'src/app/helpers_g/tabla';
 import { CambiarPasswordComponent } from '../../component_utilities/cambiar-password/cambiar-password.component';
@@ -21,7 +22,7 @@ export class LoginComponent implements OnInit {
 
   usuario = (environment.production ==false)?"mauricio.barrios":"";;
   password = (environment.production ==false)?"123.*":"";
-  
+
 
   cambiarPasswordDesdeLogin(){
     if(this.usuario != ""){
@@ -50,14 +51,14 @@ export class LoginComponent implements OnInit {
 
   async doLogin() {
     //muestra el loader
-    this.comunicacionesService.showLoader(); // volver activar 
+    this.comunicacionesService.showLoader(); // volver activar
     //realiza la petición
     const respuestaLogin = await this.comunicacionesService.postRequest(ApiRoutes.authentication.login, { userName: this.usuario, password: this.password, device: 'web', appId: 'dusoft-web'});
     // console.log('login :::::::::::::', respuestaLogin);
     // const respuestaLogin = await Promise.resolve(login);
     //oculta el loader
     // console.log("No entro", this.usuario);
-    this.comunicacionesService.hideLoader(); // volver activar 
+    this.comunicacionesService.hideLoader(); // volver activar
 
     // renderiza el layout dependiendo de si la respuesta es o no exitosa
     if (!respuestaLogin.error) {
@@ -84,7 +85,7 @@ export class LoginComponent implements OnInit {
   errorLogin(data: any) {
     // update layout in error case
     console.log("errorLogin ------------------------ ", data);
-    
+
     if (data.status != 409) {
       this.dialog.open(DftAlertMessageOneBtnComponent,
         {
@@ -102,7 +103,7 @@ export class LoginComponent implements OnInit {
           }
         }
       );
-      
+
     }else{
       const dialogRef = this.dialog.open(dialogSesionActiva, {
         data: data,
@@ -112,8 +113,8 @@ export class LoginComponent implements OnInit {
         // height: '100%',
         disableClose: true,
       });
-  
-      dialogRef.afterClosed().subscribe(async result => { 
+
+      dialogRef.afterClosed().subscribe(async result => {
         console.log("que llega en result ------------------- ", result);
         if (result) {
           this.comunicacionesService.showLoader()
@@ -241,7 +242,7 @@ export class dialogSesionActiva implements OnInit, AfterViewInit {
     this.inicializarTabla()
     this.tabla.resizeTable(300)
   }
-    
+
   ngAfterViewInit(): void {
     const item = this.my_table_.nativeElement;
     new ResizeObserver((entries) => {

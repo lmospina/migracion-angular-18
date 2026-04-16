@@ -3,7 +3,8 @@ import Tabla from '../../../../../helpers_g/tabla';
 import Form from '../../../../../helpers_g/form';
 import { kardexService } from '../../../../../services/kardex/kardex.service'
 import { SnackBarService } from '../../../../../services/snackBar/snack-bar.service';
-import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';    //Angular 15
+//import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
 
 @Component({
     selector: 'app-ver-movimientos-administrador',
@@ -74,7 +75,7 @@ export class verMovimientosAdministrador implements OnInit {
                 }
 
                 this.totalEntradas += item.cantidad_entradas
-                this.totalSalidas += item.cantidad_salidas           
+                this.totalSalidas += item.cantidad_salidas
             })
             this.data.listadoMovimientosProductos = response.payload
             this.data.datosMovimientosProductos = {totalEntradas: this.totalEntradas, totalSalidas: this.totalSalidas, descuadre: this.descuadre}
@@ -89,7 +90,7 @@ export class verMovimientosAdministrador implements OnInit {
             bodegaSeleccionada: this.data.dataProducto.bodega,
             codigoProducto: this.data.dataProducto.codigo_producto
         }
-        
+
         const response = await this.kardexService.listarPedidosPendientesClientes(obj)
         this.kardexService.comunicacionesService.hideLoader()
         if(await this._snackBar.valError(response)) return;
@@ -185,7 +186,7 @@ export class verMovimientosProductos implements OnInit, AfterViewInit {
         this.totalEntradas = this.data.datosMovimientosProductos.totalEntradas
         this.totalSalidas = this.data.datosMovimientosProductos.totalSalidas
         this.descuadre = this.data.datosMovimientosProductos.descuadre
-        
+
         this.inicializarTabla()
         this.tabla.resizeTable(200);
     }
@@ -193,10 +194,10 @@ export class verMovimientosProductos implements OnInit, AfterViewInit {
     // exportToCsv() {
     //     // Definir las claves que deseas incluir en el CSV
     //     const keysToInclude = ['tipo_movimiento', 'fecha', 'prefijo', 'numero', 'cantidad_entradas', 'cantidad_salidas', 'stock_actual', 'costo', 'valor', 'lote', 'fecha_vencimiento', 'nombre','detalle'];
-    
+
     //     // Generar la cabecera del CSV
     //     const csvHeader = keysToInclude.join(';');
-    
+
     //     // Generar el cuerpo del CSV
     //     const csvBody = this.datosFiltrados.map(obj => {
     //         // Usar la función pick para seleccionar solo las claves especificadas
@@ -212,10 +213,10 @@ export class verMovimientosProductos implements OnInit, AfterViewInit {
     //             }
     //         }).join(';');
     //     }).join('\n');
-    
+
     //     // Unir la cabecera y el cuerpo del CSV
     //     const csvData = csvHeader + '\n' + csvBody;
-    
+
     //     // Crear el Blob y descargar el archivo CSV
     //     const blob = new Blob([csvData], { type: 'text/csv' });
     //     const url = window.URL.createObjectURL(blob);
@@ -228,7 +229,7 @@ export class verMovimientosProductos implements OnInit, AfterViewInit {
     filtrerTable(){
         this.datosFiltrados = this.data.listadoMovimientosProductos
         if (this.busquedaSeleccionada != '0') {
-            this.datosFiltrados = this.datosFiltrados.filter(filtro => filtro.tipo_movimiento == this.busquedaSeleccionada)            
+            this.datosFiltrados = this.datosFiltrados.filter(filtro => filtro.tipo_movimiento == this.busquedaSeleccionada)
         }else{
             this.datosFiltrados = this.data.listadoMovimientosProductos
         }

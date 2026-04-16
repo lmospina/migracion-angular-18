@@ -5,7 +5,8 @@ import { Component, OnInit, ViewChild, ElementRef, AfterViewInit   } from '@angu
 // import { ListarCotizacionesClientesService } from '../../../services/pedidos/listar-cotizaciones-clientes/listar-cotizaciones-clientes.service';
 import { BaseApiService } from '../../../services/base-api.service'
 import { global } from '../../../helpers_g/global';
-import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';    //Angular 15
+//import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import Fecha from '../../../helpers_g/fecha';
 import Texto from '../../../helpers_g/texto';
 import Tabla from '../../../helpers_g/tabla';
@@ -88,7 +89,7 @@ import { RowHeightCache } from '@swimlane/ngx-datatable';
     public fecha: Fecha,
     public tabla: Tabla,
     public texto: Texto) {
-        this.service.setRouteKey('getionarPedidosClientes'); 
+        this.service.setRouteKey('getionarPedidosClientes');
      }
 
 
@@ -102,16 +103,16 @@ import { RowHeightCache } from '@swimlane/ngx-datatable';
         this.subscribeOpenedMenu()
 
         let bodegasPedidos = JSON.parse(localStorage.getItem('bodegasPedidos')  || '[]');
-        
+
         let enBodegasPedidos = true;
         if((bodegasPedidos || []).length){
             enBodegasPedidos = bodegasPedidos.map((item) => item.empresa_id).includes(this.service.emp.empresa_id);
         }
         if(!enBodegasPedidos)
             this.opcionesPedido.pop();
-        
-    
-        
+
+
+
     }
 
     ngAfterViewInit(): void {

@@ -5,7 +5,8 @@ import Form from '../../../../helpers_g/form';
 import Tabla from '../../../../helpers_g/tabla';
 import Texto from '../../../../helpers_g/texto';
 import  ComunicacionesService  from '../../../../services/comunicaciones.service';
-import { MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';  //Angular 15
+//import { MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import  { NgDialogAnimationService }  from '../../../../services/dialog.service';
 import { AprobacionDespachoComponent } from '../validacion-egresos.component';
 
@@ -15,7 +16,7 @@ import { AprobacionDespachoComponent } from '../validacion-egresos.component';
     styleUrls: ['./multiple-despacho.component.scss']
 })
 export class DepachoMultiple implements OnInit, AfterViewInit {
-  
+
   //--------------------------Variables y Constructor--------------------------//
 
   config  = {ctrl: this}
@@ -57,8 +58,8 @@ export class DepachoMultiple implements OnInit, AfterViewInit {
     public tabla: Tabla,
     public texto: Texto,
     public dialog: NgDialogAnimationService,
-  ) { }  
-  
+  ) { }
+
   //---------------------------------Funciones---------------------------------//
 
   ngAfterViewInit(): void {
@@ -86,7 +87,7 @@ export class DepachoMultiple implements OnInit, AfterViewInit {
 
     // Marcar el seleccionado solo si anteriormente no estaba marcado
     selectedItem.checked = !currentlyChecked;
-    
+
     if (selectedItem.checked && this.validaGuardarODistribuir !== 1) {
       this.seleccionMultiple = selectedItem.value;
     } else {
@@ -95,7 +96,7 @@ export class DepachoMultiple implements OnInit, AfterViewInit {
       });
       this.seleccionMultiple = null;
     }
-    
+
   }
 
   async asignar(campo:string, $event){
@@ -131,7 +132,7 @@ export class DepachoMultiple implements OnInit, AfterViewInit {
     }else{
       await this.documentosDespachosPorCliente('');
     }
-    
+
   }
 
   async distribuirCajas(){
@@ -153,10 +154,10 @@ export class DepachoMultiple implements OnInit, AfterViewInit {
           this._snackBar.open('Se debe seleccionar documentos','w')
           return
         }
-      }else{        
+      }else{
         this._snackBar.open('Debe seleccionar un cliente','w')
         return
-      }      
+      }
     }else {
       if (this.valueFarmacias != undefined) {
 
@@ -204,11 +205,11 @@ export class DepachoMultiple implements OnInit, AfterViewInit {
       if (this.valueClientes != undefined) {
 
         this.multiplesDespachos = this.listaDocDespacho.filter(doc => doc.check === true);
-        
+
         if (this.multiplesDespachos.length > 0) {
 
           this.aplicarCantidadATodos(this.multiplesDespachos);
-          
+
           let obj = {
             validaGuardarODistribuir: this.validaGuardarODistribuir,
             multiplesDespachos: this.multiplesDespachos
@@ -219,10 +220,10 @@ export class DepachoMultiple implements OnInit, AfterViewInit {
           this._snackBar.open('Se debe seleccionar documentos','w')
           return
         }
-      }else{        
+      }else{
         this._snackBar.open('Debe seleccionar un cliente','w')
         return
-      }      
+      }
     }else { //Farmacias
       if (this.valueFarmacias != undefined) {
 
@@ -363,6 +364,6 @@ export class DepachoMultiple implements OnInit, AfterViewInit {
     return this.listaDocDespacho = resultDocumentos
   }
 
-  
+
 
 }

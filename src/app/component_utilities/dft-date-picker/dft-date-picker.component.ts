@@ -2,7 +2,8 @@ import { Component, OnInit, Output, EventEmitter, Input, SimpleChanges, OnChange
 import { FormControl } from '@angular/forms';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import Fecha from '../../helpers_g/fecha';
-import { MatLegacyFormFieldAppearance as MatFormFieldAppearance } from '@angular/material/legacy-form-field';
+import { MatFormFieldAppearance } from '@angular/material/form-field';
+//import { MatLegacyFormFieldAppearance as MatFormFieldAppearance } from '@angular/material/legacy-form-field';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations'; // Asegúrate de importar BrowserAnimationsModule
 import { MatNativeDateModule } from '@angular/material/core';
 
@@ -17,8 +18,8 @@ export class DftDatePickerComponent implements OnInit, OnChanges {
 
   // Crear una instancia de FormControl y asignarla a la propiedad 'date'
   date = new FormControl(new Date());
-  aparienciaPredeterminada: MatFormFieldAppearance = 'standard';
-
+  aparienciaPredeterminada: MatFormFieldAppearance = 'outline'; // Angular 15
+  //aparienciaPredeterminada: MatFormFieldAppearance = 'standard';  //Angular 14
 
   @Output() valueChange = new EventEmitter<string>(); // Crear un EventEmitter para emitir el valor de la fecha seleccionada
   @Input() _width: any; // Propiedad de ancho del componente (puede ser de cualquier tipo)

@@ -1,11 +1,13 @@
 import { Component, OnInit, AfterViewInit, ElementRef, Inject, ViewChild } from '@angular/core';
 import { ParametrizacionProductosClientesService } from '../../../services/parametrizacion/parametrizacion-productos-clientes/parametrizacion-productos-clientes.service';
-import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';    //Angular 15
+//import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
 import { Router } from "@angular/router";
 import Tabla from '../../../helpers_g/tabla';
 import Form from '../../../helpers_g/form';
 import { SnackBarService } from '../../../services/snackBar/snack-bar.service';
-import { MatLegacySnackBar as MatSnackBar } from '@angular/material/legacy-snack-bar';
+import { MatSnackBar } from '@angular/material/snack-bar'; //Angular 15
+//import { MatLegacySnackBar as MatSnackBar } from '@angular/material/legacy-snack-bar';   //Angular 14
 import ComunicacionesService from '../../../services/comunicaciones.service';
 import { CreacionContratoClientesComponent } from '../creacion-contrato-clientes/creacion-contrato-clientes.component';
 import { ModificarContratosComponent } from '../modificar-contrato/modificar-contrato.component';
@@ -14,7 +16,7 @@ import { format } from 'date-fns'
 import Fecha from 'src/app/helpers_g/fecha';
 import { P } from '@angular/cdk/keycodes';
 import { url } from 'inspector';
-import { MatLegacyPlaceholder as MatPlaceholder } from '@angular/material/legacy-form-field';
+//import { MatLegacyPlaceholder as MatPlaceholder } from '@angular/material/legacy-form-field'; //Angular 14 ya no se requiere importar el placeholder
 import { NgDialogAnimationService } from '../../../services/dialog.service';
 import { DialogConfirmarComponent } from 'src/app/component_utilities/dialog-confirmar/dialog-confirmar.component';
 

@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
-import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';    //Angular 15
+//import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import { Router } from '@angular/router';
 import Tabla from 'src/app/helpers_g/tabla';
 import { E017Service } from 'src/app/services/bodegas/E017/e017.service';
@@ -77,14 +78,14 @@ export class E017Component implements OnInit {
       empresa_id_destino: (this.doc_tmp_id == '') ? null : this.data.farmacia_id,
       centro_utilidad_destino: (this.doc_tmp_id == '') ? null : this.data.centrotf,
       bodega_destino: (this.doc_tmp_id == '') ? null : this.data.bodegatf,
-      
+
     }
     let listar_bodegas = await this.service.get('listarBodegas', obj);
 
     if (this._snackBar.valError(listar_bodegas)) return;
     this.listaFarmacias = listar_bodegas.payload;
     return this.listaFarmacias;
-   
+
   }
 
   async btn_seleccionar_productos() {
@@ -93,7 +94,7 @@ export class E017Component implements OnInit {
     this.data.tercero = this.farmacia;
     this.data.doc_tmp_id = this.doc_tmp_id;
     this.data['tipo_doc']='E017';
-  
+
     const dialogRef = this.dialog.open(ListarProductosDocumentosComponent, {
       maxWidth: 'none !important',
       maxHeight: '95vh',
@@ -171,7 +172,7 @@ export class E017Component implements OnInit {
       this.router.navigate(['/documentosbodegas/DocumentosBodegas']);
     }
 
-    
+
   async ngOnInit(): Promise<void> {
     this.doc_tmp_id = (this.data.doc_tmp_id != null && this.data.doc_tmp_id != "") ? this.data.doc_tmp_id : this.doc_tmp_id;
     await this.buscarFarmacias("");

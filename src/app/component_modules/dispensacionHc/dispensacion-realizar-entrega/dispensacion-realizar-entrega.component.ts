@@ -1,5 +1,6 @@
 import { Component, Inject, OnInit } from '@angular/core';
-import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';    //Angular 15
+//import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
 import { DispensarFormulangService } from 'src/app/services/dispensacionHc/dispensar-formula/dispensar-formulang.service';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 import Tabla from 'src/app/helpers_g/tabla';
@@ -77,7 +78,7 @@ export class DispensacionRealizarEntregaComponent implements OnInit {
   asignarBarrioDomicilio(model: string, event: any){
 
     let isDomicilioBarrio = this.sw_domicilio && model === 'barrio';
-    if (isDomicilioBarrio && event.nivel_de_riesgo == 'Alto') 
+    if (isDomicilioBarrio && event.nivel_de_riesgo == 'Alto')
     {
       this.listaBarrios = [];
       this._snackBar.open('No se permite el envio de domicilio a este barrio', 'w');
@@ -175,7 +176,7 @@ export class DispensacionRealizarEntregaComponent implements OnInit {
         // this._snackBar.open(guardar_todo_pendiente.payload.msg,'s')
         this._snackBar.open(dispensacion.payload.msg,'s')
       }
-    }  
+    }
 
     if(this.estadoEntregaFormula === 1){
       dispensacion = await this.service.post('dispensacionPendientes', obj);
@@ -240,8 +241,8 @@ export class DispensacionRealizarEntregaComponent implements OnInit {
        this.barrio.length == 0
      )) {
      disable = true;
-   } 
-   
+   }
+
    if (this.tipoFormula.id == 11 && (this.numeroRecetario < 1 || this.numeroRecetario == undefined)) {
      disable = true;
    }
@@ -250,7 +251,7 @@ export class DispensacionRealizarEntregaComponent implements OnInit {
 
  disableVentanaDomicilio ()
  {
-   
+
    if (this.todoPendiente != 2 && this.tienePedientes == false) {
     this.sw_domicilio = false;
     return true

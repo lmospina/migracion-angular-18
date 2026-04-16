@@ -1,16 +1,11 @@
-import {
-    CanActivate,
-    ActivatedRouteSnapshot,
-    RouterStateSnapshot,
-    Router
-} from '@angular/router';
+import { ActivatedRouteSnapshot, RouterStateSnapshot, Router } from '@angular/router';
 import { Observable } from 'rxjs';
 import { Injectable } from '@angular/core';
 import  ComunicacionesService  from './services/comunicaciones.service';
 //import { truncateSync } from 'fs';
 
 @Injectable()
-export class AuthGuard implements CanActivate{
+export class AuthGuard {
     constructor(private comunicacionesService: ComunicacionesService, private router: Router){
 
     };

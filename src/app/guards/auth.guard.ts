@@ -1,6 +1,6 @@
 import { getLocaleNumberSymbol } from '@angular/common';
 import { Injectable } from '@angular/core';
-import { ActivatedRouteSnapshot, CanActivate, RouterStateSnapshot, UrlTree, Router } from '@angular/router';
+import { ActivatedRouteSnapshot, RouterStateSnapshot, UrlTree, Router } from '@angular/router';
 import { Observable } from 'rxjs';
 import WsLoginService from "./../services/user/ws-login.service";
 import ComunicacionesService from '../services/comunicaciones.service';
@@ -10,7 +10,7 @@ import { global } from './../helpers_g/global';
 @Injectable({
     providedIn: 'root'
 })
-export class AuthGuard implements CanActivate {
+export class AuthGuard  {
 
     constructor(private comunicacionesService: ComunicacionesService, private router: Router) {
 

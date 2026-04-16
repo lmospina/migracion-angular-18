@@ -1,18 +1,22 @@
 <app-dft-titulo-modulo titulo=""> Separación Pedidos </app-dft-titulo-modulo>
 
 <mat-tab-group [selectedIndex]="step"  (selectedIndexChange)="step = $event;">
-    <mat-tab>
-        <ng-template mat-tab-label>
-            <mat-icon class="example-tab-icon">list</mat-icon>
-                Cientes
-        </ng-template>
-        <app-separacion-pedidos-clientes *ngIf="step == 0"></app-separacion-pedidos-clientes>
-    </mat-tab>
-    <mat-tab>
-        <ng-template mat-tab-label>
-            <mat-icon class="example-tab-icon">list</mat-icon>
-                Farmacias
-        </ng-template>
-        <app-separacion-pedidos-farmacias *ngIf="step == 1"></app-separacion-pedidos-farmacias>
-    </mat-tab>
+  <mat-tab>
+    <ng-template mat-tab-label>
+      <mat-icon class="example-tab-icon">list</mat-icon>
+      Cientes
+    </ng-template>
+    @if (step == 0) {
+      <app-separacion-pedidos-clientes></app-separacion-pedidos-clientes>
+    }
+  </mat-tab>
+  <mat-tab>
+    <ng-template mat-tab-label>
+      <mat-icon class="example-tab-icon">list</mat-icon>
+      Farmacias
+    </ng-template>
+    @if (step == 1) {
+      <app-separacion-pedidos-farmacias></app-separacion-pedidos-farmacias>
+    }
+  </mat-tab>
 </mat-tab-group>

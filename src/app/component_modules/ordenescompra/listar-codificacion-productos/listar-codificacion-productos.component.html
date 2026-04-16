@@ -1,27 +1,31 @@
 <!-- <div *ngIf="!boolEmpresaSeleccionada">
-    <app-dft-titulo-modulo titulo="Seleccionar Empresa"></app-dft-titulo-modulo>
+<app-dft-titulo-modulo titulo="Seleccionar Empresa"></app-dft-titulo-modulo>
 
-    <h1 style="text-align: center;">Seleccionar Empresa</h1>
+<h1 style="text-align: center;">Seleccionar Empresa</h1>
 
-    <mat-divider></mat-divider>
+<mat-divider></mat-divider>
 
-    <div style="padding-top: 10px;">
-        <button mat-button style="display: table;" *ngFor="let bttons of buttonsEmpresa" class="_bg_primary _color_white dft_mr_right_5" (click)="validaEmpresaSeleccionada(bttons)">
-            {{ bttons.name }}
-        </button>
-    </div>
+<div style="padding-top: 10px;">
+  <button mat-button style="display: table;" *ngFor="let bttons of buttonsEmpresa" class="_bg_primary _color_white dft_mr_right_5" (click)="validaEmpresaSeleccionada(bttons)">
+    {{ bttons.name }}
+  </button>
+</div>
 </div> -->
 
 
 <div>
-    <!-- <app-dft-titulo-modulo [titulo]="titulos[index]"></app-dft-titulo-modulo> -->
-    <mat-tab-group mat-align-tabs="start" (selectedTabChange)="tabChange($event)">
-        <mat-tab *ngFor="let info of tabs" [label]="info.title" [disabled]="!info.active">
-            <ng-template matTabContent>                
-                <app-listar-productosCP *ngIf="info.tabKey == 'step1'"></app-listar-productosCP>
-                <!-- <app-homologacion-productos *ngIf="info.tabKey == 'step2'"></app-homologacion-productos>
-                <app-consultar-existencias *ngIf="info.tabKey == 'step3'"></app-consultar-existencias> -->
-            </ng-template>
-        </mat-tab>
-    </mat-tab-group>
+  <!-- <app-dft-titulo-modulo [titulo]="titulos[index]"></app-dft-titulo-modulo> -->
+  <mat-tab-group mat-align-tabs="start" (selectedTabChange)="tabChange($event)">
+    @for (info of tabs; track info) {
+      <mat-tab [label]="info.title" [disabled]="!info.active">
+        <ng-template matTabContent>
+          @if (info.tabKey == 'step1') {
+            <app-listar-productosCP></app-listar-productosCP>
+          }
+          <!-- <app-homologacion-productos *ngIf="info.tabKey == 'step2'"></app-homologacion-productos>
+          <app-consultar-existencias *ngIf="info.tabKey == 'step3'"></app-consultar-existencias> -->
+        </ng-template>
+      </mat-tab>
+    }
+  </mat-tab-group>
 </div>

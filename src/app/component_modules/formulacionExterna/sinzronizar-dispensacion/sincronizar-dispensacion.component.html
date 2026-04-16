@@ -3,78 +3,89 @@
 
 <div style="width:100%;">
 
-    <div class="search-container">
-        <div class="input-group">
-            <app-dft-date-picker _typeFecha="1M" (valueChange)="asignar('fecha_inicial', $event)"></app-dft-date-picker>
-            <app-dft-date-picker _typeFecha="A" (valueChange)="asignar('fecha_final', $event)"></app-dft-date-picker>
-        </div>
-
-        <div class="input-group">
-            <app-dft-select-srch-ngx [data]="tiposBusqueda" [value]="tipoBusqueda"
-                (valueChange)="asignar('tipoBusqueda', $event)">
-            </app-dft-select-srch-ngx>
-
-            <mat-form-field appearance="outline">
-                <mat-label>#Identificación</mat-label>
-                <input matInput placeholder="Buscar" [(ngModel)]="identificacion">
-            </mat-form-field>
-        </div>
-
-        <div class="input-group">
-            <mat-form-field appearance="outline">
-                <mat-label>Número Fórmula</mat-label>
-                <input matInput placeholder="Buscar" [(ngModel)]="numero_formula">
-            </mat-form-field>
-        </div>
-
-        <div class="input-group">
-            <button type="button" class="search-button" (click)="buscarDispensacionesRealizadas()">
-                <i class="bi bi-search"></i> Buscar
-            </button>
-        </div>
+  <div class="search-container">
+    <div class="input-group">
+      <app-dft-date-picker _typeFecha="1M" (valueChange)="asignar('fecha_inicial', $event)"></app-dft-date-picker>
+      <app-dft-date-picker _typeFecha="A" (valueChange)="asignar('fecha_final', $event)"></app-dft-date-picker>
     </div>
 
-    <div>
-        <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_
-            class="material striped tabla-formulas" [rows]="listaDispensacionesRealizadas" [headerHeight]="50"
-            [columnMode]="tabla.ColumnMode.force" [rowHeight]="32" [limit]="tabla.limit" [footerHeight]="50"
-            [scrollbarH]="tabla.scrollH" [loadingIndicator]="loading">
+    <div class="input-group">
+      <app-dft-select-srch-ngx [data]="tiposBusqueda" [value]="tipoBusqueda"
+        (valueChange)="asignar('tipoBusqueda', $event)">
+      </app-dft-select-srch-ngx>
 
-            <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of colums.cols" class="dft_row_width"
-                [name]="col['name']" [width]="col['width']">
-                <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-                    <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] !== 'OPC')"
-                        style="padding:0px; text-align: center; padding: 2% 0;">
-                        {{row[col['prop']]}}
-                    </span>
-                    <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] == 'IDENTIFICACION')"
-                        style="padding:0px; text-align: center;">
-                        {{ row.tipo_id_paciente }} {{ row.paciente_id }}
-                    </span>
-                    <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] == 'PDF')"
-                        style="padding:0px; text-align: center;">
-                        <button mat-icon-button (click)="verPdf(row)" [matTooltip]="'Ver Pdf'">
-                            <i class="bi bi-filetype-pdf" style="font-size: 18px;"></i>
-                        </button>
-                    </span>
-                    <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] == 'DETALLE')"
-                        style="padding:0px; text-align: center;">
-                        <button mat-icon-button (click)="verDetalle(row)" [matTooltip]="'Ver detalle'">
-                            <i class="bi bi-menu-button-wide-fill" style="font-size: 18px;"></i>
-                        </button>
-                    </span>
-                    <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] == 'SINCRONIZAR')"
-                        style="padding:0px; text-align: center;">
-                        <button mat-icon-button (click)="sincronizar(row)" [matTooltip]="'Sincronizar'">
-                            <i class="bi bi-check-circle-fill" style="font-size: 18px;"></i>
-                        </button>
-                    </span>
-
-                </ng-template>
-            </ngx-datatable-column>
-
-        </ngx-datatable>
-
+      <mat-form-field appearance="outline">
+        <mat-label>#Identificación</mat-label>
+        <input matInput placeholder="Buscar" [(ngModel)]="identificacion">
+      </mat-form-field>
     </div>
+
+    <div class="input-group">
+      <mat-form-field appearance="outline">
+        <mat-label>Número Fórmula</mat-label>
+        <input matInput placeholder="Buscar" [(ngModel)]="numero_formula">
+      </mat-form-field>
+    </div>
+
+    <div class="input-group">
+      <button type="button" class="search-button" (click)="buscarDispensacionesRealizadas()">
+        <i class="bi bi-search"></i> Buscar
+      </button>
+    </div>
+  </div>
+
+  <div>
+    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_
+      class="material striped tabla-formulas" [rows]="listaDispensacionesRealizadas" [headerHeight]="50"
+      [columnMode]="tabla.ColumnMode.force" [rowHeight]="32" [limit]="tabla.limit" [footerHeight]="50"
+      [scrollbarH]="tabla.scrollH" [loadingIndicator]="loading">
+
+      @for (col of colums.cols; track col) {
+        <ngx-datatable-column cellClass="getCellClass" class="dft_row_width"
+          [name]="col['name']" [width]="col['width']">
+          <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+            @if ((col['name'] !== 'OPC')) {
+              <span title="row[col.prop]" class="ng-star-inserted"
+                style="padding:0px; text-align: center; padding: 2% 0;">
+                {{row[col['prop']]}}
+              </span>
+            }
+            @if ((col['name'] == 'IDENTIFICACION')) {
+              <span title="row[col.prop]" class="ng-star-inserted"
+                style="padding:0px; text-align: center;">
+                {{ row.tipo_id_paciente }} {{ row.paciente_id }}
+              </span>
+            }
+            @if ((col['name'] == 'PDF')) {
+              <span title="row[col.prop]" class="ng-star-inserted"
+                style="padding:0px; text-align: center;">
+                <button mat-icon-button (click)="verPdf(row)" [matTooltip]="'Ver Pdf'">
+                  <i class="bi bi-filetype-pdf" style="font-size: 18px;"></i>
+                </button>
+              </span>
+            }
+            @if ((col['name'] == 'DETALLE')) {
+              <span title="row[col.prop]" class="ng-star-inserted"
+                style="padding:0px; text-align: center;">
+                <button mat-icon-button (click)="verDetalle(row)" [matTooltip]="'Ver detalle'">
+                  <i class="bi bi-menu-button-wide-fill" style="font-size: 18px;"></i>
+                </button>
+              </span>
+            }
+            @if ((col['name'] == 'SINCRONIZAR')) {
+              <span title="row[col.prop]" class="ng-star-inserted"
+                style="padding:0px; text-align: center;">
+                <button mat-icon-button (click)="sincronizar(row)" [matTooltip]="'Sincronizar'">
+                  <i class="bi bi-check-circle-fill" style="font-size: 18px;"></i>
+                </button>
+              </span>
+            }
+          </ng-template>
+        </ngx-datatable-column>
+      }
+
+    </ngx-datatable>
+
+  </div>
 
 </div>

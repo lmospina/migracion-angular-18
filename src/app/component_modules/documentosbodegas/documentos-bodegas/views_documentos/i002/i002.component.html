@@ -1,161 +1,199 @@
 <div style="width:100%;" class="dft_flex_nowrap dft_justify_center dft_align_center">
-    <hr style="width:100%;">
-    <div>
-        <p></p>
-        <mat-chip-set aria-label="Fish selection" style="width: 100%;">
-            <mat-chip [ngStyle]="listaGetDocTempotal ? chipStylesConInfo : chipStylesSinInfo">
-                PREFIJO {{data?.prefijo}} | No. TMP # {{ listaGetDocTempotal ? listaGetDocTempotal.doc_tmp_id : '00000' }}
-            </mat-chip>
-        </mat-chip-set>
-        <p></p>
-    </div>
-    <hr style="width:100%;">
+  <hr style="width:100%;">
+  <div>
+    <p></p>
+    <mat-chip-set aria-label="Fish selection" style="width: 100%;">
+      <mat-chip [ngStyle]="listaGetDocTempotal ? chipStylesConInfo : chipStylesSinInfo">
+        PREFIJO {{data?.prefijo}} | No. TMP # {{ listaGetDocTempotal ? listaGetDocTempotal.doc_tmp_id : '00000' }}
+      </mat-chip>
+    </mat-chip-set>
+    <p></p>
+  </div>
+  <hr style="width:100%;">
 </div>
 
 <div class="dft_flex dft_column dft_mr_top_10">
-    <div style="width: 100%; text-align: center; margin-left: -12px;">
-        <app-dft-select-srch-ngx _width="calc(17% - 5px)" [metodo]="listarProveedores" [value]="valueListaProveedores" [config]="config"
-        [data]="listaProveedores" placeholder = "Proveedor: " class="dft_mr_right_10" (valueChange)="asignar('valueListaProveedores', $event)"></app-dft-select-srch-ngx>
+  <div style="width: 100%; text-align: center; margin-left: -12px;">
+    <app-dft-select-srch-ngx _width="calc(17% - 5px)" [metodo]="listarProveedores" [value]="valueListaProveedores" [config]="config"
+    [data]="listaProveedores" placeholder = "Proveedor: " class="dft_mr_right_10" (valueChange)="asignar('valueListaProveedores', $event)"></app-dft-select-srch-ngx>
 
-        <app-dft-select-srch-ngx _width="calc(17% - 5px)" [value]="valueOrdenesCompra" [data]="listaOrdenCompraProveedor" placeholder = "Orden C: "
-        class="dft_mr_right_10" (valueChange)="asignar('valueOrdenesCompra', $event)"></app-dft-select-srch-ngx>
+    <app-dft-select-srch-ngx _width="calc(17% - 5px)" [value]="valueOrdenesCompra" [data]="listaOrdenCompraProveedor" placeholder = "Orden C: "
+    class="dft_mr_right_10" (valueChange)="asignar('valueOrdenesCompra', $event)"></app-dft-select-srch-ngx>
 
-        <app-dft-select _width="calc(17% - 5px)" [data]="tiposBusqueda" [label]="'Tipo Ingreso: '"  class="dft_mr_right_10"
-        [value]="valueTipoIngreso" (onValueChange)="asignar('valueTipoIngreso', $event)"></app-dft-select>
+    <app-dft-select _width="calc(17% - 5px)" [data]="tiposBusqueda" [label]="'Tipo Ingreso: '"  class="dft_mr_right_10"
+    [value]="valueTipoIngreso" (onValueChange)="asignar('valueTipoIngreso', $event)"></app-dft-select>
 
-        <span style="width: calc(17% - 5px);" class="dft_mr_right_10" *ngIf="valueTipoIngreso == '2' || valueTipoIngreso == '3'">
-            <mat-slide-toggle [(ngModel)]="tipoPedido"></mat-slide-toggle>
-            <p style="font-style: italic; display: contents;" *ngIf="!tipoPedido">Individual</p>
-            <p style="font-style: italic; display: contents;" *ngIf="tipoPedido">Multiple</p>
-        </span>
+    @if (valueTipoIngreso == '2' || valueTipoIngreso == '3') {
+      <span style="width: calc(17% - 5px);" class="dft_mr_right_10">
+        <mat-slide-toggle [(ngModel)]="tipoPedido"></mat-slide-toggle>
+        @if (!tipoPedido) {
+          <p style="font-style: italic; display: contents;">Individual</p>
+        }
+        @if (tipoPedido) {
+          <p style="font-style: italic; display: contents;">Multiple</p>
+        }
+      </span>
+    }
 
-        <app-dft-select-srch-ngx _width="calc(17% - 5px)" [metodo]="obtenerClientes" [value]="valueCliente" [config]="config" *ngIf="valueTipoIngreso == '2'" [deshabilitar]="deshabilitar"
-        [data]="listaClientes" placeholder = "Seleccionar Cliente: " class="dft_mr_right_10" (valueChange)="asignar('valueCliente', $event)"></app-dft-select-srch-ngx>
+    @if (valueTipoIngreso == '2') {
+      <app-dft-select-srch-ngx _width="calc(17% - 5px)" [metodo]="obtenerClientes" [value]="valueCliente" [config]="config" [deshabilitar]="deshabilitar"
+      [data]="listaClientes" placeholder = "Seleccionar Cliente: " class="dft_mr_right_10" (valueChange)="asignar('valueCliente', $event)"></app-dft-select-srch-ngx>
+    }
 
-        <app-dft-select-srch-ngx _width="calc(20% - 5px)" [data]="bodegasFarmacia" [value]="valueFarmacia" [config]="config" *ngIf="valueTipoIngreso == '3'"
-        placeholder = "Seleccionar farmacia: " class="dft_mr_right_10" (valueChange)="asignar('valueFarmacia', $event)"></app-dft-select-srch-ngx>
+    @if (valueTipoIngreso == '3') {
+      <app-dft-select-srch-ngx _width="calc(20% - 5px)" [data]="bodegasFarmacia" [value]="valueFarmacia" [config]="config"
+      placeholder = "Seleccionar farmacia: " class="dft_mr_right_10" (valueChange)="asignar('valueFarmacia', $event)"></app-dft-select-srch-ngx>
+    }
 
-        <div style="width: calc(17% - 5px); display: inline-table;">
-            <mat-form-field style="width: 110%; height: 50%;" class="dft_mr_top_15 ">
-            <mat-label>Ingresar observaciónes</mat-label>
-            <textarea matInput [(ngModel)]="observacion" (ngModelChange)="asignar('observacion', $event)"></textarea>
-            </mat-form-field>
-        </div>
-
+    <div style="width: calc(17% - 5px); display: inline-table;">
+      <mat-form-field style="width: 110%; height: 50%;" class="dft_mr_top_15 ">
+        <mat-label>Ingresar observaciónes</mat-label>
+        <textarea matInput [(ngModel)]="observacion" (ngModelChange)="asignar('observacion', $event)"></textarea>
+      </mat-form-field>
     </div>
 
-    <div class="dft_flex dft_column dft_mr_top_10">
-        <div style="width: 100%; text-align: center; position: absolute; z-index: 999;">
-            <button mat-button class="_bg_success _color_white" (click)="recargarDatos()">
-                <span class="glyphicon glyphicon-plus"><i class="bi bi-arrow-repeat"></i></span>
-            </button>
-        </div>
+  </div>
+
+  <div class="dft_flex dft_column dft_mr_top_10">
+    <div style="width: 100%; text-align: center; position: absolute; z-index: 999;">
+      <button mat-button class="_bg_success _color_white" (click)="recargarDatos()">
+        <span class="glyphicon glyphicon-plus"><i class="bi bi-arrow-repeat"></i></span>
+      </button>
     </div>
+  </div>
 
-    <mat-divider style="margin-top: 20px;"></mat-divider>
+  <mat-divider style="margin-top: 20px;"></mat-divider>
 
-    <mat-tab-group disableRipple (selectedTabChange)="tabChange($event)" [@.disabled]="true">
-        <mat-tab *ngFor="let info of tabs" [label]="info.title">
-            <app-productos-ingresados #productosIngresadosTab (ejecutarEnPadre)="ngOnInit()" *ngIf="info.tabKey == 'step1'" [data]="data"></app-productos-ingresados>
-            <app-productos-x-autorizar #productosXAutorizarTab *ngIf="info.tabKey == 'step2'" [data]="data" ></app-productos-x-autorizar>
-        </mat-tab>
-    </mat-tab-group>
+  <mat-tab-group disableRipple (selectedTabChange)="tabChange($event)" [@.disabled]="true">
+    @for (info of tabs; track info) {
+      <mat-tab [label]="info.title">
+        @if (info.tabKey == 'step1') {
+          <app-productos-ingresados #productosIngresadosTab (ejecutarEnPadre)="ngOnInit()" [data]="data"></app-productos-ingresados>
+        }
+        @if (info.tabKey == 'step2') {
+          <app-productos-x-autorizar #productosXAutorizarTab [data]="data" ></app-productos-x-autorizar>
+        }
+      </mat-tab>
+    }
+  </mat-tab-group>
 
-    <mat-divider style="margin-top: 20px;"></mat-divider>
+  <mat-divider style="margin-top: 20px;"></mat-divider>
 
-    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
-        #my_table_ class="material striped"
-        [rows]="listaProductos"
-        [headerHeight]="50"
-        [columnMode]="tabla.ColumnMode.force"
-        [rowHeight]="35"
-        [limit]="10"
-        [footerHeight]="50"
-        [scrollbarH]="tabla.scrollH"
+  <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+    #my_table_ class="material striped"
+    [rows]="listaProductos"
+    [headerHeight]="50"
+    [columnMode]="tabla.ColumnMode.force"
+    [rowHeight]="35"
+    [limit]="10"
+    [footerHeight]="50"
+    [scrollbarH]="tabla.scrollH"
     >
-        <ngx-datatable-column *ngFor="let col of tablaProductos.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
-            <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-                <span *ngIf="(col.name !== 'Opcion' && col.prop !== 'valor_total')">
-                    {{row[col.prop]}}
-                </span>
-                <span *ngIf="col.prop === 'valor_total'">
-                    {{row[col.prop] | currency }}
-                </span>
-                <div class="dft_flex_nowrap dft_align_center" *ngIf="col.name === 'Opcion'">
-                    <button style="font-size: x-large; color: #cc0000;" title="Nuevo lote" [disabled]="!data.listaGetDocTempotal" mat-icon-button
-                    (click)="eliminarProductoTabla(listaProductos[rowIndex])">
-                        <i class="bi bi-x-square"></i>
-                    </button>
-                </div>
-            </ng-template>
-        </ngx-datatable-column>
-    </ngx-datatable>
+    @for (col of tablaProductos.cols; track col) {
+      <ngx-datatable-column class="dft_row_width" [name]="col.name" [width]="col.width">
+        <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+          @if ((col.name !== 'Opcion' && col.prop !== 'valor_total')) {
+            <span>
+              {{row[col.prop]}}
+            </span>
+          }
+          @if (col.prop === 'valor_total') {
+            <span>
+              {{row[col.prop] | currency }}
+            </span>
+          }
+          @if (col.name === 'Opcion') {
+            <div class="dft_flex_nowrap dft_align_center">
+              <button style="font-size: x-large; color: #cc0000;" title="Nuevo lote" [disabled]="!data.listaGetDocTempotal" mat-icon-button
+                (click)="eliminarProductoTabla(listaProductos[rowIndex])">
+                <i class="bi bi-x-square"></i>
+              </button>
+            </div>
+          }
+        </ng-template>
+      </ngx-datatable-column>
+    }
+  </ngx-datatable>
 
 </div>
 
 <hr class="style-gradient" style="width: 100%; margin-top: 13px;"/>
 
 <div style="width: 100%; display: flex;" class="table">
-    <div style="width: 11.875%; display: grid;" class="text-center">
-        <h3><b>CANTIDAD</b></h3>
-        <span>{{cantidadTotal}}</span>
-    </div>
-    <div style="width: 11.875%; display: grid;" class="text-center">
-        <h3><b>SUBTOTAL</b></h3>
-        <span>{{valorSubtotal | currency}}</span>
-    </div>
-    <div style="width: 11.875%; display: grid;" class="text-center">
-        <h3><b>IVA</b></h3>
-        <span>{{gravamen | currency}}</span>
-    </div>
-    <div style="width: 11.875%; display: grid;" class="text-center">
-        <h3><b>RET-FTE</b></h3>
-        <span>{{valorRetFte | currency}}</span>
-    </div>
-    <div style="width: 11.875%; display: grid;" class="text-center">
-        <h3><b>RETE-ICA</b></h3>
-        <span>{{valorRetIca | currency}}</span>
-    </div>
-    <div style="width: 11.875%; display: grid;" class="text-center">
-        <h3><b>RETE-IVA</b></h3>
-        <span>{{valorRetIva | currency}}</span>
-    </div>
-    <div style="width: 11.875%; display: grid;" class="text-center">
-        <h3><b>IMPTO CREE</b></h3>
-        <span>{{imptoCree | currency}}</span>
-    </div>
-    <div style="width: 11.875%; display: grid;" class="text-center">
-        <h3><b>VALOR TOTAL</b></h3>
-        <span>{{valorTotal | currency}}</span>
-    </div>
+  <div style="width: 11.875%; display: grid;" class="text-center">
+    <h3><b>CANTIDAD</b></h3>
+    <span>{{cantidadTotal}}</span>
+  </div>
+  <div style="width: 11.875%; display: grid;" class="text-center">
+    <h3><b>SUBTOTAL</b></h3>
+    <span>{{valorSubtotal | currency}}</span>
+  </div>
+  <div style="width: 11.875%; display: grid;" class="text-center">
+    <h3><b>IVA</b></h3>
+    <span>{{gravamen | currency}}</span>
+  </div>
+  <div style="width: 11.875%; display: grid;" class="text-center">
+    <h3><b>RET-FTE</b></h3>
+    <span>{{valorRetFte | currency}}</span>
+  </div>
+  <div style="width: 11.875%; display: grid;" class="text-center">
+    <h3><b>RETE-ICA</b></h3>
+    <span>{{valorRetIca | currency}}</span>
+  </div>
+  <div style="width: 11.875%; display: grid;" class="text-center">
+    <h3><b>RETE-IVA</b></h3>
+    <span>{{valorRetIva | currency}}</span>
+  </div>
+  <div style="width: 11.875%; display: grid;" class="text-center">
+    <h3><b>IMPTO CREE</b></h3>
+    <span>{{imptoCree | currency}}</span>
+  </div>
+  <div style="width: 11.875%; display: grid;" class="text-center">
+    <h3><b>VALOR TOTAL</b></h3>
+    <span>{{valorTotal | currency}}</span>
+  </div>
 </div>
 
 <div class="dft_flex dft_column dft_mr_top_10">
-    <div style="direction: rtl;" *ngIf="!validarButtons()">
-        <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" (click)="atras()">
-            <span class="glyphicon glyphicon-plus"><i class="bi bi-x-lg"></i></span> Cancelar
-        </button>
-        <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" (click)="newDocTemp()" [disabled]="!valueOrdenesCompra" *ngIf="!listaGetDocTempotal">
-            <span class="glyphicon glyphicon-plus"><i class="bi bi-sd-card"></i></span> Guardar Documento
-        </button>
-        <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" (click)="deleteGetDocTemp()" [disabled]="false" *ngIf="listaGetDocTempotal">
-            <span class="glyphicon glyphicon-plus"><i class="bi bi-trash3"></i></span> Eliminar
-        </button>
-    </div>
-</div>
-<div style="direction: rtl;" *ngIf="validarButtons()">
-    <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" (click)="atras()">
+  @if (!validarButtons()) {
+    <div style="direction: rtl;">
+      <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" (click)="atras()">
         <span class="glyphicon glyphicon-plus"><i class="bi bi-x-lg"></i></span> Cancelar
-    </button>
-    <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" (click)="deleteGetDocTemp()" [disabled]="false" *ngIf="buttonXAprobar">
-        <span class="glyphicon glyphicon-plus"><i class="bi bi-trash3"></i></span> Eliminar
-    </button>
-    <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" [disabled]="!valueOrdenesCompra || validaDuplicados" (click)="crearDocumento()"
-    *ngIf="buttonXAprobar">
-        <span class="glyphicon glyphicon-plus"><i class="bi bi-sd-card"></i></span> Crear Documento
-    </button>
-    <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" [disabled]="!valueOrdenesCompra || validaDuplicados" (click)="crearDocFacturar()"
-    *ngIf="buttonXAprobar">
-        <span class="glyphicon glyphicon-plus"><i class="bi bi-sd-card"></i></span> Crear Documento/Facturar
-    </button>
+      </button>
+      @if (!listaGetDocTempotal) {
+        <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" (click)="newDocTemp()" [disabled]="!valueOrdenesCompra">
+          <span class="glyphicon glyphicon-plus"><i class="bi bi-sd-card"></i></span> Guardar Documento
+        </button>
+      }
+      @if (listaGetDocTempotal) {
+        <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" (click)="deleteGetDocTemp()" [disabled]="false">
+          <span class="glyphicon glyphicon-plus"><i class="bi bi-trash3"></i></span> Eliminar
+        </button>
+      }
+    </div>
+  }
 </div>
+@if (validarButtons()) {
+  <div style="direction: rtl;">
+    <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" (click)="atras()">
+      <span class="glyphicon glyphicon-plus"><i class="bi bi-x-lg"></i></span> Cancelar
+    </button>
+    @if (buttonXAprobar) {
+      <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" (click)="deleteGetDocTemp()" [disabled]="false">
+        <span class="glyphicon glyphicon-plus"><i class="bi bi-trash3"></i></span> Eliminar
+      </button>
+    }
+    @if (buttonXAprobar) {
+      <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" [disabled]="!valueOrdenesCompra || validaDuplicados" (click)="crearDocumento()"
+        >
+        <span class="glyphicon glyphicon-plus"><i class="bi bi-sd-card"></i></span> Crear Documento
+      </button>
+    }
+    @if (buttonXAprobar) {
+      <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" [disabled]="!valueOrdenesCompra || validaDuplicados" (click)="crearDocFacturar()"
+        >
+        <span class="glyphicon glyphicon-plus"><i class="bi bi-sd-card"></i></span> Crear Documento/Facturar
+      </button>
+    }
+  </div>
+}

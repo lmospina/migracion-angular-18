@@ -1,10 +1,10 @@
 <!-- <div>
-  <ngx-datatable [rows]="rows" [columns]="columns" class="material"> </ngx-datatable>
+<ngx-datatable [rows]="rows" [columns]="columns" class="material"> </ngx-datatable>
 </div> -->
 <div >
 
   <div class="dft_flex_nowrap ">
- 
+
     <div [ngStyle]="{'width':administrarColumnas.width_tabla}" >
       <ngx-datatable #my_table class="material"
         [rows]="rows"
@@ -13,7 +13,9 @@
         [footerHeight]="50" rowHeight="auto"
         [scrollbarH]=true
         [limit]="7">
-        <ngx-datatable-column *ngFor="let col of columns" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width"> </ngx-datatable-column>
+        @for (col of columns; track col) {
+          <ngx-datatable-column class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width"> </ngx-datatable-column>
+        }
       </ngx-datatable>
     </div>
 
@@ -26,14 +28,16 @@
       padding: 5px 10px;
       display: block;
       line-height: 24px;">
-      <h4 style="margin-bottom: 5px;">Available Columns</h4>
-      <ul>
-        <li *ngFor="let col of allColumns">
-          <input type="checkbox" [id]="col.prop" (click)="toggle(col)" [checked]="isChecked(col)" />
-          <label [attr.for]="col.prop">{{ col.prop }}</label>
-        </li>
-      </ul>
-    </div>
+        <h4 style="margin-bottom: 5px;">Available Columns</h4>
+        <ul>
+          @for (col of allColumns; track col) {
+            <li>
+              <input type="checkbox" [id]="col.prop" (click)="toggle(col)" [checked]="isChecked(col)" />
+              <label [attr.for]="col.prop">{{ col.prop }}</label>
+            </li>
+          }
+        </ul>
+      </div>
 
     </div>
 
@@ -41,7 +45,7 @@
   </div>
 </div>
 
-<!-- 
+<!--
 <div>
   <h3>
     Client-side Paging
@@ -49,7 +53,7 @@
       <a
         href="https://github.com/swimlane/ngx-datatable/blob/master/src/app/paging/paging-client.component.ts"
         target="_blank"
-      >
+        >
         Source
       </a>
     </small>
@@ -63,34 +67,34 @@
     [footerHeight]="50"
     rowHeight="auto"
     [limit]="10"
-  >
+    >
   </ngx-datatable>
 </div>
 -->
 
 <!-- <div>
 
-    <div style="/*float:left;width:75%*/">
-      <ngx-datatable
-        class="material"
-        [rows]="rows"
-        [columnMode]="ColumnMode.force"
-        [headerHeight]="50"
-        [footerHeight]="50"
-        rowHeight="auto"
-      >
-        <ngx-datatable-column *ngFor="let col of columns" [name]="col.name"> </ngx-datatable-column>
-      </ngx-datatable>
-    </div>
+<div style="/*float:left;width:75%*/">
+  <ngx-datatable
+    class="material"
+    [rows]="rows"
+    [columnMode]="ColumnMode.force"
+    [headerHeight]="50"
+    [footerHeight]="50"
+    rowHeight="auto"
+    >
+    <ngx-datatable-column *ngFor="let col of columns" [name]="col.name"> </ngx-datatable-column>
+  </ngx-datatable>
+</div>
 
-    <div class="selected-column">
-      <h4>Available Columns</h4>
-      <ul>
-        <li *ngFor="let col of allColumns">
-          <input type="checkbox" [id]="col.name" (click)="toggle(col)" [checked]="isChecked(col)" />
-          <label [attr.for]="col.name">{{ col.name }}</label>
-        </li>
-      </ul>
-    </div>
+<div class="selected-column">
+  <h4>Available Columns</h4>
+  <ul>
+    <li *ngFor="let col of allColumns">
+      <input type="checkbox" [id]="col.name" (click)="toggle(col)" [checked]="isChecked(col)" />
+      <label [attr.for]="col.name">{{ col.name }}</label>
+    </li>
+  </ul>
+</div>
 
-  </div> -->
+</div> -->

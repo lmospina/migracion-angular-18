@@ -1,111 +1,117 @@
 <div style="width: 100%; display: flex; justify-content: center; margin-top: 15px;">
-    <div style="border: solid 0.5px #dcdcdc; width: 95%; border-radius: 15px;">        
-        <form [formGroup]="formulario" *ngIf="formulario">
-            <div class="dft_flex dft_column dft_mr_top_10">
-                <div style="width: 100%;">
-                    <span style="position: absolute; margin-left: 6px;"><b>Transportadora</b></span>
-                    <app-dft-select-srch-ngx _width="calc(28% - 5px)" style="margin-left: 6px;" [metodo]="listarTransportadoras" [value]="valueTransportadoras" [config]="config" 
-                    [data]="listaTransportadoras" placeholder = "Transportadora: " class="dft_mr_right_10" (valueChange)="asignar('valueTransportadoras', $event)"></app-dft-select-srch-ngx>
-                    
-                    <span style="position: absolute;"><b>Numero Guía</b></span>
-                    <mat-form-field appearance="fill" style="width: calc(17% - 5px);" class="dft_mr_right_10">
-                        <mat-label>N° Guia</mat-label>
-                        <input matInput placeholder="N° Guia" id="numGuia" formControlName="numGuia">
-                    </mat-form-field>
-                    
-                    <span style="position: absolute;"><b>Factura/Documento</b></span>
-                    <app-dft-select-srch-ngx _width="calc(7% - 5px)" [data]="listaPrefijos" placeholder="Prefijo" class="dft_mr_right_10" [value]="valuePrefijos"
-                    (valueChange)="asignar('valuePrefijos', $event)"></app-dft-select-srch-ngx>
-        
-                    <mat-form-field appearance="fill" style="width: calc(18% - 5px);" class="dft_mr_right_10">
-                        <mat-label>N°</mat-label>
-                        <input matInput placeholder="No°" id="numDocFac" formControlName="numDocFac" (keypress)="onKeyPressAll($event)">
-                    </mat-form-field>
-                    
-                    <span style="position: absolute;"><b>Cliente</b></span>
-                    <app-dft-select-srch-ngx _width="calc(25% - 5px)" [metodo]="obtenerClientes" [value]="valueClientes" [config]="config" [data]="listaClientes"
-                    placeholder = "Seleccionar Cliente" class="dft_mr_right_10" (valueChange)="asignar('valueClientes', $event)"></app-dft-select-srch-ngx>
-                </div>
-
-                <div class="dft_flex_nowrap">
-                    <span style="position: absolute; margin-left: 6px;"><b>Tipo Empaque</b></span>
-                    <div style=" border: solid 0.5px #dcdcdc; border-radius: 15px; margin-left: 6px; width: calc(29% - 18px); display: flex; margin-bottom: 14px;">                                            
-                        <mat-form-field appearance="fill" style="margin-left: 6px; width: calc(31% - 5px);" class="dft_mr_right_10">
-                            <mat-label>Caja</mat-label>
-                            <input matInput placeholder="Caja" id="caja" formControlName="caja" (keypress)="onKeyPressAll($event)">
-                        </mat-form-field>
-                        <mat-form-field appearance="fill" style="width: calc(31% - 5px);" class="dft_mr_right_10">
-                            <mat-label>Nevera</mat-label>
-                            <input matInput placeholder="Nevera" id="nevera" formControlName="nevera" (keypress)="onKeyPressAll($event)">
-                        </mat-form-field>
-                        <mat-form-field appearance="fill" style="width: calc(31% - 5px);" class="dft_mr_right_10">
-                            <mat-label>Bolsa</mat-label>
-                            <input matInput placeholder="Bolsa" id="bolsa" formControlName="bolsa" (keypress)="onKeyPressAll($event)">
-                        </mat-form-field>    
-                    </div>
-                    <div style="width: calc(24% - 5px); margin-left: 13px; display: grid">
-                        <span style="position: relative;"><b>Recibe</b></span>
-                        <app-dft-select-srch-ngx _width="99%"  [value]="valueOperarios" 
-                        [data]="listaOperarios" placeholder = "Seleccionar Operarios" class="dft_mr_right_10" (valueChange)="asignar('valueOperarios', $event)">
-                        </app-dft-select-srch-ngx>
-                    </div>
-                    <div style="width: calc(46% - 5px); margin-left: 13px;">
-                        <span style="position: absolute;"><b>Observacion</b></span>
-                        <mat-form-field appearance="fill" style="width: 100%;" class="dft_mr_right_10">
-                            <mat-label>Observacion</mat-label>
-                            <textarea matInput placeholder="Escriba una observacion" id="observacion" formControlName="observacion" ></textarea>
-                        </mat-form-field>
-                    </div>
-                </div>
-
-                <div style="text-align: center;">
-                    <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" type="submit" 
-                    *ngIf="!modoEdicion" (click)="enviarFormulario()">Guardar</button>
-                    <button mat-button class="_bg_warning _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" (click)="actualizarEntrada()" *ngIf="modoEdicion">Modificar</button>
-                    <button mat-button class="_bg_danger _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" (click)="cancelarEdicion()">Cancelar</button>
-                </div>
-            </div>        
-        </form>        
-    </div>
+  <div style="border: solid 0.5px #dcdcdc; width: 95%; border-radius: 15px;">
+    @if (formulario) {
+      <form [formGroup]="formulario">
+        <div class="dft_flex dft_column dft_mr_top_10">
+          <div style="width: 100%;">
+            <span style="position: absolute; margin-left: 6px;"><b>Transportadora</b></span>
+            <app-dft-select-srch-ngx _width="calc(28% - 5px)" style="margin-left: 6px;" [metodo]="listarTransportadoras" [value]="valueTransportadoras" [config]="config"
+            [data]="listaTransportadoras" placeholder = "Transportadora: " class="dft_mr_right_10" (valueChange)="asignar('valueTransportadoras', $event)"></app-dft-select-srch-ngx>
+            <span style="position: absolute;"><b>Numero Guía</b></span>
+            <mat-form-field appearance="fill" style="width: calc(17% - 5px);" class="dft_mr_right_10">
+              <mat-label>N° Guia</mat-label>
+              <input matInput placeholder="N° Guia" id="numGuia" formControlName="numGuia">
+            </mat-form-field>
+            <span style="position: absolute;"><b>Factura/Documento</b></span>
+            <app-dft-select-srch-ngx _width="calc(7% - 5px)" [data]="listaPrefijos" placeholder="Prefijo" class="dft_mr_right_10" [value]="valuePrefijos"
+            (valueChange)="asignar('valuePrefijos', $event)"></app-dft-select-srch-ngx>
+            <mat-form-field appearance="fill" style="width: calc(18% - 5px);" class="dft_mr_right_10">
+              <mat-label>N°</mat-label>
+              <input matInput placeholder="No°" id="numDocFac" formControlName="numDocFac" (keypress)="onKeyPressAll($event)">
+            </mat-form-field>
+            <span style="position: absolute;"><b>Cliente</b></span>
+            <app-dft-select-srch-ngx _width="calc(25% - 5px)" [metodo]="obtenerClientes" [value]="valueClientes" [config]="config" [data]="listaClientes"
+            placeholder = "Seleccionar Cliente" class="dft_mr_right_10" (valueChange)="asignar('valueClientes', $event)"></app-dft-select-srch-ngx>
+          </div>
+          <div class="dft_flex_nowrap">
+            <span style="position: absolute; margin-left: 6px;"><b>Tipo Empaque</b></span>
+            <div style=" border: solid 0.5px #dcdcdc; border-radius: 15px; margin-left: 6px; width: calc(29% - 18px); display: flex; margin-bottom: 14px;">
+              <mat-form-field appearance="fill" style="margin-left: 6px; width: calc(31% - 5px);" class="dft_mr_right_10">
+                <mat-label>Caja</mat-label>
+                <input matInput placeholder="Caja" id="caja" formControlName="caja" (keypress)="onKeyPressAll($event)">
+              </mat-form-field>
+              <mat-form-field appearance="fill" style="width: calc(31% - 5px);" class="dft_mr_right_10">
+                <mat-label>Nevera</mat-label>
+                <input matInput placeholder="Nevera" id="nevera" formControlName="nevera" (keypress)="onKeyPressAll($event)">
+              </mat-form-field>
+              <mat-form-field appearance="fill" style="width: calc(31% - 5px);" class="dft_mr_right_10">
+                <mat-label>Bolsa</mat-label>
+                <input matInput placeholder="Bolsa" id="bolsa" formControlName="bolsa" (keypress)="onKeyPressAll($event)">
+              </mat-form-field>
+            </div>
+            <div style="width: calc(24% - 5px); margin-left: 13px; display: grid">
+              <span style="position: relative;"><b>Recibe</b></span>
+              <app-dft-select-srch-ngx _width="99%"  [value]="valueOperarios"
+                [data]="listaOperarios" placeholder = "Seleccionar Operarios" class="dft_mr_right_10" (valueChange)="asignar('valueOperarios', $event)">
+              </app-dft-select-srch-ngx>
+            </div>
+            <div style="width: calc(46% - 5px); margin-left: 13px;">
+              <span style="position: absolute;"><b>Observacion</b></span>
+              <mat-form-field appearance="fill" style="width: 100%;" class="dft_mr_right_10">
+                <mat-label>Observacion</mat-label>
+                <textarea matInput placeholder="Escriba una observacion" id="observacion" formControlName="observacion" ></textarea>
+              </mat-form-field>
+            </div>
+          </div>
+          <div style="text-align: center;">
+            @if (!modoEdicion) {
+              <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" type="submit"
+              (click)="enviarFormulario()">Guardar</button>
+            }
+            @if (modoEdicion) {
+              <button mat-button class="_bg_warning _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" (click)="actualizarEntrada()">Modificar</button>
+            }
+            <button mat-button class="_bg_danger _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" (click)="cancelarEdicion()">Cancelar</button>
+          </div>
+        </div>
+      </form>
+    }
+  </div>
 </div>
 
 
 <div style="width: 100%; display: flex; justify-content: center;">
-    <mat-form-field appearance="outline" style="margin-bottom: -10px !important; margin-top: 5px !important;" >
-        <mat-label>Buscar ...</mat-label>
-        <input matInput placeholder="Buscar" (keypress)="buscarRegistrosEntrada($event)" [(ngModel)]="filtroBusqueda">
-        <mat-icon class="cursor-pointer" matSuffix (click)="buscarRegistrosEntrada($event)">search</mat-icon>
-    </mat-form-field>
+  <mat-form-field appearance="outline" style="margin-bottom: -10px !important; margin-top: 5px !important;" >
+    <mat-label>Buscar ...</mat-label>
+    <input matInput placeholder="Buscar" (keypress)="buscarRegistrosEntrada($event)" [(ngModel)]="filtroBusqueda">
+    <mat-icon class="cursor-pointer" matSuffix (click)="buscarRegistrosEntrada($event)">search</mat-icon>
+  </mat-form-field>
 </div>
 
-<div>    
-    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
-        #my_table_ class="material striped"
-        [rows]="listaRegistroEntrada"
-        [headerHeight]="50"
-        [columnMode]="tabla.ColumnMode.force"
-        [rowHeight]="35"
-        [limit]="page.limit"
-        [footerHeight]="50"
-        [scrollbarH]="tabla.scrollH"
-        [loadingIndicator]="loading"
-        [externalPaging]="true"        
-        [count]="page.count"
-        [offset]="page.offset"        
-        (page)="cambiarPagina($event)"
-        [reorderable]="true"
-      >
-      <ngx-datatable-column *ngFor="let col of columnas.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
-            <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-                <div *ngIf="(col.name != 'Opcion')">
-                    {{row[col.prop]}}
-                </div>
-                <div *ngIf="(col.name == 'Opcion')">
-                    <button mat-button color="warn" class="_color_blue">
-                        <span class="glyphicon glyphicon-plus" (click)="modificar(row)"><i class="bi bi-pencil-square"></i></span> 
-                    </button>
-                </div>
-            </ng-template>
-        </ngx-datatable-column>
-    </ngx-datatable>
+<div>
+  <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+    #my_table_ class="material striped"
+    [rows]="listaRegistroEntrada"
+    [headerHeight]="50"
+    [columnMode]="tabla.ColumnMode.force"
+    [rowHeight]="35"
+    [limit]="page.limit"
+    [footerHeight]="50"
+    [scrollbarH]="tabla.scrollH"
+    [loadingIndicator]="loading"
+    [externalPaging]="true"
+    [count]="page.count"
+    [offset]="page.offset"
+    (page)="cambiarPagina($event)"
+    [reorderable]="true"
+    >
+    @for (col of columnas.cols; track col) {
+      <ngx-datatable-column class="dft_row_width" [name]="col.name" [width]="col.width">
+        <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+          @if ((col.name != 'Opcion')) {
+            <div>
+              {{row[col.prop]}}
+            </div>
+          }
+          @if ((col.name == 'Opcion')) {
+            <div>
+              <button mat-button color="warn" class="_color_blue">
+                <span class="glyphicon glyphicon-plus" (click)="modificar(row)"><i class="bi bi-pencil-square"></i></span>
+              </button>
+            </div>
+          }
+        </ng-template>
+      </ngx-datatable-column>
+    }
+  </ngx-datatable>
 </div>

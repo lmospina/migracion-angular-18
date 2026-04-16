@@ -1,61 +1,77 @@
 <br>
-<div class="dft_flex dft_column" style="text-align: right ">
+  <div class="dft_flex dft_column" style="text-align: right ">
     <div style="width: 100%;">
-        <span style="display: inline-block;">
-            <app-dft-date-picker _typeFecha="T" _width='100%'  (valueChange)="asignar('fechaInicial', $event)"></app-dft-date-picker>
-        </span>&nbsp; &nbsp;
-        <span style="display: inline-block;">
-            <app-dft-date-picker  _width='100%' (valueChange)="asignar('fechaFinal', $event)"></app-dft-date-picker>
-        </span>&nbsp; &nbsp;
-        <span style="width: calc(70%);display: inline-block;text-align: right;">
-            <mat-form-field appearance="outline" >
-                <mat-label># proceso</mat-label>
-                <input matInput placeholder="Buscar" (keypress)="buscadorProcesos($event)" [(ngModel)]="filtroBusqueda">
-                <mat-icon matSuffix (click)="listarProcesos()">search</mat-icon>
-            </mat-form-field>
-        </span>
+      <span style="display: inline-block;">
+        <app-dft-date-picker _typeFecha="T" _width='100%'  (valueChange)="asignar('fechaInicial', $event)"></app-dft-date-picker>
+      </span>&nbsp; &nbsp;
+      <span style="display: inline-block;">
+        <app-dft-date-picker  _width='100%' (valueChange)="asignar('fechaFinal', $event)"></app-dft-date-picker>
+      </span>&nbsp; &nbsp;
+      <span style="width: calc(70%);display: inline-block;text-align: right;">
+        <mat-form-field appearance="outline" >
+          <mat-label># proceso</mat-label>
+          <input matInput placeholder="Buscar" (keypress)="buscadorProcesos($event)" [(ngModel)]="filtroBusqueda">
+          <mat-icon matSuffix (click)="listarProcesos()">search</mat-icon>
+        </mat-form-field>
+      </span>
     </div>
-</div>
-<div>
+  </div>
+  <div>
     <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
-            #my_table_ class="material striped"
-            [rows]="procesos"
-            [headerHeight]="50"
-            [columnMode]="tabla.ColumnMode.force"
-            [rowHeight]="35"
-            [limit]="page.limit"
-            [footerHeight]="50"
-            [scrollbarH]="tabla.scrollH"
-            [loadingIndicator]="loading"
-            [externalPaging]="true"
-            [count]="page.count"
-            [offset]="page.offset"
-            (page)="cambiarPagina($event)"
-            [reorderable]="true"
-    >
-        <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width div_center" [name]="col.name" [width]="col.width" >
-        <ng-template ngx-datatable-cell-template let-row='row' let-rowIndex='rowIndex' let-value='value'>
-            <div class="div_center" *ngIf="(col.name == 'Opc')">
+      #my_table_ class="material striped"
+      [rows]="procesos"
+      [headerHeight]="50"
+      [columnMode]="tabla.ColumnMode.force"
+      [rowHeight]="35"
+      [limit]="page.limit"
+      [footerHeight]="50"
+      [scrollbarH]="tabla.scrollH"
+      [loadingIndicator]="loading"
+      [externalPaging]="true"
+      [count]="page.count"
+      [offset]="page.offset"
+      (page)="cambiarPagina($event)"
+      [reorderable]="true"
+      >
+      @for (col of columnas.cols; track col) {
+        <ngx-datatable-column cellClass="getCellClass" class="dft_row_width div_center" [name]="col.name" [width]="col.width" >
+          <ng-template ngx-datatable-cell-template let-row='row' let-rowIndex='rowIndex' let-value='value'>
+            @if ((col.name == 'Opc')) {
+              <div class="div_center">
                 <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu" title="Opciones" [disabled]="!(row.estado === '2' || row.estado === '1')">
-                    <mat-icon>more_vert</mat-icon>
+                  <mat-icon>more_vert</mat-icon>
                 </button>
                 <mat-menu #menu="matMenu">
-                    <button mat-menu-item  (click)="procesar(row)" *ngIf="(row.estado === '2' || row.estado === '1')">
-                        <span>Procesar</span>
+                  @if ((row.estado === '2' || row.estado === '1')) {
+                    <button mat-menu-item  (click)="procesar(row)">
+                      <span>Procesar</span>
                     </button>
+                  }
                 </mat-menu>
-            </div>
-            <div *ngIf="(col.name == 'Estado facturacion')" style="text-align: center;">
+              </div>
+            }
+            @if ((col.name == 'Estado facturacion')) {
+              <div style="text-align: center;">
                 <button mat-flat-button  style="width: 80%; line-height: 27px;"  class=" _color_white btn-mini" [ngClass]="{'_bg_primary' : row.estado == '1', '_bg_danger' :  row.estado == '2', '_bg_success' :  row.estado == '3', '_bg_warning' :  row.estado == '4' }">
-                    {{ row.descripcion_estado_facturacion }}
-                    <mat-icon *ngIf="(row.estado == '1')">av_timer</mat-icon>
-                    <mat-icon *ngIf="(row.estado == '2')">cancel</mat-icon>
-                    <mat-icon *ngIf="(row.estado == '3')">check_circle</mat-icon>
-                    <mat-icon *ngIf="(row.estado == '4')">av_timer</mat-icon>
+                  {{ row.descripcion_estado_facturacion }}
+                  @if ((row.estado == '1')) {
+                    <mat-icon>av_timer</mat-icon>
+                  }
+                  @if ((row.estado == '2')) {
+                    <mat-icon>cancel</mat-icon>
+                  }
+                  @if ((row.estado == '3')) {
+                    <mat-icon>check_circle</mat-icon>
+                  }
+                  @if ((row.estado == '4')) {
+                    <mat-icon>av_timer</mat-icon>
+                  }
                 </button>
-            </div>
+              </div>
+            }
             <span>  {{ col.val ? col.val(row) : row[col.prop] }}  </span>
-        </ng-template>
+          </ng-template>
         </ngx-datatable-column>
+      }
     </ngx-datatable>
-</div>
+  </div>

@@ -1,143 +1,151 @@
 <!-- <p>formulacion-externa-pendientes works!</p> -->
 
 <div style="width: 100%;">
-    <div class="dft_flex_nowrap dft_justify_center dft_align_center">
-        <hr style="width:100%;">
-        <div>
-            <p></p>
-            <mat-chip-set aria-label="Fish selection" style="width: 100%;">
+  <div class="dft_flex_nowrap dft_justify_center dft_align_center">
+    <hr style="width:100%;">
+    <div>
+      <p></p>
+      <mat-chip-set aria-label="Fish selection" style="width: 100%;">
                 <mat-chip style="width: max-content;
                             display: block;
                             text-align: center;
                             min-width: 800px;
                             background: hsl(223, 61%, 47%);
                             color: white;">
-                    Informacion Formula
-                </mat-chip>
-            </mat-chip-set>
-            <p></p>
-        </div>
-        <hr style="width:100%;">
+          Informacion Formula
+        </mat-chip>
+      </mat-chip-set>
+      <p></p>
     </div>
-    <br>
+    <hr style="width:100%;">
+  </div>
+  <br>
 
     <div style="width: 100%;">
-        <div class="container">
-            <div class="quadrant mat-form-field">
+      <div class="container">
+        <div class="quadrant mat-form-field">
 
-                <fieldset>
-                    <!-- <legend style="width: 97%;">Tipo Egreso</legend> -->
-                    <!-- <app-dft-select-srch-ngx _width="calc(100% - 5px)"placeholder="Documento" class="dft_mr_right_10"  [value]="data.paciente_id" [activo]="true"></app-dft-select-srch-ngx> -->
-                    <!-- <input matInput formControlName="registroSanitario" required> -->
-                    <mat-form-field class="dft_mr_right_5 dft_mr_top_0" _width="calc(100% - 5px)">
-                        <mat-label>#Formula:</mat-label>
-                        <input matInput [(ngModel)]="formula_papel" [disabled]="true"  style="color: #000" _width="calc(100% - 5px)">
-                    </mat-form-field>
-                </fieldset>
+          <fieldset>
+            <!-- <legend style="width: 97%;">Tipo Egreso</legend> -->
+            <!-- <app-dft-select-srch-ngx _width="calc(100% - 5px)"placeholder="Documento" class="dft_mr_right_10"  [value]="data.paciente_id" [activo]="true"></app-dft-select-srch-ngx> -->
+            <!-- <input matInput formControlName="registroSanitario" required> -->
+            <mat-form-field class="dft_mr_right_5 dft_mr_top_0" _width="calc(100% - 5px)">
+              <mat-label>#Formula:</mat-label>
+              <input matInput [(ngModel)]="formula_papel" [disabled]="true"  style="color: #000" _width="calc(100% - 5px)">
+            </mat-form-field>
+          </fieldset>
+        </div>
+
+        <div class="quadrant mat-form-field">
+
+          <fieldset>
+            <mat-form-field class="dft_mr_right_5 dft_mr_top_0" _width="calc(100% - 5px)">
+              <mat-label>Identificacion:</mat-label>
+              <input matInput [(ngModel)]="identificacion" [disabled]="true"  style="color: #000" _width="calc(100% - 5px)">
+            </mat-form-field>
+          </fieldset>
+        </div>
+
+        <div class="quadrant mat-form-field">
+
+          <fieldset>
+            <mat-form-field class="dft_mr_right_5 dft_mr_top_0" _width="calc(100% - 5px)">
+              <mat-label>Paciente:</mat-label>
+              <input matInput [(ngModel)]="paciente" [disabled]="true"  style="color: #000" _width="calc(100% - 5px)">
+            </mat-form-field>
+          </fieldset>
+        </div>
+
+        <div class="quadrant mat-form-field">
+
+          <fieldset>
+            <mat-form-field class="dft_mr_right_5 dft_mr_top_0" _width="calc(100% - 5px)">
+              <mat-label>Plan:</mat-label>
+              <input matInput [(ngModel)]="plan" [disabled]="true"  style="color: #000" _width="calc(100% - 5px)">
+            </mat-form-field>
+          </fieldset>
+        </div>
+
+        <div class="quadrant mat-form-field">
+
+          <fieldset>
+            <mat-form-field class="dft_mr_right_5 dft_mr_top_0" _width="calc(100% - 5px)">
+              <mat-label>Fecha Formulacion:</mat-label>
+              <input matInput [(ngModel)]="fecha_formulacion" [disabled]="true"  style="color: #000" _width="calc(100% - 5px)">
+            </mat-form-field>
+          </fieldset>
+        </div>
+      </div>
+      <br>
+        <div>
+          <div class="dft_row">
+            <legend>Medicamentos pendientes</legend>
+            <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_ class="material striped" [rows]="medicamentosPendientes" [headerHeight]="50" [columnMode]="tabla.ColumnMode.force" [rowHeight]="32" [limit]="tabla.limit" [footerHeight]="50" [scrollbarH]="tabla.scrollH">
+              @for (col of colums.colsPendientes; track col) {
+                <ngx-datatable-column cellClass="getCellClass" class="dft_row_width" [name]="col['name']" [width]="col['width']">
+                  <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+                    @if ((col['name'] !== 'Opc')) {
+                      <span title="row[col.prop]" class="ng-star-inserted" style="padding:0px; text-align: center;">
+                        {{row[col['prop']]}}
+                      </span>
+                    }
+                    @if ((col['name'] === 'Opc')) {
+                      <span title="row[col.prop]" class="ng-star-inserted" style="padding:0px; text-align: center;">
+                        <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu" title="Opciones">
+                          <mat-icon>more_vert</mat-icon>
+                        </button>
+                        <mat-menu #menu="matMenu">
+                          <button mat-menu-item (click)="dispensarLote(row)">
+                            <i class="bi bi-menu-button-wide-fill"></i> <span> &nbsp;&nbsp;Dispensa</span>
+                          </button>
+                          <button mat-menu-item (click)="inactivarPendiente(row)">
+                            <i class="bi bi-slash-circle"></i><span> &nbsp;&nbsp;Descartar</span>
+                          </button>
+                          <button mat-menu-item (click)="cambiarMedicamento(row)">
+                            <i class="bi bi-arrow-left-right"></i> <span> &nbsp;&nbsp;Cambiar</span>
+                          </button>
+                          <button mat-menu-item (click)="ModificarCantidad(row)">
+                            <i class="bi bi-wrench"></i> <span> &nbsp;&nbsp;Cantidad</span>
+                          </button>
+                        </mat-menu>
+                      </span>
+                    }
+                  </ng-template>
+                </ngx-datatable-column>
+              }
+            </ngx-datatable>
+          </div>
+          <br>
+            <div class="dft_row">
+              <legend>Medicamentos solicitados</legend>
+              <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_ class="material striped" [rows]="medicamentosTemporales" [headerHeight]="50" [columnMode]="tabla.ColumnMode.force" [rowHeight]="32" [limit]="tabla.limit" [footerHeight]="50" [scrollbarH]="tabla.scrollH">
+                @for (col of colums.colsTemporales; track col) {
+                  <ngx-datatable-column cellClass="getCellClass" class="dft_row_width" [name]="col['name']" [width]="col['width']">
+                    <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+                      @if ((col['name'] !== 'Opc')) {
+                        <span title="row[col.prop]" class="ng-star-inserted"
+                          style="padding:0px; text-align: center;">
+                          {{row[col['prop']]}}
+                        </span>
+                      }
+                      @if ((col['name'] === 'Opc')) {
+                        <span title="row[col.prop]" class="ng-star-inserted" style="padding:0px; text-align: center;">
+                          <button mat-icon-button style="color: red; text-align: center;" (click)="eliminarProductoTemporal(row)">
+                            <i class="bi bi-x-square-fill"></i>
+                          </button>
+                        </span>
+                      }
+                    </ng-template>
+                  </ngx-datatable-column>
+                }
+              </ngx-datatable>
             </div>
-
-            <div class="quadrant mat-form-field">
-
-                <fieldset>
-                    <mat-form-field class="dft_mr_right_5 dft_mr_top_0" _width="calc(100% - 5px)">
-                        <mat-label>Identificacion:</mat-label>
-                        <input matInput [(ngModel)]="identificacion" [disabled]="true"  style="color: #000" _width="calc(100% - 5px)">
-                    </mat-form-field>
-                </fieldset>
-            </div>
-
-            <div class="quadrant mat-form-field">
-
-                <fieldset>
-                    <mat-form-field class="dft_mr_right_5 dft_mr_top_0" _width="calc(100% - 5px)">
-                        <mat-label>Paciente:</mat-label>
-                        <input matInput [(ngModel)]="paciente" [disabled]="true"  style="color: #000" _width="calc(100% - 5px)">
-                    </mat-form-field>
-                </fieldset>
-            </div>
-
-            <div class="quadrant mat-form-field">
-
-                <fieldset>
-                    <mat-form-field class="dft_mr_right_5 dft_mr_top_0" _width="calc(100% - 5px)">
-                        <mat-label>Plan:</mat-label>
-                        <input matInput [(ngModel)]="plan" [disabled]="true"  style="color: #000" _width="calc(100% - 5px)">
-                    </mat-form-field>
-                </fieldset>
-            </div>
-
-            <div class="quadrant mat-form-field">
-
-                <fieldset>
-                    <mat-form-field class="dft_mr_right_5 dft_mr_top_0" _width="calc(100% - 5px)">
-                        <mat-label>Fecha Formulacion:</mat-label>
-                        <input matInput [(ngModel)]="fecha_formulacion" [disabled]="true"  style="color: #000" _width="calc(100% - 5px)">
-                    </mat-form-field>
-                </fieldset>
-            </div>
+          </div>
         </div>
         <br>
-        <div>
-            <div class="dft_row">
-                <legend>Medicamentos pendientes</legend>
-                <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_ class="material striped" [rows]="medicamentosPendientes" [headerHeight]="50" [columnMode]="tabla.ColumnMode.force" [rowHeight]="32" [limit]="tabla.limit" [footerHeight]="50" [scrollbarH]="tabla.scrollH">
-                    <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of colums.colsPendientes" class="dft_row_width" [name]="col['name']" [width]="col['width']">
-                        <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-                            <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] !== 'Opc')" style="padding:0px; text-align: center;">
-                                {{row[col['prop']]}}
-                            </span>
-
-                            <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] === 'Opc')" style="padding:0px; text-align: center;">
-                                <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu" title="Opciones">
-                                    <mat-icon>more_vert</mat-icon>
-                                </button>
-
-                                <mat-menu #menu="matMenu">
-                                    <button mat-menu-item (click)="dispensarLote(row)">
-                                        <i class="bi bi-menu-button-wide-fill"></i> <span> &nbsp;&nbsp;Dispensa</span>
-                                    </button>
-                                    <button mat-menu-item (click)="inactivarPendiente(row)">
-                                        <i class="bi bi-slash-circle"></i><span> &nbsp;&nbsp;Descartar</span>
-                                    </button>
-                                    <button mat-menu-item (click)="cambiarMedicamento(row)">
-                                        <i class="bi bi-arrow-left-right"></i> <span> &nbsp;&nbsp;Cambiar</span>
-                                    </button>
-                                    <button mat-menu-item (click)="ModificarCantidad(row)">
-                                        <i class="bi bi-wrench"></i> <span> &nbsp;&nbsp;Cantidad</span>
-                                    </button>
-
-
-                                </mat-menu>
-                            </span>
-                        </ng-template>
-                    </ngx-datatable-column>
-                </ngx-datatable>
-            </div>
-            <br>
-            <div class="dft_row">
-                <legend>Medicamentos solicitados</legend>
-                <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_ class="material striped" [rows]="medicamentosTemporales" [headerHeight]="50" [columnMode]="tabla.ColumnMode.force" [rowHeight]="32" [limit]="tabla.limit" [footerHeight]="50" [scrollbarH]="tabla.scrollH">
-                    <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of colums.colsTemporales" class="dft_row_width" [name]="col['name']" [width]="col['width']">
-                        <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-                            <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] !== 'Opc')"
-                                style="padding:0px; text-align: center;">
-                                {{row[col['prop']]}}
-                            </span>
-                            <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] === 'Opc')" style="padding:0px; text-align: center;">
-                                <button mat-icon-button style="color: red; text-align: center;" (click)="eliminarProductoTemporal(row)">
-                                    <i class="bi bi-x-square-fill"></i>
-                                </button>
-                            </span>
-                        </ng-template>
-                    </ngx-datatable-column>
-                </ngx-datatable>
-            </div>
+          <div class="dft_row" style="text-align: right;">
+            <button type="button" class="_bg_primary _color_white dft_mr_right_5 mat-button mat-button-base" [disabled]="(medicamentosTemporales.length==0)" (click)="ventanaConfirmaEntrega()">
+              <span class="glyphicon glyphicon-plus"></span> Realizar entrega
+            </button>
+          </div>
         </div>
-    </div>
-    <br>
-            <div class="dft_row" style="text-align: right;">
-                <button type="button" class="_bg_primary _color_white dft_mr_right_5 mat-button mat-button-base" [disabled]="(medicamentosTemporales.length==0)" (click)="ventanaConfirmaEntrega()">
-                    <span class="glyphicon glyphicon-plus"></span> Realizar entrega
-                </button>
-            </div>
-</div>

@@ -1,57 +1,73 @@
 <!-- <p>---dispensacion-hc works!</p> -->
 <app-dft-titulo-modulo titulo="DispensacionHc"></app-dft-titulo-modulo>
 <mat-tab-group [selectedIndex]="step" (selectedIndexChange)="step = $event;">>
-    <!-- <mat-tab (click)="onTabClick('pendientes')"> -->
-    <mat-tab *ngIf="!esUsuarioFarmaciaApoyo">
-        <ng-template mat-tab-label>
-            <mat-icon class="example-tab-icon">search</mat-icon>
-            Dispensacion formula
-        </ng-template>
-        <app-dispensar-formula *ngIf="step == 0 && waitDatos == 1" [dataPrincipal]="dataPrincipal" [vistaPestana]="'dispensacion'"></app-dispensar-formula>
+  <!-- <mat-tab (click)="onTabClick('pendientes')"> -->
+  @if (!esUsuarioFarmaciaApoyo) {
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <mat-icon class="example-tab-icon">search</mat-icon>
+        Dispensacion formula
+      </ng-template>
+      @if (step == 0 && waitDatos == 1) {
+        <app-dispensar-formula [dataPrincipal]="dataPrincipal" [vistaPestana]="'dispensacion'"></app-dispensar-formula>
+      }
     </mat-tab>
-    <mat-tab *ngIf="!esUsuarioFarmaciaApoyo">
-        <ng-template mat-tab-label>
-            <mat-icon class="example-tab-icon">search</mat-icon>
-            Descartar pendientes
-        </ng-template>
-        <app-dispensar-formula *ngIf="step == 1 && waitDatos == 1" [dataPrincipal]="dataPrincipal" [vistaPestana]="'pendientes'"></app-dispensar-formula>
+  }
+  @if (!esUsuarioFarmaciaApoyo) {
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <mat-icon class="example-tab-icon">search</mat-icon>
+        Descartar pendientes
+      </ng-template>
+      @if (step == 1 && waitDatos == 1) {
+        <app-dispensar-formula [dataPrincipal]="dataPrincipal" [vistaPestana]="'pendientes'"></app-dispensar-formula>
+      }
     </mat-tab>
-    <mat-tab *ngIf="!esUsuarioFarmaciaApoyo">
-        <ng-template mat-tab-label>
-            <mat-icon class="example-tab-icon">search</mat-icon>
-            Anular Dispensacion
-        </ng-template>
-        <app-dispensar-formula *ngIf="step == 2 && waitDatos == 1" [dataPrincipal]="dataPrincipal" [vistaPestana]="'Anular_dispensacion'"></app-dispensar-formula>
+  }
+  @if (!esUsuarioFarmaciaApoyo) {
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <mat-icon class="example-tab-icon">search</mat-icon>
+        Anular Dispensacion
+      </ng-template>
+      @if (step == 2 && waitDatos == 1) {
+        <app-dispensar-formula [dataPrincipal]="dataPrincipal" [vistaPestana]="'Anular_dispensacion'"></app-dispensar-formula>
+      }
     </mat-tab>
-    <mat-tab *ngIf="!esUsuarioFarmaciaApoyo">
-        <ng-template mat-tab-label>
-            <mat-icon class="example-tab-icon">search</mat-icon>
-            Sincronizar Dispensados
-        </ng-template>
-        <app-dispensar-formula *ngIf="step == 3 && waitDatos == 1" [dataPrincipal]="dataPrincipal" [vistaPestana]="'sincronizar_dispensados'"></app-dispensar-formula>
+  }
+  @if (!esUsuarioFarmaciaApoyo) {
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <mat-icon class="example-tab-icon">search</mat-icon>
+        Sincronizar Dispensados
+      </ng-template>
+      @if (step == 3 && waitDatos == 1) {
+        <app-dispensar-formula [dataPrincipal]="dataPrincipal" [vistaPestana]="'sincronizar_dispensados'"></app-dispensar-formula>
+      }
     </mat-tab>
-    <!-- <mat-tab *ngIf="!esUsuarioFarmaciaApoyo">
-        <ng-template mat-tab-label>
-            <mat-icon class="example-tab-icon">search</mat-icon>
-            Dispensar domicilios
-        </ng-template>
-        <app-dispensar-formula *ngIf="step == 2 && waitDatos == 1" [dataPrincipal]="dataPrincipal" [vistaPestana]="'domicilios'"></app-dispensar-formula>
-    </mat-tab> -->
-    <!-- <mat-tab *ngIf="!esUsuarioFarmaciaApoyo">
-        <ng-template mat-tab-label>
-            <mat-icon class="example-tab-icon">search</mat-icon>
-            Dispensar Citas Agendadas
-        </ng-template>
-        <h1>Coming soon!</h1>
-    </mat-tab> -->
-    <!-- <mat-tab *ngIf="true">
-        <ng-template mat-tab-label>
-            <mat-icon class="example-tab-icon">search</mat-icon>
-            Farmacia de apoyo
-        </ng-template>
-        <app-dispensar-formula *ngIf="(step == 4 || esUsuarioFarmaciaApoyo ==true)&& waitDatos == 1" [dataPrincipal]="dataPrincipal" [vistaPestana]="'FA'">
-        </app-dispensar-formula>
+  }
+  <!-- <mat-tab *ngIf="!esUsuarioFarmaciaApoyo">
+  <ng-template mat-tab-label>
+    <mat-icon class="example-tab-icon">search</mat-icon>
+    Dispensar domicilios
+  </ng-template>
+  <app-dispensar-formula *ngIf="step == 2 && waitDatos == 1" [dataPrincipal]="dataPrincipal" [vistaPestana]="'domicilios'"></app-dispensar-formula>
+</mat-tab> -->
+<!-- <mat-tab *ngIf="!esUsuarioFarmaciaApoyo">
+<ng-template mat-tab-label>
+  <mat-icon class="example-tab-icon">search</mat-icon>
+  Dispensar Citas Agendadas
+</ng-template>
+<h1>Coming soon!</h1>
+</mat-tab> -->
+<!-- <mat-tab *ngIf="true">
+<ng-template mat-tab-label>
+  <mat-icon class="example-tab-icon">search</mat-icon>
+  Farmacia de apoyo
+</ng-template>
+<app-dispensar-formula *ngIf="(step == 4 || esUsuarioFarmaciaApoyo ==true)&& waitDatos == 1" [dataPrincipal]="dataPrincipal" [vistaPestana]="'FA'">
+</app-dispensar-formula>
 
-    </mat-tab> -->
+</mat-tab> -->
 
 </mat-tab-group>

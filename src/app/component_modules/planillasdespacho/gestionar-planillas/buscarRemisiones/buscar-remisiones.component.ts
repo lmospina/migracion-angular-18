@@ -583,93 +583,99 @@ export class BuscarRemisiones implements OnInit {
     selector: 'app-documentos-lios',
     template: `
         <div style="width: 100%;">
-            <div style="text-align: center; padding-bottom: 5px;">
-                <h1 style="margin-bottom:5px; display: inline;">Documentos seleccionados</h1>
-                <button mat-icon-button class="close-button" mat-dialog-close>
-                    <mat-icon class="close-icon" color="warn">close</mat-icon>
-                </button>
-                <hr class="style-gradient-blue" style="width: 100%; padding-bottom: 5px;"/>
-            </div>
+          <div style="text-align: center; padding-bottom: 5px;">
+            <h1 style="margin-bottom:5px; display: inline;">Documentos seleccionados</h1>
+            <button mat-icon-button class="close-button" mat-dialog-close>
+              <mat-icon class="close-icon" color="warn">close</mat-icon>
+            </button>
+            <hr class="style-gradient-blue" style="width: 100%; padding-bottom: 5px;"/>
+          </div>
         </div>
-
+        
         <div style="margin-top: 1%;">
-            <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
-                #my_table class="material striped"
-                [columnMode]="tabla.ColumnMode.force"
-                [headerHeight]="50"
-                [footerHeight]="50"
-                [rowHeight]="35"
-                [scrollbarV]="true"
-                [rows]="listaDocumentoLios"
-                [loadingIndicator]="loadin"
+          <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+            #my_table class="material striped"
+            [columnMode]="tabla.ColumnMode.force"
+            [headerHeight]="50"
+            [footerHeight]="50"
+            [rowHeight]="35"
+            [scrollbarV]="true"
+            [rows]="listaDocumentoLios"
+            [loadingIndicator]="loadin"
             >
-            <ngx-datatable-column *ngFor="let col of columnas.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
-                    <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-                        <div *ngIf="(col.name == '')" style="position: absolute;">
-                            <input class="inputCheckBoxTable" type="checkbox" disabled [checked]="true">
-                        </div>
-                        <div *ngIf="(col.name != '')">
-                            {{row[col.prop]}}
-                        </div>
-                    </ng-template>
-                </ngx-datatable-column>
-            </ngx-datatable>
+            @for (col of columnas.cols; track col) {
+              <ngx-datatable-column class="dft_row_width" [name]="col.name" [width]="col.width">
+                <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+                  @if ((col.name == '')) {
+                    <div style="position: absolute;">
+                      <input class="inputCheckBoxTable" type="checkbox" disabled [checked]="true">
+                    </div>
+                  }
+                  @if ((col.name != '')) {
+                    <div>
+                      {{row[col.prop]}}
+                    </div>
+                  }
+                </ng-template>
+              </ngx-datatable-column>
+            }
+          </ngx-datatable>
         </div>
-
+        
         <mat-divider></mat-divider>
-
+        
         <div style="margin-top: 10px;">
-            <mat-form-field style="width: 100%;" class="dft_mr_right_5 dft_mr_left_5">
-                <mat-label>Observacion para los documentos</mat-label>
-                <textarea style="height: 80px;" matInput placeholder="Escriba una observacion" [(ngModel)]="valueObservacionLios" id="observacion"
-                    (ngModelChange)="asignar('valueObservacionLios', $event)" required></textarea>
-            </mat-form-field>
+          <mat-form-field style="width: 100%;" class="dft_mr_right_5 dft_mr_left_5">
+            <mat-label>Observacion para los documentos</mat-label>
+            <textarea style="height: 80px;" matInput placeholder="Escriba una observacion" [(ngModel)]="valueObservacionLios" id="observacion"
+            (ngModelChange)="asignar('valueObservacionLios', $event)" required></textarea>
+          </mat-form-field>
         </div>
-
+        
         <mat-divider></mat-divider>
-
+        
         <div class="dft_flex dft_column dft_mr_top_10">
-            <div style="width: 100%; display: flex; justify-content: center; text-align: center;" >
-                <div style="width: 100%;">
-                    <mat-form-field style="width: 22%;" class="dft_mr_right_5 dft_mr_left_5">
-                        <mat-label>Cajas</mat-label>
-                        <input #inputRef1 matInput placeholder="Cajas" [(ngModel)]="valueCajas" (keypress)="texto.onKeyPressAll($event)" (click)="inputRef1.select()"
-                            (valueChange)="asignar('valueCajas', $event)">
+          <div style="width: 100%; display: flex; justify-content: center; text-align: center;" >
+            <div style="width: 100%;">
+              <mat-form-field style="width: 22%;" class="dft_mr_right_5 dft_mr_left_5">
+                <mat-label>Cajas</mat-label>
+                <input #inputRef1 matInput placeholder="Cajas" [(ngModel)]="valueCajas" (keypress)="texto.onKeyPressAll($event)" (click)="inputRef1.select()"
+                  (valueChange)="asignar('valueCajas', $event)">
+                </mat-form-field>
+                <mat-form-field style="width: 22%;" class="dft_mr_right_5 dft_mr_left_5">
+                  <mat-label>Neveras</mat-label>
+                  <input #inputRef2 matInput placeholder="Neveras" [(ngModel)]="valueNeveras" (keypress)="texto.onKeyPressAll($event)" (click)="inputRef2.select()"
+                    (valueChange)="asignar('valueNeveras', $event)">
+                  </mat-form-field>
+                  <mat-form-field style="width: 22%;" class="dft_mr_right_5 dft_mr_left_5">
+                    <mat-label>Bolsas</mat-label>
+                    <input #inputRef3 matInput placeholder="Bolsas" [(ngModel)]="valueBolsas" (keypress)="texto.onKeyPressAll($event)" (click)="inputRef3.select()"
+                      (valueChange)="asignar('valueBolsas', $event)">
                     </mat-form-field>
                     <mat-form-field style="width: 22%;" class="dft_mr_right_5 dft_mr_left_5">
-                        <mat-label>Neveras</mat-label>
-                        <input #inputRef2 matInput placeholder="Neveras" [(ngModel)]="valueNeveras" (keypress)="texto.onKeyPressAll($event)" (click)="inputRef2.select()"
-                            (valueChange)="asignar('valueNeveras', $event)">
-                    </mat-form-field>
-                    <mat-form-field style="width: 22%;" class="dft_mr_right_5 dft_mr_left_5">
-                        <mat-label>Bolsas</mat-label>
-                        <input #inputRef3 matInput placeholder="Bolsas" [(ngModel)]="valueBolsas" (keypress)="texto.onKeyPressAll($event)" (click)="inputRef3.select()"
-                            (valueChange)="asignar('valueBolsas', $event)">
-                    </mat-form-field>
-                    <mat-form-field style="width: 22%;" class="dft_mr_right_5 dft_mr_left_5">
-                        <mat-label>Lios</mat-label>
-                        <input #inputRef4 matInput placeholder="Lios" [(ngModel)]="valueLios" (keypress)="texto.onKeyPressAll($event)" (click)="inputRef4.select()"
-                            (valueChange)="asignar('valueLios', $event)">
-                    </mat-form-field>
+                      <mat-label>Lios</mat-label>
+                      <input #inputRef4 matInput placeholder="Lios" [(ngModel)]="valueLios" (keypress)="texto.onKeyPressAll($event)" (click)="inputRef4.select()"
+                        (valueChange)="asignar('valueLios', $event)">
+                      </mat-form-field>
+                    </div>
+                  </div>
                 </div>
-            </div>
-        </div>
-
-        <mat-divider></mat-divider>
-
-        <div style="direction: rtl;">
-            <button class="button_success dft_mr_top_15" mat-raised-button (click)="onIngresarLios()" style="margin-right: 10px;" [disabled]="valueObservacionLios == ''"
-                [mat-dialog-close]>
-                Guardar
-                <mat-icon color="_bg_success">check</mat-icon>
-            </button>
-
-            <button class="btn_primary dft_mr_top_15" mat-raised-button [mat-dialog-close] style="margin-right: 10px;">
-                Cerrar
-                <mat-icon class="close-icon" color="warn">close</mat-icon>
-            </button>
-        </div>
-    `,
+        
+                <mat-divider></mat-divider>
+        
+                <div style="direction: rtl;">
+                  <button class="button_success dft_mr_top_15" mat-raised-button (click)="onIngresarLios()" style="margin-right: 10px;" [disabled]="valueObservacionLios == ''"
+                    [mat-dialog-close]>
+                    Guardar
+                    <mat-icon color="_bg_success">check</mat-icon>
+                  </button>
+        
+                  <button class="btn_primary dft_mr_top_15" mat-raised-button [mat-dialog-close] style="margin-right: 10px;">
+                    Cerrar
+                    <mat-icon class="close-icon" color="warn">close</mat-icon>
+                  </button>
+                </div>
+        `,
     styleUrls: ['./documentos-lios.component.scss']
   })
 

@@ -3,72 +3,77 @@
 
 <div style="width:100%;">
 
-    <div class="search-container">
-        <div class="input-group">
-            <app-dft-date-picker _typeFecha="1M" (valueChange)="asignar('fecha_inicial', $event)"></app-dft-date-picker>
-            <app-dft-date-picker _typeFecha="A" (valueChange)="asignar('fecha_final', $event)"></app-dft-date-picker>
-        </div>
-
-        <div class="input-group">
-            <app-dft-select-srch-ngx [data]="tiposBusqueda" [value]="tipoBusqueda"
-                (valueChange)="asignar('tipoBusqueda', $event)">
-            </app-dft-select-srch-ngx>
-
-            <mat-form-field appearance="outline">
-                <mat-label>#Identificación</mat-label>
-                <input matInput placeholder="Buscar" [(ngModel)]="identificacion">
-            </mat-form-field>
-        </div>
-
-        <div class="input-group">
-            <button type="button" class="search-button" (click)="buscarFormulasTemporales()">
-                <i class="bi bi-search"></i> Buscar
-            </button>
-        </div>
+  <div class="search-container">
+    <div class="input-group">
+      <app-dft-date-picker _typeFecha="1M" (valueChange)="asignar('fecha_inicial', $event)"></app-dft-date-picker>
+      <app-dft-date-picker _typeFecha="A" (valueChange)="asignar('fecha_final', $event)"></app-dft-date-picker>
     </div>
 
-    <div>
-        <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_ class="material striped "
-            [rows]="listaFormulasTemporales" [headerHeight]="50" [columnMode]="tabla.ColumnMode.force" [rowHeight]="32"
-            [limit]="tabla.limit" [footerHeight]="50" [scrollbarH]="tabla.scrollH" [loadingIndicator]="loading">
+    <div class="input-group">
+      <app-dft-select-srch-ngx [data]="tiposBusqueda" [value]="tipoBusqueda"
+        (valueChange)="asignar('tipoBusqueda', $event)">
+      </app-dft-select-srch-ngx>
 
-            <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of colums.cols" class="dft_row_width"
-                [name]="col['name']" [width]="col['width']">
-
-                <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-                    <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] !== 'OPC' && col['name'] !== 'USUARIO')"
-                        style="padding:0px; text-align: center;">
-                        {{row[col['prop']]}}
-                    </span>
-                    <span title="row[col.prop]" *ngIf="(col['name'] == 'IDENTIFICACIÓN')"
-                        style="padding:0px; text-align: center;">
-                        {{ row.tipo_id_paciente }} {{ row.paciente_id }}
-                    </span>
-                    <span title="row[col.prop]" *ngIf="(col['name'] == 'USUARIO')"
-                        style="padding:0px; text-align: center;">
-                        <button [class]="tabla.getDescripcionEstadoFormulas(5)">{{ row.usuario}}</button>
-                    </span>
-
-                    <span title="row[col.prop]" *ngIf="(col['name'] === 'OPC')"
-                        style="padding:0px; text-align: center;">
-                        <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu"
-                            title="Opciones">
-                            <mat-icon>more_vert</mat-icon>
-                        </button>
-
-                        <mat-menu #menu="matMenu">
-                            <button mat-menu-item (click)="eliminarTemporal(row)">
-                                <i class="bi bi-trash-fill"></i> <span> &nbsp;Eliminar Temporal</span>
-                            </button>
-
-                        </mat-menu>
-                    </span>
-
-                </ng-template>
-            </ngx-datatable-column>
-
-        </ngx-datatable>
-
+      <mat-form-field appearance="outline">
+        <mat-label>#Identificación</mat-label>
+        <input matInput placeholder="Buscar" [(ngModel)]="identificacion">
+      </mat-form-field>
     </div>
+
+    <div class="input-group">
+      <button type="button" class="search-button" (click)="buscarFormulasTemporales()">
+        <i class="bi bi-search"></i> Buscar
+      </button>
+    </div>
+  </div>
+
+  <div>
+    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_ class="material striped "
+      [rows]="listaFormulasTemporales" [headerHeight]="50" [columnMode]="tabla.ColumnMode.force" [rowHeight]="32"
+      [limit]="tabla.limit" [footerHeight]="50" [scrollbarH]="tabla.scrollH" [loadingIndicator]="loading">
+
+      @for (col of colums.cols; track col) {
+        <ngx-datatable-column cellClass="getCellClass" class="dft_row_width"
+          [name]="col['name']" [width]="col['width']">
+          <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+            @if ((col['name'] !== 'OPC' && col['name'] !== 'USUARIO')) {
+              <span title="row[col.prop]" class="ng-star-inserted"
+                style="padding:0px; text-align: center;">
+                {{row[col['prop']]}}
+              </span>
+            }
+            @if ((col['name'] == 'IDENTIFICACIÓN')) {
+              <span title="row[col.prop]"
+                style="padding:0px; text-align: center;">
+                {{ row.tipo_id_paciente }} {{ row.paciente_id }}
+              </span>
+            }
+            @if ((col['name'] == 'USUARIO')) {
+              <span title="row[col.prop]"
+                style="padding:0px; text-align: center;">
+                <button [class]="tabla.getDescripcionEstadoFormulas(5)">{{ row.usuario}}</button>
+              </span>
+            }
+            @if ((col['name'] === 'OPC')) {
+              <span title="row[col.prop]"
+                style="padding:0px; text-align: center;">
+                <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu"
+                  title="Opciones">
+                  <mat-icon>more_vert</mat-icon>
+                </button>
+                <mat-menu #menu="matMenu">
+                  <button mat-menu-item (click)="eliminarTemporal(row)">
+                    <i class="bi bi-trash-fill"></i> <span> &nbsp;Eliminar Temporal</span>
+                  </button>
+                </mat-menu>
+              </span>
+            }
+          </ng-template>
+        </ngx-datatable-column>
+      }
+
+    </ngx-datatable>
+
+  </div>
 
 </div>

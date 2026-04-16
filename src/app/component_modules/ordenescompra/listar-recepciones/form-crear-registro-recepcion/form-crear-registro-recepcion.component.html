@@ -1,22 +1,22 @@
 <div style="width: 100%;">
   <div style="text-align: center; padding-bottom: 5px;">
-      <h1 style="margin-bottom:5px; display: inline;">Recepciones</h1>
-      <button mat-icon-button class="close-button" [mat-dialog-close]="true">
-          <mat-icon class="close-icon" color="warn">close</mat-icon>
-      </button>
-      <hr class="style-gradient-blue" style="width: 100%; padding-bottom: 5px;"/>
+    <h1 style="margin-bottom:5px; display: inline;">Recepciones</h1>
+    <button mat-icon-button class="close-button" [mat-dialog-close]="true">
+      <mat-icon class="close-icon" color="warn">close</mat-icon>
+    </button>
+    <hr class="style-gradient-blue" style="width: 100%; padding-bottom: 5px;"/>
   </div>
 </div>
 
 <div>
-  <button mat-button style="width: 10%;" class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10 dft_mr_right_20 flexible-button" 
+  <button mat-button style="width: 10%;" class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10 dft_mr_right_20 flexible-button"
     (click)="agregarFormulario()" [disabled]="idRecepcion == undefined" >
-      <span class="glyphicon glyphicon-plus"><b></b>Agregar Registro</span>
+    <span class="glyphicon glyphicon-plus"><b></b>Agregar Registro</span>
   </button>
 
-  <button mat-button style="width: 10%;" class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10 dft_mr_right_20 flexible-button" 
+  <button mat-button style="width: 10%;" class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10 dft_mr_right_20 flexible-button"
     (click)="eliminarFormulario()" [disabled]="formularios.length <= 1 || !validaAgregarForm">
-      <span class="glyphicon glyphicon-plus"><b></b>Eliminar Registro</span>
+    <span class="glyphicon glyphicon-plus"><b></b>Eliminar Registro</span>
   </button>
 
   <section style="display: contents;">
@@ -24,65 +24,60 @@
   </section>
 </div>
 
-<div *ngFor="let formulario of formularios; let i = index">
-  <form [formGroup]="formulario" [class.formulario-deshabilitado]="formulario.disabled">
-    <app-dft-select-srch-ngx _width="15%" [config]="config" [data]="listaTransportadoras" placeholder = "Seleccionar Transportadora"
-      class="dft_mr_right_5 dft_mr_left_5" (valueChange)="asignarForm('transportadora', $event, i)" [activo]="this.formulario.disabled"
-      [value]="formulario.value.transportadora">
-    </app-dft-select-srch-ngx>
-      
-    <mat-form-field style="width: 15%;" class="dft_mr_right_5 dft_mr_left_5">
-      <mat-label>No. Guia</mat-label>
-      <input matInput placeholder="N° Guia" formControlName="numGuia">
-    </mat-form-field>
-    
-    <app-dft-date-picker _width="7.5%" class="dft_mr_right_5 dft_mr_left_5" _typeFecha="vacio" _label="Fecha Ingreso"
+@for (formulario of formularios; track formulario; let i = $index) {
+  <div>
+    <form [formGroup]="formulario" [class.formulario-deshabilitado]="formulario.disabled">
+      <app-dft-select-srch-ngx _width="15%" [config]="config" [data]="listaTransportadoras" placeholder = "Seleccionar Transportadora"
+        class="dft_mr_right_5 dft_mr_left_5" (valueChange)="asignarForm('transportadora', $event, i)" [activo]="this.formulario.disabled"
+        [value]="formulario.value.transportadora">
+      </app-dft-select-srch-ngx>
+      <mat-form-field style="width: 15%;" class="dft_mr_right_5 dft_mr_left_5">
+        <mat-label>No. Guia</mat-label>
+        <input matInput placeholder="N° Guia" formControlName="numGuia">
+      </mat-form-field>
+      <app-dft-date-picker _width="7.5%" class="dft_mr_right_5 dft_mr_left_5" _typeFecha="vacio" _label="Fecha Ingreso"
       (valueChange)="asignarForm('fechaIngreso', $event, i)" [fechaSeleccionada]="formulario.value.fechaIngreso"></app-dft-date-picker>
-
-    <app-dft-time-picker _width="7.5%" class="dft_mr_right_5 dft_mr_left_5" _label="Hora Ingreso" (timeChange)="asignarForm('horaIngreso', $event, i)"
-      [horaSeleccionada]="formulario.value.horaIngreso"></app-dft-time-picker>  
-    
-    <app-dft-select-srch-ngx _width="15%" [config]="config" [data]="listaProveedores" placeholder = "Seleccionar Proveedor"
-      class="dft_mr_right_5 dft_mr_left_5" (valueChange)="asignarForm('proveedor', $event, i)" [activo]="this.formulario.disabled"
-      [value]="formulario.value.proveedor">
-    </app-dft-select-srch-ngx>
-      
-    <mat-form-field style="width: 15%;" class="dft_mr_right_5 dft_mr_left_5" *ngIf="checkSalidas">
-      <mat-label># Orden</mat-label>
-      <input matInput placeholder="N° Orden de Compra" formControlName="numOrden">
-    </mat-form-field>
-    <app-dft-select-srch-ngx _width="15%" [config]="config" [data]="this.formulario.value.ordenesCompraArray" placeholder="Seleccionar Orden de compra"
-      class="dft_mr_right_5 dft_mr_left_5" (valueChange)="asignarForm('numOrden',$event, i)" 
-      [activo]="this.formulario.value.proveedor == null || this.formulario.disabled" *ngIf="!checkSalidas" [value]="this.formulario.value.numOrden">
-    </app-dft-select-srch-ngx>
-
-    <mat-form-field style="width: 15%;" class="dft_mr_right_5 dft_mr_left_5">
-      <mat-label>No. Factura</mat-label>
-      <input matInput placeholder="N° Factura" formControlName="numFactura">
-    </mat-form-field>
-    <!-- <section style="display: contents;">
+      <app-dft-time-picker _width="7.5%" class="dft_mr_right_5 dft_mr_left_5" _label="Hora Ingreso" (timeChange)="asignarForm('horaIngreso', $event, i)"
+      [horaSeleccionada]="formulario.value.horaIngreso"></app-dft-time-picker>
+      <app-dft-select-srch-ngx _width="15%" [config]="config" [data]="listaProveedores" placeholder = "Seleccionar Proveedor"
+        class="dft_mr_right_5 dft_mr_left_5" (valueChange)="asignarForm('proveedor', $event, i)" [activo]="this.formulario.disabled"
+        [value]="formulario.value.proveedor">
+      </app-dft-select-srch-ngx>
+      @if (checkSalidas) {
+        <mat-form-field style="width: 15%;" class="dft_mr_right_5 dft_mr_left_5">
+          <mat-label># Orden</mat-label>
+          <input matInput placeholder="N° Orden de Compra" formControlName="numOrden">
+        </mat-form-field>
+      }
+      @if (!checkSalidas) {
+        <app-dft-select-srch-ngx _width="15%" [config]="config" [data]="this.formulario.value.ordenesCompraArray" placeholder="Seleccionar Orden de compra"
+          class="dft_mr_right_5 dft_mr_left_5" (valueChange)="asignarForm('numOrden',$event, i)"
+          [activo]="this.formulario.value.proveedor == null || this.formulario.disabled" [value]="this.formulario.value.numOrden">
+        </app-dft-select-srch-ngx>
+      }
+      <mat-form-field style="width: 15%;" class="dft_mr_right_5 dft_mr_left_5">
+        <mat-label>No. Factura</mat-label>
+        <input matInput placeholder="N° Factura" formControlName="numFactura">
+      </mat-form-field>
+      <!-- <section style="display: contents;">
       <input class="inputCheckBox" type="checkbox" formControlName="checkFactura">
     </section> -->
-
     <div style="width: 15%; display: inline-flex;">
       <mat-form-field style="width: 45%;" class="dft_mr_right_5 dft_mr_left_5">
         <mat-label>Cajas</mat-label>
         <input #inputRef1 matInput type="number" placeholder="Cantidad Cajas" formControlName="cajas" (keypress)="texto.onKeyPressAll($event)"
           (click)="inputRef1.select()">
       </mat-form-field>
-  
       <mat-form-field style="width: 45%;" class="dft_mr_right_5 dft_mr_left_5">
         <mat-label>Neveras</mat-label>
         <input #inputRef1 matInput placeholder="Cantidad Neveras" formControlName="neveras" (keypress)="texto.onKeyPressAll($event)"
-        (click)="inputRef1.select()">
+          (click)="inputRef1.select()">
       </mat-form-field>
     </div>
-
     <mat-form-field style="width: 15%;" class="dft_mr_right_5 dft_mr_left_5">
       <mat-label>Temperatura</mat-label>
       <input matInput placeholder="Temperatura °C" formControlName="temperatura">
     </mat-form-field>
-
     <div style="display: inline-block; text-align: center;" class="dft_mr_right_5 dft_mr_left_5">
       <mat-label style="display: flex;" class="dft_mr_bottom_10">Contiene Medicamento/Dispositivo</mat-label>
       <input type="checkbox" id="check" formControlName="contiene" style="display: none;"
@@ -95,7 +90,7 @@
         'padding': '5px',
         'borderRadius': '1em'
       }">
-      <label for="check">
+        <label for="check">
       <span [ngStyle]="{
         'display': 'block',
         'width': '2em',
@@ -108,27 +103,28 @@
         'border': '1px solid #999999',
         'borderRadius': '1em'
       }"></span>
-      </label>
-      <label for="check" *ngIf="this.formulario.value.contiene"
+        </label>
+        @if (this.formulario.value.contiene) {
+          <label for="check"
           style="padding-left: 0.5em; padding-right: 2em; color: white;">Dispositivo</label>
-      <label for="check" *ngIf="!this.formulario.value.contiene"
+        }
+        @if (!this.formulario.value.contiene) {
+          <label for="check"
           style="padding-left: 2em; padding-right: 0.5em; color: white;">Medicamento</label>
+        }
       </span>
     </div>
-
     <app-dft-select-srch-ngx _width="15%" [config]="config" [data]="listaNovedades" placeholder = "Seleccionar Novedad"
       class="dft_mr_right_5 dft_mr_left_5" (valueChange)="asignarForm('novedad', $event, i)" [activo]="this.formulario.disabled"
       [value]="formulario.value.novedad">
     </app-dft-select-srch-ngx>
-
     <mat-form-field style="width: calc(29% - 5px);" class="dft_mr_right_5 dft_mr_left_5">
       <mat-label>Observacion</mat-label>
-      <textarea matInput placeholder="Escriba una observacion" formControlName="observacion" id="observacion" 
-        (ngModelChange)="asignarForm('observacion', $event, i)"></textarea>
-    </mat-form-field>  
-
+      <textarea matInput placeholder="Escriba una observacion" formControlName="observacion" id="observacion"
+      (ngModelChange)="asignarForm('observacion', $event, i)"></textarea>
+    </mat-form-field>
     <div style="display: contents;">
-      <button mat-icon-button matTooltip="Clonar y guardar formulario" (click)="agregarFormularioClonado(i)" style="font-size: x-large;" 
+      <button mat-icon-button matTooltip="Clonar y guardar formulario" (click)="agregarFormularioClonado(i)" style="font-size: x-large;"
         [disabled]="validaDuplicarFormulario(i)">
         <i class="bi bi-plus-square"></i>
       </button>
@@ -136,10 +132,10 @@
         <i class="bi bi-check-square"></i>
       </button>
     </div>
-
     <hr class="style-gradient-blue" style="width: 100%; margin-top: 1%; margin-bottom: 1%;"/>
   </form>
 </div>
+}
 
 <div style="direction: rtl;">
   <button mat-button style="margin-bottom: -20px;" class="close-button dft_mr_right_20 dft_mr_top_20 _bg_primary _color_white" [mat-dialog-close]="true">

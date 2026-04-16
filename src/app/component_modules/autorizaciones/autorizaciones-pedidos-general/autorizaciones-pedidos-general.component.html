@@ -1,42 +1,52 @@
 <br>
-<div class="dft_flex dft_column dft_mr_top_'1'0" style="text-align: right ">
+  <div class="dft_flex dft_column dft_mr_top_'1'0" style="text-align: right ">
     <div style="width: 100%;">
-        <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" class="dft_mr_right_10">
-            <mat-label>Busqueda F</mat-label>
-            <input matInput placeholder="Buscar" (keypress)="buscadorPedidos($event)" [(ngModel)]="filtroBusqueda">
-            <mat-icon matSuffix (click)="listarProductos()">search</mat-icon>
-        </mat-form-field>
+      <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" class="dft_mr_right_10">
+        <mat-label>Busqueda F</mat-label>
+        <input matInput placeholder="Buscar" (keypress)="buscadorPedidos($event)" [(ngModel)]="filtroBusqueda">
+        <mat-icon matSuffix (click)="listarProductos()">search</mat-icon>
+      </mat-form-field>
     </div>
-</div>
+  </div>
 
 
-<div>
+  <div>
     <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
-        #my_table_ class="material striped"
-        [rows]="pedidos"
-        [headerHeight]="50"
-        [columnMode]="tabla.ColumnMode.force"
-        [rowHeight]="32"
-        [limit]="tabla.limit"
-        [footerHeight]="50"
-        [scrollbarH]="tabla.scrollH"
-    >
-        <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width div_center" [name]="col.name" [width]="col.width" >
-        <ng-template ngx-datatable-cell-template let-row='row' let-rowIndex='rowIndex' let-value='value'>
+      #my_table_ class="material striped"
+      [rows]="pedidos"
+      [headerHeight]="50"
+      [columnMode]="tabla.ColumnMode.force"
+      [rowHeight]="32"
+      [limit]="tabla.limit"
+      [footerHeight]="50"
+      [scrollbarH]="tabla.scrollH"
+      >
+      @for (col of columnas.cols; track col) {
+        <ngx-datatable-column cellClass="getCellClass" class="dft_row_width div_center" [name]="col.name" [width]="col.width" >
+          <ng-template ngx-datatable-cell-template let-row='row' let-rowIndex='rowIndex' let-value='value'>
             <div class="div_center">
-                <div *ngIf="(col.name == 'Estado Actual')" class="div_center">
-                    <button *ngIf="(row.poraprobacion > 0)" class="buttonEstdos _color_white _bg_warning">Pendiente</button>
-                    <button *ngIf="!(row.poraprobacion > 0)" class="buttonEstdos _color_white _bg_primary">Revisado</button>
+              @if ((col.name == 'Estado Actual')) {
+                <div class="div_center">
+                  @if ((row.poraprobacion > 0)) {
+                    <button class="buttonEstdos _color_white _bg_warning">Pendiente</button>
+                  }
+                  @if (!(row.poraprobacion > 0)) {
+                    <button class="buttonEstdos _color_white _bg_primary">Revisado</button>
+                  }
                 </div>
-                <div *ngIf="(col.name == 'Opciones')" class="div_center">
-                    <button class="_bg_primary _color_white dft_mr_right_5" (click)="autorizar(row)">
-                        <mat-icon>search</mat-icon>
-                    </button>
+              }
+              @if ((col.name == 'Opciones')) {
+                <div class="div_center">
+                  <button class="_bg_primary _color_white dft_mr_right_5" (click)="autorizar(row)">
+                    <mat-icon>search</mat-icon>
+                  </button>
                 </div>
+              }
             </div>
             <span>  {{ col.val ? col.val(row) : row[col.prop] }}  </span>
-        </ng-template>
+          </ng-template>
         </ngx-datatable-column>
+      }
     </ngx-datatable>
-</div>
+  </div>
 

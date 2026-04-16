@@ -1,61 +1,73 @@
 <!-- <p>facturas-generadas-fact-proveedores works!</p> -->
 <div style="width:100%;">
-    <div class="dft_flex dft_justify_between dft_align_center" style="padding-top: 20px;">
-        <div>
-            <app-dft-date-picker _typeFecha="3M" class="dft_mr_right_10 dft_mr_left_10" (valueChange)="asignar('fechaInicio', $event)"></app-dft-date-picker>
-            <app-dft-date-picker _typeFecha="A" class="dft_mr_right_5" (valueChange)="asignar('fechaFin', $event)"></app-dft-date-picker>
-        </div>
-        <div>
-
-            <app-dft-select-srch-ngx [data]="tiposBusqueda" class="dft_mr_right_10" [value]="tipoBusqueda" (valueChange)="asignar('tipoBusqueda', $event)" >
-            </app-dft-select-srch-ngx>
-
-            <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
-                <mat-label>Buscar</mat-label>
-                <input matInput placeholder="Buscar"  [(ngModel)]="terminoBusqueda" (keydown.enter)="buscarFacturas()">
-                <mat-icon class="cursor-pointer" matSuffix (click)="buscarFacturas()" >search</mat-icon>
-            </mat-form-field>
-
-        </div>
-
-    </div>
-
+  <div class="dft_flex dft_justify_between dft_align_center" style="padding-top: 20px;">
     <div>
-        <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" 
-        #my_table_ class="material striped"
-        [rows]="facturasProveedores"
-        [headerHeight]="50" 
-        [columnMode]="tabla.ColumnMode.force"
-        [rowHeight]="32"
-        [limit]="tabla.limit" 
-        [footerHeight]="50"
-        [scrollbarH]="tabla.scrollH"
-        [loadingIndicator]="loading">
-
-        <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of colums.cols" class="dft_row_width"[name]="col['name']" [width]="col['width']">
-            <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-                <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] !== 'Total' && col['name'] !== 'Descuento' && col['prop'] !== 'dft_action' )" style="padding:0px; text-align: center;">
-                    {{row[col['prop']]}}
-                </span>
-
-                <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] === 'Total')" style="padding:0px; text-align: center;">
-                    {{row[col['prop']] | currency}}
-                </span>
-                <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] === 'Descuento')" style="padding:0px; text-align: center;">
-                    {{row[col['prop']] | currency}}
-                </span>
-
-                
-
-                <button mat-button  *ngIf="(col['name'] === 'Detalle')" style="text-align: center;" (click)="impimirPDF(row)"> 
-                    <i class="bi bi-filetype-pdf"></i>
-                </button>
-                <button mat-button  *ngIf="(col['name'] === 'DUSOFT FI')" [disabled]="esSicronizado(row)" [ngClass]="(esSicronizado(row))?'_bg_success':'_bg_danger'" class="_color_white" style="text-align: center;" (click)="sincronizar(row)"> 
-                    <span *ngIf="!esSicronizado(row)"><i class="bi bi-arrow-up-right-square"></i> Sincronizar</span>
-                    <span *ngIf="esSicronizado(row)"><i class="bi bi-check-circle-fill"></i> Sincronizado</span>
-                </button>
-            </ng-template>
-        </ngx-datatable-column>
-        </ngx-datatable>
+      <app-dft-date-picker _typeFecha="3M" class="dft_mr_right_10 dft_mr_left_10" (valueChange)="asignar('fechaInicio', $event)"></app-dft-date-picker>
+      <app-dft-date-picker _typeFecha="A" class="dft_mr_right_5" (valueChange)="asignar('fechaFin', $event)"></app-dft-date-picker>
     </div>
+    <div>
+
+      <app-dft-select-srch-ngx [data]="tiposBusqueda" class="dft_mr_right_10" [value]="tipoBusqueda" (valueChange)="asignar('tipoBusqueda', $event)" >
+      </app-dft-select-srch-ngx>
+
+      <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
+        <mat-label>Buscar</mat-label>
+        <input matInput placeholder="Buscar"  [(ngModel)]="terminoBusqueda" (keydown.enter)="buscarFacturas()">
+        <mat-icon class="cursor-pointer" matSuffix (click)="buscarFacturas()" >search</mat-icon>
+      </mat-form-field>
+
+    </div>
+
+  </div>
+
+  <div>
+    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+      #my_table_ class="material striped"
+      [rows]="facturasProveedores"
+      [headerHeight]="50"
+      [columnMode]="tabla.ColumnMode.force"
+      [rowHeight]="32"
+      [limit]="tabla.limit"
+      [footerHeight]="50"
+      [scrollbarH]="tabla.scrollH"
+      [loadingIndicator]="loading">
+
+      @for (col of colums.cols; track col) {
+        <ngx-datatable-column cellClass="getCellClass" class="dft_row_width"[name]="col['name']" [width]="col['width']">
+          <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+            @if ((col['name'] !== 'Total' && col['name'] !== 'Descuento' && col['prop'] !== 'dft_action' )) {
+              <span title="row[col.prop]" class="ng-star-inserted" style="padding:0px; text-align: center;">
+                {{row[col['prop']]}}
+              </span>
+            }
+            @if ((col['name'] === 'Total')) {
+              <span title="row[col.prop]" class="ng-star-inserted" style="padding:0px; text-align: center;">
+                {{row[col['prop']] | currency}}
+              </span>
+            }
+            @if ((col['name'] === 'Descuento')) {
+              <span title="row[col.prop]" class="ng-star-inserted" style="padding:0px; text-align: center;">
+                {{row[col['prop']] | currency}}
+              </span>
+            }
+            @if ((col['name'] === 'Detalle')) {
+              <button mat-button  style="text-align: center;" (click)="impimirPDF(row)">
+                <i class="bi bi-filetype-pdf"></i>
+              </button>
+            }
+            @if ((col['name'] === 'DUSOFT FI')) {
+              <button mat-button  [disabled]="esSicronizado(row)" [ngClass]="(esSicronizado(row))?'_bg_success':'_bg_danger'" class="_color_white" style="text-align: center;" (click)="sincronizar(row)">
+                @if (!esSicronizado(row)) {
+                  <span><i class="bi bi-arrow-up-right-square"></i> Sincronizar</span>
+                }
+                @if (esSicronizado(row)) {
+                  <span><i class="bi bi-check-circle-fill"></i> Sincronizado</span>
+                }
+              </button>
+            }
+          </ng-template>
+        </ngx-datatable-column>
+      }
+    </ngx-datatable>
+  </div>
 </div>

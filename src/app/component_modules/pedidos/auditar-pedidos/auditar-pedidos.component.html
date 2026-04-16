@@ -1,27 +1,33 @@
 <app-dft-titulo-modulo titulo="Auditar Pedidos"></app-dft-titulo-modulo>
 
 <mat-tab-group [selectedIndex]="step"  (selectedIndexChange)="step = $event;">
-    <mat-tab>
-        <ng-template mat-tab-label>
-            <mat-icon class="example-tab-icon">list</mat-icon>
-                Cientes
-        </ng-template>
-        <app-auditar-pedidos-clientes *ngIf="step == 0"></app-auditar-pedidos-clientes>
-    </mat-tab>
-    <mat-tab>
-        <ng-template mat-tab-label>
-            <mat-icon class="example-tab-icon">list</mat-icon>
-                Farmacias
-        </ng-template>
-        <app-auditar-pedidos-farmacias *ngIf="step == 1"></app-auditar-pedidos-farmacias>
-    </mat-tab>
-    <mat-tab>
-        <ng-template mat-tab-label>
-            <mat-icon class="example-tab-icon">list</mat-icon>
-                Despachos
-        </ng-template>
-        <app-listar-despachos *ngIf="step == 2"></app-listar-despachos>
-    </mat-tab>
+  <mat-tab>
+    <ng-template mat-tab-label>
+      <mat-icon class="example-tab-icon">list</mat-icon>
+      Cientes
+    </ng-template>
+    @if (step == 0) {
+      <app-auditar-pedidos-clientes></app-auditar-pedidos-clientes>
+    }
+  </mat-tab>
+  <mat-tab>
+    <ng-template mat-tab-label>
+      <mat-icon class="example-tab-icon">list</mat-icon>
+      Farmacias
+    </ng-template>
+    @if (step == 1) {
+      <app-auditar-pedidos-farmacias></app-auditar-pedidos-farmacias>
+    }
+  </mat-tab>
+  <mat-tab>
+    <ng-template mat-tab-label>
+      <mat-icon class="example-tab-icon">list</mat-icon>
+      Despachos
+    </ng-template>
+    @if (step == 2) {
+      <app-listar-despachos></app-listar-despachos>
+    }
+  </mat-tab>
 
 
 </mat-tab-group>

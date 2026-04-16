@@ -1,72 +1,82 @@
 <app-dft-titulo-modulo [titulo]="titulo[0]"></app-dft-titulo-modulo>
 
 <div class="dft_flex dft_column dft_mr_top_10">
-    <div style="width: 100%; text-align: center;">
+  <div style="width: 100%; text-align: center;">
 
-        <button class="btn_primary" mat-raised-button (click)="aprobarDespacho()" style="margin-right: 10px;">
-            <mat-icon>add_circle_outline</mat-icon>
-            Apr. Despacho
-        </button>
+    <button class="btn_primary" mat-raised-button (click)="aprobarDespacho()" style="margin-right: 10px;">
+      <mat-icon>add_circle_outline</mat-icon>
+      Apr. Despacho
+    </button>
 
-        <app-dft-select-srch-ngx _width="20%" [metodo]="listarEmpresas" [value]="valueEmpresas" [config]="config" [data]="listaEmpresas"
-            placeholder = "Seleccionar Empresa" class="dft_mr_right_5 dft_mr_left_5" (valueChange)="asignar('valueEmpresas', $event)"></app-dft-select-srch-ngx>
+    <app-dft-select-srch-ngx _width="20%" [metodo]="listarEmpresas" [value]="valueEmpresas" [config]="config" [data]="listaEmpresas"
+    placeholder = "Seleccionar Empresa" class="dft_mr_right_5 dft_mr_left_5" (valueChange)="asignar('valueEmpresas', $event)"></app-dft-select-srch-ngx>
 
-        <app-dft-date-picker _width="20%" class="dft_mr_right_5 dft_mr_left_5" _typeFecha="I" _label="Fecha inicial"
-            (valueChange)="asignar('fechaInicial', $event)"></app-dft-date-picker>
+    <app-dft-date-picker _width="20%" class="dft_mr_right_5 dft_mr_left_5" _typeFecha="I" _label="Fecha inicial"
+    (valueChange)="asignar('fechaInicial', $event)"></app-dft-date-picker>
 
-        <app-dft-date-picker _width="20%" class="dft_mr_right_5 dft_mr_left_5" _typeFecha="A" _label="Fecha Final"
-            (valueChange)="asignar('fechaFinal', $event)"></app-dft-date-picker>
+    <app-dft-date-picker _width="20%" class="dft_mr_right_5 dft_mr_left_5" _typeFecha="A" _label="Fecha Final"
+    (valueChange)="asignar('fechaFinal', $event)"></app-dft-date-picker>
 
-        <app-dft-select-data _width="10%" [data]="tiposBusqueda" [label]="'Busqueda por...'" class="dft_mr_right_10" [value]="valueTipoBusqueda"  
-            (onValueChange)="asignar('valueTipoBusqueda', $event)"></app-dft-select-data>
+    <app-dft-select-data _width="10%" [data]="tiposBusqueda" [label]="'Busqueda por...'" class="dft_mr_right_10" [value]="valueTipoBusqueda"
+    (onValueChange)="asignar('valueTipoBusqueda', $event)"></app-dft-select-data>
 
-        <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" *ngIf="valueTipoBusqueda.value == 1">
-            <mat-label>Buscar Prefijo</mat-label>
-            <input matInput placeholder="Buscar Prefijo" (keydown.enter)="buscarProductos()" [(ngModel)]="filtroPrefijo">
-            <mat-icon class="cursor-pointer" matSuffix (click)="buscarProductos()">search</mat-icon>
-        </mat-form-field>
-        <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" *ngIf="valueTipoBusqueda.value == 2">
-            <mat-label>Buscar Numero</mat-label>
-            <input matInput placeholder="Buscar Numero" (keydown.enter)="buscarProductos()" [(ngModel)]="filtroNumero">
-            <mat-icon class="cursor-pointer" matSuffix (click)="buscarProductos()">search</mat-icon>
-        </mat-form-field>
+    @if (valueTipoBusqueda.value == 1) {
+      <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
+        <mat-label>Buscar Prefijo</mat-label>
+        <input matInput placeholder="Buscar Prefijo" (keydown.enter)="buscarProductos()" [(ngModel)]="filtroPrefijo">
+        <mat-icon class="cursor-pointer" matSuffix (click)="buscarProductos()">search</mat-icon>
+      </mat-form-field>
+    }
+    @if (valueTipoBusqueda.value == 2) {
+      <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
+        <mat-label>Buscar Numero</mat-label>
+        <input matInput placeholder="Buscar Numero" (keydown.enter)="buscarProductos()" [(ngModel)]="filtroNumero">
+        <mat-icon class="cursor-pointer" matSuffix (click)="buscarProductos()">search</mat-icon>
+      </mat-form-field>
+    }
 
-        <button class="btn_primary dft_mr_right_10 dft_mr_left_10" mat-raised-button (click)="buscarProductos()">
-            <mat-icon>search</mat-icon>
-            Buscar
-        </button>
-    </div>
+    <button class="btn_primary dft_mr_right_10 dft_mr_left_10" mat-raised-button (click)="buscarProductos()">
+      <mat-icon>search</mat-icon>
+      Buscar
+    </button>
+  </div>
 </div>
 
 <div style="align-self: center; width: 100%; margin-bottom: 15px;" >
-    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
-        #my_table_ class="material striped"
-        [ngClass]="{'material': true, 'specific-style': true}"
-        [rows]="listaDesAprobados"
-        [headerHeight]="50"
-        [columnMode]="tabla.ColumnMode.force"
-        [rowHeight]="35"
-        [limit]="page.limit"
-        [footerHeight]="50"
-        [scrollbarH]="tabla.scrollH"
-        [loadingIndicator]="loading"
-        [externalPaging]="true"
-        [count]="page.count"
-        [offset]="page.offset"
-        (page)="cambiarPagina($event)"
-        [reorderable]="true"
+  <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+    #my_table_ class="material striped"
+    [ngClass]="{'material': true, 'specific-style': true}"
+    [rows]="listaDesAprobados"
+    [headerHeight]="50"
+    [columnMode]="tabla.ColumnMode.force"
+    [rowHeight]="35"
+    [limit]="page.limit"
+    [footerHeight]="50"
+    [scrollbarH]="tabla.scrollH"
+    [loadingIndicator]="loading"
+    [externalPaging]="true"
+    [count]="page.count"
+    [offset]="page.offset"
+    (page)="cambiarPagina($event)"
+    [reorderable]="true"
     >
-    <ngx-datatable-column *ngFor="let col of columnas.cols" class="dft_row_width" [name]="col.name" [width]="col.width" [prop]="col.prop">
-            <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-                <div *ngIf="(col.name != 'Opciones')">
-                    {{row[col.prop]}}
-                </div>
-                <div *ngIf="(col.name == 'Opciones')" style="text-align: center;">
-                    <button mat-button class="_color_blue" style="width: 100%;">
-                        <span class="glyphicon glyphicon-plus" (click)="visualizar(row)"><i class="bi bi-eye">Ver </i></span>
-                    </button>
-                </div>
-            </ng-template>
-        </ngx-datatable-column>
-    </ngx-datatable>
+    @for (col of columnas.cols; track col) {
+      <ngx-datatable-column class="dft_row_width" [name]="col.name" [width]="col.width" [prop]="col.prop">
+        <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+          @if ((col.name != 'Opciones')) {
+            <div>
+              {{row[col.prop]}}
+            </div>
+          }
+          @if ((col.name == 'Opciones')) {
+            <div style="text-align: center;">
+              <button mat-button class="_color_blue" style="width: 100%;">
+                <span class="glyphicon glyphicon-plus" (click)="visualizar(row)"><i class="bi bi-eye">Ver </i></span>
+              </button>
+            </div>
+          }
+        </ng-template>
+      </ngx-datatable-column>
+    }
+  </ngx-datatable>
 </div>

@@ -1,53 +1,56 @@
 <!-- <p>temporales-documentos-bodegas works!</p> -->
 
 <div style="width:100%;">
-    <br>
+  <br>
     <div class="contenedor">
-        <div class="quadrant mat-form-field">
-            <app-dft-select-srch-ngx [showSearch]="false" _width="calc(100% - 5px)" [data]="listaClaseDocumentos"  placeholder="Clase Documento" class="dft_mr_right_10" (valueChange) = "asignar('claseDocumento', $event); listarTiposDocumentosBodegaEmpresa()">
-            </app-dft-select-srch-ngx>
-        </div>
+      <div class="quadrant mat-form-field">
+        <app-dft-select-srch-ngx [showSearch]="false" _width="calc(100% - 5px)" [data]="listaClaseDocumentos"  placeholder="Clase Documento" class="dft_mr_right_10" (valueChange) = "asignar('claseDocumento', $event); listarTiposDocumentosBodegaEmpresa()">
+        </app-dft-select-srch-ngx>
+      </div>
 
-        <div class="quadrant mat-form-field">
-            <app-dft-select-srch-ngx _width="calc(100% - 5px)"  [data]="listaTipoDocumento" placeholder="Tipo de Documento" class="dft_mr_right_10"  (valueChange) = "asignar('tipoDocumento', $event); listarDocumetosTemporales('')">
-            </app-dft-select-srch-ngx>
-        </div>
+      <div class="quadrant mat-form-field">
+        <app-dft-select-srch-ngx _width="calc(100% - 5px)"  [data]="listaTipoDocumento" placeholder="Tipo de Documento" class="dft_mr_right_10"  (valueChange) = "asignar('tipoDocumento', $event); listarDocumetosTemporales('')">
+        </app-dft-select-srch-ngx>
+      </div>
 
-        <div class="quadrant mat-form-field" >
-            <mat-form-field appearance="outline">
-                <mat-label>No. Orden</mat-label>
-                <input matInput placeholder="Buscar" (keydown.enter)="listarDocumetosTemporales(filtroTemporal_id)" [(ngModel)]="filtroTemporal_id">
-                <mat-icon class="cursor-pointer" matSuffix (click)="listarDocumetosTemporales(filtroTemporal_id)">search</mat-icon>
-            </mat-form-field>
-        </div>
+      <div class="quadrant mat-form-field" >
+        <mat-form-field appearance="outline">
+          <mat-label>No. Orden</mat-label>
+          <input matInput placeholder="Buscar" (keydown.enter)="listarDocumetosTemporales(filtroTemporal_id)" [(ngModel)]="filtroTemporal_id">
+          <mat-icon class="cursor-pointer" matSuffix (click)="listarDocumetosTemporales(filtroTemporal_id)">search</mat-icon>
+        </mat-form-field>
+      </div>
     </div>
 
     <div>
-    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_ class="material striped"
-    [rows]="listadoDocumentosTemporales" [headerHeight]="50" [columnMode]="tabla.ColumnMode.force" [rowHeight]="32"
-    [limit]="tabla.limit" [footerHeight]="50" [scrollbarH]="tabla.scrollH">
-    <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of colums.cols" class="dft_row_width"
-        [name]="col['name']" [width]="col['width']">
-
-        <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-            <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] !== 'Opcion')"
-                style="padding:0px; text-align: center;">
-                {{row[col['prop']]}}
-            </span>
-            <span title="row[col.prop]" class="ng-star-inserted" *ngIf="((col['name'] === 'Opcion')&& validarDelete(row)===true)"
-                style="padding:0px; text-align: center;">
-                <button mat-icon-button style="color: #2a4fc6; text-align: center;" (click)="gestionar_documento(row)">
+      <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_ class="material striped"
+        [rows]="listadoDocumentosTemporales" [headerHeight]="50" [columnMode]="tabla.ColumnMode.force" [rowHeight]="32"
+        [limit]="tabla.limit" [footerHeight]="50" [scrollbarH]="tabla.scrollH">
+        @for (col of colums.cols; track col) {
+          <ngx-datatable-column cellClass="getCellClass" class="dft_row_width"
+            [name]="col['name']" [width]="col['width']">
+            <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+              @if ((col['name'] !== 'Opcion')) {
+                <span title="row[col.prop]" class="ng-star-inserted"
+                  style="padding:0px; text-align: center;">
+                  {{row[col['prop']]}}
+                </span>
+              }
+              @if (((col['name'] === 'Opcion')&& validarDelete(row)===true)) {
+                <span title="row[col.prop]" class="ng-star-inserted"
+                  style="padding:0px; text-align: center;">
+                  <button mat-icon-button style="color: #2a4fc6; text-align: center;" (click)="gestionar_documento(row)">
                     <i class="bi bi-send-fill"></i>
-                </button>
-                <button mat-icon-button style="color: red; text-align: center;" (click)="eliminarItem(row)">
+                  </button>
+                  <button mat-icon-button style="color: red; text-align: center;" (click)="eliminarItem(row)">
                     <i class="bi bi-x-square-fill"></i>
-                </button>
-            </span>
-
-        </ng-template>
-
-    </ngx-datatable-column>
-</ngx-datatable>
+                  </button>
+                </span>
+              }
+            </ng-template>
+          </ngx-datatable-column>
+        }
+      </ngx-datatable>
     </div>
 
-</div>
+  </div>

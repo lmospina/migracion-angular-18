@@ -1,31 +1,37 @@
 
 <!-- <button mat-button class="_bg_primary _color_white dft_mr_top_10 dft_mr_bottom_10" (click)="buscarProductos()"> -->
 <button mat-button class="_bg_primary _color_white dft_mr_top_10 dft_mr_bottom_10" (click)="buscarProductos()" [disabled]="disableButton()">
-    <span class="glyphicon glyphicon-plus"></span> Buscar Productos
+  <span class="glyphicon glyphicon-plus"></span> Buscar Productos
 </button>
 
 <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
-        #my_table_ class="material striped"
-        [rows]="listaProductosXAutorizar"
-        [headerHeight]="50"
-        [columnMode]="tabla.ColumnMode.force"
-        [rowHeight]="35"
-        [limit]="10"
-        [footerHeight]="50"
-        [scrollbarH]="tabla.scrollH"
-    >
-    <ngx-datatable-column *ngFor="let col of tablaProductos.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
-        <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-            <span *ngIf="(col.name !== 'Opcion')">
-                {{row[col.prop]}}
-            </span>
-            <div class="dft_flex_nowrap dft_align_center" *ngIf="col.name === 'Opcion'">
-                <button mat-icon-button style="color: #db0000;" (click)="deleteItemProductoFOC(listaProductosXAutorizar[rowIndex])" [disabled]="!data.listaGetDocTempotal">                                 
-                    <i class="bi bi-trash-fill"></i>
-                </button>
-            </div>
-        </ng-template>
+  #my_table_ class="material striped"
+  [rows]="listaProductosXAutorizar"
+  [headerHeight]="50"
+  [columnMode]="tabla.ColumnMode.force"
+  [rowHeight]="35"
+  [limit]="10"
+  [footerHeight]="50"
+  [scrollbarH]="tabla.scrollH"
+  >
+  @for (col of tablaProductos.cols; track col) {
+    <ngx-datatable-column class="dft_row_width" [name]="col.name" [width]="col.width">
+      <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+        @if ((col.name !== 'Opcion')) {
+          <span>
+            {{row[col.prop]}}
+          </span>
+        }
+        @if (col.name === 'Opcion') {
+          <div class="dft_flex_nowrap dft_align_center">
+            <button mat-icon-button style="color: #db0000;" (click)="deleteItemProductoFOC(listaProductosXAutorizar[rowIndex])" [disabled]="!data.listaGetDocTempotal">
+              <i class="bi bi-trash-fill"></i>
+            </button>
+          </div>
+        }
+      </ng-template>
     </ngx-datatable-column>
+  }
 </ngx-datatable>
 
 <mat-divider style="margin-top: 10px; margin-bottom: 10px;"></mat-divider>

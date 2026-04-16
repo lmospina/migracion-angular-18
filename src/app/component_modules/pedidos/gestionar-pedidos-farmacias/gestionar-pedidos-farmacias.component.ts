@@ -700,17 +700,19 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
     selector: 'errores-archivo-plano-farmacias',
     template: `
             <div class="dft_flex_nowrap dft_justify_center dft_align_center">
-                <mat-toolbar>
-                    <span style="margin-inline: auto;">Productos con error</span>
-                </mat-toolbar>
+              <mat-toolbar>
+                <span style="margin-inline: auto;">Productos con error</span>
+              </mat-toolbar>
             </div>
             <div mat-dialog-content>
-                <mat-list role="list">
-                    <mat-list-item role="listitem" *ngFor="let item of this.data.invalidos;">{{ item.codigo_producto || item.codigoProducto }} - {{ item.msg }}</mat-list-item>
-                </mat-list>
+              <mat-list role="list">
+                @for (item of this.data.invalidos; track item) {
+                  <mat-list-item role="listitem">{{ item.codigo_producto || item.codigoProducto }} - {{ item.msg }}</mat-list-item>
+                }
+              </mat-list>
             </div>
             <div mat-dialog-actions style="direction: rtl;">
-                <button mat-button class="_bg_primary _color_white dft_mr_right_5" [mat-dialog-close]="false">Cerrar</button>
+              <button mat-button class="_bg_primary _color_white dft_mr_right_5" [mat-dialog-close]="false">Cerrar</button>
             </div>`,
 })
 export class ErroresArchivoPlanoFarmacias {

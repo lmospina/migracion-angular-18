@@ -12,21 +12,29 @@
   <button mat-button [mat-dialog-close]="data.animal" cdkFocusInitial>Ok</button>
 </div> -->
 
-<div mat-dialog-content class = "dft_flex dft_justify_center" *ngIf="dialog == false">
-  <img src="assets/img/dft_icon_message.png" alt="dft_icon_message">
-  <p>Seleccionar (Empresa, Centro Utilidad y Bodega) para continuar</p>
-  <!-- <p>Deseas cambiar de usuario?</p> -->
-</div>
-<div mat-dialog-content class = "dft_flex dft_justify_center" *ngIf="dialog == true">
-  <img src="assets/img/dft_icon_message.png" alt="dft_icon_message">
-  <p>No tienes los permisos para acceder a esta ruta.</p>
-  <p>Deseas cambiar de usuario?</p>
-</div>
-<div mat-dialog-actions class = "dft_flex dft_justify_center" *ngIf="dialog == false">
-  <button mat-flat-button (click)="irAlDashboard()" class="_bg_primary _color_white" cdkFocusInitial>Ok</button>
-</div>
-<div mat-dialog-actions class = "dft_flex dft_justify_center" *ngIf="dialog == true">
-  <button mat-flat-button (click)="cambiarDeUsuario()" class="_bg_primary _color_white">Si</button>
-  <button mat-flat-button (click)="irAlDashboard()" cdkFocusInitial>Cancelar</button>
-</div>
+@if (dialog == false) {
+  <div mat-dialog-content class = "dft_flex dft_justify_center">
+    <img src="assets/img/dft_icon_message.png" alt="dft_icon_message">
+    <p>Seleccionar (Empresa, Centro Utilidad y Bodega) para continuar</p>
+    <!-- <p>Deseas cambiar de usuario?</p> -->
+  </div>
+}
+@if (dialog == true) {
+  <div mat-dialog-content class = "dft_flex dft_justify_center">
+    <img src="assets/img/dft_icon_message.png" alt="dft_icon_message">
+    <p>No tienes los permisos para acceder a esta ruta.</p>
+    <p>Deseas cambiar de usuario?</p>
+  </div>
+}
+@if (dialog == false) {
+  <div mat-dialog-actions class = "dft_flex dft_justify_center">
+    <button mat-flat-button (click)="irAlDashboard()" class="_bg_primary _color_white" cdkFocusInitial>Ok</button>
+  </div>
+}
+@if (dialog == true) {
+  <div mat-dialog-actions class = "dft_flex dft_justify_center">
+    <button mat-flat-button (click)="cambiarDeUsuario()" class="_bg_primary _color_white">Si</button>
+    <button mat-flat-button (click)="irAlDashboard()" cdkFocusInitial>Cancelar</button>
+  </div>
+}
 

@@ -1,46 +1,52 @@
 <!-- <p>listar-seleccionar-lote-documentos works!</p> -->
 
 <div style="height: 100%;">
-    <div style="height: 20%;">
-        <h4 class="div_center"><strong>Defina el lote que desea trasladar para el producto {{data.descripcion}}
-            </strong>
-            <strong> de codigo ({{data.codigo_producto}}).</strong>
-        </h4>
+  <div style="height: 20%;">
+    <h4 class="div_center"><strong>Defina el lote que desea trasladar para el producto {{data.descripcion}}
+    </strong>
+    <strong> de codigo ({{data.codigo_producto}}).</strong>
+  </h4>
+</div>
+
+<div style="height: 50%;">
+  <div>
+    <div [ngStyle]="{'width':administrarColumnasDetalleOrden.width_tabla}">
+      <ngx-datatable #my_table class="material" [rows]="listaLotes" [columnMode]="ColumnMode.force"
+        [headerHeight]="50" [rowHeight]="36" [limit]="5" [footerHeight]="50" rowHeight="auto"
+        [scrollbarH]="scrollH">
+        @for (col of detalleOrdenObj.columns; track col) {
+          <ngx-datatable-column class="dft_row_width"
+            [prop]="col.prop" [name]="col.name" [width]="col.width">
+            <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+              @if ((row[col.prop] !== 'dft_action' && row[col.prop] !== 'dft_input')) {
+                <span title="row[col.prop]" class="ng-star-inserted"
+                >{{row[col.prop]}}</span>
+              }
+              @if ((row[col.prop] === 'dft_input')) {
+                <input matInput type="number" placeholder="0">
+              }
+              @if ((row[col.prop] === 'dft_action')) {
+                <button mat-icon-button
+                  style="color: #2a4fc6; text-align: center;" (click)="  seleccionarLote(row)">
+                  <i class="bi bi-check-circle-fill"></i>
+                </button>
+              }
+            </ng-template>
+          </ngx-datatable-column>
+        }
+
+
+      </ngx-datatable>
+    </div>
+  </div>
+  <br>
+    <div style="height: 15%;">
+      <div>
+        <button type="button"
+          class="pull-right _bg_primary _color_white dft_mr_right_5 mat-button mat-button-base"
+        (click)="onClose()">Cerrar</button>
+      </div>
     </div>
 
-    <div style="height: 50%;">
-        <div>
-            <div [ngStyle]="{'width':administrarColumnasDetalleOrden.width_tabla}">
-                <ngx-datatable #my_table class="material" [rows]="listaLotes" [columnMode]="ColumnMode.force"
-                    [headerHeight]="50" [rowHeight]="36" [limit]="5" [footerHeight]="50" rowHeight="auto"
-                    [scrollbarH]="scrollH">
-                    <ngx-datatable-column *ngFor="let col of detalleOrdenObj.columns" class="dft_row_width"
-                        [prop]="col.prop" [name]="col.name" [width]="col.width">
-                        <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
-                            <span title="row[col.prop]" class="ng-star-inserted"
-                                *ngIf="(row[col.prop] !== 'dft_action' && row[col.prop] !== 'dft_input')">{{row[col.prop]}}</span>
-                            <input matInput type="number" placeholder="0" *ngIf="(row[col.prop] === 'dft_input')">
-                            <button mat-icon-button *ngIf="(row[col.prop] === 'dft_action')"
-                                style="color: #2a4fc6; text-align: center;" (click)="  seleccionarLote(row)">
-                                <i class="bi bi-check-circle-fill"></i>
-                            </button>
-                        </ng-template>
-
-
-                    </ngx-datatable-column>
-
-
-                </ngx-datatable>
-            </div>
-        </div>
-        <br>
-        <div style="height: 15%;">
-            <div>
-                <button type="button"
-                    class="pull-right _bg_primary _color_white dft_mr_right_5 mat-button mat-button-base"
-                    (click)="onClose()">Cerrar</button>
-            </div>
-        </div>
-
-    </div>
+  </div>
 </div>

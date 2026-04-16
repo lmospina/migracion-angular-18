@@ -1,61 +1,78 @@
 <div class="dft_flex_nowrap dft_justify_center dft_align_center dft_mr_bottom_20">
-    <mat-toolbar>
-        <span style="margin-inline: auto;">Movimientos Logs</span>
-    </mat-toolbar>
+  <mat-toolbar>
+    <span style="margin-inline: auto;">Movimientos Logs</span>
+  </mat-toolbar>
 </div>
 
 <mat-divider></mat-divider>
 
 <div style="margin-bottom: 20px; padding-top: 20px;">
-    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
-        #my_table_ class="material striped"
-        [rows]="listarMovimientosLogs"
-        [headerHeight]="50"
-        [columnMode]="tabla.ColumnMode.force"
-        [rowHeight]="35"
-        [limit]="10"
-        [footerHeight]="50"
-        [scrollbarH]="tabla.scrollH"
+  <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+    #my_table_ class="material striped"
+    [rows]="listarMovimientosLogs"
+    [headerHeight]="50"
+    [columnMode]="tabla.ColumnMode.force"
+    [rowHeight]="35"
+    [limit]="10"
+    [footerHeight]="50"
+    [scrollbarH]="tabla.scrollH"
     >
-        <ngx-datatable-column *ngFor="let col of movimientosLogs.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
-            <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-
-                <div *ngIf="(col.prop != 'accion_id' && col.prop != 'cantidad_antes' && col.prop != 'actual')">
-                    {{row[col.prop]}}
-                </div> 
-
-                <div style="text-align: center;" *ngIf="(col.prop == 'accion_id')">
-                    <button class="buttonEstdos _bg_primary _color_white" *ngIf="(row['accion_id'] == 0)">
-                        actualizarExistenciasProductos
-                    </button>
-                    <button class="buttonEstdos _bg_primary _color_white" *ngIf="(row['accion_id'] == 1)">
-                        insertarExistenciaBodega
-                    </button>
-                </div>
-
-                <div *ngIf="col.prop == 'cantidad_antes'">
-                    <span *ngIf="row['accion_id'] == 0">
-                        Cantidad: {{row[col.prop]}}
-                    </span>
-                    <span *ngIf="row['accion_id'] == 1">
-                        Lote:
-                    </span>                    
-                </div>
-
-                <div *ngIf="col.prop == 'actual'">
-                    <span *ngIf="row['accion_id'] == 0">
-                        Cantidad: {{row[col.prop]}}
-                    </span>
-                    <span *ngIf="row['accion_id'] == 1">
-                        Lote: {{row[col.prop]}}
-                    </span>                    
-                </div>
-                
-            </ng-template>
-        </ngx-datatable-column>
-    </ngx-datatable>
+    @for (col of movimientosLogs.cols; track col) {
+      <ngx-datatable-column class="dft_row_width" [name]="col.name" [width]="col.width">
+        <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+          @if ((col.prop != 'accion_id' && col.prop != 'cantidad_antes' && col.prop != 'actual')) {
+            <div>
+              {{row[col.prop]}}
+            </div>
+          }
+          @if ((col.prop == 'accion_id')) {
+            <div style="text-align: center;">
+              @if ((row['accion_id'] == 0)) {
+                <button class="buttonEstdos _bg_primary _color_white">
+                  actualizarExistenciasProductos
+                </button>
+              }
+              @if ((row['accion_id'] == 1)) {
+                <button class="buttonEstdos _bg_primary _color_white">
+                  insertarExistenciaBodega
+                </button>
+              }
+            </div>
+          }
+          @if (col.prop == 'cantidad_antes') {
+            <div>
+              @if (row['accion_id'] == 0) {
+                <span>
+                  Cantidad: {{row[col.prop]}}
+                </span>
+              }
+              @if (row['accion_id'] == 1) {
+                <span>
+                  Lote:
+                </span>
+              }
+            </div>
+          }
+          @if (col.prop == 'actual') {
+            <div>
+              @if (row['accion_id'] == 0) {
+                <span>
+                  Cantidad: {{row[col.prop]}}
+                </span>
+              }
+              @if (row['accion_id'] == 1) {
+                <span>
+                  Lote: {{row[col.prop]}}
+                </span>
+              }
+            </div>
+          }
+        </ng-template>
+      </ngx-datatable-column>
+    }
+  </ngx-datatable>
 </div>
 
 <div style="direction: rtl;">
-    <button mat-button class="_bg_primary _color_white" [mat-dialog-close]="true">Cerrar</button>
+  <button mat-button class="_bg_primary _color_white" [mat-dialog-close]="true">Cerrar</button>
 </div>

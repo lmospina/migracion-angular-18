@@ -1,40 +1,42 @@
 <div style="width: 100%;">
-    <div style="text-align: center; padding-bottom: 5px;">
-        <h1 style="margin-bottom:5px; display: inline;">GenerarRotuloComponent</h1>
-        <button mat-icon-button class="close-button" [mat-dialog-close]="true">
-            <mat-icon class="close-icon" color="warn">close</mat-icon>
-        </button>
-        <hr class="style-gradient-blue" style="width: 100%; padding-bottom: 5px;"/>
-    </div>
+  <div style="text-align: center; padding-bottom: 5px;">
+    <h1 style="margin-bottom:5px; display: inline;">GenerarRotuloComponent</h1>
+    <button mat-icon-button class="close-button" [mat-dialog-close]="true">
+      <mat-icon class="close-icon" color="warn">close</mat-icon>
+    </button>
+    <hr class="style-gradient-blue" style="width: 100%; padding-bottom: 5px;"/>
+  </div>
 </div>
 <div class="dft_flex dft_column dft_mr_top_10">
-    <div style="width: 100%;">
-        <div style="margin: 0em 0.5em">
-            <div style="padding-bottom: 1.34375em; margin: 0em 0.5em">
-                <app-dft-select-data [data]="tiposEmbalaje" [label]="'Busqueda por...'" class="dft_mr_right_10" [value]="tipoEmbalaje"  (onValueChange)="tipoEmbalaje=$event"></app-dft-select-data>
-                <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
-                    <mat-label>{{"Numero " + tipoEmbalaje?.placeholder || 'Buscar ...'}}</mat-label>
-                    <input matInput placeholder="Numero"  [(ngModel)]="data.numero" type="number">
-                </mat-form-field>
-                <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" *ngIf="tipoEmbalaje.id == 2">
-                    <mat-label>Temperatura</mat-label>
-                    <input matInput placeholder="Numero"  [(ngModel)]="data.temperatura" type="number">
-                </mat-form-field>
-            </div>
-        </div>
-    </div>
-    <div style="width: 100%;">
-        <mat-form-field style="width: 100%; height: 50%;" class="dft_mr_top_15">
-            <mat-label>Observación</mat-label>
-            <textarea matInput [(ngModel)]="data.observacion"></textarea>
+  <div style="width: 100%;">
+    <div style="margin: 0em 0.5em">
+      <div style="padding-bottom: 1.34375em; margin: 0em 0.5em">
+        <app-dft-select-data [data]="tiposEmbalaje" [label]="'Busqueda por...'" class="dft_mr_right_10" [value]="tipoEmbalaje"  (onValueChange)="tipoEmbalaje=$event"></app-dft-select-data>
+        <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
+          <mat-label>{{"Numero " + tipoEmbalaje?.placeholder || 'Buscar ...'}}</mat-label>
+          <input matInput placeholder="Numero"  [(ngModel)]="data.numero" type="number">
         </mat-form-field>
+        @if (tipoEmbalaje.id == 2) {
+          <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
+            <mat-label>Temperatura</mat-label>
+            <input matInput placeholder="Numero"  [(ngModel)]="data.temperatura" type="number">
+          </mat-form-field>
+        }
+      </div>
     </div>
+  </div>
+  <div style="width: 100%;">
+    <mat-form-field style="width: 100%; height: 50%;" class="dft_mr_top_15">
+      <mat-label>Observación</mat-label>
+      <textarea matInput [(ngModel)]="data.observacion"></textarea>
+    </mat-form-field>
+  </div>
 </div>
 <div mat-dialog-actions style="direction: rtl;">
-    <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="generarRotuloCaja()">
-        <mat-icon>check</mat-icon> Generar
-    </button>
-    <button mat-button class="_bg_warning _color_white dft_mr_right_5" [mat-dialog-close]="false">
-        <mat-icon>cancel</mat-icon> Cerrar
-    </button>
+  <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="generarRotuloCaja()">
+    <mat-icon>check</mat-icon> Generar
+  </button>
+  <button mat-button class="_bg_warning _color_white dft_mr_right_5" [mat-dialog-close]="false">
+    <mat-icon>cancel</mat-icon> Cerrar
+  </button>
 </div>

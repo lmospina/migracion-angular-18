@@ -1,94 +1,106 @@
 <br>
-<div class="dft_flex dft_align_flex">
+  <div class="dft_flex dft_align_flex">
     <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
-        <mat-label># Pedido</mat-label>
-        <input matInput placeholder="Buscar" (keypress)="buscadorFacturas($event)" [(ngModel)]="pedidoClienteId">
+      <mat-label># Pedido</mat-label>
+      <input matInput placeholder="Buscar" (keypress)="buscadorFacturas($event)" [(ngModel)]="pedidoClienteId">
     </mat-form-field>&nbsp;&nbsp;&nbsp;
     <app-dft-select-data [data]="tiposIdTercero" [label]="'Tercero ...'" class="dft_mr_right_10" [value]="tipoIdTercero"  (onValueChange)="tipoIdTercero=$event"></app-dft-select-data>
     <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
-        <mat-label>{{tipoIdTercero?.descripcion || 'Tercero ...'}}</mat-label>
-        <input matInput placeholder="Buscar" (keypress)="buscadorFacturas($event)" [(ngModel)]="terceroId">
+      <mat-label>{{tipoIdTercero?.descripcion || 'Tercero ...'}}</mat-label>
+      <input matInput placeholder="Buscar" (keypress)="buscadorFacturas($event)" [(ngModel)]="terceroId">
     </mat-form-field>&nbsp;&nbsp;&nbsp;
     <app-dft-select-data [data]="prefijosFactura" [label]="'Prefijo fact ...'" class="dft_mr_right_10" [value]="prefijoFactura"  (onValueChange)="prefijoFactura=$event"></app-dft-select-data>
     <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
-        <mat-label>{{prefijoFactura?.text || 'Numero Factura ...'}}</mat-label>
-        <input matInput placeholder="Buscar" (keypress)="buscadorFacturas($event)" [(ngModel)]="facturaFiscal">
+      <mat-label>{{prefijoFactura?.text || 'Numero Factura ...'}}</mat-label>
+      <input matInput placeholder="Buscar" (keypress)="buscadorFacturas($event)" [(ngModel)]="facturaFiscal">
     </mat-form-field>&nbsp;&nbsp;&nbsp;
     <!-- <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
-        <mat-label>Nombre Tercero</mat-label>
-        <input matInput placeholder="Buscar" (keypress)="buscadorFacturas($event)" [(ngModel)]="nombreTercero">
-    </mat-form-field> -->
-    <span style="width: calc(50% - 5px);display: inline-block; text-align: right" class="dft_row" >
-        <button mat-button class="_bg_primary _color_white" (click)="listarFacturas()">
-            Sincronizar FI
-        </button>
-        <button mat-button class="_bg_success _color_white" (click)="generarSincronizacionDianMultiple()">
-            Sincronizar DIAN
-        </button>
-    </span>
+    <mat-label>Nombre Tercero</mat-label>
+    <input matInput placeholder="Buscar" (keypress)="buscadorFacturas($event)" [(ngModel)]="nombreTercero">
+  </mat-form-field> -->
+  <span style="width: calc(50% - 5px);display: inline-block; text-align: right" class="dft_row" >
+    <button mat-button class="_bg_primary _color_white" (click)="listarFacturas()">
+      Sincronizar FI
+    </button>
+    <button mat-button class="_bg_success _color_white" (click)="generarSincronizacionDianMultiple()">
+      Sincronizar DIAN
+    </button>
+  </span>
 </div>
 <div>
-    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
-            #my_table_ class="material striped"
-            [rows]="pedidos"
-            [headerHeight]="50"
-            [columnMode]="tabla.ColumnMode.force"
-            [rowHeight]="35"
-            [limit]="page.limit"
-            [footerHeight]="50"
-            [scrollbarH]="tabla.scrollH"
-            [loadingIndicator]="loading"
-            [externalPaging]="true"
-            [count]="page.count"
-            [offset]="page.offset"
-            (page)="cambiarPagina($event)"
-            [reorderable]="true"
+  <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+    #my_table_ class="material striped"
+    [rows]="pedidos"
+    [headerHeight]="50"
+    [columnMode]="tabla.ColumnMode.force"
+    [rowHeight]="35"
+    [limit]="page.limit"
+    [footerHeight]="50"
+    [scrollbarH]="tabla.scrollH"
+    [loadingIndicator]="loading"
+    [externalPaging]="true"
+    [count]="page.count"
+    [offset]="page.offset"
+    (page)="cambiarPagina($event)"
+    [reorderable]="true"
     >
-        <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width div_center" [name]="col.name" [width]="col.width" >
+    @for (col of columnas.cols; track col) {
+      <ngx-datatable-column cellClass="getCellClass" class="dft_row_width div_center" [name]="col.name" [width]="col.width" >
         <ng-template ngx-datatable-cell-template let-row='row' let-rowIndex='rowIndex' let-value='value'>
-            <div class="div_center" *ngIf="(col.name == 'inhabil.')">
-                <mat-slide-toggle style="width: 12%; margin-left: 5px;" color="primary" [(ngModel)]="row.inhabilitarFactura" [disabled]="row.firmaUrl" (change)="inahilitarDespachoFactura($event, row)"></mat-slide-toggle>
+          @if ((col.name == 'inhabil.')) {
+            <div class="div_center">
+              <mat-slide-toggle style="width: 12%; margin-left: 5px;" color="primary" [(ngModel)]="row.inhabilitarFactura" [disabled]="row.firmaUrl" (change)="inahilitarDespachoFactura($event, row)"></mat-slide-toggle>
             </div>
-            <div class="div_center" *ngIf="(col.name == 'Opc')">
-                <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu" title="Opciones">
-                    <mat-icon>more_vert</mat-icon>
+          }
+          @if ((col.name == 'Opc')) {
+            <div class="div_center">
+              <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu" title="Opciones">
+                <mat-icon>more_vert</mat-icon>
+              </button>
+              <mat-menu #menu="matMenu">
+                <button mat-menu-item (click)="imprimirFactura(row)">
+                  <span>Imp. Factura</span>
                 </button>
-                <mat-menu #menu="matMenu">
-                    <button mat-menu-item (click)="imprimirFactura(row)">
-                        <span>Imp. Factura</span>
-                    </button>
-                    <button mat-menu-item (click)="imprimirFacturaDian(row)">
-                        <span>Factura DIAN</span>
-                    </button>
-                </mat-menu>
+                <button mat-menu-item (click)="imprimirFacturaDian(row)">
+                  <span>Factura DIAN</span>
+                </button>
+              </mat-menu>
             </div>
-            <div class="div_center" *ngIf="(col.name == 'FI')">
-                <button mat-button 
-                    class="btn-mini dft_mr_right_5 _color_white" 
-                    [class._bg_info]="row.estado_fi"
-                    [class._bg_warning]="!row.estado_fi"
-                    (click)="row.estado_fi ? null : generarSincronizacionFI(row)">
-                    
-                    {{row.estado_fi ? 'Sincdo' : 'Sinc. FI'}}
-                </button>
-                <mat-slide-toggle style="width: 12%; margin-left: 5px;" color="primary" [(ngModel)]="row.grupalFI" [disabled]="row.estado_fi || !texto.prefijosFaturacion.includes(row.prefijo)" (change)="onFacturaSeleccionada($event, row, 'fianaciero')"></mat-slide-toggle>
+          }
+          @if ((col.name == 'FI')) {
+            <div class="div_center">
+              <button mat-button
+                class="btn-mini dft_mr_right_5 _color_white"
+                [class._bg_info]="row.estado_fi"
+                [class._bg_warning]="!row.estado_fi"
+                (click)="row.estado_fi ? null : generarSincronizacionFI(row)">
+                {{row.estado_fi ? 'Sincdo' : 'Sinc. FI'}}
+              </button>
+              <mat-slide-toggle style="width: 12%; margin-left: 5px;" color="primary" [(ngModel)]="row.grupalFI" [disabled]="row.estado_fi || !texto.prefijosFaturacion.includes(row.prefijo)" (change)="onFacturaSeleccionada($event, row, 'fianaciero')"></mat-slide-toggle>
             </div>
-            <div class="" *ngIf="(col.name == 'Dian')">
-                <button mat-button 
-                    class="btn-mini dft_mr_right_5 _color_white" 
-                    *ngIf="(row.mes_actual == 1 || row.estado_dian != '0')"  
-                    [class._bg_success]="row.estado_fi"
-                    [class._bg_primary]="!row.estado_fi"
-                    (click)="(row.mes_actual == 1 && row.estado_dian == '0') ? generarSincronizacionDianIndividual(row) : nada()">
-                    {{row.estado_dian != '0' ? 'Sincdo' : 'Sinc. DIAN'}}
+          }
+          @if ((col.name == 'Dian')) {
+            <div class="">
+              @if ((row.mes_actual == 1 || row.estado_dian != '0')) {
+                <button mat-button
+                  class="btn-mini dft_mr_right_5 _color_white"
+                  [class._bg_success]="row.estado_fi"
+                  [class._bg_primary]="!row.estado_fi"
+                  (click)="(row.mes_actual == 1 && row.estado_dian == '0') ? generarSincronizacionDianIndividual(row) : nada()">
+                  {{row.estado_dian != '0' ? 'Sincdo' : 'Sinc. DIAN'}}
                 </button>
-                <button mat-button *ngIf="!(row.mes_actual == 1 || row.estado_dian != '0')"  class="_bg_danger _color_white dft_mr_right_5 btn-mini">
-                    Mes Ant.
+              }
+              @if (!(row.mes_actual == 1 || row.estado_dian != '0')) {
+                <button mat-button  class="_bg_danger _color_white dft_mr_right_5 btn-mini">
+                  Mes Ant.
                 </button>
-                <mat-slide-toggle style="width: 12%; margin-left: 5px;" color="primary" [(ngModel)]="row.grupalDian" [disabled]="!(row.mes_actual == 1 && row.estado_dian == '0') || !texto.prefijosFaturacion.includes(row.prefijo)" (change)="onFacturaSeleccionada($event, row, 'dian')"></mat-slide-toggle>
+              }
+              <mat-slide-toggle style="width: 12%; margin-left: 5px;" color="primary" [(ngModel)]="row.grupalDian" [disabled]="!(row.mes_actual == 1 && row.estado_dian == '0') || !texto.prefijosFaturacion.includes(row.prefijo)" (change)="onFacturaSeleccionada($event, row, 'dian')"></mat-slide-toggle>
             </div>
-            <span>  {{ col.val ? col.val(row) : row[col.prop] }}  </span>
+          }
+          <span>  {{ col.val ? col.val(row) : row[col.prop] }}  </span>
         </ng-template>
-        </ngx-datatable-column>
-    </ngx-datatable>
+      </ngx-datatable-column>
+    }
+  </ngx-datatable>
 </div>

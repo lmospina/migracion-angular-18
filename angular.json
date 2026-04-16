@@ -81,10 +81,10 @@
             },
           "configurations": {
             "production": {
-              "browserTarget": "dusoft-nuevo:build:production"
+              "buildTarget": "dusoft-nuevo:build:production"
             },
             "development": {
-              "browserTarget": "dusoft-nuevo:build:development"
+              "buildTarget": "dusoft-nuevo:build:development"
             }
           },
           "defaultConfiguration": "development"
@@ -92,7 +92,7 @@
         "extract-i18n": {
           "builder": "@angular-devkit/build-angular:extract-i18n",
           "options": {
-            "browserTarget": "dusoft-nuevo:build"
+            "buildTarget": "dusoft-nuevo:build"
           }
         },
         "test": {

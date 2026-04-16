@@ -1,144 +1,176 @@
 <div style="width: 100%;">
-    <div style="text-align: center; padding-bottom: 5px;">
-        <h1 style="margin-bottom:5px; display: inline;">Ingresar Documentos Bodega</h1>
-        <button mat-icon-button class="close-button" [mat-dialog-close]="{idPlantilla: this.numPlantillaGenerada}">
-            <mat-icon class="close-icon" color="warn">close</mat-icon>
-        </button>
-        <hr class="style-gradient-blue" style="width: 100%; padding-bottom: 5px;"/>
-    </div>
+  <div style="text-align: center; padding-bottom: 5px;">
+    <h1 style="margin-bottom:5px; display: inline;">Ingresar Documentos Bodega</h1>
+    <button mat-icon-button class="close-button" [mat-dialog-close]="{idPlantilla: this.numPlantillaGenerada}">
+      <mat-icon class="close-icon" color="warn">close</mat-icon>
+    </button>
+    <hr class="style-gradient-blue" style="width: 100%; padding-bottom: 5px;"/>
+  </div>
 </div>
 
 
 <div class="dft_flex dft_column dft_mr_top_10">
-    <div style="width: 100%; display: flex;">
-        <div style="width: 49.5%;">
-            <h2>Seleccionar Cliente/Farmacia</h2>
-            <div style="display: flex;">
-                <div style="width: 30%;">
-                    <app-dft-select-data _width="100%" [data]="listaSeleccion" [label]="'Busqueda por...'" class="dft_mr_right_10" [value]="valueSeleccion"  
-                        (onValueChange)="asignar('valueSeleccion', $event)"></app-dft-select-data>
-                </div>
-                <div style="width: 40%;"></div>
-                <div style="width: 30%;">
-                    <mat-form-field appearance="outline" style="margin-bottom: 0px !important; width: 100% !important">
-                        <mat-label>Buscar</mat-label>
-                        <input matInput placeholder="Buscar Prefijo" (keydown.enter)="buscarClientesFarmacias()" [(ngModel)]="filtroBusquedaCF">
-                        <mat-icon class="cursor-pointer" matSuffix (click)="buscarClientesFarmacias()">search</mat-icon>
-                    </mat-form-field>
-                </div>
-            </div>
-            <div>                
-                <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
-                    #my_table_CF class="material striped"
-                    [columnMode]="tabla.ColumnMode.force"
-                    [headerHeight]="50"
-                    [footerHeight]="50"
-                    [rowHeight]="35"
-                    [scrollbarV]="true"
-                    [rows]="listaClientesFarmacias"
-                    [loadingIndicator]="loadingCF"                    
-                >
-                <ngx-datatable-column *ngFor="let col of columnasCF.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
-                        <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-                            <div *ngIf="(col.name != 'Opciones')">
-                                {{row[col.prop]}}
-                            </div>
-                            <div *ngIf="(col.name == 'Opciones')">
-                                <input class="inputCheckBoxTable" type="checkbox" [(ngModel)]="row.check" (change)="seleccionCheckBoxCF(rowIndex, $event, row)">
-                            </div>
-                        </ng-template>
-                    </ngx-datatable-column>
-                </ngx-datatable>
-            </div>
+  <div style="width: 100%; display: flex;">
+    <div style="width: 49.5%;">
+      <h2>Seleccionar Cliente/Farmacia</h2>
+      <div style="display: flex;">
+        <div style="width: 30%;">
+          <app-dft-select-data _width="100%" [data]="listaSeleccion" [label]="'Busqueda por...'" class="dft_mr_right_10" [value]="valueSeleccion"
+          (onValueChange)="asignar('valueSeleccion', $event)"></app-dft-select-data>
         </div>
-        <div style="width: 1%;"></div>
-        <div style="width: 49.5%;">
-            <h2>Seleccionar Documento Bodega</h2>
-            <div style="display: flex;">
-                <div style="width: 30%;">
-                    <section style="display: flex;">
-                        <!-- Despacho por Lios <mat-checkbox color="primary" [(ngModel)]="checkLios" (change)="asignar('checkLios', $event)"></mat-checkbox> -->
-                        Despacho por Lios &nbsp;&nbsp; <input class="inputCheckBox" type="checkbox" [(ngModel)]="checkLios" (change)="asignar('checkLios', $event)">
-                    </section>
-                </div>
-                <div style="width: 40%;"></div>
-                <div style="width: 30%;">
-                    <mat-form-field appearance="outline" style="margin-bottom: 0px !important; width: 100% !important">
-                        <mat-label>Buscar</mat-label>
-                        <input matInput placeholder="Buscar Prefijo" (keydown.enter)="buscarDocumentosBodegas()" [(ngModel)]="filtroBusquedaDB">
-                        <mat-icon class="cursor-pointer" matSuffix (click)="buscarDocumentosBodegas()">search</mat-icon>
-                    </mat-form-field>
-                </div>
-            </div>
-            <div>                
-                <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
-                    #my_table_DB class="material striped"
-                        [columnMode]="tabla.ColumnMode.force"
-                        [headerHeight]="50"
-                        [footerHeight]="50"
-                        [rowHeight]="40"
-                        [scrollbarV]="true"
-                        [rows]="listaDocumentosBodegas"
-                        [loadingIndicator]="loadingDB"                        
-                    >
-                    <ngx-datatable-column *ngFor="let col of columnasDB.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
-                        <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-                            <div *ngIf="(col.name == '')">
-                                <input class="inputCheckBoxTable" type="checkbox" [(ngModel)]="row.check" [disabled]="!checkLios" (change)="asignar('check', row)">
-                            </div>
-                            <div *ngIf="(col.name != 'Opciones' && col.name != '' && col.name != 'Cajas' && col.name != 'Neveras' && col.name != 'Bolsas' && col.name != 'Cliente')">
-                                {{row[col.prop]}}
-                            </div>
-                            <div *ngIf="(col.name == 'Cliente')">
-                                <app-dft-select-srch-ngx _width="80%" [value]="row.cliente" [config]="config" [data]="listaClientes"
-                                    placeholder = "" 
-                                    (valueChange)="asignarTabla('listaDocumentosBodegas', 'cliente', rowIndex, $event)"></app-dft-select-srch-ngx>
-                            </div>
-                            <div *ngIf="(col.name == 'Cajas')">
-                                <input #inputRef1 step="any" class="_input" type="number" [(ngModel)]="row.cajas" (keypress)="texto.valNum($event, false)" 
-                                    (keypress)="texto.onKeyPressAll($event)" (click)="inputRef1.select()" />
-                            </div>
-                            <div *ngIf="(col.name == 'Neveras')">
-                                <input #inputRef1 step="any" class="_input" type="number" [(ngModel)]="row.nevera" (keypress)="texto.valNum($event, false)" 
-                                    (keypress)="texto.onKeyPressAll($event)" (click)="inputRef1.select()"/>
-                            </div>
-                            <div *ngIf="(col.name == 'Bolsas')">
-                                <input #inputRef1 step="any" class="_input" type="number" [(ngModel)]="row.bolsa" (keypress)="texto.valNum($event, false)"
-                                    (keypress)="texto.onKeyPressAll($event)" (click)="inputRef1.select()"/>
-                            </div>
-                            <div *ngIf="(col.name == 'Opciones')">
-                                <button style="font-size: x-large;" title="Agregar Documento" mat-icon-button
-                                    (click)="adicionarDocBodega(row)" [disabled]="validaRowTablaDB(row, 1, checkLios)" *ngIf="this.valueSeleccion.value != 2">
-                                    <i class="bi bi-check-square"></i>
-                                </button>
-                                <button style="font-size: x-large;" title="Agregar Documento" mat-icon-button
-                                    (click)="adicionarDocBodega(row)" [disabled]="validaRowTablaDB(row, 2, checkLios)" *ngIf="this.valueSeleccion.value == 2">
-                                    <i class="bi bi-check-square"></i>
-                                </button>
-                                <button style="font-size: x-large;" title="Agregar Observacion" mat-icon-button *ngIf="this.valueSeleccion.value == 2"
-                                    (click)="modificarDocBodega(row)">
-                                    <i class="bi bi-pencil-square"></i>
-                                </button>
-                            </div>
-                        </ng-template>
-                    </ngx-datatable-column>
-                </ngx-datatable>
-            </div>
+        <div style="width: 40%;"></div>
+        <div style="width: 30%;">
+          <mat-form-field appearance="outline" style="margin-bottom: 0px !important; width: 100% !important">
+            <mat-label>Buscar</mat-label>
+            <input matInput placeholder="Buscar Prefijo" (keydown.enter)="buscarClientesFarmacias()" [(ngModel)]="filtroBusquedaCF">
+            <mat-icon class="cursor-pointer" matSuffix (click)="buscarClientesFarmacias()">search</mat-icon>
+          </mat-form-field>
         </div>
+      </div>
+      <div>
+        <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+          #my_table_CF class="material striped"
+          [columnMode]="tabla.ColumnMode.force"
+          [headerHeight]="50"
+          [footerHeight]="50"
+          [rowHeight]="35"
+          [scrollbarV]="true"
+          [rows]="listaClientesFarmacias"
+          [loadingIndicator]="loadingCF"
+          >
+          @for (col of columnasCF.cols; track col) {
+            <ngx-datatable-column class="dft_row_width" [name]="col.name" [width]="col.width">
+              <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+                @if ((col.name != 'Opciones')) {
+                  <div>
+                    {{row[col.prop]}}
+                  </div>
+                }
+                @if ((col.name == 'Opciones')) {
+                  <div>
+                    <input class="inputCheckBoxTable" type="checkbox" [(ngModel)]="row.check" (change)="seleccionCheckBoxCF(rowIndex, $event, row)">
+                  </div>
+                }
+              </ng-template>
+            </ngx-datatable-column>
+          }
+        </ngx-datatable>
+      </div>
     </div>
-</div>
+    <div style="width: 1%;"></div>
+    <div style="width: 49.5%;">
+      <h2>Seleccionar Documento Bodega</h2>
+      <div style="display: flex;">
+        <div style="width: 30%;">
+          <section style="display: flex;">
+            <!-- Despacho por Lios <mat-checkbox color="primary" [(ngModel)]="checkLios" (change)="asignar('checkLios', $event)"></mat-checkbox> -->
+            Despacho por Lios &nbsp;&nbsp; <input class="inputCheckBox" type="checkbox" [(ngModel)]="checkLios" (change)="asignar('checkLios', $event)">
+          </section>
+        </div>
+        <div style="width: 40%;"></div>
+        <div style="width: 30%;">
+          <mat-form-field appearance="outline" style="margin-bottom: 0px !important; width: 100% !important">
+            <mat-label>Buscar</mat-label>
+            <input matInput placeholder="Buscar Prefijo" (keydown.enter)="buscarDocumentosBodegas()" [(ngModel)]="filtroBusquedaDB">
+            <mat-icon class="cursor-pointer" matSuffix (click)="buscarDocumentosBodegas()">search</mat-icon>
+          </mat-form-field>
+        </div>
+      </div>
+      <div>
+        <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+          #my_table_DB class="material striped"
+          [columnMode]="tabla.ColumnMode.force"
+          [headerHeight]="50"
+          [footerHeight]="50"
+          [rowHeight]="40"
+          [scrollbarV]="true"
+          [rows]="listaDocumentosBodegas"
+          [loadingIndicator]="loadingDB"
+          >
+          @for (col of columnasDB.cols; track col) {
+            <ngx-datatable-column class="dft_row_width" [name]="col.name" [width]="col.width">
+              <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+                @if ((col.name == '')) {
+                  <div>
+                    <input class="inputCheckBoxTable" type="checkbox" [(ngModel)]="row.check" [disabled]="!checkLios" (change)="asignar('check', row)">
+                  </div>
+                }
+                @if ((col.name != 'Opciones' && col.name != '' && col.name != 'Cajas' && col.name != 'Neveras' && col.name != 'Bolsas' && col.name != 'Cliente')) {
+                  <div>
+                    {{row[col.prop]}}
+                  </div>
+                }
+                @if ((col.name == 'Cliente')) {
+                  <div>
+                    <app-dft-select-srch-ngx _width="80%" [value]="row.cliente" [config]="config" [data]="listaClientes"
+                      placeholder = ""
+                    (valueChange)="asignarTabla('listaDocumentosBodegas', 'cliente', rowIndex, $event)"></app-dft-select-srch-ngx>
+                  </div>
+                }
+                @if ((col.name == 'Cajas')) {
+                  <div>
+                    <input #inputRef1 step="any" class="_input" type="number" [(ngModel)]="row.cajas" (keypress)="texto.valNum($event, false)"
+                      (keypress)="texto.onKeyPressAll($event)" (click)="inputRef1.select()" />
+                    </div>
+                  }
+                  @if ((col.name == 'Neveras')) {
+                    <div>
+                      <input #inputRef1 step="any" class="_input" type="number" [(ngModel)]="row.nevera" (keypress)="texto.valNum($event, false)"
+                        (keypress)="texto.onKeyPressAll($event)" (click)="inputRef1.select()"/>
+                      </div>
+                    }
+                    @if ((col.name == 'Bolsas')) {
+                      <div>
+                        <input #inputRef1 step="any" class="_input" type="number" [(ngModel)]="row.bolsa" (keypress)="texto.valNum($event, false)"
+                          (keypress)="texto.onKeyPressAll($event)" (click)="inputRef1.select()"/>
+                        </div>
+                      }
+                      @if ((col.name == 'Opciones')) {
+                        <div>
+                          @if (this.valueSeleccion.value != 2) {
+                            <button style="font-size: x-large;" title="Agregar Documento" mat-icon-button
+                              (click)="adicionarDocBodega(row)" [disabled]="validaRowTablaDB(row, 1, checkLios)">
+                              <i class="bi bi-check-square"></i>
+                            </button>
+                          }
+                          @if (this.valueSeleccion.value == 2) {
+                            <button style="font-size: x-large;" title="Agregar Documento" mat-icon-button
+                              (click)="adicionarDocBodega(row)" [disabled]="validaRowTablaDB(row, 2, checkLios)">
+                              <i class="bi bi-check-square"></i>
+                            </button>
+                          }
+                          @if (this.valueSeleccion.value == 2) {
+                            <button style="font-size: x-large;" title="Agregar Observacion" mat-icon-button
+                              (click)="modificarDocBodega(row)">
+                              <i class="bi bi-pencil-square"></i>
+                            </button>
+                          }
+                        </div>
+                      }
+                    </ng-template>
+                  </ngx-datatable-column>
+                }
+              </ngx-datatable>
+            </div>
+          </div>
+        </div>
+      </div>
 
-<div style="direction: rtl;">
+      <div style="direction: rtl;">
 
-    <button class="button_success dft_mr_top_10 dft_mr_right_10" *ngIf="!checkLios" mat-raised-button [mat-dialog-close]="{idPlantilla: this.numPlantillaGenerada}">
-        Aceptar
-        <mat-icon color="_bg_success">check</mat-icon>
-    </button>
+        @if (!checkLios) {
+          <button class="button_success dft_mr_top_10 dft_mr_right_10" mat-raised-button [mat-dialog-close]="{idPlantilla: this.numPlantillaGenerada}">
+            Aceptar
+            <mat-icon color="_bg_success">check</mat-icon>
+          </button>
+        }
 
-    <button class="button_success dft_mr_top_10 dft_mr_right_10" *ngIf="checkLios" mat-raised-button (click)="documentosBodegasLios()">
-        Aceptar lios
-        <mat-icon color="_bg_success">check</mat-icon>
-    </button>
+        @if (checkLios) {
+          <button class="button_success dft_mr_top_10 dft_mr_right_10" mat-raised-button (click)="documentosBodegasLios()">
+            Aceptar lios
+            <mat-icon color="_bg_success">check</mat-icon>
+          </button>
+        }
 
-    
-</div>
+
+      </div>

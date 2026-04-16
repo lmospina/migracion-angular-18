@@ -1,18 +1,28 @@
 <div class="dft_flex_nowrap dft_justify_center dft_align_center">
-    <mat-toolbar>
-        <span style="margin-inline: auto;">{{ title }}</span>
-    </mat-toolbar>
+  <mat-toolbar>
+    <span style="margin-inline: auto;">{{ title }}</span>
+  </mat-toolbar>
 </div>
 <div mat-dialog-content>
-    <!-- <h4>{{ data.descripcion }}?</h4> -->
-    <div *ngIf="esHtml" [innerHTML]="sanitizer.bypassSecurityTrustHtml(mensaje)"></div>
-    <h3 style="margin-top: 15px;" *ngIf="!esHtml">{{ mensaje }}</h3>
+  <!-- <h4>{{ data.descripcion }}?</h4> -->
+  @if (esHtml) {
+    <div [innerHTML]="sanitizer.bypassSecurityTrustHtml(mensaje)"></div>
+  }
+  @if (!esHtml) {
+    <h3 style="margin-top: 15px;">{{ mensaje }}</h3>
+  }
 </div>
 <div mat-dialog-actions style="direction: rtl;">
-    <!-- Mostrar botones Sí y No solo si mostrarBotones es true -->
-    <button *ngIf="!_quitarBotones" mat-button class="_bg_primary _color_white dft_mr_right_5" [mat-dialog-close]="true">Sí</button>
-    <button *ngIf="!_quitarBotones" mat-button class="_bg_primary _color_white dft_mr_right_5" [mat-dialog-close]="false">No</button>
+  <!-- Mostrar botones Sí y No solo si mostrarBotones es true -->
+  @if (!_quitarBotones) {
+    <button mat-button class="_bg_primary _color_white dft_mr_right_5" [mat-dialog-close]="true">Sí</button>
+  }
+  @if (!_quitarBotones) {
+    <button mat-button class="_bg_primary _color_white dft_mr_right_5" [mat-dialog-close]="false">No</button>
+  }
 
-    <!-- Mostrar botón Aceptar/Ok solo si mostrarBotones es false -->
-    <button *ngIf="_quitarBotones" mat-button class="_bg_primary _color_white dft_mr_right_5" [mat-dialog-close]="true">Aceptar</button>
+  <!-- Mostrar botón Aceptar/Ok solo si mostrarBotones es false -->
+  @if (_quitarBotones) {
+    <button mat-button class="_bg_primary _color_white dft_mr_right_5" [mat-dialog-close]="true">Aceptar</button>
+  }
 </div>

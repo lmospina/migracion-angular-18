@@ -1,61 +1,69 @@
 <div class="dft_flex dft_column dft_mr_top_10">
-    <div style="width: 100%;">
-        <app-dft-button-toggle-group label="Tipo de Pago" [_width]="'calc(23% - 5px)'" [data]="tiposPago" [(value)]="tipoPagoFactura"></app-dft-button-toggle-group>
-        <span style="width: calc(10% - 5px);display: inline-block;">
-            <app-dft-date-picker _typeFecha="T" _width='100%'  (valueChange)="asignar('fechaInicial', $event)"></app-dft-date-picker>
-        </span>&nbsp; &nbsp;
-        <span style="width: calc(10% - 5px);display: inline-block;">
-            <app-dft-date-picker  _width='100%' (valueChange)="asignar('fechaFinal', $event)"></app-dft-date-picker>
-        </span>&nbsp; &nbsp;
-        <span style="width: calc(20% - 5px);display: inline-block;">
-            <button mat-button class="_bg_primary _color_white" (click)="generarFactura(true)">
-                Generar factura por rango de fechas
-            </button>
-        </span>
-        <span style="width: calc(32%);display: inline-block;text-align: right;">
-            <mat-form-field appearance="outline" style="margin-bottom: 0px !important; ">
-                <mat-label>Busqueda</mat-label>
-                <input matInput placeholder="Buscar" [(ngModel)]="nmroPedido" (keypress)="buscadorPedidosClientes($event)">
-                <mat-icon matSuffix (click)="listarPedidosClientes()">search</mat-icon>
-            </mat-form-field>
-            <button mat-button class="_bg_success _color_white" (click)="generarFactura(false)">
-                Generar
-            </button>
-        </span>
-    </div>
+  <div style="width: 100%;">
+    <app-dft-button-toggle-group label="Tipo de Pago" [_width]="'calc(23% - 5px)'" [data]="tiposPago" [(value)]="tipoPagoFactura"></app-dft-button-toggle-group>
+    <span style="width: calc(10% - 5px);display: inline-block;">
+      <app-dft-date-picker _typeFecha="T" _width='100%'  (valueChange)="asignar('fechaInicial', $event)"></app-dft-date-picker>
+    </span>&nbsp; &nbsp;
+    <span style="width: calc(10% - 5px);display: inline-block;">
+      <app-dft-date-picker  _width='100%' (valueChange)="asignar('fechaFinal', $event)"></app-dft-date-picker>
+    </span>&nbsp; &nbsp;
+    <span style="width: calc(20% - 5px);display: inline-block;">
+      <button mat-button class="_bg_primary _color_white" (click)="generarFactura(true)">
+        Generar factura por rango de fechas
+      </button>
+    </span>
+    <span style="width: calc(32%);display: inline-block;text-align: right;">
+      <mat-form-field appearance="outline" style="margin-bottom: 0px !important; ">
+        <mat-label>Busqueda</mat-label>
+        <input matInput placeholder="Buscar" [(ngModel)]="nmroPedido" (keypress)="buscadorPedidosClientes($event)">
+        <mat-icon matSuffix (click)="listarPedidosClientes()">search</mat-icon>
+      </mat-form-field>
+      <button mat-button class="_bg_success _color_white" (click)="generarFactura(false)">
+        Generar
+      </button>
+    </span>
+  </div>
 </div>
 <div>
-    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
-            #my_table_ class="material striped"
-            [rows]="pedidos"
-            [headerHeight]="50"
-            [columnMode]="tabla.ColumnMode.force"
-            [rowHeight]="35"
-            [limit]="page.limit"
-            [footerHeight]="50"
-            [scrollbarH]="tabla.scrollH"
-            [loadingIndicator]="loading"
-            [externalPaging]="true"
-            [count]="page.count"
-            [offset]="page.offset"
-            (page)="cambiarPagina($event)"
-            [reorderable]="true"
+  <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+    #my_table_ class="material striped"
+    [rows]="pedidos"
+    [headerHeight]="50"
+    [columnMode]="tabla.ColumnMode.force"
+    [rowHeight]="35"
+    [limit]="page.limit"
+    [footerHeight]="50"
+    [scrollbarH]="tabla.scrollH"
+    [loadingIndicator]="loading"
+    [externalPaging]="true"
+    [count]="page.count"
+    [offset]="page.offset"
+    (page)="cambiarPagina($event)"
+    [reorderable]="true"
     >
-        <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width div_center" [name]="col.name" [width]="col.width" >
+    @for (col of columnas.cols; track col) {
+      <ngx-datatable-column cellClass="getCellClass" class="dft_row_width div_center" [name]="col.name" [width]="col.width" >
         <ng-template ngx-datatable-cell-template let-row='row' let-rowIndex='rowIndex' let-value='value'>
-            <div *ngIf="(col.name == '#Factura')">
-                <span  *ngFor="let doc of row.documentos" style="display: inline-block;">
-                    <button mat-icon-button  title="Opciones" style="color: #3f6ecb;" >
-                        <mat-icon>local_printshop</mat-icon>
-                    </button> {{ doc.prefijo }}-{{ doc.numero}}
-                    <mat-slide-toggle [hidden]="true" style="width: 12%; margin-left: 5px;" color="primary" [(ngModel)]="doc.individual" (change)="onDocumentoSeleccionado($event, doc, row)" ></mat-slide-toggle>
+          @if ((col.name == '#Factura')) {
+            <div>
+              @for (doc of row.documentos; track doc) {
+                <span  style="display: inline-block;">
+                  <button mat-icon-button  title="Opciones" style="color: #3f6ecb;" >
+                    <mat-icon>local_printshop</mat-icon>
+                  </button> {{ doc.prefijo }}-{{ doc.numero}}
+                  <mat-slide-toggle [hidden]="true" style="width: 12%; margin-left: 5px;" color="primary" [(ngModel)]="doc.individual" (change)="onDocumentoSeleccionado($event, doc, row)" ></mat-slide-toggle>
                 </span>
+              }
             </div>
-            <div class="div_center" *ngIf="(col.name == ' ')" >
-                <mat-slide-toggle style="width: 12%; margin-left: 5px;" color="primary" [(ngModel)]="row.agrupado"  (change)="onPedidoSeleccionado($event, row)"></mat-slide-toggle>
+          }
+          @if ((col.name == ' ')) {
+            <div class="div_center" >
+              <mat-slide-toggle style="width: 12%; margin-left: 5px;" color="primary" [(ngModel)]="row.agrupado"  (change)="onPedidoSeleccionado($event, row)"></mat-slide-toggle>
             </div>
-            <span>  {{ col.val ? col.val(row) : row[col.prop] }}  </span>
+          }
+          <span>  {{ col.val ? col.val(row) : row[col.prop] }}  </span>
         </ng-template>
-        </ngx-datatable-column>
-    </ngx-datatable>
+      </ngx-datatable-column>
+    }
+  </ngx-datatable>
 </div>

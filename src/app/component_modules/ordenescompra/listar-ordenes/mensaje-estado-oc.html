@@ -1,17 +1,19 @@
 <div style="width: auto;">
 
-    <div class="dft_flex_nowrap dft_justify_center dft_align_center dft_mr_bottom_20">
-        <mat-toolbar>
-            <span style="margin-inline: auto;">Mensaje del Sistema</span>
-        </mat-toolbar>
-    </div>
-    <hr class="style-gradient dft_mr_bottom_10">
-    <div class="modal-body ">
-        <h2 style="margin: 0;">{{mensajeEstado}}</h2>
-    </div>
-    <hr class="style-gradient dft_mr_bottom_20">
-    <div style="direction: rtl;">
-        <button mat-button class="btn_primary dft_mr_left_5" *ngIf="visibleButton != true" (click)="aceptClick('1')" tabindex="1">Si</button>
-        <button mat-button class="btn_primary" mat-dialog-close tabindex="-1">{{buttonNo}}</button>
-    </div>
+  <div class="dft_flex_nowrap dft_justify_center dft_align_center dft_mr_bottom_20">
+    <mat-toolbar>
+      <span style="margin-inline: auto;">Mensaje del Sistema</span>
+    </mat-toolbar>
+  </div>
+  <hr class="style-gradient dft_mr_bottom_10">
+  <div class="modal-body ">
+    <h2 style="margin: 0;">{{mensajeEstado}}</h2>
+  </div>
+  <hr class="style-gradient dft_mr_bottom_20">
+  <div style="direction: rtl;">
+    @if (visibleButton != true) {
+      <button mat-button class="btn_primary dft_mr_left_5" (click)="aceptClick('1')" tabindex="1">Si</button>
+    }
+    <button mat-button class="btn_primary" mat-dialog-close tabindex="-1">{{buttonNo}}</button>
+  </div>
 </div>

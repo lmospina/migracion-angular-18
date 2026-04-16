@@ -1,29 +1,31 @@
 <div style="width: 100%;">
-    <div style="text-align: center; padding-bottom: 5px;">
-        <h1 style="margin-bottom:5px; display: inline;">Pedidos Factura {{info.prefijo}}-{{info.facturaFiscal}}</h1>
-        <button mat-icon-button class="close-button" [mat-dialog-close]="true">
-            <mat-icon class="close-icon" color="warn">close</mat-icon>
-        </button>
-        <hr class="style-gradient-blue" style="width: 100%; padding-bottom: 5px;"/>
-    </div>
-    <div>
-        <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
-            #my_table_ class="material striped"
-            [rows]="pedidos"
-            [columnMode]="tabla.ColumnMode.force"
-            [limit]="tabla.limit"
-            [scrollbarH]="tabla.scrollH"
-            class="material"
-            [headerHeight]="50"
-            [footerHeight]="50"
-            rowHeight="auto"
-            [reorderable]="true"
-        >
-            <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width div_center" [name]="col.name" [width]="col.width" >
-            <ng-template ngx-datatable-cell-template let-row='row' let-rowIndex='rowIndex' let-value='value'>
-                <span>  {{ col.val ? col.val(row) : row[col.prop] }}  </span>
-            </ng-template>
-            </ngx-datatable-column>
-        </ngx-datatable>
-    </div>
+  <div style="text-align: center; padding-bottom: 5px;">
+    <h1 style="margin-bottom:5px; display: inline;">Pedidos Factura {{info.prefijo}}-{{info.facturaFiscal}}</h1>
+    <button mat-icon-button class="close-button" [mat-dialog-close]="true">
+      <mat-icon class="close-icon" color="warn">close</mat-icon>
+    </button>
+    <hr class="style-gradient-blue" style="width: 100%; padding-bottom: 5px;"/>
+  </div>
+  <div>
+    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+      #my_table_ class="material striped"
+      [rows]="pedidos"
+      [columnMode]="tabla.ColumnMode.force"
+      [limit]="tabla.limit"
+      [scrollbarH]="tabla.scrollH"
+      class="material"
+      [headerHeight]="50"
+      [footerHeight]="50"
+      rowHeight="auto"
+      [reorderable]="true"
+      >
+      @for (col of columnas.cols; track col) {
+        <ngx-datatable-column cellClass="getCellClass" class="dft_row_width div_center" [name]="col.name" [width]="col.width" >
+          <ng-template ngx-datatable-cell-template let-row='row' let-rowIndex='rowIndex' let-value='value'>
+            <span>  {{ col.val ? col.val(row) : row[col.prop] }}  </span>
+          </ng-template>
+        </ngx-datatable-column>
+      }
+    </ngx-datatable>
+  </div>
 </div>

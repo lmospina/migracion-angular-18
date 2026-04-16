@@ -1,69 +1,83 @@
 <div style="width: 100%;">
-    <div style="text-align: center; padding-bottom: 5px;">
-        <h1 style="margin-bottom:5px; display: inline;">Agregar Productos</h1>
-        <button mat-icon-button class="close-button" [mat-dialog-close]="true">
-            <mat-icon class="close-icon" color="warn">close</mat-icon>
-        </button>
-        <hr class="style-gradient-blue" style="width: 100%; padding-bottom: 5px;"/>
-    </div>
+  <div style="text-align: center; padding-bottom: 5px;">
+    <h1 style="margin-bottom:5px; display: inline;">Agregar Productos</h1>
+    <button mat-icon-button class="close-button" [mat-dialog-close]="true">
+      <mat-icon class="close-icon" color="warn">close</mat-icon>
+    </button>
+    <hr class="style-gradient-blue" style="width: 100%; padding-bottom: 5px;"/>
+  </div>
 </div>
 
 
 <div class="dft_flex dft_column dft_mr_top_10">
-    <div style="display: flex;justify-content: space-between; place-items: flex-end; margin-inline-start: auto;">
-        <app-dft-select _width="100%" [data]="tiposBusqueda" [label]="'Seleccionar '" class="dft_mr_right_10"
-            (onValueChange)="asignar('valueTipoBusqueda', $event)" [value]="valueTipoBusqueda"></app-dft-select>
-    
-        <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
-            <mat-label>Buscar</mat-label>
-            <input matInput placeholder="Buscar" (keydown.enter)="listarProductos()" [(ngModel)]="filtroBusqueda">
-            <mat-icon class="cursor-pointer" matSuffix (click)="listarProductos()">search</mat-icon>
-            <!-- <input matInput placeholder="Buscar" (keypress)="buscadorExistencias($event)" [(ngModel)]="filtroBusqueda">
-            <mat-icon class="cursor-pointer" matSuffix (click)="buscadorExistencias($event)">search</mat-icon> -->
-        </mat-form-field>
-    </div>
+  <div style="display: flex;justify-content: space-between; place-items: flex-end; margin-inline-start: auto;">
+    <app-dft-select _width="100%" [data]="tiposBusqueda" [label]="'Seleccionar '" class="dft_mr_right_10"
+    (onValueChange)="asignar('valueTipoBusqueda', $event)" [value]="valueTipoBusqueda"></app-dft-select>
+
+    <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
+      <mat-label>Buscar</mat-label>
+      <input matInput placeholder="Buscar" (keydown.enter)="listarProductos()" [(ngModel)]="filtroBusqueda">
+      <mat-icon class="cursor-pointer" matSuffix (click)="listarProductos()">search</mat-icon>
+      <!-- <input matInput placeholder="Buscar" (keypress)="buscadorExistencias($event)" [(ngModel)]="filtroBusqueda">
+      <mat-icon class="cursor-pointer" matSuffix (click)="buscadorExistencias($event)">search</mat-icon> -->
+    </mat-form-field>
+  </div>
 </div>
 
 <mat-divider></mat-divider>
 
 <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
-        #my_table_ class="material striped"
-        [rows]="listaProductos"
-        [headerHeight]="50"
-        [columnMode]="tabla.ColumnMode.force"
-        [rowHeight]="35"
-        [limit]="page.limit"
-        [footerHeight]="50"
-        [scrollbarH]="tabla.scrollH"
-        [loadingIndicator]="loading"
-        [externalPaging]="true"
-        [count]="page.count"
-        [offset]="page.offset"
-        (page)="cambiarPagina($event)"
-        >
+  #my_table_ class="material striped"
+  [rows]="listaProductos"
+  [headerHeight]="50"
+  [columnMode]="tabla.ColumnMode.force"
+  [rowHeight]="35"
+  [limit]="page.limit"
+  [footerHeight]="50"
+  [scrollbarH]="tabla.scrollH"
+  [loadingIndicator]="loading"
+  [externalPaging]="true"
+  [count]="page.count"
+  [offset]="page.offset"
+  (page)="cambiarPagina($event)"
+  >
 
-    <ngx-datatable-column *ngFor="let col of columnas.cols" class="tabla-interna" [prop]="col.prop" [name]="col.name" [width]="col.width">
-        <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value" >
-            <div *ngIf="(col.prop == 'codigo_producto')">
-                <button class="buttonEstdos _color_white {{ obtenerTipoProdcucto(row.tipo_producto_id)?.class }}">{{ obtenerTipoProdcucto(row.tipo_producto_id)?.cod }}</button>
-                {{ row.codigo_producto }}
-                <i class="bi bi-lock-fill"style="height: 12px;color: #A93A42;"  *ngIf="(row.estado == '0')"></i>
-            </div> 
-            <div *ngIf="(col.name != 'Opciones' && col.prop != 'costo' && col.prop != 'cantida_ingresada' && col.prop != 'codigo_producto')">
-                {{row[col.prop]}}
+  @for (col of columnas.cols; track col) {
+    <ngx-datatable-column class="tabla-interna" [prop]="col.prop" [name]="col.name" [width]="col.width">
+      <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value" >
+        @if ((col.prop == 'codigo_producto')) {
+          <div>
+            <button class="buttonEstdos _color_white {{ obtenerTipoProdcucto(row.tipo_producto_id)?.class }}">{{ obtenerTipoProdcucto(row.tipo_producto_id)?.cod }}</button>
+            {{ row.codigo_producto }}
+            @if ((row.estado == '0')) {
+              <i class="bi bi-lock-fill"style="height: 12px;color: #A93A42;" ></i>
+            }
+          </div>
+        }
+        @if ((col.name != 'Opciones' && col.prop != 'costo' && col.prop != 'cantida_ingresada' && col.prop != 'codigo_producto')) {
+          <div>
+            {{row[col.prop]}}
+          </div>
+        }
+        @if ((col.prop == 'costo')) {
+          <div>
+            {{row[col.prop] | currency }}
+          </div>
+        }
+        @if ((col.prop == 'cantida_ingresada')) {
+          <div>
+            <input #inputRef4 step="any" class="_input" type="number" (keypress)="texto.valNum($event, false)" (keypress)="texto.onKeyPressAll($event)"
+              (click)="inputRef4.select()" placeholder="Ingrese cantidad" [(ngModel)]="row.cantida_ingresada"/>
             </div>
-            <div *ngIf="(col.prop == 'costo')">
-                {{row[col.prop] | currency }}
+          }
+          @if ((col.name == 'Opciones')) {
+            <div style="text-align: center;">
+              <button mat-icon-button (click)="adicionarProducto(row)" [disabled]="row.cantida_ingresada == 0 || row.cantida_ingresada == null" title="Adicionar producto">
+                <mat-icon [style.color]="(row.cantida_ingresada == 0 || row.cantida_ingresada == null) ? 'grey' : '#5cb85c'">check_circle_outline</mat-icon>
+              </button>
             </div>
-            <div *ngIf="(col.prop == 'cantida_ingresada')">
-                <input #inputRef4 step="any" class="_input" type="number" (keypress)="texto.valNum($event, false)" (keypress)="texto.onKeyPressAll($event)" 
-                (click)="inputRef4.select()" placeholder="Ingrese cantidad" [(ngModel)]="row.cantida_ingresada"/>
-            </div>
-            <div *ngIf="(col.name == 'Opciones')" style="text-align: center;">
-                <button mat-icon-button (click)="adicionarProducto(row)" [disabled]="row.cantida_ingresada == 0 || row.cantida_ingresada == null" title="Adicionar producto">
-                    <mat-icon [style.color]="(row.cantida_ingresada == 0 || row.cantida_ingresada == null) ? 'grey' : '#5cb85c'">check_circle_outline</mat-icon>
-                </button>
-            </div>
+          }
         </ng-template>
-    </ngx-datatable-column>
-</ngx-datatable>
+      </ngx-datatable-column>
+    }
+  </ngx-datatable>

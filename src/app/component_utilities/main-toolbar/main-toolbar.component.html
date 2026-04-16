@@ -4,12 +4,14 @@
     <img src="assets/img/logo_dusoft_toolbar.png" alt="logo_dusoft_toolbar">
 
     <!-- TOGGLE MENU BUTTON (conditional rendering dependiente de login) -->
-    <button mat-mini-fab color="primary" style="background: white !important; height: 55px; width: 40px; box-shadow: none !important;
-    border: solid 1px #5a86d3; border:none !important;" *ngIf="loggedIn" (click)="toggleMenu();">
-      <mat-icon style="color:#37a6ee !important; width:80px; height: 20px; font-size: 50px; line-height: 20px;">
-        {{(opened_)?"chevron_right":"chevron_left"}}
-      </mat-icon>
-    </button>
+    @if (loggedIn) {
+<button mat-mini-fab color="primary" style="background: white !important; height: 55px; width: 40px; box-shadow: none !important;
+    border: solid 1px #5a86d3; border:none !important;" (click)="toggleMenu();">
+        <mat-icon style="color:#37a6ee !important; width:80px; height: 20px; font-size: 50px; line-height: 20px;">
+          {{(opened_)?"chevron_right":"chevron_left"}}
+        </mat-icon>
+      </button>
+    }
   </div>
 
   <div
@@ -39,76 +41,82 @@
             <!--<mat-panel-description>
 
 
-            </mat-panel-description>-->
-          </mat-expansion-panel-header>
+          </mat-panel-description>-->
+        </mat-expansion-panel-header>
 
-          <!-- Content -->
-          <mat-card>
+        <!-- Content -->
+        <mat-card>
 
-            <mat-form-field class="_full-width-field">
-              <mat-label>Empresa</mat-label>
-              <mat-select [(ngModel)]="empresaSeleccionada" name="empresa" (selectionChange)="seleccionarEmpresa(empresaSeleccionada)">
-                <mat-option *ngFor="let empresa of empresas" [value]="empresa.empresa_id">
+          <mat-form-field class="_full-width-field">
+            <mat-label>Empresa</mat-label>
+            <mat-select [(ngModel)]="empresaSeleccionada" name="empresa" (selectionChange)="seleccionarEmpresa(empresaSeleccionada)">
+              @for (empresa of empresas; track empresa) {
+                <mat-option [value]="empresa.empresa_id">
                   {{empresa.razon_social}}
                 </mat-option>
-              </mat-select>
-            </mat-form-field>
+              }
+            </mat-select>
+          </mat-form-field>
 
-            <br>
+          <br>
 
             <mat-form-field class="_full-width-field">
               <mat-label>Centro Utilidad</mat-label>
               <mat-select [(ngModel)]="centroUtilidadSeleccionado" name="centroUtilidad" (selectionChange)="seleccionarCentroUtilidad(centroUtilidadSeleccionado)">
-                <mat-option *ngFor="let centro of centrosUtilidad" [value]="centro.centro_utilidad_id">
-                  {{centro.descripcion}}
-                </mat-option>
+                @for (centro of centrosUtilidad; track centro) {
+                  <mat-option [value]="centro.centro_utilidad_id">
+                    {{centro.descripcion}}
+                  </mat-option>
+                }
               </mat-select>
             </mat-form-field>
 
             <br>
 
-            <mat-form-field class="_full-width-field">
-              <mat-label>Bodega</mat-label>
-              <mat-select [(ngModel)]="bodegaSeleccionada" name="bodega" (selectionChange)="seleccionarBodega(bodegaSeleccionada)">
-                <mat-option *ngFor="let bodega of bodegas" [value]="bodega.bodega_id">
-                  {{bodega.descripcion}}
-                </mat-option>
-              </mat-select>
-            </mat-form-field>
+              <mat-form-field class="_full-width-field">
+                <mat-label>Bodega</mat-label>
+                <mat-select [(ngModel)]="bodegaSeleccionada" name="bodega" (selectionChange)="seleccionarBodega(bodegaSeleccionada)">
+                  @for (bodega of bodegas; track bodega) {
+                    <mat-option [value]="bodega.bodega_id">
+                      {{bodega.descripcion}}
+                    </mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
 
-          </mat-card>
+            </mat-card>
 
-        </mat-expansion-panel>
+          </mat-expansion-panel>
 
-      </mat-accordion>
-
-
-    </div>
-
+        </mat-accordion>
 
 
+      </div>
 
-    <div>
 
-      <mat-accordion>
-        <mat-expansion-panel class="expansion_panel_no_shadow">
-          <!-- Header pannel -->
-          <mat-expansion-panel-header>
-            <mat-panel-title>
-              <ul class="ul_info_company">
-                <li>
-                  <div class="container_father_avatar_company">
-                    <img src="assets/img/Recurso 1.png" style="width: 40px; height: 40px;" alt="profile_picture">
-                  </div>
-                </li>
-                <li>
-                  <ul class="container_info_user_toolbar">
-                    <li>{{usuario}}</li>
-                  </ul>
-                </li>
-              </ul>
-            </mat-panel-title>
-            <!--<mat-panel-description>
+
+
+      <div>
+
+        <mat-accordion>
+          <mat-expansion-panel class="expansion_panel_no_shadow">
+            <!-- Header pannel -->
+            <mat-expansion-panel-header>
+              <mat-panel-title>
+                <ul class="ul_info_company">
+                  <li>
+                    <div class="container_father_avatar_company">
+                      <img src="assets/img/Recurso 1.png" style="width: 40px; height: 40px;" alt="profile_picture">
+                    </div>
+                  </li>
+                  <li>
+                    <ul class="container_info_user_toolbar">
+                      <li>{{usuario}}</li>
+                    </ul>
+                  </li>
+                </ul>
+              </mat-panel-title>
+              <!--<mat-panel-description>
 
 
             </mat-panel-description>-->

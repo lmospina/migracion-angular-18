@@ -1,102 +1,123 @@
 <div class="dft_flex dft_justify_between dft_align_center" style="padding-top: 20px;">
-    <div>
-        <button class="" mat-raised-button (click)="seleccionEmpresaCuBg()">
-            <div class="dft_flex dft_align_center dft_justify_center">
-                <img src="assets/img/filtro.png" style="height: 20px; margin-right: 10px;">
-                Filtrar 
-            </div>
-        </button>
+  <div>
+    <button class="" mat-raised-button (click)="seleccionEmpresaCuBg()">
+      <div class="dft_flex dft_align_center dft_justify_center">
+        <img src="assets/img/filtro.png" style="height: 20px; margin-right: 10px;">
+        Filtrar
+      </div>
+    </button>
 
-        <app-dft-date-picker _typeFecha="3M" class="dft_mr_right_10 dft_mr_left_10" (valueChange)="asignar('fechaInicial', $event)"></app-dft-date-picker>
-        <app-dft-date-picker _typeFecha="A" class="dft_mr_right_5" (valueChange)="asignar('fechaFinal', $event)"></app-dft-date-picker>
+    <app-dft-date-picker _typeFecha="3M" class="dft_mr_right_10 dft_mr_left_10" (valueChange)="asignar('fechaInicial', $event)"></app-dft-date-picker>
+    <app-dft-date-picker _typeFecha="A" class="dft_mr_right_5" (valueChange)="asignar('fechaFinal', $event)"></app-dft-date-picker>
+  </div>
+
+  <div class="busqueda-search">
+    <div class="custom-div " style="margin-top: -1%;">
+      <app-dft-select class="custom-select" [data]="tiposBusqueda" [label]="'Busqueda por...'"
+      (onValueChange)="asignar('busquedaSeleccionada', $event)" [value]="busquedaSeleccionada"></app-dft-select>
     </div>
 
-    <div class="busqueda-search">
-        <div class="custom-div " style="margin-top: -1%;">
-            <app-dft-select class="custom-select" [data]="tiposBusqueda" [label]="'Busqueda por...'"
-            (onValueChange)="asignar('busquedaSeleccionada', $event)" [value]="busquedaSeleccionada"></app-dft-select>
-        </div>
-
-        <div class="box02 dft_mr_right_10">
-            <mat-form-field appearance="outline" style="color: #004aad;" >
-                <mat-label>Buscar</mat-label>
-                <input matInput placeholder="Buscar" (keypress)="buscadorMovimientos($event)" [(ngModel)]="filtroBusqueda">
-                <mat-icon class="cursor-pointer" matSuffix (click)="buscadorMovimientos($event)">search</mat-icon>
-            </mat-form-field>
-        </div>
+    <div class="box02 dft_mr_right_10">
+      <mat-form-field appearance="outline" style="color: #004aad;" >
+        <mat-label>Buscar</mat-label>
+        <input matInput placeholder="Buscar" (keypress)="buscadorMovimientos($event)" [(ngModel)]="filtroBusqueda">
+        <mat-icon class="cursor-pointer" matSuffix (click)="buscadorMovimientos($event)">search</mat-icon>
+      </mat-form-field>
     </div>
+  </div>
 </div>
 
 
 
 <div class="material" style="position:relative; direction: rtl;">
-    <button mat-stroked-button [matMenuTriggerFor]="menu" style="width: 38px !important; min-width: unset !important;"
-        color="primary" title="Columnas disponibles">
-        <mat-icon style="margin-right: -10px;">visibility</mat-icon>
-        <mat-menu #menu="matMenu" >
-            <ul>
-                <li *ngFor="let col of productosM.allColumns">
-                    <input type="checkbox" [id]="col.name" (click)="toggle(col)" [checked]="isChecked(col)" />
-                    <label class="colnamestatic" [attr.for]="col.name">{{ col.name }}</label>
-                </li>
-            </ul>
-        </mat-menu>
-    </button>
+  <button mat-stroked-button [matMenuTriggerFor]="menu" style="width: 38px !important; min-width: unset !important;"
+    color="primary" title="Columnas disponibles">
+    <mat-icon style="margin-right: -10px;">visibility</mat-icon>
+    <mat-menu #menu="matMenu" >
+      <ul>
+        @for (col of productosM.allColumns; track col) {
+          <li>
+            <input type="checkbox" [id]="col.name" (click)="toggle(col)" [checked]="isChecked(col)" />
+            <label class="colnamestatic" [attr.for]="col.name">{{ col.name }}</label>
+          </li>
+        }
+      </ul>
+    </mat-menu>
+  </button>
 </div>
 
 <!-- <div style="margin-bottom: 20px; padding-top: 20px;"> -->
-    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
-        #my_table_ class="material striped"
-        [rows]="listadoProductosMvmientos"
-        [headerHeight]="50"
-        [columnMode]="tabla.ColumnMode.force"
-        [rowHeight]="35"
-        [footerHeight]="50"
-        [scrollbarV]="true"
-        [scrollbarH]="false"
-    >
+<ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+  #my_table_ class="material striped"
+  [rows]="listadoProductosMvmientos"
+  [headerHeight]="50"
+  [columnMode]="tabla.ColumnMode.force"
+  [rowHeight]="35"
+  [footerHeight]="50"
+  [scrollbarV]="true"
+  [scrollbarH]="false"
+  >
 
-        <ngx-datatable-column *ngFor="let col of productosM.cols" class="tabla-interna" [prop]="col.prop" [name]="col.name" [width]="col.width">
-            <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value" >
-                <div class="cum" *ngIf="(col.prop != 'codigo_producto' && col.prop !== 'descripcion_producto' && col.prop != 'existencia' && col.prop != 'opciones')">
-                    {{row[col.prop]}}
-                </div>
-                <div *ngIf="(col.prop == 'codigo_producto')">
-                    <button class="buttonEstdos _color_white {{ tabla.obtenerTipoProdcucto(row.tipo_producto_id)?.class }}">{{tabla.obtenerTipoProdcucto(row.tipo_producto_id)?.cod}}</button>
-                    <span style="display: inline; margin-right: 3px;">{{row[col.prop]}}</span>
-                    <mat-icon *ngIf="row['estado'] == '0'" style="color:#a94442; display: inline; font-size: medium; margin-left: -3px;">lock</mat-icon>
-                </div>
-                <div *ngIf="(col.prop == 'descripcion_producto')" id="scrollableDiv" class="scroll-descripcion">
-                    {{row[col.prop]}}
-                </div>
-
-                <div class="ajuste-distancia" *ngIf="(col.prop == 'existencia')">
-                    <div class="arrow">
-                        <mat-icon  style="display: inline; font-size: medium; color: red;"  title="Stock minimo es mayor al stock"
-                        *ngIf="row['existencia_minima'] >= row['existencia'] && row['existencia_minima'] > 0"> arrow_downward </mat-icon>
-                        <mat-icon style="display: inline; font-size: medium; color: green;" title="Stock minimo es mayor al stock"
-                        *ngIf="row['existencia_minima'] <= row['existencia'] && row['existencia_minima'] > 0"> arrow_upward </mat-icon>
-                    </div>
-                    {{row[col.prop]}}
-                </div>
-                <div class="div_center">
-                    <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu" *ngIf="(col.prop == 'opciones')" title="Opciones">
-                      <mat-icon>more_vert</mat-icon>
-                    </button>
-                    <mat-menu #menu="matMenu">
-                      <button mat-menu-item (click)="obtenerOpciones(1, row)">
-                        <span>Ver movimiento</span>
-                      </button>
-                      <button mat-menu-item (click)="obtenerOpciones(2, row)" *ngIf="validacionPermisos.sw_modificar_existencias">
-                        <span>Modificar lotes</span>
-                      </button>
-                      <button mat-menu-item (click)="obtenerOpciones(3, row)">
-                        <span>Logs</span>
-                      </button>
-                    </mat-menu>
-                </div>
-            </ng-template>
-        </ngx-datatable-column>
-    </ngx-datatable>
+  @for (col of productosM.cols; track col) {
+    <ngx-datatable-column class="tabla-interna" [prop]="col.prop" [name]="col.name" [width]="col.width">
+      <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value" >
+        @if ((col.prop != 'codigo_producto' && col.prop !== 'descripcion_producto' && col.prop != 'existencia' && col.prop != 'opciones')) {
+          <div class="cum">
+            {{row[col.prop]}}
+          </div>
+        }
+        @if ((col.prop == 'codigo_producto')) {
+          <div>
+            <button class="buttonEstdos _color_white {{ tabla.obtenerTipoProdcucto(row.tipo_producto_id)?.class }}">{{tabla.obtenerTipoProdcucto(row.tipo_producto_id)?.cod}}</button>
+            <span style="display: inline; margin-right: 3px;">{{row[col.prop]}}</span>
+            @if (row['estado'] == '0') {
+              <mat-icon style="color:#a94442; display: inline; font-size: medium; margin-left: -3px;">lock</mat-icon>
+            }
+          </div>
+        }
+        @if ((col.prop == 'descripcion_producto')) {
+          <div id="scrollableDiv" class="scroll-descripcion">
+            {{row[col.prop]}}
+          </div>
+        }
+        @if ((col.prop == 'existencia')) {
+          <div class="ajuste-distancia">
+            <div class="arrow">
+              @if (row['existencia_minima'] >= row['existencia'] && row['existencia_minima'] > 0) {
+                <mat-icon  style="display: inline; font-size: medium; color: red;"  title="Stock minimo es mayor al stock"
+                > arrow_downward </mat-icon>
+              }
+              @if (row['existencia_minima'] <= row['existencia'] && row['existencia_minima'] > 0) {
+                <mat-icon style="display: inline; font-size: medium; color: green;" title="Stock minimo es mayor al stock"
+                > arrow_upward </mat-icon>
+              }
+            </div>
+            {{row[col.prop]}}
+          </div>
+        }
+        <div class="div_center">
+          @if ((col.prop == 'opciones')) {
+            <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu" title="Opciones">
+              <mat-icon>more_vert</mat-icon>
+            </button>
+          }
+          <mat-menu #menu="matMenu">
+            <button mat-menu-item (click)="obtenerOpciones(1, row)">
+              <span>Ver movimiento</span>
+            </button>
+            @if (validacionPermisos.sw_modificar_existencias) {
+              <button mat-menu-item (click)="obtenerOpciones(2, row)">
+                <span>Modificar lotes</span>
+              </button>
+            }
+            <button mat-menu-item (click)="obtenerOpciones(3, row)">
+              <span>Logs</span>
+            </button>
+          </mat-menu>
+        </div>
+      </ng-template>
+    </ngx-datatable-column>
+  }
+</ngx-datatable>
 <!-- </div> -->
 

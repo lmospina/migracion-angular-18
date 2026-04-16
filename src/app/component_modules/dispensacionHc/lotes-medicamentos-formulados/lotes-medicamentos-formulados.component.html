@@ -1,85 +1,94 @@
 <!-- <p>lotes-medicamentos-formulados works!</p> -->
 <div style="width: 100%;">
-    <div class="dft_flex_nowrap dft_justify_center dft_align_center">
-        <hr style="width:100%;">
-        <div>
-            <p></p>
-            <mat-chip-set aria-label="Fish selection" style="width: 100%;">
+  <div class="dft_flex_nowrap dft_justify_center dft_align_center">
+    <hr style="width:100%;">
+    <div>
+      <p></p>
+      <mat-chip-set aria-label="Fish selection" style="width: 100%;">
                 <mat-chip style="width: max-content;
                             display: block;
                             text-align: center;">
-                    Informacion Formula</mat-chip>
-            </mat-chip-set>
-            <p></p>
-        </div>
-        <hr style="width:100%;">
+        Informacion Formula</mat-chip>
+      </mat-chip-set>
+      <p></p>
     </div>
-    <div style="height: 88%;">
-        <div style="width: 100%;">
-            <div class="container">
-                <div class="quadrant mat-form-field"  style="width: 60%;">
-                    <legend><strong>Producto</strong>  {{data.cabecera.codigo_medicamento}} - {{ data.cabecera.descripcion_prod}}</legend>
-                </div>
-                <div >
-                    <div class="quadrant mat-form-field">
-                        <legend>Cantidad solicitada</legend>
-                        <h4><strong>{{data.cabecera.cantidad_entrega}}</strong>  </h4>
-                    </div>
-                    <div class="quadrant mat-form-field" >
-                        <legend>Cantidad pendiente</legend>
-                        <h4><strong>{{data.cabecera.cantidadPendiente}}</strong>  </h4>
-                    </div>
-                </div>
-            </div>
+    <hr style="width:100%;">
+  </div>
+  <div style="height: 88%;">
+    <div style="width: 100%;">
+      <div class="container">
+        <div class="quadrant mat-form-field"  style="width: 60%;">
+          <legend><strong>Producto</strong>  {{data.cabecera.codigo_medicamento}} - {{ data.cabecera.descripcion_prod}}</legend>
         </div>
-        <div class="container">
-            <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
-                #my_table_ class="material striped"
-                [rows]="lotes"
-                [headerHeight]="50"
-                [columnMode]="tabla.ColumnMode.force"
-                [rowHeight]="32"
-                [limit]="tabla.limit"
-                [footerHeight]="50"
-                [scrollbarH]="tabla.scrollH"
-                [loadingIndicator]="loading">
-                <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnasLotes.cols;"  class="dft_row_width striped" [name]="col['name']" [width]="col['width']"  >
-                    <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value"  ngx-datatable-cell-template>
-                        <span matInput title="row[col.prop]" class="ng-star-inserted" style="padding:0px;" [ngStyle]="{'text-align': (col['name'] == 'Descripcion') ? 'left': 'center'}">
-                            {{row[col['prop']]}}
-                        </span>
-
-                        <span matInput title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] === 'Fecha vencimiento' && esFormulaFarmaciaApoyo == false)"
-                            style="padding:0px; text-align: center;">
-                            <button matInput [class]="tabla.getEstadosLotesProxVencer(row.estado_producto)">{{ row.fecha_vencimiento }}</button>
-                        </span>
-                        <input matInput type="number" [(ngModel)]="row.cantidadDispensada" *ngIf="( col['name'] === 'Cantidad')" [value]="row.existencia_actual" style="text-align: center ;" [disabled]="row['loteseleccionado'] == true">
-                        <button mat-icon-button *ngIf="(col['name'] === 'Dispensar')" style="text-align: center;"  [ngStyle]="{'color':  (row['loteseleccionado'] == false) ? '#2a4fc6':'#5cbc5c'}"  [disabled]="row['estado_prodcucto'] == 1" (click)="temporalLotes(row,rowIndex)" [(ngModel)]="row.loteseleccionado">
-                        <!-- <button mat-icon-button *ngIf="(col['name'] === 'Dispensar')" [ngStyle]="{'color':  (row['loteseleccionado'] == false) ?'#2a4fc6':'#5cbc5c'}" [disabled]="row['estado_producto'] == 1"  (click)="temporalLotes(row)" [(ngModel)]="row.loteseleccionado"> -->
-                            <i class="bi bi-check-circle-fill"></i>
-                        </button>
-
-                        <!-- seccion de farmacia de apoyo -->
-                        <input matInput type="text" placeholder="0" [(ngModel)]="row.lote" *ngIf="( col['name'] === 'Lote' && esFormulaFarmaciaApoyo == true)" class="_input" style="text-align: center ;" [disabled]="row['loteseleccionado'] == true"  >
-                        <input matInput type="date" placeholder="0" [(ngModel)]="row.fecha_vencimiento" *ngIf="( col['name'] === 'Fecha vencimiento' && esFormulaFarmaciaApoyo == true)" class="_input" style="padding-right: 22%; padding-left: 22%;" [disabled]="row['loteseleccionado'] == true">
-                        <button mat-icon-button *ngIf="(col['name'] === 'add')" style="color: #2a4fc6; text-align: center;" (click)="duplicarProducto(row, rowIndex)" >
-                            <!-- <button mat-icon-button *ngIf="(col['name'] === 'Dispensar')" [ngStyle]="{'color':  [disabled]="row['estado_producto'] == 2 ?'#2a4f6':'#999999;', 'text-align': 'center'}" [disabled]="row['estado_producto'] == 2"  (click)="prueba(row)"> -->
-                                <i class="bi bi-plus-circle-fill"></i>
-                            </button>
-
-
-
-                    </ng-template>
-                </ngx-datatable-column>
-            </ngx-datatable>
+        <div >
+          <div class="quadrant mat-form-field">
+            <legend>Cantidad solicitada</legend>
+            <h4><strong>{{data.cabecera.cantidad_entrega}}</strong>  </h4>
+          </div>
+          <div class="quadrant mat-form-field" >
+            <legend>Cantidad pendiente</legend>
+            <h4><strong>{{data.cabecera.cantidadPendiente}}</strong>  </h4>
+          </div>
         </div>
-
+      </div>
     </div>
-    <br>
-        <div style="height: 15%;">
-            <button type="button" class="pull-right _bg_primary _color_white dft_mr_right_5 mat-button mat-button-base"
-                (click)="onClose()">Cerrar</button>
-        </div>
+    <div class="container">
+      <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+        #my_table_ class="material striped"
+        [rows]="lotes"
+        [headerHeight]="50"
+        [columnMode]="tabla.ColumnMode.force"
+        [rowHeight]="32"
+        [limit]="tabla.limit"
+        [footerHeight]="50"
+        [scrollbarH]="tabla.scrollH"
+        [loadingIndicator]="loading">
+        @for (col of columnasLotes.cols; track col) {
+          <ngx-datatable-column cellClass="getCellClass"  class="dft_row_width striped" [name]="col['name']" [width]="col['width']"  >
+            <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value"  ngx-datatable-cell-template>
+              <span matInput title="row[col.prop]" class="ng-star-inserted" style="padding:0px;" [ngStyle]="{'text-align': (col['name'] == 'Descripcion') ? 'left': 'center'}">
+                {{row[col['prop']]}}
+              </span>
+              @if ((col['name'] === 'Fecha vencimiento' && esFormulaFarmaciaApoyo == false)) {
+                <span matInput title="row[col.prop]" class="ng-star-inserted"
+                  style="padding:0px; text-align: center;">
+                  <button matInput [class]="tabla.getEstadosLotesProxVencer(row.estado_producto)">{{ row.fecha_vencimiento }}</button>
+                </span>
+              }
+              @if (( col['name'] === 'Cantidad')) {
+                <input matInput type="number" [(ngModel)]="row.cantidadDispensada" [value]="row.existencia_actual" style="text-align: center ;" [disabled]="row['loteseleccionado'] == true">
+              }
+              @if ((col['name'] === 'Dispensar')) {
+                <button mat-icon-button style="text-align: center;"  [ngStyle]="{'color':  (row['loteseleccionado'] == false) ? '#2a4fc6':'#5cbc5c'}"  [disabled]="row['estado_prodcucto'] == 1" (click)="temporalLotes(row,rowIndex)" [(ngModel)]="row.loteseleccionado">
+                  <!-- <button mat-icon-button *ngIf="(col['name'] === 'Dispensar')" [ngStyle]="{'color':  (row['loteseleccionado'] == false) ?'#2a4fc6':'#5cbc5c'}" [disabled]="row['estado_producto'] == 1"  (click)="temporalLotes(row)" [(ngModel)]="row.loteseleccionado"> -->
+                  <i class="bi bi-check-circle-fill"></i>
+                </button>
+              }
+              <!-- seccion de farmacia de apoyo -->
+              @if (( col['name'] === 'Lote' && esFormulaFarmaciaApoyo == true)) {
+                <input matInput type="text" placeholder="0" [(ngModel)]="row.lote" class="_input" style="text-align: center ;" [disabled]="row['loteseleccionado'] == true"  >
+              }
+              @if (( col['name'] === 'Fecha vencimiento' && esFormulaFarmaciaApoyo == true)) {
+                <input matInput type="date" placeholder="0" [(ngModel)]="row.fecha_vencimiento" class="_input" style="padding-right: 22%; padding-left: 22%;" [disabled]="row['loteseleccionado'] == true">
+              }
+              @if ((col['name'] === 'add')) {
+                <button mat-icon-button style="color: #2a4fc6; text-align: center;" (click)="duplicarProducto(row, rowIndex)" >
+                  <!-- <button mat-icon-button *ngIf="(col['name'] === 'Dispensar')" [ngStyle]="{'color':  [disabled]="row['estado_producto'] == 2 ?'#2a4f6':'#999999;', 'text-align': 'center'}" [disabled]="row['estado_producto'] == 2"  (click)="prueba(row)"> -->
+                  <i class="bi bi-plus-circle-fill"></i>
+                </button>
+              }
+            </ng-template>
+          </ngx-datatable-column>
+        }
+      </ngx-datatable>
+    </div>
 
-</div>
-<!-- ngStyle]="{ 'color': dynamicColor, 'font-size': dynamicFontSize + 'px' }" -->
+  </div>
+  <br>
+    <div style="height: 15%;">
+      <button type="button" class="pull-right _bg_primary _color_white dft_mr_right_5 mat-button mat-button-base"
+      (click)="onClose()">Cerrar</button>
+    </div>
+
+  </div>
+  <!-- ngStyle]="{ 'color': dynamicColor, 'font-size': dynamicFontSize + 'px' }" -->

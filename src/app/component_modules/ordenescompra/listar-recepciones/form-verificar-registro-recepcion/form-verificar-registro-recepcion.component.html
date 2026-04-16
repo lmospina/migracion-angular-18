@@ -1,43 +1,43 @@
 <div style="width: 100%;">
-    <div style="text-align: center; padding-bottom: 5px;">
-        <h1 style="margin-bottom:5px; display: inline;" [ngClass]="recepcionId == 0? '' : 'plantillaTop'">Recepción #{{recepcionId}}</h1>
-        <button mat-icon-button class="close-button" [mat-dialog-close]="true">
-            <mat-icon class="close-icon" color="warn">close</mat-icon>
-        </button>
-        <hr class="style-gradient-blue" style="width: 100%; padding-bottom: 5px;"/>
-    </div>
+  <div style="text-align: center; padding-bottom: 5px;">
+    <h1 style="margin-bottom:5px; display: inline;" [ngClass]="recepcionId == 0? '' : 'plantillaTop'">Recepción #{{recepcionId}}</h1>
+    <button mat-icon-button class="close-button" [mat-dialog-close]="true">
+      <mat-icon class="close-icon" color="warn">close</mat-icon>
+    </button>
+    <hr class="style-gradient-blue" style="width: 100%; padding-bottom: 5px;"/>
+  </div>
 </div>
 
 <div class="formulario-deshabilitado">
-    <app-dft-select-srch-ngx style="cursor: no-drop;" _width="18%" [config]="config" [data]="listaTransportadoras" placeholder = "Transportadora"
-      class="dft_mr_right_5 dft_mr_left_5" [activo]="true" [value]="transportadora" class="desactivado">
-    </app-dft-select-srch-ngx>
+  <app-dft-select-srch-ngx style="cursor: no-drop;" _width="18%" [config]="config" [data]="listaTransportadoras" placeholder = "Transportadora"
+    class="dft_mr_right_5 dft_mr_left_5" [activo]="true" [value]="transportadora" class="desactivado">
+  </app-dft-select-srch-ngx>
 
-    <mat-form-field style="width: 15%; cursor: no-drop;" class="dft_mr_right_5 dft_mr_left_5">
-        <mat-label>No. Guia</mat-label>
-        <input matInput placeholder="N° Guia" [(ngModel)]="numGuia" disabled>
+  <mat-form-field style="width: 15%; cursor: no-drop;" class="dft_mr_right_5 dft_mr_left_5">
+    <mat-label>No. Guia</mat-label>
+    <input matInput placeholder="N° Guia" [(ngModel)]="numGuia" disabled>
+  </mat-form-field>
+
+  <div style="width: 15%; display: inline-flex;">
+    <mat-form-field style="width: 45%; cursor: no-drop;" class="dft_mr_right_5 dft_mr_left_5">
+      <mat-label>Cajas</mat-label>
+      <input matInput placeholder="Cantidad Cajas" [(ngModel)]="cajas" disabled>
     </mat-form-field>
 
-    <div style="width: 15%; display: inline-flex;">
-        <mat-form-field style="width: 45%; cursor: no-drop;" class="dft_mr_right_5 dft_mr_left_5">
-            <mat-label>Cajas</mat-label>
-            <input matInput placeholder="Cantidad Cajas" [(ngModel)]="cajas" disabled>
-          </mat-form-field>
-    
-        <mat-form-field style="width: 45%; cursor: no-drop;" class="dft_mr_right_5 dft_mr_left_5">
-          <mat-label>Neveras</mat-label>
-          <input matInput placeholder="Cantidad Neveras" [(ngModel)]="neveras" disabled>
-        </mat-form-field>
-    </div>
-
-    <mat-form-field style="width: 15%; cursor: no-drop;" class="dft_mr_right_5 dft_mr_left_5">
-        <mat-label>Temperatura</mat-label>
-        <input matInput placeholder="Temperatura °C" [(ngModel)]="temperatura" (keypress)="actualizarCamposCabecera($event)" [disabled]="neveras==0 || data.estado == 2">
+    <mat-form-field style="width: 45%; cursor: no-drop;" class="dft_mr_right_5 dft_mr_left_5">
+      <mat-label>Neveras</mat-label>
+      <input matInput placeholder="Cantidad Neveras" [(ngModel)]="neveras" disabled>
     </mat-form-field>
+  </div>
 
-    <div style="display: inline-block; text-align: center; cursor: no-drop;" class="dft_mr_right_5 dft_mr_left_5">
-        <mat-label style="display: flex;" class="dft_mr_bottom_10">Contiene Medicamento/Dispositivo</mat-label>
-        <input type="checkbox" id="check" style="display: none; cursor: no-drop;" (click)="onChangeContiene()" disabled>
+  <mat-form-field style="width: 15%; cursor: no-drop;" class="dft_mr_right_5 dft_mr_left_5">
+    <mat-label>Temperatura</mat-label>
+    <input matInput placeholder="Temperatura °C" [(ngModel)]="temperatura" (keypress)="actualizarCamposCabecera($event)" [disabled]="neveras==0 || data.estado == 2">
+  </mat-form-field>
+
+  <div style="display: inline-block; text-align: center; cursor: no-drop;" class="dft_mr_right_5 dft_mr_left_5">
+    <mat-label style="display: flex;" class="dft_mr_bottom_10">Contiene Medicamento/Dispositivo</mat-label>
+    <input type="checkbox" id="check" style="display: none; cursor: no-drop;" (click)="onChangeContiene()" disabled>
         <span [ngStyle]="{
           'background': (!contiene) ? '#45a92c' : '#39b3d7',
           'border': '1px solid #999999',
@@ -46,7 +46,7 @@
           'padding': '5px',
           'borderRadius': '1em'
         }">
-        <label for="check">
+      <label for="check">
         <span [ngStyle]="{
           'display': 'block',
           'width': '2em',
@@ -59,88 +59,102 @@
           'border': '1px solid #999999',
           'borderRadius': '1em'
         }"></span>
-        </label>
-        <label for="check" *ngIf="contiene"
-            style="padding-left: 0.5em; padding-right: 2em; color: white;">Dispositivo</label>
-        <label for="check" *ngIf="!contiene"
-            style="padding-left: 2em; padding-right: 0.5em; color: white;">Medicamento</label>
-        </span>
-    </div>
+      </label>
+      @if (contiene) {
+        <label for="check"
+        style="padding-left: 0.5em; padding-right: 2em; color: white;">Dispositivo</label>
+      }
+      @if (!contiene) {
+        <label for="check"
+        style="padding-left: 2em; padding-right: 0.5em; color: white;">Medicamento</label>
+      }
+    </span>
+  </div>
 
-    <app-dft-select-srch-ngx style="cursor: no-drop;" _width="21%" [config]="config" [data]="listaProveedores" placeholder = "Proveedor"
-      class="dft_mr_right_5 dft_mr_left_5" [activo]="true" [value]="proveedor"  class="desactivado">
-    </app-dft-select-srch-ngx>
+  <app-dft-select-srch-ngx style="cursor: no-drop;" _width="21%" [config]="config" [data]="listaProveedores" placeholder = "Proveedor"
+    class="dft_mr_right_5 dft_mr_left_5" [activo]="true" [value]="proveedor"  class="desactivado">
+  </app-dft-select-srch-ngx>
 
-    <mat-form-field style="width: 15%; cursor: no-drop;" class="dft_mr_right_5 dft_mr_left_5">
-        <mat-label>No. Orden</mat-label>
-        <input matInput placeholder="N° Orden" [(ngModel)]="numOrdenC" disabled>
-    </mat-form-field>
+  <mat-form-field style="width: 15%; cursor: no-drop;" class="dft_mr_right_5 dft_mr_left_5">
+    <mat-label>No. Orden</mat-label>
+    <input matInput placeholder="N° Orden" [(ngModel)]="numOrdenC" disabled>
+  </mat-form-field>
 
-    <mat-form-field style="width: 15%; cursor: no-drop;" class="dft_mr_right_5 dft_mr_left_5">
-        <mat-label>No. Factura</mat-label>
-        <input matInput placeholder="N° Factura" [(ngModel)]="numFactura" disabled>
-    </mat-form-field>
+  <mat-form-field style="width: 15%; cursor: no-drop;" class="dft_mr_right_5 dft_mr_left_5">
+    <mat-label>No. Factura</mat-label>
+    <input matInput placeholder="N° Factura" [(ngModel)]="numFactura" disabled>
+  </mat-form-field>
 
-    <app-dft-select-srch-ngx style="cursor: no-drop;" _width="18%" [config]="config" [data]="listaNovedades" placeholder = "Novedad"
-      class="dft_mr_right_5 dft_mr_left_5" [activo]="true" [value]="novedad"  class="desactivado">
-    </app-dft-select-srch-ngx>
+  <app-dft-select-srch-ngx style="cursor: no-drop;" _width="18%" [config]="config" [data]="listaNovedades" placeholder = "Novedad"
+    class="dft_mr_right_5 dft_mr_left_5" [activo]="true" [value]="novedad"  class="desactivado">
+  </app-dft-select-srch-ngx>
 
-    <app-dft-date-picker style="cursor: no-drop;" _width="15%" class="dft_mr_right_5 dft_mr_left_5" _typeFecha="I" _label="Fecha Ingreso"
-      [fechaSeleccionada]="fechaIngreso" [inputDisabled]="true"></app-dft-date-picker>
+  <app-dft-date-picker style="cursor: no-drop;" _width="15%" class="dft_mr_right_5 dft_mr_left_5" _typeFecha="I" _label="Fecha Ingreso"
+  [fechaSeleccionada]="fechaIngreso" [inputDisabled]="true"></app-dft-date-picker>
 
-    <app-dft-time-picker style="cursor: no-drop;" _width="15%" class="dft_mr_right_5 dft_mr_left_5" _label="Hora Ingreso"
-      [horaSeleccionada]="horaIngreso" [inputDisabled]="true"></app-dft-time-picker>  
+  <app-dft-time-picker style="cursor: no-drop;" _width="15%" class="dft_mr_right_5 dft_mr_left_5" _label="Hora Ingreso"
+  [horaSeleccionada]="horaIngreso" [inputDisabled]="true"></app-dft-time-picker>
 
-    <mat-form-field style="width: calc(18% - 5px);" class="dft_mr_right_5 dft_mr_left_5">
+  <mat-form-field style="width: calc(18% - 5px);" class="dft_mr_right_5 dft_mr_left_5">
     <mat-label>Observacion</mat-label>
     <textarea matInput placeholder="Observacion" [(ngModel)]="observacion" disabled></textarea>
-    </mat-form-field>  
+  </mat-form-field>
 </div>
 
 <!-- <mat-divider class="dft_mr_top_20 dft_mr_bottom_20"></mat-divider> -->
 <hr class="style-gradient-blue" style="width: 100%; margin-top: 1%; margin-bottom: 1%;"/>
 
-<div>                
-    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
-        #my_table class="material striped"
-            [columnMode]="tabla.ColumnMode.force"
-            [headerHeight]="50"
-            [footerHeight]="0"
-            [rowHeight]="40"
-            [scrollbarV]="true"
-            [rows]="listaProductosR"
-            [loadingIndicator]="loading"
-        >
-        <ngx-datatable-column *ngFor="let col of columnas.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
-            <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-                <div *ngIf="(col.name != 'Rec.' && col.name != 'Novedad' && col.name != 'Opciones')">
-                    {{row[col.prop]}}
-                </div>
-                <div *ngIf="(col.name == 'Rec.')">
-                    <input #inputRef1 step="any" class="_input" type="number" [(ngModel)]="row.cantidad_recibida" (keypress)="texto.valNum($event, false)"
-                        (keypress)="texto.onKeyPressAll($event)" (click)="inputRef1.select()" [disabled]="disabledItems"/>
-                </div>
-                <div *ngIf="(col.name == 'Novedad')" style="text-align: center;">
-                    <app-dft-select-srch-ngx _width="80%" [value]="row.novedad" [config]="config" [data]="listaNovedades" placeholder = "" 
-                    (valueChange)="asignarTabla('listaProductosR', 'novedad', rowIndex, $event)" [activo]="disabledItems"></app-dft-select-srch-ngx>
-                </div>
-                <div *ngIf="(col.name == 'Opciones')" style="text-align: center;">
-                    <button mat-icon-button matTooltip="Actualizar Prodcuto" (click)="actualizarProducto(row)" style="font-size: x-large;"
-                        [disabled]="row.cantidad_recibida <= 0 || disabledItems">
-                        <i class="bi bi-check-square"></i>
-                    </button>
-                </div>
-            </ng-template>
-        </ngx-datatable-column>
-    </ngx-datatable>
+<div>
+  <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+    #my_table class="material striped"
+    [columnMode]="tabla.ColumnMode.force"
+    [headerHeight]="50"
+    [footerHeight]="0"
+    [rowHeight]="40"
+    [scrollbarV]="true"
+    [rows]="listaProductosR"
+    [loadingIndicator]="loading"
+    >
+    @for (col of columnas.cols; track col) {
+      <ngx-datatable-column class="dft_row_width" [name]="col.name" [width]="col.width">
+        <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+          @if ((col.name != 'Rec.' && col.name != 'Novedad' && col.name != 'Opciones')) {
+            <div>
+              {{row[col.prop]}}
+            </div>
+          }
+          @if ((col.name == 'Rec.')) {
+            <div>
+              <input #inputRef1 step="any" class="_input" type="number" [(ngModel)]="row.cantidad_recibida" (keypress)="texto.valNum($event, false)"
+                (keypress)="texto.onKeyPressAll($event)" (click)="inputRef1.select()" [disabled]="disabledItems"/>
+            </div>
+          }
+          @if ((col.name == 'Novedad')) {
+            <div style="text-align: center;">
+              <app-dft-select-srch-ngx _width="80%" [value]="row.novedad" [config]="config" [data]="listaNovedades" placeholder = ""
+              (valueChange)="asignarTabla('listaProductosR', 'novedad', rowIndex, $event)" [activo]="disabledItems"></app-dft-select-srch-ngx>
+            </div>
+          }
+          @if ((col.name == 'Opciones')) {
+            <div style="text-align: center;">
+              <button mat-icon-button matTooltip="Actualizar Prodcuto" (click)="actualizarProducto(row)" style="font-size: x-large;"
+                [disabled]="row.cantidad_recibida <= 0 || disabledItems">
+                <i class="bi bi-check-square"></i>
+              </button>
+            </div>
+          }
+        </ng-template>
+      </ngx-datatable-column>
+    }
+  </ngx-datatable>
 </div>
 
 <div style="direction: rtl;" class="dft_mr_top_20">
-    <button mat-button style="margin-bottom: -20px;" class="acept-button dft_mr_right_20 dft_mr_top_20 _bg_primary _color_white"
-        (click)="finalizarRecepcion()" [disabled]="validaCantidadRecibida()">
-        Aceptar <mat-icon class="acept-icon" class="custom-green">check</mat-icon>
-    </button>
-    <button mat-button style="margin-bottom: -20px;" class="close-button dft_mr_right_20 dft_mr_top_20 _bg_primary _color_white" [mat-dialog-close]="true">
-        Cancelar <mat-icon class="close-icon" color="warn">close</mat-icon>
-    </button>
+  <button mat-button style="margin-bottom: -20px;" class="acept-button dft_mr_right_20 dft_mr_top_20 _bg_primary _color_white"
+    (click)="finalizarRecepcion()" [disabled]="validaCantidadRecibida()">
+    Aceptar <mat-icon class="acept-icon" class="custom-green">check</mat-icon>
+  </button>
+  <button mat-button style="margin-bottom: -20px;" class="close-button dft_mr_right_20 dft_mr_top_20 _bg_primary _color_white" [mat-dialog-close]="true">
+    Cancelar <mat-icon class="close-icon" color="warn">close</mat-icon>
+  </button>
 </div>

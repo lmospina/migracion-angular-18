@@ -1,47 +1,65 @@
 <div class="dft_flex dft_justify_between dft_align_center" style="padding-top: 20px;">
 
-    <div style="width: 20%;">
-        <app-dft-select-srch-ngx _width="100%" [data]="empresas" placeholder="Empresa" class="dft_mr_right_10" [value]="valueEmpresa"
-        (valueChange) = "asignar('valueEmpresa', $event)" ></app-dft-select-srch-ngx>
-    </div>
-    <div>
-        <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
-            <mat-label>Buscar</mat-label>
-            <input matInput placeholder="Buscar" (keypress)="buscadorExistencias($event)" [(ngModel)]="filtroBusqueda">
-            <mat-icon class="cursor-pointer" matSuffix (click)="buscadorExistencias($event)">search</mat-icon>
-        </mat-form-field>
-    </div>
+  <div style="width: 20%;">
+    <app-dft-select-srch-ngx _width="100%" [data]="empresas" placeholder="Empresa" class="dft_mr_right_10" [value]="valueEmpresa"
+    (valueChange) = "asignar('valueEmpresa', $event)" ></app-dft-select-srch-ngx>
+  </div>
+  <div>
+    <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
+      <mat-label>Buscar</mat-label>
+      <input matInput placeholder="Buscar" (keypress)="buscadorExistencias($event)" [(ngModel)]="filtroBusqueda">
+      <mat-icon class="cursor-pointer" matSuffix (click)="buscadorExistencias($event)">search</mat-icon>
+    </mat-form-field>
+  </div>
 </div>
 
 <div style="margin-bottom: 20px;">
-    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
-        #my_table_ class="material striped"
-        [rows]="listadoProductosExstncias"
-        [headerHeight]="50"
-        [columnMode]="tabla.ColumnMode.force"
-        [rowHeight]="32"
-        [limit]="20"
-        [footerHeight]="50"
-        [scrollbarH]="tabla.scrollH"
-        [scrollbarV]="true"
+  <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+    #my_table_ class="material striped"
+    [rows]="listadoProductosExstncias"
+    [headerHeight]="50"
+    [columnMode]="tabla.ColumnMode.force"
+    [rowHeight]="32"
+    [limit]="20"
+    [footerHeight]="50"
+    [scrollbarH]="tabla.scrollH"
+    [scrollbarV]="true"
     >
-        <ngx-datatable-column *ngFor="let col of productos.cols" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
-            <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-                <div *ngIf="(col.prop != 'codigo_producto' && col.prop != 'existencia')">
-                    {{row[col.prop]}}
-                </div>                
-                <div *ngIf="(col.prop == 'codigo_producto')">
-                    <span class="label label-success" style="display: inline; margin-right: 3px;" *ngIf="row['tipo_producto_id'] == 1">N</span>
-                    <span class="label label-danger" style="display: inline; margin-right: 3px;" *ngIf="row['tipo_producto_id'] == 2">A</span>
-                    <span class="label label-warning" style="display: inline; margin-right: 3px;" *ngIf="row['tipo_producto_id'] == 3">C</span>
-                    <span class="label label-primary" style="display: inline; margin-right: 3px;" *ngIf="row['tipo_producto_id'] == 4">I</span>
-                    <span class="label label-info" style="display: inline; margin-right: 3px;" *ngIf="row['tipo_producto_id'] == 5">Ne</span>
-                    <span style="display: inline; margin-right: 3px;">{{row[col.prop]}}</span>
-                </div>
-                <div *ngIf="(col.prop == 'existencia')" style="text-align: right; margin-right: 10px;">
-                    {{row[col.prop]}}
-                </div>
-            </ng-template>
-        </ngx-datatable-column>
-    </ngx-datatable>
+    @for (col of productos.cols; track col) {
+      <ngx-datatable-column class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
+        <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+          @if ((col.prop != 'codigo_producto' && col.prop != 'existencia')) {
+            <div>
+              {{row[col.prop]}}
+            </div>
+          }
+          @if ((col.prop == 'codigo_producto')) {
+            <div>
+              @if (row['tipo_producto_id'] == 1) {
+                <span class="label label-success" style="display: inline; margin-right: 3px;">N</span>
+              }
+              @if (row['tipo_producto_id'] == 2) {
+                <span class="label label-danger" style="display: inline; margin-right: 3px;">A</span>
+              }
+              @if (row['tipo_producto_id'] == 3) {
+                <span class="label label-warning" style="display: inline; margin-right: 3px;">C</span>
+              }
+              @if (row['tipo_producto_id'] == 4) {
+                <span class="label label-primary" style="display: inline; margin-right: 3px;">I</span>
+              }
+              @if (row['tipo_producto_id'] == 5) {
+                <span class="label label-info" style="display: inline; margin-right: 3px;">Ne</span>
+              }
+              <span style="display: inline; margin-right: 3px;">{{row[col.prop]}}</span>
+            </div>
+          }
+          @if ((col.prop == 'existencia')) {
+            <div style="text-align: right; margin-right: 10px;">
+              {{row[col.prop]}}
+            </div>
+          }
+        </ng-template>
+      </ngx-datatable-column>
+    }
+  </ngx-datatable>
 </div>

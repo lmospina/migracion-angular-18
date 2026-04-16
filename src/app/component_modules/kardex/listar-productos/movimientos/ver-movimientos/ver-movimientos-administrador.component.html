@@ -1,19 +1,28 @@
 <div class="dft_flex_nowrap dft_justify_center dft_align_center dft_mr_bottom_20">
-    <mat-toolbar>
-        <span style="margin-inline: auto; font-size: medium;">Movimientos del producto {{data.dataProducto.nombre_producto}}</span>
-    </mat-toolbar>
+  <mat-toolbar>
+    <span style="margin-inline: auto; font-size: medium;">Movimientos del producto {{data.dataProducto.nombre_producto}}</span>
+  </mat-toolbar>
 </div>
 
 <mat-divider></mat-divider>
 
 <mat-tab-group disableRipple (selectedTabChange)="tabChange($event)" [@.disabled]="true">
-    <mat-tab *ngFor="let info of tabs" [label]="info.title">
-        <ng-template matTabContent>            
-            <app-ver-movimientos-productos *ngIf="info.tabKey == 'step1'"></app-ver-movimientos-productos>
-            <app-ver-pendientes-farmacias *ngIf="info.tabKey == 'step2'"></app-ver-pendientes-farmacias>
-            <app-ver-pendientes-clientes *ngIf="info.tabKey == 'step3'"></app-ver-pendientes-clientes>
-            <app-ver-pendientes-oc *ngIf="info.tabKey == 'step4'"></app-ver-pendientes-oc>
-        </ng-template>
+  @for (info of tabs; track info) {
+    <mat-tab [label]="info.title">
+      <ng-template matTabContent>
+        @if (info.tabKey == 'step1') {
+          <app-ver-movimientos-productos></app-ver-movimientos-productos>
+        }
+        @if (info.tabKey == 'step2') {
+          <app-ver-pendientes-farmacias></app-ver-pendientes-farmacias>
+        }
+        @if (info.tabKey == 'step3') {
+          <app-ver-pendientes-clientes></app-ver-pendientes-clientes>
+        }
+        @if (info.tabKey == 'step4') {
+          <app-ver-pendientes-oc></app-ver-pendientes-oc>
+        }
+      </ng-template>
     </mat-tab>
+  }
 </mat-tab-group>
-  

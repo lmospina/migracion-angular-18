@@ -1,7 +1,7 @@
 <div class="dft_flex_nowrap dft_justify_center dft_align_center dft_mr_bottom_10">
-    <mat-toolbar>
-        <span style="margin-inline: auto;">Creacion y modificacion de productos</span>
-    </mat-toolbar>
+  <mat-toolbar>
+    <span style="margin-inline: auto;">Creacion y modificacion de productos</span>
+  </mat-toolbar>
 </div>
 
 <mat-divider></mat-divider>
@@ -9,741 +9,821 @@
 <!-- ESTADO 0 => CREAR, 1 => MODIFICAR -->
 
 <mat-stepper  [linear]="isLinear" #stepper>
-    <mat-step [stepControl]="firstFormGroup" (interacted)="false"> 
-        <ng-template matStepLabel>Formulario Compras</ng-template>
-        <form [formGroup]="firstFormGroup" *ngIf="firstFormGroup">    
-            <div class="dft_flex dft_column dft_mr_top_10">
-                <div style="width: 100%;">
-                    
-                    <app-dft-select-srch-ngx _width="32.6%" [data]="listaGruposCP" placeholder="Grupo:" class="dft_mr_right_10" [value]="valueGruposCP"
-                    (valueChange) = "asignar('valueGruposCP', $event)" *ngIf="data.estado == 0"></app-dft-select-srch-ngx>
-
-                    <app-dft-select-srch-ngx _width="32.6%" [data]="listaGruposCP" placeholder="Grupo:" class="dft_mr_right_10" [value]="valueGruposCP"
-                    (valueChange) = "asignar('valueGruposCP', $event)" *ngIf="data.estado == 1" [activo]="true"></app-dft-select-srch-ngx>
-
-                    <app-dft-select-srch-ngx _width="32.6%" [data]="listaClases" placeholder="Clase:" class="dft_mr_right_10" [value]="valueClases"
-                    (valueChange) = "asignar('valueClases', $event)" *ngIf="data.estado == 0"></app-dft-select-srch-ngx>
-
-                    <app-dft-select-srch-ngx _width="32.6%" [data]="listaClases" placeholder="Clase:" class="dft_mr_right_10" [value]="valueClases"
-                    (valueChange) = "asignar('valueClases', $event)" *ngIf="data.estado == 1 && data.producto.sw_medicamento == '1'" [activo]="!validacionPermisos.sw_crear_productos_compras_codificacion_productos"></app-dft-select-srch-ngx>
-
-                    <app-dft-select-srch-ngx _width="32.6%" [data]="listaClases" placeholder="Clase:" class="dft_mr_right_10" [value]="valueClases"
-                    (valueChange) = "asignar('valueClases', $event)" *ngIf="data.estado == 1 && data.producto.sw_medicamento == '0'"></app-dft-select-srch-ngx>
-                    
-                    <app-dft-select-srch-ngx _width="32.6%" [data]="listaSubclases" placeholder="Subclase:" class="dft_mr_right_10" [value]="valueSubClases"
-                    (valueChange) = "asignar('valueSubClases', $event)" *ngIf="data.estado == 0"></app-dft-select-srch-ngx>
-
-                    <app-dft-select-srch-ngx _width="32.6%" [data]="listaSubclases" placeholder="Subclase:" class="dft_mr_right_10" [value]="valueSubClases"
-                    (valueChange) = "asignar('valueSubClases', $event)" *ngIf="data.estado == 1 && data.producto.sw_medicamento == '1'" [activo]="!validacionPermisos.sw_crear_productos_compras_codificacion_productos"></app-dft-select-srch-ngx>
-
-                    <app-dft-select-srch-ngx _width="32.6%" [data]="listaSubclases" placeholder="Subclase:" class="dft_mr_right_10" [value]="valueSubClases"
-                    (valueChange) = "asignar('valueSubClases', $event)" *ngIf="data.estado == 1 && data.producto.sw_medicamento == '0'"></app-dft-select-srch-ngx>
-                                        
-                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);" *ngIf="data.estado == 1">
-                        <mat-label>Consecutivo:</mat-label>
-                        <input matInput formControlName="consecutivo" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
-                    </mat-form-field>
-
-                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);" *ngIf="data.estado == 0">
-                        <mat-label>Consecutivo:</mat-label>
-                        <input matInput [(ngModel)]="consecutivo" [disabled]="true" [ngModelOptions]="{standalone: true}" disabled="false" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
-                    </mat-form-field>
-
-                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);" *ngIf="data.estado == 1">
-                        <mat-label>Codigo Producto:</mat-label>
-                        <input matInput formControlName="codProducto" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
-                    </mat-form-field>
-
-                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);" *ngIf="data.estado == 0">
-                        <mat-label>Codigo Producto:</mat-label>
-                        <input matInput [(ngModel)]="codProducto" [disabled]="true" [ngModelOptions]="{standalone: true}" disabled="false" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
-                    </mat-form-field>
-
-                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                        <mat-label>Descripcion:</mat-label>
-                        <input matInput formControlName="descripcion" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
-                    </mat-form-field>
-
-                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                        <mat-label>Descripcion Abreviada:</mat-label>
-                        <input matInput formControlName="descripcion_abrv" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
-                    </mat-form-field>
-
-                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                        <mat-label>Denominacion Comun Internacional (DCI):</mat-label>
-                        <input matInput formControlName="dci" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
-                    </mat-form-field>
-
-                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                        <mat-label>Codigo de Barras:</mat-label>
-                        <input matInput formControlName="codBarras" onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
-                    </mat-form-field>
-
-                    <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaFabricante" placeholder="Fabricante:" class="dft_mr_right_10" [value]="valueFabricante" style="width: calc(33% - 5px);"
-                    (valueChange) = "asignar('valueFabricante', $event)" *ngIf="data.estado == 0"></app-dft-select-srch-ngx>
-
-                    <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaFabricante" placeholder="Fabricante:" class="dft_mr_right_10" [value]="valueFabricante" style="width: calc(33% - 5px);"
-                    (valueChange) = "asignar('valueFabricante', $event)" *ngIf="data.estado == 1 && data.producto.sw_medicamento == '1'" [activo]="!validacionPermisos.sw_crear_productos_compras_codificacion_productos"></app-dft-select-srch-ngx>
-
-                    <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaFabricante" placeholder="Fabricante:" class="dft_mr_right_10" [value]="valueFabricante" style="width: calc(33% - 5px);"
-                    (valueChange) = "asignar('valueFabricante', $event)" *ngIf="data.estado == 1 && data.producto.sw_medicamento == '0'"></app-dft-select-srch-ngx>
-
-                    <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaPaises" placeholder="Pais de fabricacion:" class="dft_mr_right_10" [value]="valuePaises" style="width: calc(33% - 5px);"
-                    (valueChange) = "asignar('valuePaises', $event)" *ngIf="data.estado == 0"></app-dft-select-srch-ngx>
-
-                    <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaPaises" placeholder="Pais de fabricacion:" class="dft_mr_right_10" [value]="valuePaises" style="width: calc(33% - 5px);"
-                    (valueChange) = "asignar('valuePaises', $event)" *ngIf="data.estado == 1 && data.producto.sw_medicamento == '1'" [activo]="!validacionPermisos.sw_crear_productos_compras_codificacion_productos"></app-dft-select-srch-ngx>
-
-                    <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaPaises" placeholder="Pais de fabricacion:" class="dft_mr_right_10" [value]="valuePaises" style="width: calc(33% - 5px);"
-                    (valueChange) = "asignar('valuePaises', $event)" *ngIf="data.estado == 1 && data.producto.sw_medicamento == '0'"></app-dft-select-srch-ngx>
-
-                    <div style="width: calc(33% - -5px); display: inline-block;">
-                        <app-dft-select-srch-ngx _width="50%" [data]="listaUnidadMedida" placeholder="Unidad Medida X Cantidad (Ej: Tableta Por 500MG) :" class="dft_mr_right_10" 
-                        [value]="valueUnidadMedida" style="width: calc(33% - 5px);" *ngIf="data.estado == 0" (valueChange) = "asignar('valueUnidadMedida', $event)" ></app-dft-select-srch-ngx>
-
-                        <app-dft-select-srch-ngx _width="50%" [data]="listaUnidadMedida" placeholder="Unidad Medida X Cantidad (Ej: Tableta Por 500MG) :" class="dft_mr_right_10" 
-                        [value]="valueUnidadMedida" style="width: calc(33% - 5px);" *ngIf="data.estado == 1 && data.producto.sw_medicamento == '1'" [activo]="!validacionPermisos.sw_crear_productos_compras_codificacion_productos" (valueChange) = "asignar('valueUnidadMedida', $event)" ></app-dft-select-srch-ngx>
-
-                        <app-dft-select-srch-ngx _width="50%" [data]="listaUnidadMedida" placeholder="Unidad Medida X Cantidad (Ej: Tableta Por 500MG) :" class="dft_mr_right_10" 
-                        [value]="valueUnidadMedida" style="width: calc(33% - 5px);" *ngIf="data.estado == 1 && data.producto.sw_medicamento == '0'" (valueChange) = "asignar('valueUnidadMedida', $event)" ></app-dft-select-srch-ngx>
-
-                        <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: 46%;">
-                            <mat-label>POR :</mat-label>
-                            <input matInput formControlName="presentacionPor" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9.]/i.test(event.key)">
-                        </mat-form-field>
-
+  <mat-step [stepControl]="firstFormGroup" (interacted)="false">
+    <ng-template matStepLabel>Formulario Compras</ng-template>
+    @if (firstFormGroup) {
+      <form [formGroup]="firstFormGroup">
+        <div class="dft_flex dft_column dft_mr_top_10">
+          <div style="width: 100%;">
+            @if (data.estado == 0) {
+              <app-dft-select-srch-ngx _width="32.6%" [data]="listaGruposCP" placeholder="Grupo:" class="dft_mr_right_10" [value]="valueGruposCP"
+              (valueChange) = "asignar('valueGruposCP', $event)"></app-dft-select-srch-ngx>
+            }
+            @if (data.estado == 1) {
+              <app-dft-select-srch-ngx _width="32.6%" [data]="listaGruposCP" placeholder="Grupo:" class="dft_mr_right_10" [value]="valueGruposCP"
+              (valueChange) = "asignar('valueGruposCP', $event)" [activo]="true"></app-dft-select-srch-ngx>
+            }
+            @if (data.estado == 0) {
+              <app-dft-select-srch-ngx _width="32.6%" [data]="listaClases" placeholder="Clase:" class="dft_mr_right_10" [value]="valueClases"
+              (valueChange) = "asignar('valueClases', $event)"></app-dft-select-srch-ngx>
+            }
+            @if (data.estado == 1 && data.producto.sw_medicamento == '1') {
+              <app-dft-select-srch-ngx _width="32.6%" [data]="listaClases" placeholder="Clase:" class="dft_mr_right_10" [value]="valueClases"
+              (valueChange) = "asignar('valueClases', $event)" [activo]="!validacionPermisos.sw_crear_productos_compras_codificacion_productos"></app-dft-select-srch-ngx>
+            }
+            @if (data.estado == 1 && data.producto.sw_medicamento == '0') {
+              <app-dft-select-srch-ngx _width="32.6%" [data]="listaClases" placeholder="Clase:" class="dft_mr_right_10" [value]="valueClases"
+              (valueChange) = "asignar('valueClases', $event)"></app-dft-select-srch-ngx>
+            }
+            @if (data.estado == 0) {
+              <app-dft-select-srch-ngx _width="32.6%" [data]="listaSubclases" placeholder="Subclase:" class="dft_mr_right_10" [value]="valueSubClases"
+              (valueChange) = "asignar('valueSubClases', $event)"></app-dft-select-srch-ngx>
+            }
+            @if (data.estado == 1 && data.producto.sw_medicamento == '1') {
+              <app-dft-select-srch-ngx _width="32.6%" [data]="listaSubclases" placeholder="Subclase:" class="dft_mr_right_10" [value]="valueSubClases"
+              (valueChange) = "asignar('valueSubClases', $event)" [activo]="!validacionPermisos.sw_crear_productos_compras_codificacion_productos"></app-dft-select-srch-ngx>
+            }
+            @if (data.estado == 1 && data.producto.sw_medicamento == '0') {
+              <app-dft-select-srch-ngx _width="32.6%" [data]="listaSubclases" placeholder="Subclase:" class="dft_mr_right_10" [value]="valueSubClases"
+              (valueChange) = "asignar('valueSubClases', $event)"></app-dft-select-srch-ngx>
+            }
+            @if (data.estado == 1) {
+              <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                <mat-label>Consecutivo:</mat-label>
+                <input matInput formControlName="consecutivo" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
+              </mat-form-field>
+            }
+            @if (data.estado == 0) {
+              <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                <mat-label>Consecutivo:</mat-label>
+                <input matInput [(ngModel)]="consecutivo" [disabled]="true" [ngModelOptions]="{standalone: true}" disabled="false" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
+              </mat-form-field>
+            }
+            @if (data.estado == 1) {
+              <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                <mat-label>Codigo Producto:</mat-label>
+                <input matInput formControlName="codProducto" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
+              </mat-form-field>
+            }
+            @if (data.estado == 0) {
+              <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                <mat-label>Codigo Producto:</mat-label>
+                <input matInput [(ngModel)]="codProducto" [disabled]="true" [ngModelOptions]="{standalone: true}" disabled="false" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
+              </mat-form-field>
+            }
+            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+              <mat-label>Descripcion:</mat-label>
+              <input matInput formControlName="descripcion" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
+            </mat-form-field>
+            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+              <mat-label>Descripcion Abreviada:</mat-label>
+              <input matInput formControlName="descripcion_abrv" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
+            </mat-form-field>
+            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+              <mat-label>Denominacion Comun Internacional (DCI):</mat-label>
+              <input matInput formControlName="dci" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
+            </mat-form-field>
+            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+              <mat-label>Codigo de Barras:</mat-label>
+              <input matInput formControlName="codBarras" onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
+            </mat-form-field>
+            @if (data.estado == 0) {
+              <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaFabricante" placeholder="Fabricante:" class="dft_mr_right_10" [value]="valueFabricante" style="width: calc(33% - 5px);"
+              (valueChange) = "asignar('valueFabricante', $event)"></app-dft-select-srch-ngx>
+            }
+            @if (data.estado == 1 && data.producto.sw_medicamento == '1') {
+              <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaFabricante" placeholder="Fabricante:" class="dft_mr_right_10" [value]="valueFabricante" style="width: calc(33% - 5px);"
+              (valueChange) = "asignar('valueFabricante', $event)" [activo]="!validacionPermisos.sw_crear_productos_compras_codificacion_productos"></app-dft-select-srch-ngx>
+            }
+            @if (data.estado == 1 && data.producto.sw_medicamento == '0') {
+              <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaFabricante" placeholder="Fabricante:" class="dft_mr_right_10" [value]="valueFabricante" style="width: calc(33% - 5px);"
+              (valueChange) = "asignar('valueFabricante', $event)"></app-dft-select-srch-ngx>
+            }
+            @if (data.estado == 0) {
+              <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaPaises" placeholder="Pais de fabricacion:" class="dft_mr_right_10" [value]="valuePaises" style="width: calc(33% - 5px);"
+              (valueChange) = "asignar('valuePaises', $event)"></app-dft-select-srch-ngx>
+            }
+            @if (data.estado == 1 && data.producto.sw_medicamento == '1') {
+              <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaPaises" placeholder="Pais de fabricacion:" class="dft_mr_right_10" [value]="valuePaises" style="width: calc(33% - 5px);"
+              (valueChange) = "asignar('valuePaises', $event)" [activo]="!validacionPermisos.sw_crear_productos_compras_codificacion_productos"></app-dft-select-srch-ngx>
+            }
+            @if (data.estado == 1 && data.producto.sw_medicamento == '0') {
+              <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaPaises" placeholder="Pais de fabricacion:" class="dft_mr_right_10" [value]="valuePaises" style="width: calc(33% - 5px);"
+              (valueChange) = "asignar('valuePaises', $event)"></app-dft-select-srch-ngx>
+            }
+            <div style="width: calc(33% - -5px); display: inline-block;">
+              @if (data.estado == 0) {
+                <app-dft-select-srch-ngx _width="50%" [data]="listaUnidadMedida" placeholder="Unidad Medida X Cantidad (Ej: Tableta Por 500MG) :" class="dft_mr_right_10"
+                [value]="valueUnidadMedida" style="width: calc(33% - 5px);" (valueChange) = "asignar('valueUnidadMedida', $event)" ></app-dft-select-srch-ngx>
+              }
+              @if (data.estado == 1 && data.producto.sw_medicamento == '1') {
+                <app-dft-select-srch-ngx _width="50%" [data]="listaUnidadMedida" placeholder="Unidad Medida X Cantidad (Ej: Tableta Por 500MG) :" class="dft_mr_right_10"
+                [value]="valueUnidadMedida" style="width: calc(33% - 5px);" [activo]="!validacionPermisos.sw_crear_productos_compras_codificacion_productos" (valueChange) = "asignar('valueUnidadMedida', $event)" ></app-dft-select-srch-ngx>
+              }
+              @if (data.estado == 1 && data.producto.sw_medicamento == '0') {
+                <app-dft-select-srch-ngx _width="50%" [data]="listaUnidadMedida" placeholder="Unidad Medida X Cantidad (Ej: Tableta Por 500MG) :" class="dft_mr_right_10"
+                [value]="valueUnidadMedida" style="width: calc(33% - 5px);" (valueChange) = "asignar('valueUnidadMedida', $event)" ></app-dft-select-srch-ngx>
+              }
+              <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: 46%;">
+                <mat-label>POR :</mat-label>
+                <input matInput formControlName="presentacionPor" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9.]/i.test(event.key)">
+              </mat-form-field>
+            </div>
+            <div style="width: calc(33% - -5px); display: inline-block;">
+              @if (data.estado == 0) {
+                <app-dft-select-srch-ngx _width="50%" [data]="listaPresentacionComerc" placeholder="Presentacion Comercial (Ej: 'Caja por 3' unidades) :" class="dft_mr_right_10"
+                [value]="valuePresentacionComerc" style="width: calc(33% - 5px);" (valueChange) = "asignar('valuePresentacionComerc', $event)" ></app-dft-select-srch-ngx>
+              }
+              @if (data.estado == 1 && data.producto.sw_medicamento == '1') {
+                <app-dft-select-srch-ngx _width="50%" [data]="listaPresentacionComerc" placeholder="Presentacion Comercial (Ej: 'Caja por 3' unidades) :" class="dft_mr_right_10"
+                [value]="valuePresentacionComerc" style="width: calc(33% - 5px);" [activo]="!validacionPermisos.sw_crear_productos_compras_codificacion_productos" (valueChange) = "asignar('valuePresentacionComerc', $event)" ></app-dft-select-srch-ngx>
+              }
+              @if (data.estado == 1 && data.producto.sw_medicamento == '0') {
+                <app-dft-select-srch-ngx _width="50%" [data]="listaPresentacionComerc" placeholder="Presentacion Comercial (Ej: 'Caja por 3' unidades) :" class="dft_mr_right_10"
+                [value]="valuePresentacionComerc" style="width: calc(33% - 5px);" (valueChange) = "asignar('valuePresentacionComerc', $event)" ></app-dft-select-srch-ngx>
+              }
+              <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: 46%;">
+                <mat-label>POR :</mat-label>
+                <input matInput formControlName="comercialPor" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9.]/i.test(event.key)">
+              </mat-form-field>
+            </div>
+            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+              <mat-label>EXPEDIENTE SANITARIO :</mat-label>
+              <input matInput formControlName="codMensaje" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
+            </mat-form-field>
+            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+              <mat-label>Codigo Min. Defensa :</mat-label>
+              <input matInput formControlName="codMinDefensa" onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
+            </mat-form-field>
+            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+              <mat-label>%Iva :</mat-label>
+              <input matInput formControlName="iva" onkeyup="this.value=this.value.toUpperCase();" (keypress)="onKeyPress($event)" maxlength="2">
+            </mat-form-field>
+            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+              <mat-label>Cantidad Blister:</mat-label>
+              <input matInput formControlName="cantBlister" required onkeyup="this.value=this.value.toUpperCase();" (keypress)="onKeyPressAll($event)">
+            </mat-form-field>
+            @if (data.estado == 0 && valueGruposCP.sw_medicamento != '0') {
+              <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                <mat-label>Dias Previos al Vencimiento:</mat-label>
+                <input matInput formControlName="diasPrevVenci" onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
+              </mat-form-field>
+            }
+            @if (data.estado == 1 && data.producto.sw_medicamento == '1') {
+              <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                <mat-label>Dias Previos al Vencimiento:</mat-label>
+                <input matInput formControlName="diasPrevVenci" onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
+              </mat-form-field>
+            }
+            @if (data.estado == 0) {
+              <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaTipoProducto" placeholder="Tipo de Producto:" class="dft_mr_right_10" [value]="valueTipoProducto" style="width: calc(33% - 5px);"
+              (valueChange) = "asignar('valueTipoProducto', $event)"></app-dft-select-srch-ngx>
+            }
+            @if (data.estado == 1 && data.producto.sw_medicamento == '1') {
+              <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaTipoProducto" placeholder="Tipo de Producto:" class="dft_mr_right_10" [value]="valueTipoProducto" style="width: calc(33% - 5px);"
+              (valueChange) = "asignar('valueTipoProducto', $event)" [activo]="!validacionPermisos.sw_crear_productos_compras_codificacion_productos"></app-dft-select-srch-ngx>
+            }
+            @if (data.estado == 1 && data.producto.sw_medicamento == '0') {
+              <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaTipoProducto" placeholder="Tipo de Producto:" class="dft_mr_right_10" [value]="valueTipoProducto" style="width: calc(33% - 5px);"
+              (valueChange) = "asignar('valueTipoProducto', $event)"></app-dft-select-srch-ngx>
+            }
+            @if (data.estado == 0) {
+              <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaCodAdminPres" placeholder="Codigo Administrativo Presentacion:" class="dft_mr_right_10" [value]="valueCodAdminPres" style="width: calc(33% - 5px);"
+              (valueChange) = "asignar('valueCodAdminPres', $event)"></app-dft-select-srch-ngx>
+            }
+            @if (data.estado == 1 && data.producto.sw_medicamento == '1') {
+              <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaCodAdminPres" placeholder="Codigo Administrativo Presentacion:" class="dft_mr_right_10" [value]="valueCodAdminPres" style="width: calc(33% - 5px);"
+              (valueChange) = "asignar('valueCodAdminPres', $event)" [activo]="!validacionPermisos.sw_crear_productos_compras_codificacion_productos"></app-dft-select-srch-ngx>
+            }
+            @if (data.estado == 1 && data.producto.sw_medicamento == '0') {
+              <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaCodAdminPres" placeholder="Codigo Administrativo Presentacion:" class="dft_mr_right_10" [value]="valueCodAdminPres" style="width: calc(33% - 5px);"
+              (valueChange) = "asignar('valueCodAdminPres', $event)"></app-dft-select-srch-ngx>
+            }
+            @if (data.estado == 0) {
+              <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaTrtmientosEspc" placeholder="Tratamientos Especiales:" class="dft_mr_right_10" [value]="valueTrtmientosEspc" style="width: calc(33% - 5px);"
+              (valueChange) = "asignar('valueTrtmientosEspc', $event)"></app-dft-select-srch-ngx>
+            }
+            @if (data.estado == 1 && data.producto.sw_medicamento == '1') {
+              <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaTrtmientosEspc" placeholder="Tratamientos Especiales:" class="dft_mr_right_10" [value]="valueTrtmientosEspc" style="width: calc(33% - 5px);"
+              (valueChange) = "asignar('valueTrtmientosEspc', $event)" [activo]="!validacionPermisos.sw_crear_productos_compras_codificacion_productos"></app-dft-select-srch-ngx>
+            }
+            @if (data.estado == 1 && data.producto.sw_medicamento == '0') {
+              <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaTrtmientosEspc" placeholder="Tratamientos Especiales:" class="dft_mr_right_10" [value]="valueTrtmientosEspc" style="width: calc(33% - 5px);"
+              (valueChange) = "asignar('valueTrtmientosEspc', $event)"></app-dft-select-srch-ngx>
+            }
+            @if (valueGruposCP.sw_medicamento == '0') {
+              <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                <mat-label>Codigo CUM:</mat-label>
+                <input matInput formControlName="codCum" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
+              </mat-form-field>
+            }
+            @if (valueGruposCP.sw_medicamento == '0') {
+              <div class="dft_flex dft_column">
+                <div style="width: 100%; display: flex;">
+                  @if (data.estado == 0) {
+                    <div class="dft_flex_nowrap" style="width: calc(33% - -9px); align-items: center;">
+                      <div style="width:calc(74% - 7px)">Maneja Codigo SISDIS : </div>&nbsp;
+                      <mat-radio-group>
+                        <mat-radio-button color="primary" (change)="evaluacion_Visual('codSisdis',true,1)" value="1">SI</mat-radio-button>
+                        &nbsp;
+                        <mat-radio-button color="primary" (change)="evaluacion_Visual('codSisdis',false,0)" value="0">NO</mat-radio-button>
+                      </mat-radio-group>
                     </div>
-
-                    <div style="width: calc(33% - -5px); display: inline-block;">
-                        <app-dft-select-srch-ngx _width="50%" [data]="listaPresentacionComerc" placeholder="Presentacion Comercial (Ej: 'Caja por 3' unidades) :" class="dft_mr_right_10" 
-                        [value]="valuePresentacionComerc" style="width: calc(33% - 5px);" *ngIf="data.estado == 0" (valueChange) = "asignar('valuePresentacionComerc', $event)" ></app-dft-select-srch-ngx>
-
-                        <app-dft-select-srch-ngx _width="50%" [data]="listaPresentacionComerc" placeholder="Presentacion Comercial (Ej: 'Caja por 3' unidades) :" class="dft_mr_right_10" 
-                        [value]="valuePresentacionComerc" style="width: calc(33% - 5px);" *ngIf="data.estado == 1 && data.producto.sw_medicamento == '1'" [activo]="!validacionPermisos.sw_crear_productos_compras_codificacion_productos" (valueChange) = "asignar('valuePresentacionComerc', $event)" ></app-dft-select-srch-ngx>
-
-                        <app-dft-select-srch-ngx _width="50%" [data]="listaPresentacionComerc" placeholder="Presentacion Comercial (Ej: 'Caja por 3' unidades) :" class="dft_mr_right_10" 
-                        [value]="valuePresentacionComerc" style="width: calc(33% - 5px);" *ngIf="data.estado == 1 && data.producto.sw_medicamento == '0'" (valueChange) = "asignar('valuePresentacionComerc', $event)" ></app-dft-select-srch-ngx>
-
-                        <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: 46%;">
-                            <mat-label>POR :</mat-label>
-                            <input matInput formControlName="comercialPor" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9.]/i.test(event.key)">
-                        </mat-form-field>
-
+                  }
+                  @if (data.estado == 1) {
+                    <div class="dft_flex_nowrap" style="width: calc(33% - -9px); align-items: center;">
+                      <div style="width:calc(73% - 7px)">Maneja Codigo SISDIS:</div>
+                      <mat-radio-group>
+                        <mat-radio-button color="primary" (change)="evaluacion_Visual('codSisdis',true,1)" value="1" [checked]= "data.producto.sw_sisdis == '1'">SI</mat-radio-button>
+                        &nbsp;
+                        <mat-radio-button color="primary" (change)="evaluacion_Visual('codSisdis',false,0)" value="0" [checked]= "data.producto.sw_sisdis == '0'">NO</mat-radio-button>
+                      </mat-radio-group>
                     </div>
-
-                    
-                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                        <mat-label>EXPEDIENTE SANITARIO :</mat-label>
-                        <input matInput formControlName="codMensaje" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
-                    </mat-form-field>                    
-
-                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                        <mat-label>Codigo Min. Defensa :</mat-label>
-                        <input matInput formControlName="codMinDefensa" onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
-                    </mat-form-field>
-
-                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                        <mat-label>%Iva :</mat-label>
-                        <input matInput formControlName="iva" onkeyup="this.value=this.value.toUpperCase();" (keypress)="onKeyPress($event)" maxlength="2">
-                    </mat-form-field>
-
-                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                        <mat-label>Cantidad Blister:</mat-label>
-                        <input matInput formControlName="cantBlister" required onkeyup="this.value=this.value.toUpperCase();" (keypress)="onKeyPressAll($event)">
-                    </mat-form-field>
-
-                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);" *ngIf="data.estado == 0 && valueGruposCP.sw_medicamento != '0'">
-                        <mat-label>Dias Previos al Vencimiento:</mat-label>
-                        <input matInput formControlName="diasPrevVenci" onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
-                    </mat-form-field>                    
-                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);" *ngIf="data.estado == 1 && data.producto.sw_medicamento == '1'">
-                        <mat-label>Dias Previos al Vencimiento:</mat-label>
-                        <input matInput formControlName="diasPrevVenci" onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
-                    </mat-form-field>                    
-                    
-                    <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaTipoProducto" placeholder="Tipo de Producto:" class="dft_mr_right_10" [value]="valueTipoProducto" style="width: calc(33% - 5px);"
-                    (valueChange) = "asignar('valueTipoProducto', $event)" *ngIf="data.estado == 0"></app-dft-select-srch-ngx>
-                    
-                    <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaTipoProducto" placeholder="Tipo de Producto:" class="dft_mr_right_10" [value]="valueTipoProducto" style="width: calc(33% - 5px);"
-                    (valueChange) = "asignar('valueTipoProducto', $event)" *ngIf="data.estado == 1 && data.producto.sw_medicamento == '1'" [activo]="!validacionPermisos.sw_crear_productos_compras_codificacion_productos"></app-dft-select-srch-ngx>
-                    
-                    <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaTipoProducto" placeholder="Tipo de Producto:" class="dft_mr_right_10" [value]="valueTipoProducto" style="width: calc(33% - 5px);"
-                    (valueChange) = "asignar('valueTipoProducto', $event)" *ngIf="data.estado == 1 && data.producto.sw_medicamento == '0'"></app-dft-select-srch-ngx>
-
-                    <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaCodAdminPres" placeholder="Codigo Administrativo Presentacion:" class="dft_mr_right_10" [value]="valueCodAdminPres" style="width: calc(33% - 5px);"
-                    (valueChange) = "asignar('valueCodAdminPres', $event)" *ngIf="data.estado == 0"></app-dft-select-srch-ngx>
-
-                    <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaCodAdminPres" placeholder="Codigo Administrativo Presentacion:" class="dft_mr_right_10" [value]="valueCodAdminPres" style="width: calc(33% - 5px);"
-                    (valueChange) = "asignar('valueCodAdminPres', $event)" *ngIf="data.estado == 1 && data.producto.sw_medicamento == '1'" [activo]="!validacionPermisos.sw_crear_productos_compras_codificacion_productos"></app-dft-select-srch-ngx>
-
-                    <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaCodAdminPres" placeholder="Codigo Administrativo Presentacion:" class="dft_mr_right_10" [value]="valueCodAdminPres" style="width: calc(33% - 5px);"
-                    (valueChange) = "asignar('valueCodAdminPres', $event)" *ngIf="data.estado == 1 && data.producto.sw_medicamento == '0'"></app-dft-select-srch-ngx>
-
-                    <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaTrtmientosEspc" placeholder="Tratamientos Especiales:" class="dft_mr_right_10" [value]="valueTrtmientosEspc" style="width: calc(33% - 5px);"
-                    (valueChange) = "asignar('valueTrtmientosEspc', $event)" *ngIf="data.estado == 0"></app-dft-select-srch-ngx>
-
-                    <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaTrtmientosEspc" placeholder="Tratamientos Especiales:" class="dft_mr_right_10" [value]="valueTrtmientosEspc" style="width: calc(33% - 5px);"
-                    (valueChange) = "asignar('valueTrtmientosEspc', $event)" *ngIf="data.estado == 1 && data.producto.sw_medicamento == '1'" [activo]="!validacionPermisos.sw_crear_productos_compras_codificacion_productos"></app-dft-select-srch-ngx>
-
-                    <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaTrtmientosEspc" placeholder="Tratamientos Especiales:" class="dft_mr_right_10" [value]="valueTrtmientosEspc" style="width: calc(33% - 5px);"
-                    (valueChange) = "asignar('valueTrtmientosEspc', $event)" *ngIf="data.estado == 1 && data.producto.sw_medicamento == '0'"></app-dft-select-srch-ngx>
-
-                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);" *ngIf="valueGruposCP.sw_medicamento == '0'">
-                        <mat-label>Codigo CUM:</mat-label>
-                        <input matInput formControlName="codCum" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
-                    </mat-form-field>
-
-                    <div class="dft_flex dft_column" *ngIf="valueGruposCP.sw_medicamento == '0'">
-                        <div style="width: 100%; display: flex;">
-
-                            <div class="dft_flex_nowrap" style="width: calc(33% - -9px); align-items: center;" *ngIf="data.estado == 0">
-                                <div style="width:calc(74% - 7px)">Maneja Codigo SISDIS : </div>&nbsp;
-                                <mat-radio-group>
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('codSisdis',true,1)" value="1">SI</mat-radio-button>
-                                    &nbsp;
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('codSisdis',false,0)" value="0">NO</mat-radio-button>
-                                </mat-radio-group>
-                            </div>
-                            
-                            <div class="dft_flex_nowrap" style="width: calc(33% - -9px); align-items: center;" *ngIf="data.estado == 1">
-                                <div style="width:calc(73% - 7px)">Maneja Codigo SISDIS:</div>                        
-                                <mat-radio-group>
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('codSisdis',true,1)" value="1" [checked]= "data.producto.sw_sisdis == '1'">SI</mat-radio-button>
-                                    &nbsp;
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('codSisdis',false,0)" value="0" [checked]= "data.producto.sw_sisdis == '0'">NO</mat-radio-button>
-                                </mat-radio-group>
-                            </div>
-        
-                            <mat-form-field class="_full-width-field dft_mr_right_10" style="width: calc(33% - 5px);" *ngIf="!item_evalucionVisual.codSisdis.sw_cumple">
-                                <mat-label>Codigo IUM :</mat-label>
-                                <input matInput formControlName="codIum" required onkeyup="this.value=this.value.toUpperCase();" (keypress)="onKeyPressAll($event)" (input)="validateCodIumLength()">
-                                <mat-error *ngIf="firstFormGroup.get('codIum').hasError('invalidLength')">La longitud debe ser de 8, 12 o 15 caracteres.</mat-error>
-                            </mat-form-field>                              
-        
-                            <mat-form-field class="_full-width-field dft_mr_right_10" style="width: calc(33% - 5px);" *ngIf="item_evalucionVisual.codSisdis.sw_cumple">
-                                <mat-label>Ingresar Codigo SISDIS :</mat-label>
-                                <input matInput formControlName="codSISDIS" required onkeyup="this.value=this.value.toUpperCase();" (keypress)="onKeyPressAll($event)">
-                            </mat-form-field>
-        
-                            <mat-form-field class="_full-width-field dft_mr_right_10" style="width: calc(33% - 5px);">
-                                <mat-label>Codigo Fofo :</mat-label>
-                                <input matInput formControlName="codFofo" onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
-                            </mat-form-field>
-
-                        </div>
-                    </div>
-
-                    <app-dft-date-picker _width="calc(33% - 5px)" [_label]="'Fecha Vencimiento R Invima'" [fechaSeleccionada]="fechaVenRInvima" class="dft_mr_right_10"  *ngIf="valueGruposCP.sw_medicamento == '0'"
-                    (valueChange)="asignar('fechaVenRInvima', $event)"></app-dft-date-picker>
-
-                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);" *ngIf="valueGruposCP.sw_medicamento == '0'">
-                        <mat-label>Registro Invima :</mat-label>
-                        <input matInput formControlName="regInvima" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
-                    </mat-form-field>                    
-                    
-                    <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaEstadoInvima" placeholder="Estado Invima :" class="dft_mr_right_10" *ngIf="valueGruposCP.sw_medicamento == '0'"
-                    [value]="valueEstadoInvima" style="width: calc(33% - 5px);" (valueChange) = "asignar('valueEstadoInvima', $event)" ></app-dft-select-srch-ngx>
-
-                    <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaPerfilTera" placeholder="Perfil Terapeutico :" class="dft_mr_right_10" *ngIf="valueGruposCP.sw_medicamento == '0'"
-                    [value]="valuePerfilTera" style="width: calc(33% - 5px);" (valueChange) = "asignar('valuePerfilTera', $event)" ></app-dft-select-srch-ngx>
-
-                    <app-dft-select-srch-ngx _width="calc(33% - 5px)" [metodo]="listarCUNSCP" [value]="valueCodigoUNSCP" [config]="config" *ngIf="valueGruposCP.sw_medicamento == '0'"
-                    [data]="listaCodigoUNSCP" placeholder = "Codigo UNSPSC :" class="dft_mr_right_10" (valueChange)="asignar('valueCodigoUNSCP', $event)"></app-dft-select-srch-ngx>
-
-                    <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaTitularRI" placeholder="Titular Reg. Invima :" class="dft_mr_right_10" *ngIf="valueGruposCP.sw_medicamento == '0'"
-                    [value]="valueTitularRI" style="width: calc(33% - 5px);" (valueChange) = "asignar('valueTitularRI', $event)" ></app-dft-select-srch-ngx>
-                    
-                    <div *ngIf="valueGruposCP.sw_medicamento == '0'">
-                        <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaTiposRiesg" placeholder="Tipo de Riesgo :" class="dft_mr_right_10" [value]="valueTiposRiesgos" style="width: calc(33% - 5px);"
-                        (valueChange) = "asignar('valueTiposRiesgos', $event)" ></app-dft-select-srch-ngx>    
-                    </div>
-
-                    <div class="dft_flex dft_column" *ngIf="valueGruposCP.sw_medicamento == '0'">
-                        <div style="width: 25%; display: flex;">
-                            <label style="width: 100%; color: dimgrey; display: grid; font-style: italic;" >{{valueTiposRiesgos?.dscp}}</label>
-                        </div>
-                    </div>
-
-                    <mat-divider style="margin-bottom: 15px;" *ngIf="valueGruposCP.sw_medicamento == '0'"></mat-divider>
-
-                    <div class="dft_flex dft_column dft_mr_bottom_15" *ngIf="valueGruposCP.sw_medicamento == '0'">
-                        <div style="width: 100%; display: flex;" >
-                            <div class="_full-width-field dft_flex_nowrap"  style="width: calc(33% - -9px); align-items: center;" *ngIf="data.estado == 1">
-                                <div style="width: calc(73% - 10px);">Producto Pos : </div>&nbsp;
-                                <mat-radio-group>
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('productoPos',true,1) " value="1" [checked]="producto.prod_pos == '1'">SI</mat-radio-button>
-                                    &nbsp;
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('productoPos',false,0)" value="0" [checked]="producto.prod_pos == '0'">NO</mat-radio-button>
-                                </mat-radio-group>
-                            </div>
-
-                            <div class="_full-width-field dft_flex_nowrap"  style="width: calc(33% - -9px); align-items: center;" *ngIf="data.estado == 0">
-                                <div style="width: calc(73% - 10px);">Producto Pos : </div>&nbsp;
-                                <mat-radio-group>
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('productoPos',true,1) " value="1">SI</mat-radio-button>
-                                    &nbsp;
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('productoPos',false,0)" value="0">NO</mat-radio-button>
-                                </mat-radio-group>
-                            </div>
-        
-                            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);" *ngIf="item_evalucionVisual.productoPos.sw_cumple">
-                                <mat-label>Acuerdo 029 POS :</mat-label>
-                                <input matInput formControlName="acuerdoPos" onkeyup="this.value=this.value.toUpperCase();" (keypress)="onKeyPressAll($event)">
-                            </mat-form-field>
-        
-                            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);" *ngIf="!item_evalucionVisual.productoPos.sw_cumple">
-                                <mat-label>RIPS No POS :</mat-label>
-                                <input matInput formControlName="ripsNoPos" onkeyup="this.value=this.value.toUpperCase();" (keypress)="onKeyPressAll($event)">
-                            </mat-form-field>
-                        </div>
-                    </div>
-
-                    <div class="dft_flex dft_column dft_mr_bottom_15">
-                        <div style="width: 100%; display: flex;" >
-                            <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(33% - 5px); margin-top: 20;" *ngIf="data.estado == 0 && valueGruposCP.sw_medicamento == '0'">
-                                <div>Regulado : </div>&nbsp;
-                                <mat-radio-group>
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('regulado',true,1)" value="1">SI</mat-radio-button>
-                                    &nbsp;
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('regulado',false,0)" value="0">NO</mat-radio-button>
-                                </mat-radio-group>
-                            </div>
-                            <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(33% - 5px)" *ngIf="data.estado == 1 && data.producto.sw_medicamento == '0'">
-                                <div>Regulado : </div>&nbsp;
-                                <mat-radio-group>
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('regulado',true,1)" value="1" [checked]="producto.sw_regulado == '1'">SI</mat-radio-button>
-                                    &nbsp;
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('regulado',false,0)" value="0" [checked]="producto.sw_regulado == '0'">NO</mat-radio-button>
-                                </mat-radio-group>
-                            </div>
-                            
-                            <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(33% - 5px)" *ngIf="data.estado == 0">
-                                <div>Generico : </div>&nbsp;
-                                <mat-radio-group>
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('generico',true,1)" value="1">SI</mat-radio-button>
-                                    &nbsp;
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('generico',false,0)" value="0">NO</mat-radio-button>
-                                </mat-radio-group>
-                            </div>
-                            <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(33% - 5px)" *ngIf="data.estado == 1 && data.producto.sw_medicamento == '1'">
-                                <div>Generico : </div>&nbsp;
-                                <mat-radio-group [disabled]="!validacionPermisos.sw_crear_productos_compras_codificacion_productos">
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('generico',true,1)" value="1" [checked]="producto.sw_generico == '1'">SI</mat-radio-button>
-                                    &nbsp;
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('generico',false,0)" value="0" [checked]="producto.sw_generico == '0'">NO</mat-radio-button>
-                                </mat-radio-group>
-                            </div>
-                            <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(33% - 5px)" *ngIf="data.estado == 1 && data.producto.sw_medicamento == '0'">
-                                <div>Generico : </div>&nbsp;
-                                <mat-radio-group >
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('generico',true,1)" value="1" [checked]="producto.sw_generico == '1'">SI</mat-radio-button>
-                                    &nbsp;
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('generico',false,0)" value="0" [checked]="producto.sw_generico == '0'">NO</mat-radio-button>
-                                </mat-radio-group>
-                            </div>
-        
-                            <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(33% - 5px)" *ngIf="data.estado == 0">
-                                <div>Venta Directa : </div>&nbsp;
-                                <mat-radio-group>
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('ventaDirecta',true,1)" value="1">SI</mat-radio-button>
-                                    &nbsp;
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('ventaDirecta',false,0)" value="0">NO</mat-radio-button>
-                                </mat-radio-group>
-                            </div>
-                            <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(33% - 5px)" *ngIf="data.estado == 1 && data.producto.sw_medicamento == '1'">
-                                <div>Venta Directa : </div>&nbsp;
-                                <mat-radio-group [disabled]="!validacionPermisos.sw_crear_productos_compras_codificacion_productos">
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('ventaDirecta',true,1)" value="1" [checked]="producto.sw_venta_directa == '1'">SI</mat-radio-button>
-                                    &nbsp;
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('ventaDirecta',false,0)" value="0" [checked]="producto.sw_venta_directa == '0'">NO</mat-radio-button>
-                                </mat-radio-group>
-                            </div>
-                            <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(33% - 5px)" *ngIf="data.estado == 1 && data.producto.sw_medicamento == '0'">
-                                <div>Venta Directa : </div>&nbsp;
-                                <mat-radio-group>
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('ventaDirecta',true,1)" value="1" [checked]="producto.sw_venta_directa == '1'">SI</mat-radio-button>
-                                    &nbsp;
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('ventaDirecta',false,0)" value="0" [checked]="producto.sw_venta_directa == '0'">NO</mat-radio-button>
-                                </mat-radio-group>
-                            </div>
-
-                            <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(33% - 5px)" *ngIf="data.estado == 0 && valueGruposCP.sw_medicamento != '0'">
-                                <div>Liquidos Electrolitos : </div>&nbsp;
-                                <mat-radio-group>
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('liquidoElectrolitos',true,1)" value="1">SI</mat-radio-button>
-                                    &nbsp;
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('liquidoElectrolitos',false,0)" value="0">NO</mat-radio-button>
-                                </mat-radio-group>
-                            </div>
-                            <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(33% - 5px)" *ngIf="data.estado == 1 && data.producto.sw_medicamento == '1'">
-                                <div>Liquidos Electrolitos : </div>&nbsp;
-                                <mat-radio-group [disabled]="!validacionPermisos.sw_crear_productos_compras_codificacion_productos">
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('liquidoElectrolitos',true,1)" value="1" [checked]="producto.medicamentos[0]?.sw_liquidos_electrolitos == '1'">SI</mat-radio-button>
-                                    &nbsp;
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('liquidoElectrolitos',false,0)" value="0" [checked]="producto.medicamentos[0]?.sw_liquidos_electrolitos == '0'">NO</mat-radio-button>
-                                </mat-radio-group>
-                            </div>                            
-
-                            <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(33% - 5px)" *ngIf="data.estado == 0 && valueGruposCP.sw_medicamento != '0'">
-                                <div>Alimento Enteral : </div>&nbsp;
-                                <mat-radio-group>
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('alimentoEnteral',true,'1')" value="1">SI</mat-radio-button>
-                                    &nbsp;
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('alimentoEnteral',false,'0')" value="0">NO</mat-radio-button>
-                                </mat-radio-group>
-                            </div>
-                            <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(33% - 5px)" *ngIf="data.estado == 1 && data.producto.sw_medicamento == '1'">
-                                <div>Alimento Enteral : </div>&nbsp;
-                                <mat-radio-group [disabled]="!validacionPermisos.sw_crear_productos_compras_codificacion_productos">
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('alimentoEnteral',true,'1')" value="1" [checked]="producto.medicamentos[0]?.sw_alimento_enteral == '1'">SI</mat-radio-button>
-                                    &nbsp;
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('alimentoEnteral',false,'0')" value="0" [checked]="producto.medicamentos[0]?.sw_alimento_enteral == '0'">NO</mat-radio-button>
-                                </mat-radio-group>
-                            </div>                            
-                        </div>
-                    </div>
-                </div>        
-            </div>    
-        </form>
-
-        <button mat-button class="_bg_primary _color_white dft_mr_right_5" [disabled]="" (click)="nextStep(stepper)">
-            Enviar
-        </button>
-    </mat-step>
-
-    
-    <mat-step [stepControl]="secondFormGroup" *ngIf="data.estado != 0  && currentStep" (interacted)="false">
-        <ng-template matStepLabel>Formulario Gestion Tecnica</ng-template>
-        <form [formGroup]="secondFormGroup" *ngIf="secondFormGroup">    
-            <div class="dft_flex dft_column dft_mr_top_10">
-                <div style="width: 100%;">
-                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                        <mat-label>Grupo:</mat-label>
-                        <input matInput formControlName="grupo" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
-                    </mat-form-field>
-                    
-                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                        <mat-label>Clase:</mat-label>
-                        <input matInput formControlName="clase" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
-                    </mat-form-field>
-                    
-                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                        <mat-label>Subclase:</mat-label>
-                        <input matInput formControlName="subclase" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
-                    </mat-form-field>
-
-                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                        <mat-label>Consecutivo:</mat-label>
-                        <input matInput formControlName="consecutivo" [(ngModel)]="consecutivo" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
-                    </mat-form-field>
-
-                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                        <mat-label>Codigo Producto:</mat-label>
-                        <input matInput formControlName="codProducto" [(ngModel)]="codProducto" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
-                    </mat-form-field>
-
-                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                        <mat-label>Descripcion:</mat-label>
-                        <input matInput formControlName="descripcion" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
-                    </mat-form-field>
-
-                    <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaPrincipioActivo" placeholder="Principio Activo:" class="dft_mr_right_10" [value]="valuePrincipioActivo" style="width: calc(33% - 5px);"
-                    (valueChange) = "asignar('valuePrincipioActivo', $event)" [activo]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos"></app-dft-select-srch-ngx>
-
-                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                        <mat-label>Concentracion (Ej 500 MG):</mat-label>
-                        <input matInput formControlName="concentracion" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
-                    </mat-form-field>
-
-                    <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaCodConcentracion" placeholder="Codigo Concentracion:" class="dft_mr_right_10" [value]="valueCodConcentracion" style="width: calc(33% - 5px);"
-                    (valueChange) = "asignar('valueCodConcentracion', $event)" [activo]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos"></app-dft-select-srch-ngx>
-
-                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                        <mat-label>Codigo CUM:</mat-label>
-                        <input matInput formControlName="codCum" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
-                    </mat-form-field>
-
-                    <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaPerfilTera" placeholder="Perfil Terapeutico :" class="dft_mr_right_10" [value]="valuePerfilTera" style="width: calc(33% - 5px);"
-                    (valueChange) = "asignar('valuePerfilTera', $event)" [activo]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos"></app-dft-select-srch-ngx>
-
-                    <app-dft-select-srch-ngx _width="calc(33% - 5px)" [metodo]="listarCUNSCP" [value]="valueCodigoUNSCP" [config]="config" [data]="listaCodigoUNSCP" placeholder = "Codigo UNSPSC :" class="dft_mr_right_10" 
-                    (valueChange)="asignar('valueCodigoUNSCP', $event)" [activo]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos"></app-dft-select-srch-ngx>
-
-                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                        <mat-label>Registro Invima :</mat-label>
-                        <input matInput formControlName="regInvima" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
-                    </mat-form-field>                    
-                    
-                    <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaEstadoInvima" placeholder="Estado Invima :" class="dft_mr_right_10" [value]="valueEstadoInvima" style="width: calc(33% - 5px);"
-                    (valueChange) = "asignar('valueEstadoInvima', $event)" [activo]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos"></app-dft-select-srch-ngx>
-                    
-                    <app-dft-date-picker _width="calc(33% - 5px)" [_label]="'Fecha Vencimiento R Invima'" [fechaSeleccionada]="fechaVenRInvima" class="dft_mr_right_10" 
-                    [inputDisabled]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos" (valueChange)="asignar('fechaVenRInvima', $event)"></app-dft-date-picker>
-
-                    <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaTiposRiesg" placeholder="Tipo de Riesgo :" class="dft_mr_right_10" [value]="valueTiposRiesgos" style="width: calc(33% - 5px);"
-                    (valueChange) = "asignar('valueTiposRiesgos', $event)" [activo]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos"></app-dft-select-srch-ngx>
-                    
-                    <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaTitularRI" placeholder="Titular Reg. Invima :" class="dft_mr_right_10" [value]="valueTitularRI" style="width: calc(33% - 5px);"
-                    (valueChange) = "asignar('valueTitularRI', $event)" [activo]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos"></app-dft-select-srch-ngx>
-
+                  }
+                  @if (!item_evalucionVisual.codSisdis.sw_cumple) {
                     <mat-form-field class="_full-width-field dft_mr_right_10" style="width: calc(33% - 5px);">
-                        <mat-label>Codigo Fofo :</mat-label>
-                        <input matInput formControlName="codFofo" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
+                      <mat-label>Codigo IUM :</mat-label>
+                      <input matInput formControlName="codIum" required onkeyup="this.value=this.value.toUpperCase();" (keypress)="onKeyPressAll($event)" (input)="validateCodIumLength()">
+                      @if (firstFormGroup.get('codIum').hasError('invalidLength')) {
+                        <mat-error>La longitud debe ser de 8, 12 o 15 caracteres.</mat-error>
+                      }
                     </mat-form-field>
-                    
-                    <div class="dft_flex dft_column">
-                        <div style="width: 25%; display: flex;">
-                            <label style="width: 100%; color: dimgrey; display: grid; font-style: italic;" >{{valueTiposRiesgos?.dscp}}</label>
-                        </div>
+                  }
+                  @if (item_evalucionVisual.codSisdis.sw_cumple) {
+                    <mat-form-field class="_full-width-field dft_mr_right_10" style="width: calc(33% - 5px);">
+                      <mat-label>Ingresar Codigo SISDIS :</mat-label>
+                      <input matInput formControlName="codSISDIS" required onkeyup="this.value=this.value.toUpperCase();" (keypress)="onKeyPressAll($event)">
+                    </mat-form-field>
+                  }
+                  <mat-form-field class="_full-width-field dft_mr_right_10" style="width: calc(33% - 5px);">
+                    <mat-label>Codigo Fofo :</mat-label>
+                    <input matInput formControlName="codFofo" onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
+                  </mat-form-field>
+                </div>
+              </div>
+            }
+            @if (valueGruposCP.sw_medicamento == '0') {
+              <app-dft-date-picker _width="calc(33% - 5px)" [_label]="'Fecha Vencimiento R Invima'" [fechaSeleccionada]="fechaVenRInvima" class="dft_mr_right_10"
+              (valueChange)="asignar('fechaVenRInvima', $event)"></app-dft-date-picker>
+            }
+            @if (valueGruposCP.sw_medicamento == '0') {
+              <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                <mat-label>Registro Invima :</mat-label>
+                <input matInput formControlName="regInvima" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
+              </mat-form-field>
+            }
+            @if (valueGruposCP.sw_medicamento == '0') {
+              <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaEstadoInvima" placeholder="Estado Invima :" class="dft_mr_right_10"
+              [value]="valueEstadoInvima" style="width: calc(33% - 5px);" (valueChange) = "asignar('valueEstadoInvima', $event)" ></app-dft-select-srch-ngx>
+            }
+            @if (valueGruposCP.sw_medicamento == '0') {
+              <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaPerfilTera" placeholder="Perfil Terapeutico :" class="dft_mr_right_10"
+              [value]="valuePerfilTera" style="width: calc(33% - 5px);" (valueChange) = "asignar('valuePerfilTera', $event)" ></app-dft-select-srch-ngx>
+            }
+            @if (valueGruposCP.sw_medicamento == '0') {
+              <app-dft-select-srch-ngx _width="calc(33% - 5px)" [metodo]="listarCUNSCP" [value]="valueCodigoUNSCP" [config]="config"
+              [data]="listaCodigoUNSCP" placeholder = "Codigo UNSPSC :" class="dft_mr_right_10" (valueChange)="asignar('valueCodigoUNSCP', $event)"></app-dft-select-srch-ngx>
+            }
+            @if (valueGruposCP.sw_medicamento == '0') {
+              <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaTitularRI" placeholder="Titular Reg. Invima :" class="dft_mr_right_10"
+              [value]="valueTitularRI" style="width: calc(33% - 5px);" (valueChange) = "asignar('valueTitularRI', $event)" ></app-dft-select-srch-ngx>
+            }
+            @if (valueGruposCP.sw_medicamento == '0') {
+              <div>
+                <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaTiposRiesg" placeholder="Tipo de Riesgo :" class="dft_mr_right_10" [value]="valueTiposRiesgos" style="width: calc(33% - 5px);"
+                (valueChange) = "asignar('valueTiposRiesgos', $event)" ></app-dft-select-srch-ngx>
+              </div>
+            }
+            @if (valueGruposCP.sw_medicamento == '0') {
+              <div class="dft_flex dft_column">
+                <div style="width: 25%; display: flex;">
+                  <label style="width: 100%; color: dimgrey; display: grid; font-style: italic;" >{{valueTiposRiesgos?.dscp}}</label>
+                </div>
+              </div>
+            }
+            @if (valueGruposCP.sw_medicamento == '0') {
+              <mat-divider style="margin-bottom: 15px;"></mat-divider>
+            }
+            @if (valueGruposCP.sw_medicamento == '0') {
+              <div class="dft_flex dft_column dft_mr_bottom_15">
+                <div style="width: 100%; display: flex;" >
+                  @if (data.estado == 1) {
+                    <div class="_full-width-field dft_flex_nowrap"  style="width: calc(33% - -9px); align-items: center;">
+                      <div style="width: calc(73% - 10px);">Producto Pos : </div>&nbsp;
+                      <mat-radio-group>
+                        <mat-radio-button color="primary" (change)="evaluacion_Visual('productoPos',true,1) " value="1" [checked]="producto.prod_pos == '1'">SI</mat-radio-button>
+                        &nbsp;
+                        <mat-radio-button color="primary" (change)="evaluacion_Visual('productoPos',false,0)" value="0" [checked]="producto.prod_pos == '0'">NO</mat-radio-button>
+                      </mat-radio-group>
                     </div>
-
-                    <mat-divider style="margin-bottom: 15px;"></mat-divider>
-
-                    <div class="dft_flex dft_column">
-                        <div style="width: 100%; display: flex;">
-
-                            <div class="dft_flex_nowrap" style="width: calc(33% - -9px); align-items: center;" *ngIf="data.estado == 0">
-                                <div style="width:calc(74% - 7px)">Maneja Codigo SISDIS : </div>&nbsp;
-                                <mat-radio-group>
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('codSisdis',true,1)" value="1">SI</mat-radio-button>
-                                    &nbsp;
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('codSisdis',false,0)" value="0">NO</mat-radio-button>
-                                </mat-radio-group>
-                            </div>
-                            
-                            <div class="dft_flex_nowrap" style="width: calc(33% - -9px); align-items: center;" *ngIf="data.estado == 1">
-                                <div style="width:calc(73% - 7px)">Maneja Codigo SISDIS:</div>                        
-                                <mat-radio-group [disabled]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos">
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('codSisdis',true,1)" value="1" [checked]= "data.producto.sw_sisdis == '1'">SI</mat-radio-button>
-                                    &nbsp;
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('codSisdis',false,0)" value="0" [checked]= "data.producto.sw_sisdis == '0'">NO</mat-radio-button>
-                                </mat-radio-group>
-                            </div>
-        
-                            <mat-form-field class="_full-width-field dft_mr_right_10" style="width: calc(33% - 5px);" *ngIf="!item_evalucionVisual.codSisdis.sw_cumple">
-                                <mat-label>Codigo IUM :</mat-label>
-                                <input matInput formControlName="codIum" required onkeyup="this.value=this.value.toUpperCase();" (keypress)="onKeyPressAll($event)" (input)="validateCodIumLengthSecond()">
-                                <mat-error *ngIf="secondFormGroup.get('codIum').hasError('invalidLength')">La longitud debe ser de 8, 12 o 15 caracteres.</mat-error>
-                            </mat-form-field>
-        
-                            <mat-form-field class="_full-width-field dft_mr_right_10" style="width: calc(33% - 5px);" *ngIf="item_evalucionVisual.codSisdis.sw_cumple">
-                                <mat-label>Ingresar Codigo SISDIS :</mat-label>
-                                <input matInput formControlName="codSISDIS" required onkeyup="this.value=this.value.toUpperCase();" (keypress)="onKeyPressAll($event)">
-                            </mat-form-field>        
-                            
-                        </div>
+                  }
+                  @if (data.estado == 0) {
+                    <div class="_full-width-field dft_flex_nowrap"  style="width: calc(33% - -9px); align-items: center;">
+                      <div style="width: calc(73% - 10px);">Producto Pos : </div>&nbsp;
+                      <mat-radio-group>
+                        <mat-radio-button color="primary" (change)="evaluacion_Visual('productoPos',true,1) " value="1">SI</mat-radio-button>
+                        &nbsp;
+                        <mat-radio-button color="primary" (change)="evaluacion_Visual('productoPos',false,0)" value="0">NO</mat-radio-button>
+                      </mat-radio-group>
                     </div>
+                  }
+                  @if (item_evalucionVisual.productoPos.sw_cumple) {
+                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                      <mat-label>Acuerdo 029 POS :</mat-label>
+                      <input matInput formControlName="acuerdoPos" onkeyup="this.value=this.value.toUpperCase();" (keypress)="onKeyPressAll($event)">
+                    </mat-form-field>
+                  }
+                  @if (!item_evalucionVisual.productoPos.sw_cumple) {
+                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                      <mat-label>RIPS No POS :</mat-label>
+                      <input matInput formControlName="ripsNoPos" onkeyup="this.value=this.value.toUpperCase();" (keypress)="onKeyPressAll($event)">
+                    </mat-form-field>
+                  }
+                </div>
+              </div>
+            }
+            <div class="dft_flex dft_column dft_mr_bottom_15">
+              <div style="width: 100%; display: flex;" >
+                @if (data.estado == 0 && valueGruposCP.sw_medicamento == '0') {
+                  <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(33% - 5px); margin-top: 20;">
+                    <div>Regulado : </div>&nbsp;
+                    <mat-radio-group>
+                      <mat-radio-button color="primary" (change)="evaluacion_Visual('regulado',true,1)" value="1">SI</mat-radio-button>
+                      &nbsp;
+                      <mat-radio-button color="primary" (change)="evaluacion_Visual('regulado',false,0)" value="0">NO</mat-radio-button>
+                    </mat-radio-group>
+                  </div>
+                }
+                @if (data.estado == 1 && data.producto.sw_medicamento == '0') {
+                  <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(33% - 5px)">
+                    <div>Regulado : </div>&nbsp;
+                    <mat-radio-group>
+                      <mat-radio-button color="primary" (change)="evaluacion_Visual('regulado',true,1)" value="1" [checked]="producto.sw_regulado == '1'">SI</mat-radio-button>
+                      &nbsp;
+                      <mat-radio-button color="primary" (change)="evaluacion_Visual('regulado',false,0)" value="0" [checked]="producto.sw_regulado == '0'">NO</mat-radio-button>
+                    </mat-radio-group>
+                  </div>
+                }
+                @if (data.estado == 0) {
+                  <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(33% - 5px)">
+                    <div>Generico : </div>&nbsp;
+                    <mat-radio-group>
+                      <mat-radio-button color="primary" (change)="evaluacion_Visual('generico',true,1)" value="1">SI</mat-radio-button>
+                      &nbsp;
+                      <mat-radio-button color="primary" (change)="evaluacion_Visual('generico',false,0)" value="0">NO</mat-radio-button>
+                    </mat-radio-group>
+                  </div>
+                }
+                @if (data.estado == 1 && data.producto.sw_medicamento == '1') {
+                  <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(33% - 5px)">
+                    <div>Generico : </div>&nbsp;
+                    <mat-radio-group [disabled]="!validacionPermisos.sw_crear_productos_compras_codificacion_productos">
+                      <mat-radio-button color="primary" (change)="evaluacion_Visual('generico',true,1)" value="1" [checked]="producto.sw_generico == '1'">SI</mat-radio-button>
+                      &nbsp;
+                      <mat-radio-button color="primary" (change)="evaluacion_Visual('generico',false,0)" value="0" [checked]="producto.sw_generico == '0'">NO</mat-radio-button>
+                    </mat-radio-group>
+                  </div>
+                }
+                @if (data.estado == 1 && data.producto.sw_medicamento == '0') {
+                  <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(33% - 5px)">
+                    <div>Generico : </div>&nbsp;
+                    <mat-radio-group >
+                      <mat-radio-button color="primary" (change)="evaluacion_Visual('generico',true,1)" value="1" [checked]="producto.sw_generico == '1'">SI</mat-radio-button>
+                      &nbsp;
+                      <mat-radio-button color="primary" (change)="evaluacion_Visual('generico',false,0)" value="0" [checked]="producto.sw_generico == '0'">NO</mat-radio-button>
+                    </mat-radio-group>
+                  </div>
+                }
+                @if (data.estado == 0) {
+                  <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(33% - 5px)">
+                    <div>Venta Directa : </div>&nbsp;
+                    <mat-radio-group>
+                      <mat-radio-button color="primary" (change)="evaluacion_Visual('ventaDirecta',true,1)" value="1">SI</mat-radio-button>
+                      &nbsp;
+                      <mat-radio-button color="primary" (change)="evaluacion_Visual('ventaDirecta',false,0)" value="0">NO</mat-radio-button>
+                    </mat-radio-group>
+                  </div>
+                }
+                @if (data.estado == 1 && data.producto.sw_medicamento == '1') {
+                  <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(33% - 5px)">
+                    <div>Venta Directa : </div>&nbsp;
+                    <mat-radio-group [disabled]="!validacionPermisos.sw_crear_productos_compras_codificacion_productos">
+                      <mat-radio-button color="primary" (change)="evaluacion_Visual('ventaDirecta',true,1)" value="1" [checked]="producto.sw_venta_directa == '1'">SI</mat-radio-button>
+                      &nbsp;
+                      <mat-radio-button color="primary" (change)="evaluacion_Visual('ventaDirecta',false,0)" value="0" [checked]="producto.sw_venta_directa == '0'">NO</mat-radio-button>
+                    </mat-radio-group>
+                  </div>
+                }
+                @if (data.estado == 1 && data.producto.sw_medicamento == '0') {
+                  <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(33% - 5px)">
+                    <div>Venta Directa : </div>&nbsp;
+                    <mat-radio-group>
+                      <mat-radio-button color="primary" (change)="evaluacion_Visual('ventaDirecta',true,1)" value="1" [checked]="producto.sw_venta_directa == '1'">SI</mat-radio-button>
+                      &nbsp;
+                      <mat-radio-button color="primary" (change)="evaluacion_Visual('ventaDirecta',false,0)" value="0" [checked]="producto.sw_venta_directa == '0'">NO</mat-radio-button>
+                    </mat-radio-group>
+                  </div>
+                }
+                @if (data.estado == 0 && valueGruposCP.sw_medicamento != '0') {
+                  <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(33% - 5px)">
+                    <div>Liquidos Electrolitos : </div>&nbsp;
+                    <mat-radio-group>
+                      <mat-radio-button color="primary" (change)="evaluacion_Visual('liquidoElectrolitos',true,1)" value="1">SI</mat-radio-button>
+                      &nbsp;
+                      <mat-radio-button color="primary" (change)="evaluacion_Visual('liquidoElectrolitos',false,0)" value="0">NO</mat-radio-button>
+                    </mat-radio-group>
+                  </div>
+                }
+                @if (data.estado == 1 && data.producto.sw_medicamento == '1') {
+                  <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(33% - 5px)">
+                    <div>Liquidos Electrolitos : </div>&nbsp;
+                    <mat-radio-group [disabled]="!validacionPermisos.sw_crear_productos_compras_codificacion_productos">
+                      <mat-radio-button color="primary" (change)="evaluacion_Visual('liquidoElectrolitos',true,1)" value="1" [checked]="producto.medicamentos[0]?.sw_liquidos_electrolitos == '1'">SI</mat-radio-button>
+                      &nbsp;
+                      <mat-radio-button color="primary" (change)="evaluacion_Visual('liquidoElectrolitos',false,0)" value="0" [checked]="producto.medicamentos[0]?.sw_liquidos_electrolitos == '0'">NO</mat-radio-button>
+                    </mat-radio-group>
+                  </div>
+                }
+                @if (data.estado == 0 && valueGruposCP.sw_medicamento != '0') {
+                  <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(33% - 5px)">
+                    <div>Alimento Enteral : </div>&nbsp;
+                    <mat-radio-group>
+                      <mat-radio-button color="primary" (change)="evaluacion_Visual('alimentoEnteral',true,'1')" value="1">SI</mat-radio-button>
+                      &nbsp;
+                      <mat-radio-button color="primary" (change)="evaluacion_Visual('alimentoEnteral',false,'0')" value="0">NO</mat-radio-button>
+                    </mat-radio-group>
+                  </div>
+                }
+                @if (data.estado == 1 && data.producto.sw_medicamento == '1') {
+                  <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(33% - 5px)">
+                    <div>Alimento Enteral : </div>&nbsp;
+                    <mat-radio-group [disabled]="!validacionPermisos.sw_crear_productos_compras_codificacion_productos">
+                      <mat-radio-button color="primary" (change)="evaluacion_Visual('alimentoEnteral',true,'1')" value="1" [checked]="producto.medicamentos[0]?.sw_alimento_enteral == '1'">SI</mat-radio-button>
+                      &nbsp;
+                      <mat-radio-button color="primary" (change)="evaluacion_Visual('alimentoEnteral',false,'0')" value="0" [checked]="producto.medicamentos[0]?.sw_alimento_enteral == '0'">NO</mat-radio-button>
+                    </mat-radio-group>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+    }
 
-                    <div class="dft_flex dft_column dft_mr_bottom_15">
-                        <div style="width: 100%; display: flex;" >
-                            <div class="_full-width-field dft_flex_nowrap"  style="width: calc(33% - -9px); align-items: center;" *ngIf="data.estado == 1">
-                                <div style="width: calc(73% - 10px);">Producto Pos : </div>&nbsp;
-                                <mat-radio-group [disabled]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos">
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('productoPos',true,1) " value="1" [checked]="producto.prod_pos == '1'">SI</mat-radio-button>
-                                    &nbsp;
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('productoPos',false,0)" value="0" [checked]="producto.prod_pos == '0'">NO</mat-radio-button>
-                                </mat-radio-group>
-                            </div>
+    <button mat-button class="_bg_primary _color_white dft_mr_right_5" [disabled]="" (click)="nextStep(stepper)">
+      Enviar
+    </button>
+  </mat-step>
 
-                            <div class="_full-width-field dft_flex_nowrap"  style="width: calc(33% - -9px); align-items: center;" *ngIf="data.estado == 0">
-                                <div style="width: calc(73% - 10px);">Producto Pos : </div>&nbsp;
-                                <mat-radio-group>
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('productoPos',true,1) " value="1">SI</mat-radio-button>
-                                    &nbsp;
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('productoPos',false,0)" value="0">NO</mat-radio-button>
-                                </mat-radio-group>
-                            </div>
-        
-                            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);" *ngIf="item_evalucionVisual.productoPos.sw_cumple">
-                                <mat-label>Acuerdo 029 POS :</mat-label>
-                                <input matInput formControlName="acuerdoPos" 
-                                [disabled]="item_evalucionVisual.productoPos.sw_cumple" onkeyup="this.value=this.value.toUpperCase();" (keypress)="onKeyPressAll($event)">
-                            </mat-form-field>
-        
-                            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);" *ngIf="!item_evalucionVisual.productoPos.sw_cumple">
-                                <mat-label>RIPS No POS :</mat-label>
-                                <input matInput formControlName="ripsNoPos" 
-                                [disabled]="!item_evalucionVisual.productoPos.sw_cumple" onkeyup="this.value=this.value.toUpperCase();" (keypress)="onKeyPressAll($event)">
-                            </mat-form-field>
-                        </div>
+
+  @if (data.estado != 0  && currentStep) {
+    <mat-step [stepControl]="secondFormGroup" (interacted)="false">
+      <ng-template matStepLabel>Formulario Gestion Tecnica</ng-template>
+      @if (secondFormGroup) {
+        <form [formGroup]="secondFormGroup">
+          <div class="dft_flex dft_column dft_mr_top_10">
+            <div style="width: 100%;">
+              <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                <mat-label>Grupo:</mat-label>
+                <input matInput formControlName="grupo" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
+              </mat-form-field>
+              <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                <mat-label>Clase:</mat-label>
+                <input matInput formControlName="clase" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
+              </mat-form-field>
+              <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                <mat-label>Subclase:</mat-label>
+                <input matInput formControlName="subclase" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
+              </mat-form-field>
+              <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                <mat-label>Consecutivo:</mat-label>
+                <input matInput formControlName="consecutivo" [(ngModel)]="consecutivo" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
+              </mat-form-field>
+              <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                <mat-label>Codigo Producto:</mat-label>
+                <input matInput formControlName="codProducto" [(ngModel)]="codProducto" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
+              </mat-form-field>
+              <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                <mat-label>Descripcion:</mat-label>
+                <input matInput formControlName="descripcion" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
+              </mat-form-field>
+              <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaPrincipioActivo" placeholder="Principio Activo:" class="dft_mr_right_10" [value]="valuePrincipioActivo" style="width: calc(33% - 5px);"
+              (valueChange) = "asignar('valuePrincipioActivo', $event)" [activo]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos"></app-dft-select-srch-ngx>
+              <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                <mat-label>Concentracion (Ej 500 MG):</mat-label>
+                <input matInput formControlName="concentracion" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
+              </mat-form-field>
+              <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaCodConcentracion" placeholder="Codigo Concentracion:" class="dft_mr_right_10" [value]="valueCodConcentracion" style="width: calc(33% - 5px);"
+              (valueChange) = "asignar('valueCodConcentracion', $event)" [activo]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos"></app-dft-select-srch-ngx>
+              <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                <mat-label>Codigo CUM:</mat-label>
+                <input matInput formControlName="codCum" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
+              </mat-form-field>
+              <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaPerfilTera" placeholder="Perfil Terapeutico :" class="dft_mr_right_10" [value]="valuePerfilTera" style="width: calc(33% - 5px);"
+              (valueChange) = "asignar('valuePerfilTera', $event)" [activo]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos"></app-dft-select-srch-ngx>
+              <app-dft-select-srch-ngx _width="calc(33% - 5px)" [metodo]="listarCUNSCP" [value]="valueCodigoUNSCP" [config]="config" [data]="listaCodigoUNSCP" placeholder = "Codigo UNSPSC :" class="dft_mr_right_10"
+              (valueChange)="asignar('valueCodigoUNSCP', $event)" [activo]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos"></app-dft-select-srch-ngx>
+              <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                <mat-label>Registro Invima :</mat-label>
+                <input matInput formControlName="regInvima" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
+              </mat-form-field>
+              <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaEstadoInvima" placeholder="Estado Invima :" class="dft_mr_right_10" [value]="valueEstadoInvima" style="width: calc(33% - 5px);"
+              (valueChange) = "asignar('valueEstadoInvima', $event)" [activo]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos"></app-dft-select-srch-ngx>
+              <app-dft-date-picker _width="calc(33% - 5px)" [_label]="'Fecha Vencimiento R Invima'" [fechaSeleccionada]="fechaVenRInvima" class="dft_mr_right_10"
+              [inputDisabled]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos" (valueChange)="asignar('fechaVenRInvima', $event)"></app-dft-date-picker>
+              <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaTiposRiesg" placeholder="Tipo de Riesgo :" class="dft_mr_right_10" [value]="valueTiposRiesgos" style="width: calc(33% - 5px);"
+              (valueChange) = "asignar('valueTiposRiesgos', $event)" [activo]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos"></app-dft-select-srch-ngx>
+              <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaTitularRI" placeholder="Titular Reg. Invima :" class="dft_mr_right_10" [value]="valueTitularRI" style="width: calc(33% - 5px);"
+              (valueChange) = "asignar('valueTitularRI', $event)" [activo]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos"></app-dft-select-srch-ngx>
+              <mat-form-field class="_full-width-field dft_mr_right_10" style="width: calc(33% - 5px);">
+                <mat-label>Codigo Fofo :</mat-label>
+                <input matInput formControlName="codFofo" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
+              </mat-form-field>
+              <div class="dft_flex dft_column">
+                <div style="width: 25%; display: flex;">
+                  <label style="width: 100%; color: dimgrey; display: grid; font-style: italic;" >{{valueTiposRiesgos?.dscp}}</label>
+                </div>
+              </div>
+              <mat-divider style="margin-bottom: 15px;"></mat-divider>
+              <div class="dft_flex dft_column">
+                <div style="width: 100%; display: flex;">
+                  @if (data.estado == 0) {
+                    <div class="dft_flex_nowrap" style="width: calc(33% - -9px); align-items: center;">
+                      <div style="width:calc(74% - 7px)">Maneja Codigo SISDIS : </div>&nbsp;
+                      <mat-radio-group>
+                        <mat-radio-button color="primary" (change)="evaluacion_Visual('codSisdis',true,1)" value="1">SI</mat-radio-button>
+                        &nbsp;
+                        <mat-radio-button color="primary" (change)="evaluacion_Visual('codSisdis',false,0)" value="0">NO</mat-radio-button>
+                      </mat-radio-group>
                     </div>
-
-                    <div class="dft_flex dft_column dft_mr_top_10">
-                        <div style="width: 100%; display: flex;">
-                            <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(30% - 5px)" *ngIf="data.estado == 1">
-                                <div>Manejo de Luz : </div>&nbsp;
-                                <mat-radio-group [disabled]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos">
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('manejoLuz',true,'1')" value="1" [checked]="producto.medicamentos[0].sw_fotosensible == '1'">SI</mat-radio-button>
-                                    &nbsp;
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('manejoLuz',false,'0')" value="0" [checked]="producto.medicamentos[0].sw_fotosensible == '0'">NO</mat-radio-button>
-                                </mat-radio-group>                                
-                            </div>
-                            <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(30% - 5px)" *ngIf="data.estado == 0">
-                                <div>Manejo de Luz : </div>&nbsp;
-                                <mat-radio-group>
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('manejoLuz',true,'1')" value="1">SI</mat-radio-button>
-                                    &nbsp;
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('manejoLuz',false,'0')" value="0">NO</mat-radio-button>
-                                </mat-radio-group>                                
-                            </div>
-
-                            <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(30% - 5px)" *ngIf="data.estado == 1">
-                                <div>Uso Controlado : </div>&nbsp;
-                                <mat-radio-group [disabled]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos">
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('usoControlado',true,'1')" value="1" [checked]="producto.medicamentos[0].sw_uso_controlado == '1'">SI</mat-radio-button>
-                                    &nbsp;
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('usoControlado',false,'0')" value="0" [checked]="producto.medicamentos[0].sw_uso_controlado == '0'">NO</mat-radio-button>
-                                </mat-radio-group>                                
-                            </div>
-                            <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(30% - 5px)" *ngIf="data.estado == 0">
-                                <div>Uso Controlado : </div>&nbsp;
-                                <mat-radio-group>
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('usoControlado',true,'1')" value="1">SI</mat-radio-button>
-                                    &nbsp;
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('usoControlado',false,'0')" value="0">NO</mat-radio-button>
-                                </mat-radio-group>                                
-                            </div>
-
-                            <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(30% - 5px)" *ngIf="data.estado == 1">
-                                <div>*S1* Antibiotico : </div>&nbsp;
-                                <mat-radio-group [disabled]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos">
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('antibiotico',true,'1')" value="1" [checked]="producto.medicamentos[0].sw_antibiotico == '1'">SI</mat-radio-button>
-                                    &nbsp;
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('antibiotico',false,'0')" value="0" [checked]="producto.medicamentos[0].sw_antibiotico == '0'">NO</mat-radio-button>
-                                </mat-radio-group>
-                            </div>
-                            <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(30% - 5px)" *ngIf="data.estado == 0">
-                                <div>*S1* Antibiotico : </div>&nbsp;
-                                <mat-radio-group>
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('antibiotico',true,'1')" value="1">SI</mat-radio-button>
-                                    &nbsp;
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('antibiotico',false,'0')" value="0">NO</mat-radio-button>
-                                </mat-radio-group>
-                            </div>
-
-                            <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(30% - 5px)" *ngIf="data.estado == 1">
-                                <div>Refrigerado : </div>&nbsp;
-                                <mat-radio-group [disabled]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos">
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('refrigerado',true,'1')" value="1" [checked]="producto.medicamentos[0].sw_refrigerado == '1'">SI</mat-radio-button>
-                                    &nbsp;
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('refrigerado',false,'0')" value="0" [checked]="producto.medicamentos[0].sw_refrigerado == '0'">NO</mat-radio-button>
-                                </mat-radio-group>
-                            </div>
-                            <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(30% - 5px)" *ngIf="data.estado == 0">
-                                <div>Refrigerado : </div>&nbsp;
-                                <mat-radio-group>
-                                    <mat-radio-button color="primary" (onchange)="evaluacion_Visual('refrigerado',true,'1')" value="1">SI</mat-radio-button>
-                                    &nbsp;
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('refrigerado',false,'0')" value="0">NO</mat-radio-button>
-                                </mat-radio-group>
-                            </div>
-
-                            <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(30% - 5px)" *ngIf="data.estado == 1">
-                                <div>Alimento Parenteral : </div>&nbsp;
-                                <mat-radio-group [disabled]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos">
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('alimentoParental',true,'1')" value="1" [checked]="producto.medicamentos[0].sw_alimento_parenteral == '1'">SI</mat-radio-button>
-                                    &nbsp;
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('alimentoParental',false,'0')" value="0" [checked]="producto.medicamentos[0].sw_alimento_parenteral == '0'">NO</mat-radio-button>
-                                </mat-radio-group>
-                            </div>
-                            <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(30% - 5px)" *ngIf="data.estado == 0">
-                                <div>Alimento Parenteral : </div>&nbsp;
-                                <mat-radio-group>
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('alimentoParental',true,'1')" value="1">SI</mat-radio-button>
-                                    &nbsp;
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('alimentoParental',false,'0')" value="0">NO</mat-radio-button>
-                                </mat-radio-group>
-                            </div>
-
-                            <div class="dft_flex_nowrap " style="width:calc(30% - 5px)" *ngIf="data.estado == 1">
-                                <div>Farmacovigilancia : </div>&nbsp;
-                                <mat-radio-group [disabled]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos">
-                                    <mat-radio-button color="primary" color="primary" (change)="evaluacion_Visual('farmacoVigilancia',true,'1')" value="1" [checked]="producto.medicamentos[0].sw_farmacovigilancia == '1'">SI</mat-radio-button>
-                                    &nbsp;
-                                    <mat-radio-button color="primary" color="primary" (change)="evaluacion_Visual('farmacoVigilancia',false,'0')" value="0" [checked]="producto.medicamentos[0].sw_farmacovigilancia == '0'">NO</mat-radio-button>
-                                </mat-radio-group>
-                            </div>
-                            <div class="dft_flex_nowrap " style="width:calc(30% - 5px)" *ngIf="data.estado == 0">
-                                <div>Farmacovigilancia : </div>&nbsp;
-                                <mat-radio-group>
-                                    <mat-radio-button color="primary" color="primary" (change)="evaluacion_Visual('farmacoVigilancia',true,'1')" value="1">SI</mat-radio-button>
-                                    &nbsp;
-                                    <mat-radio-button color="primary" color="primary" (change)="evaluacion_Visual('farmacoVigilancia',false,'0')" value="0">NO</mat-radio-button>
-                                </mat-radio-group>
-                            </div>
-                        </div>
+                  }
+                  @if (data.estado == 1) {
+                    <div class="dft_flex_nowrap" style="width: calc(33% - -9px); align-items: center;">
+                      <div style="width:calc(73% - 7px)">Maneja Codigo SISDIS:</div>
+                      <mat-radio-group [disabled]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos">
+                        <mat-radio-button color="primary" (change)="evaluacion_Visual('codSisdis',true,1)" value="1" [checked]= "data.producto.sw_sisdis == '1'">SI</mat-radio-button>
+                        &nbsp;
+                        <mat-radio-button color="primary" (change)="evaluacion_Visual('codSisdis',false,0)" value="0" [checked]= "data.producto.sw_sisdis == '0'">NO</mat-radio-button>
+                      </mat-radio-group>
                     </div>
-
-                    <div style="width: 100%;" *ngIf="item_evalucionVisual.farmacoVigilancia.sw_cumple">
-                        <div class="dft_flex_nowrap dft_justify_between">
-                            <mat-form-field appearance="fill" style="width: 50%;" class="dft_mr_top_15 ">
-                            <mat-label>Descripcion de Farmacovigilancia</mat-label>
-                            <textarea matInput [disabled]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos" [(ngModel)]="descripFarmacoVig" [ngModelOptions]="{standalone: true}" onkeydown="return /[A-Z 0-9]/i.test(event.key)"></textarea>
-                            </mat-form-field>
-                        </div>
-                    </div> 
-                    
-                    <div class="dft_flex dft_column" style="margin-bottom: 15px;">
-                        <div style="width: 100%; display: flex;">
-                            <section class="dft_mr_top_15 dft_mr_right_20">
-                                <h4>Niveles de Atencion:</h4>
-                                <p><mat-checkbox color="primary" (change)="evaluacion_Visual('nivelesAtencion', 'nivel1','1')" value="1" [checked]="item_evaluacionNvlAtencion.nivel1.sw_cumple" [disabled]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos">NIVEL I</mat-checkbox></p>
-                                <p><mat-checkbox color="primary" (change)="evaluacion_Visual('nivelesAtencion', 'nivel2','2')" value="2" [checked]="item_evaluacionNvlAtencion.nivel2.sw_cumple" [disabled]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos">NIVEL II</mat-checkbox></p>
-                                <p><mat-checkbox color="primary" (change)="evaluacion_Visual('nivelesAtencion', 'nivel3','3')" value="3" [checked]="item_evaluacionNvlAtencion.nivel3.sw_cumple" [disabled]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos">NIVEL II</mat-checkbox></p>
-                                <p><mat-checkbox color="primary" (change)="evaluacion_Visual('nivelesAtencion', 'nivel4','4')" value="4" [checked]="item_evaluacionNvlAtencion.nivel4.sw_cumple" [disabled]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos">NIVEL IV</mat-checkbox></p>
-                            </section>
-
-                            <section class="dft_mr_top_15">
-                                <h4>Niveles de uso:</h4>
-                                <p><mat-checkbox color="primary" (change)="evaluacion_Visual('nivelesUso', 'Hospitalario','01')" value="01" [checked]="item_evaluacionNvlUso.Hospitalario.sw_cumple" [disabled]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos">HOSPITALARIO</mat-checkbox></p>
-                                <p><mat-checkbox color="primary" (change)="evaluacion_Visual('nivelesUso', 'Especialid','02')" value="02" [checked]="item_evaluacionNvlUso.Especialid.sw_cumple" [disabled]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos">ESPECIAL</mat-checkbox></p>
-                                <p><mat-checkbox color="primary" (change)="evaluacion_Visual('nivelesUso', 'Generales','03')" value="03" [checked]="item_evaluacionNvlUso.Generales.sw_cumple" [disabled]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos">GENERAL</mat-checkbox></p>
-                                <p><mat-checkbox color="primary" (change)="evaluacion_Visual('nivelesUso', 'Control','04')" value="04" [checked]="item_evaluacionNvlUso.Control.sw_cumple" [disabled]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos">CONTROL</mat-checkbox></p>
-                            </section>
-                        </div>
+                  }
+                  @if (!item_evalucionVisual.codSisdis.sw_cumple) {
+                    <mat-form-field class="_full-width-field dft_mr_right_10" style="width: calc(33% - 5px);">
+                      <mat-label>Codigo IUM :</mat-label>
+                      <input matInput formControlName="codIum" required onkeyup="this.value=this.value.toUpperCase();" (keypress)="onKeyPressAll($event)" (input)="validateCodIumLengthSecond()">
+                      @if (secondFormGroup.get('codIum').hasError('invalidLength')) {
+                        <mat-error>La longitud debe ser de 8, 12 o 15 caracteres.</mat-error>
+                      }
+                    </mat-form-field>
+                  }
+                  @if (item_evalucionVisual.codSisdis.sw_cumple) {
+                    <mat-form-field class="_full-width-field dft_mr_right_10" style="width: calc(33% - 5px);">
+                      <mat-label>Ingresar Codigo SISDIS :</mat-label>
+                      <input matInput formControlName="codSISDIS" required onkeyup="this.value=this.value.toUpperCase();" (keypress)="onKeyPressAll($event)">
+                    </mat-form-field>
+                  }
+                </div>
+              </div>
+              <div class="dft_flex dft_column dft_mr_bottom_15">
+                <div style="width: 100%; display: flex;" >
+                  @if (data.estado == 1) {
+                    <div class="_full-width-field dft_flex_nowrap"  style="width: calc(33% - -9px); align-items: center;">
+                      <div style="width: calc(73% - 10px);">Producto Pos : </div>&nbsp;
+                      <mat-radio-group [disabled]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos">
+                        <mat-radio-button color="primary" (change)="evaluacion_Visual('productoPos',true,1) " value="1" [checked]="producto.prod_pos == '1'">SI</mat-radio-button>
+                        &nbsp;
+                        <mat-radio-button color="primary" (change)="evaluacion_Visual('productoPos',false,0)" value="0" [checked]="producto.prod_pos == '0'">NO</mat-radio-button>
+                      </mat-radio-group>
                     </div>
-
-                    <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(33% - 5px); margin-top: 20;" *ngIf="data.estado == 0">
-                        <div>Regulado : </div>&nbsp;
-                        <mat-radio-group>
-                            <mat-radio-button color="primary" (change)="evaluacion_Visual('regulado',true,1)" value="1">SI</mat-radio-button>
+                  }
+                  @if (data.estado == 0) {
+                    <div class="_full-width-field dft_flex_nowrap"  style="width: calc(33% - -9px); align-items: center;">
+                      <div style="width: calc(73% - 10px);">Producto Pos : </div>&nbsp;
+                      <mat-radio-group>
+                        <mat-radio-button color="primary" (change)="evaluacion_Visual('productoPos',true,1) " value="1">SI</mat-radio-button>
+                        &nbsp;
+                        <mat-radio-button color="primary" (change)="evaluacion_Visual('productoPos',false,0)" value="0">NO</mat-radio-button>
+                      </mat-radio-group>
+                    </div>
+                  }
+                  @if (item_evalucionVisual.productoPos.sw_cumple) {
+                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                      <mat-label>Acuerdo 029 POS :</mat-label>
+                      <input matInput formControlName="acuerdoPos"
+                        [disabled]="item_evalucionVisual.productoPos.sw_cumple" onkeyup="this.value=this.value.toUpperCase();" (keypress)="onKeyPressAll($event)">
+                      </mat-form-field>
+                    }
+                    @if (!item_evalucionVisual.productoPos.sw_cumple) {
+                      <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                        <mat-label>RIPS No POS :</mat-label>
+                        <input matInput formControlName="ripsNoPos"
+                          [disabled]="!item_evalucionVisual.productoPos.sw_cumple" onkeyup="this.value=this.value.toUpperCase();" (keypress)="onKeyPressAll($event)">
+                        </mat-form-field>
+                      }
+                    </div>
+                  </div>
+                  <div class="dft_flex dft_column dft_mr_top_10">
+                    <div style="width: 100%; display: flex;">
+                      @if (data.estado == 1) {
+                        <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(30% - 5px)">
+                          <div>Manejo de Luz : </div>&nbsp;
+                          <mat-radio-group [disabled]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos">
+                            <mat-radio-button color="primary" (change)="evaluacion_Visual('manejoLuz',true,'1')" value="1" [checked]="producto.medicamentos[0].sw_fotosensible == '1'">SI</mat-radio-button>
                             &nbsp;
-                            <mat-radio-button color="primary" (change)="evaluacion_Visual('regulado',false,0)" value="0">NO</mat-radio-button>
-                        </mat-radio-group>
-                    </div>
-                    <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(33% - 5px)" *ngIf="data.estado == 1">
-                        <div>Regulado : </div>&nbsp;
-                        <mat-radio-group [disabled]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos">
-                            <mat-radio-button color="primary" (change)="evaluacion_Visual('regulado',true,1)" value="1" [checked]="producto.sw_regulado == '1'">SI</mat-radio-button>
+                            <mat-radio-button color="primary" (change)="evaluacion_Visual('manejoLuz',false,'0')" value="0" [checked]="producto.medicamentos[0].sw_fotosensible == '0'">NO</mat-radio-button>
+                          </mat-radio-group>
+                        </div>
+                      }
+                      @if (data.estado == 0) {
+                        <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(30% - 5px)">
+                          <div>Manejo de Luz : </div>&nbsp;
+                          <mat-radio-group>
+                            <mat-radio-button color="primary" (change)="evaluacion_Visual('manejoLuz',true,'1')" value="1">SI</mat-radio-button>
                             &nbsp;
-                            <mat-radio-button color="primary" (change)="evaluacion_Visual('regulado',false,0)" value="0" [checked]="producto.sw_regulado == '0'">NO</mat-radio-button>
-                        </mat-radio-group>
+                            <mat-radio-button color="primary" (change)="evaluacion_Visual('manejoLuz',false,'0')" value="0">NO</mat-radio-button>
+                          </mat-radio-group>
+                        </div>
+                      }
+                      @if (data.estado == 1) {
+                        <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(30% - 5px)">
+                          <div>Uso Controlado : </div>&nbsp;
+                          <mat-radio-group [disabled]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos">
+                            <mat-radio-button color="primary" (change)="evaluacion_Visual('usoControlado',true,'1')" value="1" [checked]="producto.medicamentos[0].sw_uso_controlado == '1'">SI</mat-radio-button>
+                            &nbsp;
+                            <mat-radio-button color="primary" (change)="evaluacion_Visual('usoControlado',false,'0')" value="0" [checked]="producto.medicamentos[0].sw_uso_controlado == '0'">NO</mat-radio-button>
+                          </mat-radio-group>
+                        </div>
+                      }
+                      @if (data.estado == 0) {
+                        <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(30% - 5px)">
+                          <div>Uso Controlado : </div>&nbsp;
+                          <mat-radio-group>
+                            <mat-radio-button color="primary" (change)="evaluacion_Visual('usoControlado',true,'1')" value="1">SI</mat-radio-button>
+                            &nbsp;
+                            <mat-radio-button color="primary" (change)="evaluacion_Visual('usoControlado',false,'0')" value="0">NO</mat-radio-button>
+                          </mat-radio-group>
+                        </div>
+                      }
+                      @if (data.estado == 1) {
+                        <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(30% - 5px)">
+                          <div>*S1* Antibiotico : </div>&nbsp;
+                          <mat-radio-group [disabled]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos">
+                            <mat-radio-button color="primary" (change)="evaluacion_Visual('antibiotico',true,'1')" value="1" [checked]="producto.medicamentos[0].sw_antibiotico == '1'">SI</mat-radio-button>
+                            &nbsp;
+                            <mat-radio-button color="primary" (change)="evaluacion_Visual('antibiotico',false,'0')" value="0" [checked]="producto.medicamentos[0].sw_antibiotico == '0'">NO</mat-radio-button>
+                          </mat-radio-group>
+                        </div>
+                      }
+                      @if (data.estado == 0) {
+                        <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(30% - 5px)">
+                          <div>*S1* Antibiotico : </div>&nbsp;
+                          <mat-radio-group>
+                            <mat-radio-button color="primary" (change)="evaluacion_Visual('antibiotico',true,'1')" value="1">SI</mat-radio-button>
+                            &nbsp;
+                            <mat-radio-button color="primary" (change)="evaluacion_Visual('antibiotico',false,'0')" value="0">NO</mat-radio-button>
+                          </mat-radio-group>
+                        </div>
+                      }
+                      @if (data.estado == 1) {
+                        <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(30% - 5px)">
+                          <div>Refrigerado : </div>&nbsp;
+                          <mat-radio-group [disabled]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos">
+                            <mat-radio-button color="primary" (change)="evaluacion_Visual('refrigerado',true,'1')" value="1" [checked]="producto.medicamentos[0].sw_refrigerado == '1'">SI</mat-radio-button>
+                            &nbsp;
+                            <mat-radio-button color="primary" (change)="evaluacion_Visual('refrigerado',false,'0')" value="0" [checked]="producto.medicamentos[0].sw_refrigerado == '0'">NO</mat-radio-button>
+                          </mat-radio-group>
+                        </div>
+                      }
+                      @if (data.estado == 0) {
+                        <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(30% - 5px)">
+                          <div>Refrigerado : </div>&nbsp;
+                          <mat-radio-group>
+                            <mat-radio-button color="primary" (onchange)="evaluacion_Visual('refrigerado',true,'1')" value="1">SI</mat-radio-button>
+                            &nbsp;
+                            <mat-radio-button color="primary" (change)="evaluacion_Visual('refrigerado',false,'0')" value="0">NO</mat-radio-button>
+                          </mat-radio-group>
+                        </div>
+                      }
+                      @if (data.estado == 1) {
+                        <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(30% - 5px)">
+                          <div>Alimento Parenteral : </div>&nbsp;
+                          <mat-radio-group [disabled]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos">
+                            <mat-radio-button color="primary" (change)="evaluacion_Visual('alimentoParental',true,'1')" value="1" [checked]="producto.medicamentos[0].sw_alimento_parenteral == '1'">SI</mat-radio-button>
+                            &nbsp;
+                            <mat-radio-button color="primary" (change)="evaluacion_Visual('alimentoParental',false,'0')" value="0" [checked]="producto.medicamentos[0].sw_alimento_parenteral == '0'">NO</mat-radio-button>
+                          </mat-radio-group>
+                        </div>
+                      }
+                      @if (data.estado == 0) {
+                        <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(30% - 5px)">
+                          <div>Alimento Parenteral : </div>&nbsp;
+                          <mat-radio-group>
+                            <mat-radio-button color="primary" (change)="evaluacion_Visual('alimentoParental',true,'1')" value="1">SI</mat-radio-button>
+                            &nbsp;
+                            <mat-radio-button color="primary" (change)="evaluacion_Visual('alimentoParental',false,'0')" value="0">NO</mat-radio-button>
+                          </mat-radio-group>
+                        </div>
+                      }
+                      @if (data.estado == 1) {
+                        <div class="dft_flex_nowrap " style="width:calc(30% - 5px)">
+                          <div>Farmacovigilancia : </div>&nbsp;
+                          <mat-radio-group [disabled]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos">
+                            <mat-radio-button color="primary" color="primary" (change)="evaluacion_Visual('farmacoVigilancia',true,'1')" value="1" [checked]="producto.medicamentos[0].sw_farmacovigilancia == '1'">SI</mat-radio-button>
+                            &nbsp;
+                            <mat-radio-button color="primary" color="primary" (change)="evaluacion_Visual('farmacoVigilancia',false,'0')" value="0" [checked]="producto.medicamentos[0].sw_farmacovigilancia == '0'">NO</mat-radio-button>
+                          </mat-radio-group>
+                        </div>
+                      }
+                      @if (data.estado == 0) {
+                        <div class="dft_flex_nowrap " style="width:calc(30% - 5px)">
+                          <div>Farmacovigilancia : </div>&nbsp;
+                          <mat-radio-group>
+                            <mat-radio-button color="primary" color="primary" (change)="evaluacion_Visual('farmacoVigilancia',true,'1')" value="1">SI</mat-radio-button>
+                            &nbsp;
+                            <mat-radio-button color="primary" color="primary" (change)="evaluacion_Visual('farmacoVigilancia',false,'0')" value="0">NO</mat-radio-button>
+                          </mat-radio-group>
+                        </div>
+                      }
                     </div>
-                </div>        
+                  </div>
+                  @if (item_evalucionVisual.farmacoVigilancia.sw_cumple) {
+                    <div style="width: 100%;">
+                      <div class="dft_flex_nowrap dft_justify_between">
+                        <mat-form-field appearance="fill" style="width: 50%;" class="dft_mr_top_15 ">
+                          <mat-label>Descripcion de Farmacovigilancia</mat-label>
+                          <textarea matInput [disabled]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos" [(ngModel)]="descripFarmacoVig" [ngModelOptions]="{standalone: true}" onkeydown="return /[A-Z 0-9]/i.test(event.key)"></textarea>
+                        </mat-form-field>
+                      </div>
+                    </div>
+                  }
+                  <div class="dft_flex dft_column" style="margin-bottom: 15px;">
+                    <div style="width: 100%; display: flex;">
+                      <section class="dft_mr_top_15 dft_mr_right_20">
+                        <h4>Niveles de Atencion:</h4>
+                        <p><mat-checkbox color="primary" (change)="evaluacion_Visual('nivelesAtencion', 'nivel1','1')" value="1" [checked]="item_evaluacionNvlAtencion.nivel1.sw_cumple" [disabled]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos">NIVEL I</mat-checkbox></p>
+                        <p><mat-checkbox color="primary" (change)="evaluacion_Visual('nivelesAtencion', 'nivel2','2')" value="2" [checked]="item_evaluacionNvlAtencion.nivel2.sw_cumple" [disabled]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos">NIVEL II</mat-checkbox></p>
+                        <p><mat-checkbox color="primary" (change)="evaluacion_Visual('nivelesAtencion', 'nivel3','3')" value="3" [checked]="item_evaluacionNvlAtencion.nivel3.sw_cumple" [disabled]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos">NIVEL II</mat-checkbox></p>
+                        <p><mat-checkbox color="primary" (change)="evaluacion_Visual('nivelesAtencion', 'nivel4','4')" value="4" [checked]="item_evaluacionNvlAtencion.nivel4.sw_cumple" [disabled]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos">NIVEL IV</mat-checkbox></p>
+                      </section>
+                      <section class="dft_mr_top_15">
+                        <h4>Niveles de uso:</h4>
+                        <p><mat-checkbox color="primary" (change)="evaluacion_Visual('nivelesUso', 'Hospitalario','01')" value="01" [checked]="item_evaluacionNvlUso.Hospitalario.sw_cumple" [disabled]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos">HOSPITALARIO</mat-checkbox></p>
+                        <p><mat-checkbox color="primary" (change)="evaluacion_Visual('nivelesUso', 'Especialid','02')" value="02" [checked]="item_evaluacionNvlUso.Especialid.sw_cumple" [disabled]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos">ESPECIAL</mat-checkbox></p>
+                        <p><mat-checkbox color="primary" (change)="evaluacion_Visual('nivelesUso', 'Generales','03')" value="03" [checked]="item_evaluacionNvlUso.Generales.sw_cumple" [disabled]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos">GENERAL</mat-checkbox></p>
+                        <p><mat-checkbox color="primary" (change)="evaluacion_Visual('nivelesUso', 'Control','04')" value="04" [checked]="item_evaluacionNvlUso.Control.sw_cumple" [disabled]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos">CONTROL</mat-checkbox></p>
+                      </section>
+                    </div>
+                  </div>
+                  @if (data.estado == 0) {
+                    <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(33% - 5px); margin-top: 20;">
+                      <div>Regulado : </div>&nbsp;
+                      <mat-radio-group>
+                        <mat-radio-button color="primary" (change)="evaluacion_Visual('regulado',true,1)" value="1">SI</mat-radio-button>
+                        &nbsp;
+                        <mat-radio-button color="primary" (change)="evaluacion_Visual('regulado',false,0)" value="0">NO</mat-radio-button>
+                      </mat-radio-group>
+                    </div>
+                  }
+                  @if (data.estado == 1) {
+                    <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(33% - 5px)">
+                      <div>Regulado : </div>&nbsp;
+                      <mat-radio-group [disabled]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos">
+                        <mat-radio-button color="primary" (change)="evaluacion_Visual('regulado',true,1)" value="1" [checked]="producto.sw_regulado == '1'">SI</mat-radio-button>
+                        &nbsp;
+                        <mat-radio-button color="primary" (change)="evaluacion_Visual('regulado',false,0)" value="0" [checked]="producto.sw_regulado == '0'">NO</mat-radio-button>
+                      </mat-radio-group>
+                    </div>
+                  }
+                </div>
                 <mat-list-item>
-                    <mat-form-field style="width:calc(30% - 5px)">
-                        <mat-select placeholder="Vias Administracion :" [(ngModel)]="selectedViasAdmin" [ngModelOptions]="{standalone: true}" [compareWith]="equals" multiple #viasAdmin [disabled]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos">
-                          <mat-option disabled="disabled" class="filter-option">
-                            <button mat-raised-button class="mat-primary fill text-sm" (click)="selectAll(viasAdmin, viasAdministracion, selectedViasAdmin)">
-                                Seleccionar todos
-                            </button>
-                            <button mat-raised-button class="mat-accent fill text-sm" (click)="deselectAll(viasAdmin)">
-                                Deseleccionar todo
-                            </button>
-                            </mat-option>
-                            <mat-option *ngFor="let va of viasAdministracion" [value]="va">
-                                {{va.descripcion}}
-                            </mat-option>
-                        </mat-select>
-                    </mat-form-field>
+                  <mat-form-field style="width:calc(30% - 5px)">
+                    <mat-select placeholder="Vias Administracion :" [(ngModel)]="selectedViasAdmin" [ngModelOptions]="{standalone: true}" [compareWith]="equals" multiple #viasAdmin [disabled]="!validacionPermisos.sw_crear_productos_gt_codificacion_productos">
+                      <mat-option disabled="disabled" class="filter-option">
+                        <button mat-raised-button class="mat-primary fill text-sm" (click)="selectAll(viasAdmin, viasAdministracion, selectedViasAdmin)">
+                          Seleccionar todos
+                        </button>
+                        <button mat-raised-button class="mat-accent fill text-sm" (click)="deselectAll(viasAdmin)">
+                          Deseleccionar todo
+                        </button>
+                      </mat-option>
+                      @for (va of viasAdministracion; track va) {
+                        <mat-option [value]="va">
+                          {{va.descripcion}}
+                        </mat-option>
+                      }
+                    </mat-select>
+                  </mat-form-field>
                 </mat-list-item>
-            </div>    
-        </form>
-        <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="finalizarStep()">
+              </div>
+            </form>
+          }
+          <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="finalizarStep()">
             Enviar
-        </button>
-        <button mat-button class="_bg_primary _color_white dft_mr_right_5" matStepperPrevious>
+          </button>
+          <button mat-button class="_bg_primary _color_white dft_mr_right_5" matStepperPrevious>
             Volver
-        </button>
-    </mat-step>
-</mat-stepper>
+          </button>
+        </mat-step>
+      }
+    </mat-stepper>

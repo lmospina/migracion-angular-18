@@ -1,99 +1,109 @@
 <app-dft-titulo-modulo titulo="Buscador de Contratos"></app-dft-titulo-modulo>
 
 <div class="dft_flex dft_align_flex">
-    <p>
-        <app-dft-select _width="30%" class="dft_mr_right_10" [data]="tiposBusquedas" [label]="'Buscar por...'"
-            (onValueChange)="asignar('valueTipoBusqueda', $event)" [value]="valueTipoBusqueda">
-        </app-dft-select>
+  <p>
+    <app-dft-select _width="30%" class="dft_mr_right_10" [data]="tiposBusquedas" [label]="'Buscar por...'"
+      (onValueChange)="asignar('valueTipoBusqueda', $event)" [value]="valueTipoBusqueda">
+    </app-dft-select>
 
 
 
-        <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
-            <mat-label> Buscar </mat-label>
-            <input matInput placeholder="Buscar" (Keydown.enter)="buscarProductos_busqueda($event)"
-                [(ngModel)]="filtroBusqueda">
-            <mat-icon class="cursor-pointer" matSuffix (click)="buscarProductos_busqueda($event)">
-                search
-            </mat-icon>
-        </mat-form-field>
+    <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
+      <mat-label> Buscar </mat-label>
+      <input matInput placeholder="Buscar" (Keydown.enter)="buscarProductos_busqueda($event)"
+        [(ngModel)]="filtroBusqueda">
+      <mat-icon class="cursor-pointer" matSuffix (click)="buscarProductos_busqueda($event)">
+        search
+      </mat-icon>
+    </mat-form-field>
 
-        <mat-slide-toggle style="width: 24%; margin-left: 5px;" color="primary" class=" dft_mr_right_5"
-            [checked]="estadoToggle" (change)="onChange()"> CONTRATO GENERICO
-        </mat-slide-toggle>
+    <mat-slide-toggle style="width: 24%; margin-left: 5px;" color="primary" class=" dft_mr_right_5"
+      [checked]="estadoToggle" (change)="onChange()"> CONTRATO GENERICO
+    </mat-slide-toggle>
 
-        <button class="btn_primary" mat-raised-button (click)="CreacionContratoClientes()" style="margin-right: 20px;">
-            <mat-icon>add_circle_outline</mat-icon>
-            Crear contrato
-        </button>
+    <button class="btn_primary" mat-raised-button (click)="CreacionContratoClientes()" style="margin-right: 20px;">
+      <mat-icon>add_circle_outline</mat-icon>
+      Crear contrato
+    </button>
 
-    </p>
+  </p>
 </div>
 
 <div class="material" style="position:relative; direction: rtl; top: 2.5%; left: 0.2,7%;">
-    <button mat-stroked-button [matMenuTriggerFor]="menu" style="width: 38px !important; min-width: unset !important;"
-        color="primary" title="Columnas disponibles">
-        <mat-icon style="margin-right: -9px;">visibility</mat-icon>
-        <mat-menu #menu="matMenu">
-            <ul>
-                <li *ngFor="let col of columnas.allColumns">
-                    <input type="checkbox" [id]="col.name" (click)="toggle(col)" [checked]="isChecked(col)" />
-                    <label class="colnamestatic" [attr.for]="col.name">{{ col.name }}</label>
-                </li>
-            </ul>
-        </mat-menu>
-    </button>
+  <button mat-stroked-button [matMenuTriggerFor]="menu" style="width: 38px !important; min-width: unset !important;"
+    color="primary" title="Columnas disponibles">
+    <mat-icon style="margin-right: -9px;">visibility</mat-icon>
+    <mat-menu #menu="matMenu">
+      <ul>
+        @for (col of columnas.allColumns; track col) {
+          <li>
+            <input type="checkbox" [id]="col.name" (click)="toggle(col)" [checked]="isChecked(col)" />
+            <label class="colnamestatic" [attr.for]="col.name">{{ col.name }}</label>
+          </li>
+        }
+      </ul>
+    </mat-menu>
+  </button>
 </div>
 
 <h2>Contratos encontrados</h2>
 
 <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_5 class="material striped"
-    [rows]="listadoContratos" [headerHeight]="50" [columnMode]="tabla.ColumnMode.force" [rowHeight]="35"
-    [footerHeight]="50" [scrollbarH]="tabla.scrollH" [limit]="10" [externalPaging]="true" [count]="page.count"
-    [offset]="page.offset" (page)="cambiarPagina($event)" [loadingIndicator]="loading">
+  [rows]="listadoContratos" [headerHeight]="50" [columnMode]="tabla.ColumnMode.force" [rowHeight]="35"
+  [footerHeight]="50" [scrollbarH]="tabla.scrollH" [limit]="10" [externalPaging]="true" [count]="page.count"
+  [offset]="page.offset" (page)="cambiarPagina($event)" [loadingIndicator]="loading">
 
-    <!--     
-    [limit]="page.limit"
-    [externalPaging]="true"
-    [count]="page.count"
-    [offset]="page.offset"
-    (page)="cambiarPagina($event)"
-    -->
+  <!--
+  [limit]="page.limit"
+  [externalPaging]="true"
+  [count]="page.count"
+  [offset]="page.offset"
+  (page)="cambiarPagina($event)"
+  -->
 
-    <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width"
-        [name]="col.name" [width]="col.width">
-        <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-
-            <div class="cum"
-                *ngIf="(col.prop != 'nombre_tercero' && col.prop != 'descripcion' && col.prop != 'contrato_valor' && col.prop != 'Mod' && col.prop != 'estado')">
-                {{row[col.prop]}}
+  @for (col of columnas.cols; track col) {
+    <ngx-datatable-column cellClass="getCellClass" class="dft_row_width"
+      [name]="col.name" [width]="col.width">
+      <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+        @if ((col.prop != 'nombre_tercero' && col.prop != 'descripcion' && col.prop != 'contrato_valor' && col.prop != 'Mod' && col.prop != 'estado')) {
+          <div class="cum"
+            >
+            {{row[col.prop]}}
+          </div>
+        }
+        @if ((col.prop == 'nombre_tercero')) {
+          <div id="scrollableDiv" class="scroll-descripcion">
+            {{row[col.prop]}}
+          </div>
+        }
+        @if ((col.prop == 'contrato_valor')) {
+          <div id="scrollableDiv" class="cum">
+            {{formatNumber(row[col.prop])}}
+          </div>
+        }
+        @if ((col.prop == 'descripcion')) {
+          <div>
+            <div class="description-text">
+              {{row[col.prop]}}
             </div>
-
-            <div id="scrollableDiv" class="scroll-descripcion" *ngIf="(col.prop == 'nombre_tercero')">
-                {{row[col.prop]}}
-            </div>
-
-            <div id="scrollableDiv" class="cum" *ngIf="(col.prop == 'contrato_valor')">
-                {{formatNumber(row[col.prop])}}
-            </div>
-
-            <div *ngIf="(col.prop == 'descripcion')">
-                <div class="description-text">
-                    {{row[col.prop]}}
-                </div>
-            </div>
-
-            <div class="centrar-maticon" *ngIf="(col.prop == 'Mod')">
-                <button [disabled]="row.estado === '0'" (click)="modificarContratoClien(row)" mat-icon-button
-                    aria-label="Example icon-button with a menu" title="Modificar" class="custom-icon">
-                    <mat-icon class="custom-icon">list_alt</mat-icon>
-                </button>
-            </div>
-
-            <div *ngIf="(col.prop == 'estado')" class="cum" style="top: 50px !important;">
-                <mat-slide-toggle color="primary" class=" dft_mr_right_5" [checked]="isActive(row)"
-                    (change)="onEstadoChange($event, row)">
-                </mat-slide-toggle>
-            </div>
-        </ng-template>
+          </div>
+        }
+        @if ((col.prop == 'Mod')) {
+          <div class="centrar-maticon">
+            <button [disabled]="row.estado === '0'" (click)="modificarContratoClien(row)" mat-icon-button
+              aria-label="Example icon-button with a menu" title="Modificar" class="custom-icon">
+              <mat-icon class="custom-icon">list_alt</mat-icon>
+            </button>
+          </div>
+        }
+        @if ((col.prop == 'estado')) {
+          <div class="cum" style="top: 50px !important;">
+            <mat-slide-toggle color="primary" class=" dft_mr_right_5" [checked]="isActive(row)"
+              (change)="onEstadoChange($event, row)">
+            </mat-slide-toggle>
+          </div>
+        }
+      </ng-template>
     </ngx-datatable-column>
+  }
 </ngx-datatable>

@@ -1,48 +1,50 @@
 <div layout="row" [style]="'padding-bottom: 5px;' +'text-align: center;position: relative;'">
-    <h1 class="mat-headline gray_title" style="margin-bottom:5px; display: inline;">Agregar Cantidad para Nuevo Lote
-    </h1>
-    <div style=" float: right; color: red;" [mat-dialog-close]="data"><mat-icon>close</mat-icon></div>
-    <hr class="style-gradient" [style]="'width: 100%;'" align="left" />
+  <h1 class="mat-headline gray_title" style="margin-bottom:5px; display: inline;">Agregar Cantidad para Nuevo Lote
+  </h1>
+  <div style=" float: right; color: red;" [mat-dialog-close]="data"><mat-icon>close</mat-icon></div>
+  <hr class="style-gradient" [style]="'width: 100%;'" align="left" />
 </div>
 
 <div class="dft_flex dft_column dft_mr_top_10">
-    <table class="rwd-table">
-        <thead>
-            <tr>
-                <th>Codigo</th>
-                <th>Descripción</th>
-                <th>Cantidad</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>{{data.codigo_producto}}</td>
-                <td>{{data.descripcion_producto}}</td>
-                <td style="width: 10px;">
-                    <span title="Click para editar">
-                            <input #inputRef1 (click)="inputRef1.select()" matInput type="number" min="0" 
-                            [(ngModel)]="cantidadProducto" placeholder="< {{data.cantidad_solicitada}}" 
-                            (keypress)="onKeyPressAll($event)" (keyup)="validarValor(data.cantidad_solicitada)"/>
-                    </span>
-                </td>
-                
-            </tr>
-        </tbody>
+  <table class="rwd-table">
+    <thead>
+      <tr>
+        <th>Codigo</th>
+        <th>Descripción</th>
+        <th>Cantidad</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>{{data.codigo_producto}}</td>
+        <td>{{data.descripcion_producto}}</td>
+        <td style="width: 10px;">
+          <span title="Click para editar">
+            <input #inputRef1 (click)="inputRef1.select()" matInput type="number" min="0"
+              [(ngModel)]="cantidadProducto" placeholder="< {{data.cantidad_solicitada}}"
+              (keypress)="onKeyPressAll($event)" (keyup)="validarValor(data.cantidad_solicitada)"/>
+            </span>
+          </td>
+
+        </tr>
+      </tbody>
     </table>
-    <div *ngIf="validarValor(data.cantidad_solicitada)">
-        <div class="alert alert-danger">{{entrar}}: {{data.cantidad_solicitada}}</div> 
-    </div>
-</div>
+    @if (validarValor(data.cantidad_solicitada)) {
+      <div>
+        <div class="alert alert-danger">{{entrar}}: {{data.cantidad_solicitada}}</div>
+      </div>
+    }
+  </div>
 
-<mat-divider></mat-divider>
+  <mat-divider></mat-divider>
 
-<div class="dft_flex dft_column dft_mr_top_10">
+  <div class="dft_flex dft_column dft_mr_top_10">
     <div style="direction: rtl;">
-        <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" (click)="insertarDetalleOrdenCompra()">        
-            <span class="glyphicon glyphicon-plus"><i class="bi bi-file-earmark-plus-fill"></i></span> Agregar
-        </button>
-        <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" mat-dialog-close>        
-            <span class="glyphicon glyphicon-plus"><i class="bi bi-x-lg"></i></span> Cancelar
-        </button>        
+      <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" (click)="insertarDetalleOrdenCompra()">
+        <span class="glyphicon glyphicon-plus"><i class="bi bi-file-earmark-plus-fill"></i></span> Agregar
+      </button>
+      <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" mat-dialog-close>
+        <span class="glyphicon glyphicon-plus"><i class="bi bi-x-lg"></i></span> Cancelar
+      </button>
     </div>
-</div>
+  </div>

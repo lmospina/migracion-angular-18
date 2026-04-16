@@ -1,13 +1,15 @@
 <mat-form-field [ngStyle]="{'width': _width, 'display': _block}">
   <mat-label>{{ label }}</mat-label>
   <mat-select
-      (selectionChange)="obtenerOpcionSeleccionada($event.value)"
-      [ngStyle]="{'line-height': _lineHeight}"
-      [(value)]="opcionSeleccionada"
-      [disabled]="disabled"
-  >
-      <mat-option *ngFor="let item of data" [value]="item.value" [disabled]="item.disabled">
-          {{ item.viewValue }}
+    (selectionChange)="obtenerOpcionSeleccionada($event.value)"
+    [ngStyle]="{'line-height': _lineHeight}"
+    [(value)]="opcionSeleccionada"
+    [disabled]="disabled"
+    >
+    @for (item of data; track item) {
+      <mat-option [value]="item.value" [disabled]="item.disabled">
+        {{ item.viewValue }}
       </mat-option>
+    }
   </mat-select>
 </mat-form-field>

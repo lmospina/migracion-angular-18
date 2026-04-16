@@ -1,30 +1,32 @@
 <div class="dft_flex dft_justify_between dft_align_center" style="padding-top: 20px;">
-    
-    <div>
-        <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
-            <mat-label>Buscar</mat-label>
-            <input matInput placeholder="Buscar" (keypress)="buscadorHomologaciones($event)" [(ngModel)]="filtroBusqueda">
-            <mat-icon class="cursor-pointer" matSuffix (click)="buscadorHomologaciones($event)">search</mat-icon>
-        </mat-form-field>
-    </div>
+
+  <div>
+    <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
+      <mat-label>Buscar</mat-label>
+      <input matInput placeholder="Buscar" (keypress)="buscadorHomologaciones($event)" [(ngModel)]="filtroBusqueda">
+      <mat-icon class="cursor-pointer" matSuffix (click)="buscadorHomologaciones($event)">search</mat-icon>
+    </mat-form-field>
+  </div>
 </div>
 
 <div style="margin-bottom: 20px;">
-    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
-        #my_table_ class="material striped"
-        [rows]="listadoProductosHmlgcion"
-        [headerHeight]="50"
-        [columnMode]="tabla.ColumnMode.force"
-        [rowHeight]="32"
-        [limit]="20"
-        [footerHeight]="50"
-        [scrollbarH]="tabla.scrollH"
-        [scrollbarV]="true"
+  <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+    #my_table_ class="material striped"
+    [rows]="listadoProductosHmlgcion"
+    [headerHeight]="50"
+    [columnMode]="tabla.ColumnMode.force"
+    [rowHeight]="32"
+    [limit]="20"
+    [footerHeight]="50"
+    [scrollbarH]="tabla.scrollH"
+    [scrollbarV]="true"
     >
-        <ngx-datatable-column *ngFor="let col of productosH.cols" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
-            <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-                {{row[col.prop]}}
-            </ng-template>
-        </ngx-datatable-column>
-    </ngx-datatable>
+    @for (col of productosH.cols; track col) {
+      <ngx-datatable-column class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
+        <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+          {{row[col.prop]}}
+        </ng-template>
+      </ngx-datatable-column>
+    }
+  </ngx-datatable>
 </div>

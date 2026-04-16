@@ -1,17 +1,18 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
-import { MatLegacyPaginatorModule as MatPaginatorModule } from '@angular/material/legacy-paginator';
+import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatSortModule } from '@angular/material/sort';
-import { MatLegacyTableModule as MatTableModule } from '@angular/material/legacy-table';
-
+import { MatTableModule } from '@angular/material/table';
 import { DftDataTableComponent } from './dft-data-table.component';
 
 describe('DftDataTableComponent', () => {
   let component: DftDataTableComponent;
   let fixture: ComponentFixture<DftDataTableComponent>;
 
-  beforeEach(async(() => {
+  // 3. Usamos waitForAsync en lugar del antiguo async
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
+      // Si tu componente ya es Standalone, usa 'imports'. Si no, déjalo en 'declarations'.
       declarations: [ DftDataTableComponent ],
       imports: [
         NoopAnimationsModule,

@@ -1,128 +1,145 @@
 <div class="scroll-vertical-only listadocumentos-bodegas-root">
-    <br>
+  <br>
 
     <div class="contenedor_principal ">
-        <div class="contenedor_horizontal fila-tablas">
-            <div class="panel">
-                <div class="tittles" style="background-color: #004aad;">
-                    <h3><strong>Documentos de Salida</strong></h3>
-                </div>
-                <div>
+      <div class="contenedor_horizontal fila-tablas">
+        <div class="panel">
+          <div class="tittles" style="background-color: #004aad;">
+            <h3><strong>Documentos de Salida</strong></h3>
+          </div>
+          <div>
 
-                    <ngx-datatable #my_table_1 class="scroll-vertical-only material" [rows]=" listaDocumentos['documentos_salida']"
-                        [headerHeight]="50" [rowHeight]="35" [columnMode]="tabla.ColumnMode.force" [scrollbarV]="scrollV" [scrollbarH]="false">
-                        <ngx-datatable-column *ngFor="let col of documetosObj.columns" class="dft_row_width"
-                            [prop]="col.prop" [name]="col.name" [width]="col.width">
-                            <ng-template let-row="row" let-value="value" ngx-datatable-cell-template
-                                style="padding:0px;">
-                                <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] !== 'Opciones')" style="padding:0px; text-align: center;">{{row[col.prop]}}</span>
-                                <div style="text-align: center;">
-                                    <button mat-icon-button *ngIf="(col['name'] === 'Opciones')" style="color: #004aad;" (click)="gestionar_documento(row)">
-                                        <i class="bi bi-send-fill"></i>
-                                    </button>
-                                </div>
-
-                            </ng-template>
-                        </ngx-datatable-column>
-                    </ngx-datatable>
-                </div>
-            </div>
-
-
-
-            <div class="panel">
-                <div class="tittles" style="background-color: #004aad;">
-                    <h3><strong>Documentos de Entrada</strong></h3>
-                </div>
-                <div>
-                    <ngx-datatable #my_table_1 class="material" [rows]="listaDocumentos['documentos_entrada']"
-                        [headerHeight]="50" [rowHeight]="35" [columnMode]="ColumnMode.force" [scrollbarV]="scrollV" [scrollbarH]="false">
-                        <ngx-datatable-column *ngFor="let col of documetosObj.columns" class="dft_row_width"
-                            [prop]="col.prop" [name]="col.name" [width]="col.width">
-                            <ng-template let-row="row" let-value="value" ngx-datatable-cell-template
-                                style="padding:0px;">
-                                <span title="row[col.prop]" class="ng-star-inserted"
-                                    *ngIf="(col['name'] !== 'Opciones')"
-                                    style="padding:0px; text-align: center; ">{{row[col.prop]}}</span>
-                                <div style="text-align: center;">
-                                    <button mat-icon-button *ngIf="(col['name'] === 'Opciones')" style="color: #004aad;" (click)="gestionar_documento(row)">
-                                        <!-- <mat-icon style="align-content: center;">send</mat-icon> -->
-                                        <i class="bi bi-send-fill"></i>
-                                    </button>
-                                </div>
-
-                            </ng-template>
-                        </ngx-datatable-column>
-                    </ngx-datatable>
-                </div>
-            </div>
+            <ngx-datatable #my_table_1 class="scroll-vertical-only material" [rows]=" listaDocumentos['documentos_salida']"
+              [headerHeight]="50" [rowHeight]="35" [columnMode]="tabla.ColumnMode.force" [scrollbarV]="scrollV" [scrollbarH]="false">
+              @for (col of documetosObj.columns; track col) {
+                <ngx-datatable-column class="dft_row_width"
+                  [prop]="col.prop" [name]="col.name" [width]="col.width">
+                  <ng-template let-row="row" let-value="value" ngx-datatable-cell-template
+                    style="padding:0px;">
+                    @if ((col['name'] !== 'Opciones')) {
+                      <span title="row[col.prop]" class="ng-star-inserted" style="padding:0px; text-align: center;">{{row[col.prop]}}</span>
+                    }
+                    <div style="text-align: center;">
+                      @if ((col['name'] === 'Opciones')) {
+                        <button mat-icon-button style="color: #004aad;" (click)="gestionar_documento(row)">
+                          <i class="bi bi-send-fill"></i>
+                        </button>
+                      }
+                    </div>
+                  </ng-template>
+                </ngx-datatable-column>
+              }
+            </ngx-datatable>
+          </div>
         </div>
 
-        <br>
+
+
+        <div class="panel">
+          <div class="tittles" style="background-color: #004aad;">
+            <h3><strong>Documentos de Entrada</strong></h3>
+          </div>
+          <div>
+            <ngx-datatable #my_table_1 class="material" [rows]="listaDocumentos['documentos_entrada']"
+              [headerHeight]="50" [rowHeight]="35" [columnMode]="ColumnMode.force" [scrollbarV]="scrollV" [scrollbarH]="false">
+              @for (col of documetosObj.columns; track col) {
+                <ngx-datatable-column class="dft_row_width"
+                  [prop]="col.prop" [name]="col.name" [width]="col.width">
+                  <ng-template let-row="row" let-value="value" ngx-datatable-cell-template
+                    style="padding:0px;">
+                    @if ((col['name'] !== 'Opciones')) {
+                      <span title="row[col.prop]" class="ng-star-inserted"
+                      style="padding:0px; text-align: center; ">{{row[col.prop]}}</span>
+                    }
+                    <div style="text-align: center;">
+                      @if ((col['name'] === 'Opciones')) {
+                        <button mat-icon-button style="color: #004aad;" (click)="gestionar_documento(row)">
+                          <!-- <mat-icon style="align-content: center;">send</mat-icon> -->
+                          <i class="bi bi-send-fill"></i>
+                        </button>
+                      }
+                    </div>
+                  </ng-template>
+                </ngx-datatable-column>
+              }
+            </ngx-datatable>
+          </div>
+        </div>
+      </div>
+
+      <br>
 
         <div class="contenedor_horizontal fila-tablas">
-            <div class="panel">
-                <div class="tittles" style="background-color: #004aad;">
-                    <h3><strong>Documentos de Ajuste</strong></h3>
-                </div>
-                <div>
-
-                    <ngx-datatable #my_table_1 class="material" [rows]=" listaDocumentos['documentos_ajuste']"
-                        [headerHeight]="50" [rowHeight]="35" [columnMode]="ColumnMode.force" [scrollbarV]="scrollV" [scrollbarH]="false">
-                        <ngx-datatable-column *ngFor="let col of documetosObj.columns" class="dft_row_width"
-                            [prop]="col.prop" [name]="col.name" [width]="col.width">
-                            <ng-template let-row="row" let-value="value" ngx-datatable-cell-template
-                                style="padding:0px; align-items: center;">
-                                <span title="row[col.prop]" class="ng-star-inserted"
-                                    *ngIf="(col['name'] !== 'Opciones' )"
-                                    style="padding:0px; text-align: center;">{{row[col.prop]}}</span>
-                                <div style="text-align: center;">
-                                    <button mat-icon-button *ngIf="(col['name'] === 'Opciones')"
-                                        style="color: #004aad;" (click)="gestionar_documento(row)">
-                                        <!-- <mat-icon style="align-content: center;">send</mat-icon> -->
-                                        <i class="bi bi-send-fill"></i>
-                                    </button>
-                                </div>
-
-                            </ng-template>
-                        </ngx-datatable-column>
-                    </ngx-datatable>
-                </div>
+          <div class="panel">
+            <div class="tittles" style="background-color: #004aad;">
+              <h3><strong>Documentos de Ajuste</strong></h3>
             </div>
+            <div>
 
-
-
-            <div class="panel">
-                <div class="tittles" style="background-color: #004aad;">
-                    <h3><strong>Documentos de Traslado</strong></h3>
-                </div>
-                <div>
-
-                    <ngx-datatable #my_table_1 class="material" [rows]="listaDocumentos['documentos_traslado']"
-                        [headerHeight]="50" [rowHeight]="35" [columnMode]="ColumnMode.force" [scrollbarV]="scrollV" [scrollbarH]="false">
-
-                        <ngx-datatable-column *ngFor="let col of documetosObj.columns" class="dft_row_width"
-                            [prop]="col.prop" [name]="col.name" [width]="col.width">
-                            <ng-template let-row="row" let-value="value" ngx-datatable-cell-template
-                                style="padding:0px; align-items: center;">
-                                <span title="row[col.prop]" class="ng-star-inserted"
-                                    *ngIf="(col['name'] !== 'Opciones')"
-                                    style="padding:0px; text-align: center;">{{row[col.prop]}}</span>
-                                <div style="text-align: center;">
-                                    <button mat-icon-button *ngIf="(col['name'] === 'Opciones')"
-                                        style="color: #004aad;" (click)="gestionar_documento(row)">
-                                        <!-- <mat-icon style="align-content: center;">send</mat-icon> -->
-                                        <i class="bi bi-send-fill"></i>
-                                    </button>
-                                </div>
-
-                            </ng-template>
-                        </ngx-datatable-column>
-                    </ngx-datatable>
-                </div>
+              <ngx-datatable #my_table_1 class="material" [rows]=" listaDocumentos['documentos_ajuste']"
+                [headerHeight]="50" [rowHeight]="35" [columnMode]="ColumnMode.force" [scrollbarV]="scrollV" [scrollbarH]="false">
+                @for (col of documetosObj.columns; track col) {
+                  <ngx-datatable-column class="dft_row_width"
+                    [prop]="col.prop" [name]="col.name" [width]="col.width">
+                    <ng-template let-row="row" let-value="value" ngx-datatable-cell-template
+                      style="padding:0px; align-items: center;">
+                      @if ((col['name'] !== 'Opciones' )) {
+                        <span title="row[col.prop]" class="ng-star-inserted"
+                        style="padding:0px; text-align: center;">{{row[col.prop]}}</span>
+                      }
+                      <div style="text-align: center;">
+                        @if ((col['name'] === 'Opciones')) {
+                          <button mat-icon-button
+                            style="color: #004aad;" (click)="gestionar_documento(row)">
+                            <!-- <mat-icon style="align-content: center;">send</mat-icon> -->
+                            <i class="bi bi-send-fill"></i>
+                          </button>
+                        }
+                      </div>
+                    </ng-template>
+                  </ngx-datatable-column>
+                }
+              </ngx-datatable>
             </div>
+          </div>
+
+
+
+          <div class="panel">
+            <div class="tittles" style="background-color: #004aad;">
+              <h3><strong>Documentos de Traslado</strong></h3>
+            </div>
+            <div>
+
+              <ngx-datatable #my_table_1 class="material" [rows]="listaDocumentos['documentos_traslado']"
+                [headerHeight]="50" [rowHeight]="35" [columnMode]="ColumnMode.force" [scrollbarV]="scrollV" [scrollbarH]="false">
+
+                @for (col of documetosObj.columns; track col) {
+                  <ngx-datatable-column class="dft_row_width"
+                    [prop]="col.prop" [name]="col.name" [width]="col.width">
+                    <ng-template let-row="row" let-value="value" ngx-datatable-cell-template
+                      style="padding:0px; align-items: center;">
+                      @if ((col['name'] !== 'Opciones')) {
+                        <span title="row[col.prop]" class="ng-star-inserted"
+                        style="padding:0px; text-align: center;">{{row[col.prop]}}</span>
+                      }
+                      <div style="text-align: center;">
+                        @if ((col['name'] === 'Opciones')) {
+                          <button mat-icon-button
+                            style="color: #004aad;" (click)="gestionar_documento(row)">
+                            <!-- <mat-icon style="align-content: center;">send</mat-icon> -->
+                            <i class="bi bi-send-fill"></i>
+                          </button>
+                        }
+                      </div>
+                    </ng-template>
+                  </ngx-datatable-column>
+                }
+              </ngx-datatable>
+            </div>
+          </div>
         </div>
+      </div>
+
+
     </div>
-
-
-</div>

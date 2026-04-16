@@ -1,16 +1,22 @@
 <mat-form-field [ngStyle]="{'width': _width}">
-    <mat-select [style.height]="'100%'" [(value)]="selectedItem" (selectionChange)="itemSeleccionado($event)"
-        [placeholder]="placeholder" #singleSelect [disabled]="disabled" [multiple]="multiple">
-        <mat-option>
-            <ngx-mat-select-search [formControl]="listFilterCtrl" placeholderLabel="Buscar"
-                *ngIf="showSearch"></ngx-mat-select-search>
-        </mat-option>
-        <ng-container *ngFor="let item of filteredItems | async">
-            <mat-option [value]="item.descripcion" [disabled]="deshabilitar ? deshabilitar(item) : false">
-                <mat-icon *ngIf="deshabilitar ? deshabilitar(item) : false">highlight_off</mat-icon>
-                {{item.descripcion}}
-            </mat-option>
-            <mat-divider *ngIf="item.divide"></mat-divider>
-        </ng-container>
-    </mat-select>
+  <mat-select [style.height]="'100%'" [(value)]="selectedItem" (selectionChange)="itemSeleccionado($event)"
+    [placeholder]="placeholder" #singleSelect [disabled]="disabled" [multiple]="multiple">
+    <mat-option>
+      @if (showSearch) {
+        <ngx-mat-select-search [formControl]="listFilterCtrl" placeholderLabel="Buscar"
+        ></ngx-mat-select-search>
+      }
+    </mat-option>
+    @for (item of filteredItems | async; track item) {
+      <mat-option [value]="item.descripcion" [disabled]="deshabilitar ? deshabilitar(item) : false">
+        @if (deshabilitar ? deshabilitar(item) : false) {
+          <mat-icon>highlight_off</mat-icon>
+        }
+        {{item.descripcion}}
+      </mat-option>
+      @if (item.divide) {
+        <mat-divider></mat-divider>
+      }
+    }
+  </mat-select>
 </mat-form-field>

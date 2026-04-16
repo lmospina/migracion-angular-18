@@ -1,11 +1,13 @@
 <mat-form-field [ngStyle]="{'width': _width, 'display': _block}">
-    <mat-label>{{label}}</mat-label>
-    <mat-select (selectionChange) = "obtenerOpcionSeleccionada($event.value)" [ngStyle]="{'line-height': _lineHeight}" [(ngModel)]="value">
-        <ng-container *ngFor="let item of data">
-            <mat-option  [value]="item">
-                {{item.text || item.descripcion}}
-            </mat-option>
-            <mat-divider *ngIf="item.divide"></mat-divider>
-        </ng-container>
-    </mat-select>
+  <mat-label>{{label}}</mat-label>
+  <mat-select (selectionChange) = "obtenerOpcionSeleccionada($event.value)" [ngStyle]="{'line-height': _lineHeight}" [(ngModel)]="value">
+    @for (item of data; track item) {
+      <mat-option  [value]="item">
+        {{item.text || item.descripcion}}
+      </mat-option>
+      @if (item.divide) {
+        <mat-divider></mat-divider>
+      }
+    }
+  </mat-select>
 </mat-form-field>

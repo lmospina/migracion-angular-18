@@ -1,93 +1,121 @@
 <div class="dft_flex dft_align_flex">
 
-    <mat-form-field appearance="outline" class="dft_mr_right_5">
-        <mat-label>Seleccionar</mat-label>
-        <mat-select [(ngModel)]="tipoOpcion">
-            <mat-option *ngFor="let opcion of opcionesPedido" [value]="opcion" (data)="opcionesPedido" (click)="obtenerOpcionSelect(opcion)">
-            {{opcion.text}}
-            </mat-option>
-        </mat-select>
-    </mat-form-field>
+  <mat-form-field appearance="outline" class="dft_mr_right_5">
+    <mat-label>Seleccionar</mat-label>
+    <mat-select [(ngModel)]="tipoOpcion">
+      @for (opcion of opcionesPedido; track opcion) {
+        <mat-option [value]="opcion" (data)="opcionesPedido" (click)="obtenerOpcionSelect(opcion)">
+          {{opcion.text}}
+        </mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
 
-    <app-dft-date-picker _typeFecha="T" class="dft_mr_right_5" (valueChange)="asignar('fechaInicial', $event)"></app-dft-date-picker>
-    <app-dft-date-picker class="dft_mr_right_5" (valueChange)="asignar('fechaFinal', $event)"></app-dft-date-picker>
+  <app-dft-date-picker _typeFecha="T" class="dft_mr_right_5" (valueChange)="asignar('fechaInicial', $event)"></app-dft-date-picker>
+  <app-dft-date-picker class="dft_mr_right_5" (valueChange)="asignar('fechaFinal', $event)"></app-dft-date-picker>
 
-    <app-dft-select-srch-ngx [data]="estados" [value]="estado" placeholder="estado"  class="dft_mr_right_5"
-        (valueChange) = "asignar('estado',$event)" ></app-dft-select-srch-ngx>
+  <app-dft-select-srch-ngx [data]="estados" [value]="estado" placeholder="estado"  class="dft_mr_right_5"
+  (valueChange) = "asignar('estado',$event)" ></app-dft-select-srch-ngx>
 
 
-    <app-dft-select-data [data]="tiposBusqueda" [label]="'Busqueda por...'" class="dft_mr_right_10" [value]="tipoBusqueda"  (onValueChange)="tipoBusqueda=$event"></app-dft-select-data>
-    <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
-        <mat-label>{{tipoBusqueda?.placeholder || 'Buscar ...'}}</mat-label>
-        <input matInput placeholder="Buscar" (keypress)="buscadorPedidos($event)" [(ngModel)]="filtroBusqueda">
-        <mat-icon matSuffix (click)="buscadorPedidos($event)">search</mat-icon>
-    </mat-form-field>
+  <app-dft-select-data [data]="tiposBusqueda" [label]="'Busqueda por...'" class="dft_mr_right_10" [value]="tipoBusqueda"  (onValueChange)="tipoBusqueda=$event"></app-dft-select-data>
+  <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
+    <mat-label>{{tipoBusqueda?.placeholder || 'Buscar ...'}}</mat-label>
+    <input matInput placeholder="Buscar" (keypress)="buscadorPedidos($event)" [(ngModel)]="filtroBusqueda">
+    <mat-icon matSuffix (click)="buscadorPedidos($event)">search</mat-icon>
+  </mat-form-field>
 </div>
 
 <div>
-    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
-        #listado_pedidos class="material striped"
-        [rows]="listadoPedidos"
-        [headerHeight]="50"
-        [columnMode]="tabla.ColumnMode.force"
-        [rowHeight]="32"
-        [loadingIndicator]="loading"
-        [limit]="tabla.limit"
-        [footerHeight]="50"
-        [scrollbarH]="tabla.scrollH"
-        [externalPaging]="true"
-        [count]="page.count"
-        [offset]="page.offset"
-        (page)="cambiarPagina($event)"
-        [reorderable]="true"
+  <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+    #listado_pedidos class="material striped"
+    [rows]="listadoPedidos"
+    [headerHeight]="50"
+    [columnMode]="tabla.ColumnMode.force"
+    [rowHeight]="32"
+    [loadingIndicator]="loading"
+    [limit]="tabla.limit"
+    [footerHeight]="50"
+    [scrollbarH]="tabla.scrollH"
+    [externalPaging]="true"
+    [count]="page.count"
+    [offset]="page.offset"
+    (page)="cambiarPagina($event)"
+    [reorderable]="true"
     >
-      <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of colums.cols" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
+    @for (col of colums.cols; track col) {
+      <ngx-datatable-column cellClass="getCellClass" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
         <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-            <div *ngIf="(col.name == 'Estado Actual')" class="div_center">
-                <button [class]="row.estado == '1' || row.estado == '3' ? tabla.getDescripcionEstadoPedido(row.estado_actual_pedido) : tabla.getDescripcionEstadoCotizacion(row.estado)">
-                  <i class="bi bi-lock-fill" *ngIf="row.estado_separacion!=null"></i>
-                  {{ row.estado == '1' || row.estado == '3' ? row.descripcion_estado_actual_pedido : row.descripcion_estado }}</button>
-            </div>
+          @if ((col.name == 'Estado Actual')) {
             <div class="div_center">
-                <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu" *ngIf="(col.name == 'Opciones')" title="Opciones">
-                  <mat-icon>more_vert</mat-icon>
+              <button [class]="row.estado == '1' || row.estado == '3' ? tabla.getDescripcionEstadoPedido(row.estado_actual_pedido) : tabla.getDescripcionEstadoCotizacion(row.estado)">
+                @if (row.estado_separacion!=null) {
+                  <i class="bi bi-lock-fill"></i>
+                }
+              {{ row.estado == '1' || row.estado == '3' ? row.descripcion_estado_actual_pedido : row.descripcion_estado }}</button>
+            </div>
+          }
+          <div class="div_center">
+            @if ((col.name == 'Opciones')) {
+              <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu" title="Opciones">
+                <mat-icon>more_vert</mat-icon>
+              </button>
+            }
+            <mat-menu #menu="matMenu">
+              @if ((row.estado == '1' || row.estado == '3') && permisos.visualizarPedido) {
+                <button mat-menu-item (click)="visualizarPedido(row)">
+                  <span>Visualizar</span>
                 </button>
-                <mat-menu #menu="matMenu">
-                  <button mat-menu-item *ngIf="(row.estado == '1' || row.estado == '3') && permisos.visualizarPedido" (click)="visualizarPedido(row)">
-                    <span>Visualizar</span>
-                  </button>
-                  <button mat-menu-item *ngIf="(((row.estado != '5')) && (row.estado_actual_pedido == '0' || row.estado_actual_pedido == '5' || row.estado_actual_pedido == '8' || row.estado_actual_pedido == '9') && row.estado!= 2) && permisos.moficarPedido" (click)="modificarCotizacionCliente(row)">
-                    <span>Modificar</span>
-                  </button>
-                  <button mat-menu-item *ngIf="(((row.estado != '5')) && (row.estado_actual_pedido == '0' || row.estado_actual_pedido == '5' || row.estado_actual_pedido == '8' || row.estado_actual_pedido == '9') && row.estado!= '2') && permisos.moficarPedido" (click)="generarObservacionCartera(row)">
-                    <span>Cartera</span>
-                  </button>
-                  <!-- *ngIf="(row.estado == '1' || row.estado == '3') && permisos.PDFPedido" -->
-                  <button mat-menu-item  (click)="generarPdfPedido(row)">
-                    <span>Ver PDF</span>
-                  </button>
-                  <button mat-menu-item *ngIf="(row.estado == '1' || row.estado == '3') && permisos.enviarEmailPedido" (click)="obtenerOpciones(5, row['orden'], rowIndex)">
-                    <span>Enviar por Email</span>
-                  </button>
-                  <button mat-menu-item  *ngIf="row.estado_factura_fiscal == '1'" (click)="listarFacturas(row)">
-                    <span>Listar facturas</span>
-                  </button>
-                  <button mat-menu-item *ngIf="row.tiene_despacho == true" (click)="imprimirDespacho(row)">
-                    <span>Documento Despacho</span>
-                  </button>
-                  <button mat-menu-item *ngIf="row.tiene_despacho && (row.estado_actual_pedido == 4 || row.estado_actual_pedido == 5)" (click)="imprimirPlanilla(row)">
-                    <span>Planilla Despacho</span>
-                  </button>
-                  <button mat-menu-item *ngIf="(row.estado !=2 && row.estado != 5) && row.estado == 1 && row.estado_actual_pedido == 0 && permisos.anularPedido" (click)="anularPedido(row)">
-                    <span>Anular Pedido</span>
-                  </button>
-                  <button mat-menu-item *ngIf="permisos.consultarLogs" (click)="listarLogs(row)">
-                    <span>Ver logs</span>
-                  </button>
-                </mat-menu>
-              </div>
-            <span>  {{ col.val ? col.val(row) : row[col.prop] }}  </span>
+              }
+              @if ((((row.estado != '5')) && (row.estado_actual_pedido == '0' || row.estado_actual_pedido == '5' || row.estado_actual_pedido == '8' || row.estado_actual_pedido == '9') && row.estado!= 2) && permisos.moficarPedido) {
+                <button mat-menu-item (click)="modificarCotizacionCliente(row)">
+                  <span>Modificar</span>
+                </button>
+              }
+              @if ((((row.estado != '5')) && (row.estado_actual_pedido == '0' || row.estado_actual_pedido == '5' || row.estado_actual_pedido == '8' || row.estado_actual_pedido == '9') && row.estado!= '2') && permisos.moficarPedido) {
+                <button mat-menu-item (click)="generarObservacionCartera(row)">
+                  <span>Cartera</span>
+                </button>
+              }
+              <!-- *ngIf="(row.estado == '1' || row.estado == '3') && permisos.PDFPedido" -->
+              <button mat-menu-item  (click)="generarPdfPedido(row)">
+                <span>Ver PDF</span>
+              </button>
+              @if ((row.estado == '1' || row.estado == '3') && permisos.enviarEmailPedido) {
+                <button mat-menu-item (click)="obtenerOpciones(5, row['orden'], rowIndex)">
+                  <span>Enviar por Email</span>
+                </button>
+              }
+              @if (row.estado_factura_fiscal == '1') {
+                <button mat-menu-item  (click)="listarFacturas(row)">
+                  <span>Listar facturas</span>
+                </button>
+              }
+              @if (row.tiene_despacho == true) {
+                <button mat-menu-item (click)="imprimirDespacho(row)">
+                  <span>Documento Despacho</span>
+                </button>
+              }
+              @if (row.tiene_despacho && (row.estado_actual_pedido == 4 || row.estado_actual_pedido == 5)) {
+                <button mat-menu-item (click)="imprimirPlanilla(row)">
+                  <span>Planilla Despacho</span>
+                </button>
+              }
+              @if ((row.estado !=2 && row.estado != 5) && row.estado == 1 && row.estado_actual_pedido == 0 && permisos.anularPedido) {
+                <button mat-menu-item (click)="anularPedido(row)">
+                  <span>Anular Pedido</span>
+                </button>
+              }
+              @if (permisos.consultarLogs) {
+                <button mat-menu-item (click)="listarLogs(row)">
+                  <span>Ver logs</span>
+                </button>
+              }
+            </mat-menu>
+          </div>
+          <span>  {{ col.val ? col.val(row) : row[col.prop] }}  </span>
         </ng-template>
       </ngx-datatable-column>
-    </ngx-datatable>
-  </div>
+    }
+  </ngx-datatable>
+</div>

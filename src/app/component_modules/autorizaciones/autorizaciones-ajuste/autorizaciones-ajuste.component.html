@@ -1,64 +1,80 @@
 <!-- <br>
 <div class="dft_flex dft_column dft_mr_top_'1'0" style="text-align: right ">
-    <div style="width: 100%;">
-        <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" class="dft_mr_right_10">
-            <mat-label>Busqueda F</mat-label>
-            <input matInput placeholder="Buscar" (keypress)="buscadorPedidos($event)" [(ngModel)]="filtroBusqueda">
-            <mat-icon matSuffix (click)="listarProductos()">search</mat-icon>
-        </mat-form-field>
-    </div>
+  <div style="width: 100%;">
+    <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" class="dft_mr_right_10">
+      <mat-label>Busqueda F</mat-label>
+      <input matInput placeholder="Buscar" (keypress)="buscadorPedidos($event)" [(ngModel)]="filtroBusqueda">
+      <mat-icon matSuffix (click)="listarProductos()">search</mat-icon>
+    </mat-form-field>
+  </div>
 </div> -->
 
 <div class="dft_flex dft_align_flex">
-    <app-dft-date-picker _typeFecha="_fechaInicial" class="dft_mr_right_5"
-        (valueChange)="obtenerFecha('I', $event)"></app-dft-date-picker>
-    <app-dft-date-picker _typeFecha="_fechaFinal" class="dft_mr_right_5"
-        (valueChange)="obtenerFecha('F', $event)"></app-dft-date-picker>
+  <app-dft-date-picker _typeFecha="_fechaInicial" class="dft_mr_right_5"
+  (valueChange)="obtenerFecha('I', $event)"></app-dft-date-picker>
+  <app-dft-date-picker _typeFecha="_fechaFinal" class="dft_mr_right_5"
+  (valueChange)="obtenerFecha('F', $event)"></app-dft-date-picker>
 
-    <mat-form-field appearance="outline" class="dft_mr_right_5">
-        <mat-label># DOC TEMPORAL</mat-label>
-        <input matInput [(ngModel)]="docTemporal" name="docTemporal">
-    </mat-form-field>
+  <mat-form-field appearance="outline" class="dft_mr_right_5">
+    <mat-label># DOC TEMPORAL</mat-label>
+    <input matInput [(ngModel)]="docTemporal" name="docTemporal">
+  </mat-form-field>
 
-    <!-- Campo USUARIO -->
-    <mat-form-field appearance="outline" class="dft_mr_right_5">
-        <mat-label>USUARIO</mat-label>
-        <input matInput [(ngModel)]="usuario" name="usuario">
-    </mat-form-field>
+  <!-- Campo USUARIO -->
+  <mat-form-field appearance="outline" class="dft_mr_right_5">
+    <mat-label>USUARIO</mat-label>
+    <input matInput [(ngModel)]="usuario" name="usuario">
+  </mat-form-field>
 
-    <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10 flexible-button"
-        (click)="listarDocumentosPorAutorizar()">
-        <span class="glyphicon glyphicon-plus"><b></b>Buscar</span>
-    </button>
+  <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10 flexible-button"
+    (click)="listarDocumentosPorAutorizar()">
+    <span class="glyphicon glyphicon-plus"><b></b>Buscar</span>
+  </button>
 </div>
 
 <div>
-    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_ class="material striped"
-        [rows]="pedidos" [headerHeight]="50" [columnMode]="tabla.ColumnMode.force" [rowHeight]="32"
-        [limit]="tabla.limit" [footerHeight]="50" [scrollbarH]="tabla.scrollH">
-        <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols"
-            class="dft_row_width div_center" [name]="col.name" [width]="col.width">
-            <ng-template ngx-datatable-cell-template let-row='row' let-rowIndex='rowIndex' let-value='value'>
-                <div class="div_center">
-                    <div *ngIf="col.name === 'J. BOD'" class="div_center">
-                        <mat-icon *ngIf="!row.autorizado_jb" class="icon-grey">check_circle</mat-icon>
-                        <mat-icon *ngIf="row.autorizado_jb" class="icon-green">check_circle</mat-icon>
-                    </div>
-                    <div *ngIf="col.name === 'C. INT'" class="div_center">
-                        <mat-icon *ngIf="!row.autorizado_ci" class="icon-grey">check_circle</mat-icon>
-                        <mat-icon *ngIf="row.autorizado_ci" class="icon-green">check_circle</mat-icon>
-                    </div>
-                    <div *ngIf="col.name === 'AUT.'" class="div_center">
-                        <button class="icon-button" (click)="detallesDocumento(row)">
-                            <mat-icon class="icon-blue">visibility</mat-icon>
-                        </button>
-                        <button class="icon-button" (click)="exportarExcel(row)">
-                            <mat-icon class="icon-green">table_view</mat-icon>
-                        </button>
-                    </div>
-                </div>
-                <span style="padding-left: 5px;"> {{ col.val ? col.val(row) : row[col.prop] }} </span>
-            </ng-template>
-        </ngx-datatable-column>
-    </ngx-datatable>
+  <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_ class="material striped"
+    [rows]="pedidos" [headerHeight]="50" [columnMode]="tabla.ColumnMode.force" [rowHeight]="32"
+    [limit]="tabla.limit" [footerHeight]="50" [scrollbarH]="tabla.scrollH">
+    @for (col of columnas.cols; track col) {
+      <ngx-datatable-column cellClass="getCellClass"
+        class="dft_row_width div_center" [name]="col.name" [width]="col.width">
+        <ng-template ngx-datatable-cell-template let-row='row' let-rowIndex='rowIndex' let-value='value'>
+          <div class="div_center">
+            @if (col.name === 'J. BOD') {
+              <div class="div_center">
+                @if (!row.autorizado_jb) {
+                  <mat-icon class="icon-grey">check_circle</mat-icon>
+                }
+                @if (row.autorizado_jb) {
+                  <mat-icon class="icon-green">check_circle</mat-icon>
+                }
+              </div>
+            }
+            @if (col.name === 'C. INT') {
+              <div class="div_center">
+                @if (!row.autorizado_ci) {
+                  <mat-icon class="icon-grey">check_circle</mat-icon>
+                }
+                @if (row.autorizado_ci) {
+                  <mat-icon class="icon-green">check_circle</mat-icon>
+                }
+              </div>
+            }
+            @if (col.name === 'AUT.') {
+              <div class="div_center">
+                <button class="icon-button" (click)="detallesDocumento(row)">
+                  <mat-icon class="icon-blue">visibility</mat-icon>
+                </button>
+                <button class="icon-button" (click)="exportarExcel(row)">
+                  <mat-icon class="icon-green">table_view</mat-icon>
+                </button>
+              </div>
+            }
+          </div>
+          <span style="padding-left: 5px;"> {{ col.val ? col.val(row) : row[col.prop] }} </span>
+        </ng-template>
+      </ngx-datatable-column>
+    }
+  </ngx-datatable>
 </div>

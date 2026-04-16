@@ -1,59 +1,60 @@
 <div class="dft_flex_nowrap dft_justify_center dft_align_center">
-    <mat-toolbar color="primary">
-        <span style="margin-inline: auto;">📊 Resumen del Proceso de {{info.proceso}}</span>
-    </mat-toolbar>
+  <mat-toolbar color="primary">
+    <span style="margin-inline: auto;">📊 Resumen del Proceso de {{info.proceso}}</span>
+  </mat-toolbar>
 </div>
 
 <div mat-dialog-content>
-    <mat-list *ngIf="(info.mostrarValidos  !== false)">
-        <mat-list-item>
-            <span matListItemTitle>✅ Facturas Procesadas con Éxito:</span>
-            <span matListItemLine><b>{{ info.totalValidos }}</b></span> 
-        </mat-list-item>
-        <mat-list-item>
-            <span matListItemTitle>❌ Facturas con Errores:</span>
-            <span matListItemLine class="_color_danger"><b>{{ info.totalInvalidos }}</b></span>
-        </mat-list-item>
-        
-        <mat-divider></mat-divider>
-        
-        <!-- <mat-list-item *ngIf="$any(info.facturados) | keyvalue | slice:0:1 as firstFactura">
-            <span matListItemTitle>Cliente del Lote:</span>
-            <span matListItemLine>
-                 <b></b>
-            </span>
-        </mat-list-item> -->
-    </mat-list>
-    
-    <mat-divider style="margin: 15px 0;"></mat-divider>
+  @if ((info.mostrarValidos  !== false)) {
+    <mat-list>
+      <mat-list-item>
+        <span matListItemTitle>✅ Facturas Procesadas con Éxito:</span>
+        <span matListItemLine><b>{{ info.totalValidos }}</b></span>
+      </mat-list-item>
+      <mat-list-item>
+        <span matListItemTitle>❌ Facturas con Errores:</span>
+        <span matListItemLine class="_color_danger"><b>{{ info.totalInvalidos }}</b></span>
+      </mat-list-item>
+      <mat-divider></mat-divider>
+      <!-- <mat-list-item *ngIf="$any(info.facturados) | keyvalue | slice:0:1 as firstFactura">
+      <span matListItemTitle>Cliente del Lote:</span>
+      <span matListItemLine>
+        <b></b>
+      </span>
+    </mat-list-item> -->
+  </mat-list>
+}
 
-    <ng-container *ngIf="info.totalInvalidos > 0">
-        <h3 style="margin-top: 10px;">Detalle Fallos ({{ info.totalInvalidos }}):</h3>
-        
-        <div *ngFor="let item of info.invalidos | keyvalue" style="margin-bottom: 15px; border: 1px solid #ff704333; padding: 10px; border-radius: 4px;">
-            
-            <h4 style="margin: 0; padding-bottom: 5px;">
-                <span class="_color_danger">{{ info.descripcion }} {{ item.key }}</span> ({{ $any(item.value).length }} {{(info.mostrarValidos  !== false) ? 'fallo(s)' : 'sproducto(s) con fallo'}})
-            </h4>
-            <mat-divider></mat-divider>
+<mat-divider style="margin: 15px 0;"></mat-divider>
 
-            <mat-list dense>
-                <mat-list-item *ngFor="let error of $any(item.value)">
-                    <span matListItemLine class="_color_warn"> {{ error.msg }}</span>
-                </mat-list-item>
-            </mat-list>
-        </div>
-    </ng-container>
-    
-    <ng-container *ngIf="info.totalValidos > 0 && info.mostrarValidos  !== false" >
-        <h3 style="margin-top: 15px;">Resultado Proceso:</h3>
-        <p>
-            {{ info.resultado }}
-        </p>
-    </ng-container>
+@if (info.totalInvalidos > 0) {
+  <h3 style="margin-top: 10px;">Detalle Fallos ({{ info.totalInvalidos }}):</h3>
+  @for (item of info.invalidos | keyvalue; track item) {
+    <div style="margin-bottom: 15px; border: 1px solid #ff704333; padding: 10px; border-radius: 4px;">
+      <h4 style="margin: 0; padding-bottom: 5px;">
+        <span class="_color_danger">{{ info.descripcion }} {{ item.key }}</span> ({{ $any(item.value).length }} {{(info.mostrarValidos  !== false) ? 'fallo(s)' : 'sproducto(s) con fallo'}})
+      </h4>
+      <mat-divider></mat-divider>
+      <mat-list dense>
+        @for (error of $any(item.value); track error) {
+          <mat-list-item>
+            <span matListItemLine class="_color_warn"> {{ error.msg }}</span>
+          </mat-list-item>
+        }
+      </mat-list>
+    </div>
+  }
+}
+
+@if (info.totalValidos > 0 && info.mostrarValidos  !== false) {
+  <h3 style="margin-top: 15px;">Resultado Proceso:</h3>
+  <p>
+    {{ info.resultado }}
+  </p>
+}
 
 </div>
 
 <div mat-dialog-actions style="direction: rtl;">
-    <button mat-button class="_bg_primary _color_white dft_mr_right_5" [mat-dialog-close]="true">Aceptar</button>
+  <button mat-button class="_bg_primary _color_white dft_mr_right_5" [mat-dialog-close]="true">Aceptar</button>
 </div>

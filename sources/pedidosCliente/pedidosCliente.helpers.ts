@@ -578,14 +578,14 @@ class PedidosClienteHelper {
          * +Descripcion: Valida si el producto es regulado
          */
         if (swRegulado === '1') {
-            if (precioVenta > precioRegulado) {
+            if (Number(precioVenta) > precioRegulado) {
                 valido = false;
                 msj = 'El precio venta esta por encima del regulado';
             }
         }
 
 
-        if (precioVenta < costoCompra && validarCosto) {
+        if (Number(precioVenta) < costoCompra && validarCosto) {
 
             valido = false;
             msj = "El precio de venta esta por debajo del costo";
@@ -680,7 +680,7 @@ class PedidosClienteHelper {
         if ((data.empresaId == '03' && data.empresa == 'EC' ) || (data.empresaId == 'EC' && data.empresa == '03' ) ) {
             var precio_regulado = await this.pscsQry.validarPrecioRegulado(data);
             console.log("precio_regulado >>>>>>>>>>> ", precio_regulado);
-            
+
             valor = (precio_regulado.length>0 && precio_regulado[0].precio_regulado < data.precioVentaIva )? precio_regulado[0].precio_regulado: data.precioVentaIva;
         }
         return valor;

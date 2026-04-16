@@ -1,13 +1,15 @@
 <div class="dft_flex dft_column dft_mr_top_10">
-    <div style="width: 100%; display: flex; justify-content: center;">
-        <mat-form-field style="width: 60%; padding: 6px" appearance="outline" class="dft_mr_right_5">
-            <mat-label>Numero de traslado a farmacia</mat-label>
-            <mat-select [(ngModel)]="trasladoSeleccionado" name="traslado">
-                <mat-option *ngFor="let traslado of listaTraslados" [value]="traslado">
-                    {{traslado.traslado_id}}
-                </mat-option>
-            </mat-select>
-        </mat-form-field>
-    </div>
+  <div style="width: 100%; display: flex; justify-content: center;">
+    <mat-form-field style="width: 60%; padding: 6px" appearance="outline" class="dft_mr_right_5">
+      <mat-label>Numero de traslado a farmacia</mat-label>
+      <mat-select [(ngModel)]="trasladoSeleccionado" name="traslado">
+        @for (traslado of listaTraslados; track traslado) {
+          <mat-option [value]="traslado">
+            {{traslado.traslado_id}}
+          </mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
 </div>
 

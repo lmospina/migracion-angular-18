@@ -288,32 +288,34 @@ export class ListarPedidosFarmaciasComponent implements OnInit {
     selector: 'lista-logs-pedido-farmacia',
     template: `
             <div class="dft_flex_nowrap dft_justify_center dft_align_center">
-                <mat-toolbar>
-                    <span style="margin-inline: auto;">Logs registrados para el pedido : {{ data.numeroPedido }}</span>
-                </mat-toolbar>
+              <mat-toolbar>
+                <span style="margin-inline: auto;">Logs registrados para el pedido : {{ data.numeroPedido }}</span>
+              </mat-toolbar>
             </div>
             <div mat-dialog-content>
-            <div >
+              <div >
                 <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
-                    #listado_facturas class="material striped"
-                    [rows]="data.logs"
-                    [headerHeight]="50"
-                    [columnMode]="tabla.ColumnMode.force"
-                    [rowHeight]="35"
-                    [limit]="10"
-                    [footerHeight]="50"
-                    [scrollbarH]="tabla.scrollH"
-                >
-                    <ngx-datatable-column *ngFor="let col of columsFacturas.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
-                        <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-                            <span>  {{ col.val ? col.val(row) : row[col.prop] }}  </span>
-                        </ng-template>
+                  #listado_facturas class="material striped"
+                  [rows]="data.logs"
+                  [headerHeight]="50"
+                  [columnMode]="tabla.ColumnMode.force"
+                  [rowHeight]="35"
+                  [limit]="10"
+                  [footerHeight]="50"
+                  [scrollbarH]="tabla.scrollH"
+                  >
+                  @for (col of columsFacturas.cols; track col) {
+                    <ngx-datatable-column class="dft_row_width" [name]="col.name" [width]="col.width">
+                      <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+                        <span>  {{ col.val ? col.val(row) : row[col.prop] }}  </span>
+                      </ng-template>
                     </ngx-datatable-column>
+                  }
                 </ngx-datatable>
-            </div>
-            <div mat-dialog-actions style="direction: rtl;">
+              </div>
+              <div mat-dialog-actions style="direction: rtl;">
                 <button mat-button class="_bg_primary _color_white dft_mr_right_5" mat-dialog-close>Cerrar</button>
-            </div>`,
+              </div>`,
 })
 export class ListarLogsPedidoFarmaciaComponent {
 

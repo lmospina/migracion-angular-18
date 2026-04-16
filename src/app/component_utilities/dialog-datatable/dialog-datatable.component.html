@@ -1,71 +1,83 @@
 <div style="width: 100%;">
-    <div style="text-align: center; padding-bottom: 5px;">
-        <h1 style="margin-bottom:5px; display: inline;">{{ info.title }}</h1>
-        <button mat-icon-button class="close-button" [mat-dialog-close]="true">
-            <mat-icon class="close-icon" color="warn">close</mat-icon>
-        </button>
-        <hr class="style-gradient-blue" style="width: 100%; padding-bottom: 5px;"/>
-    </div>
-    <div>
-        <div class="dft_flex dft_column dft_mr_top_10" style="text-align: right" *ngIf="(info.tiposBusqueda?.length)">
-            <div style="width: 100%;">
-                <div style="margin: 0em 0.5em">
-                    <div style="padding-bottom: 1.34375em; margin: 0em 0.5em">
-                        <app-dft-select-data [data]="info.tiposBusqueda" [label]="'Busqueda por...'" class="dft_mr_right_10" [value]="this.info.campos.tipoBusqueda"  (onValueChange)="this.info.campos.tipoBusqueda=$event"></app-dft-select-data>
-                        <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
-                            <mat-label>{{info.campos.tipoBusqueda?.text || 'Buscar ...'}}</mat-label>
-                            <input matInput placeholder="Buscar" (keypress)="busquedaEnter($event)" [(ngModel)]="info.campos.filtroBusqueda">
-                            <mat-icon matSuffix (click)="busqueda()">search</mat-icon>
-                        </mat-form-field>
-                    </div>
-                </div>
+  <div style="text-align: center; padding-bottom: 5px;">
+    <h1 style="margin-bottom:5px; display: inline;">{{ info.title }}</h1>
+    <button mat-icon-button class="close-button" [mat-dialog-close]="true">
+      <mat-icon class="close-icon" color="warn">close</mat-icon>
+    </button>
+    <hr class="style-gradient-blue" style="width: 100%; padding-bottom: 5px;"/>
+  </div>
+  <div>
+    @if ((info.tiposBusqueda?.length)) {
+      <div class="dft_flex dft_column dft_mr_top_10" style="text-align: right">
+        <div style="width: 100%;">
+          <div style="margin: 0em 0.5em">
+            <div style="padding-bottom: 1.34375em; margin: 0em 0.5em">
+              <app-dft-select-data [data]="info.tiposBusqueda" [label]="'Busqueda por...'" class="dft_mr_right_10" [value]="this.info.campos.tipoBusqueda"  (onValueChange)="this.info.campos.tipoBusqueda=$event"></app-dft-select-data>
+              <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
+                <mat-label>{{info.campos.tipoBusqueda?.text || 'Buscar ...'}}</mat-label>
+                <input matInput placeholder="Buscar" (keypress)="busquedaEnter($event)" [(ngModel)]="info.campos.filtroBusqueda">
+                <mat-icon matSuffix (click)="busqueda()">search</mat-icon>
+              </mat-form-field>
             </div>
+          </div>
         </div>
-        <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
-            #my_table_ class="material striped"
-            [rows]="info.data"
-            [headerHeight]="50"
-            [columnMode]="tabla.ColumnMode.force"
-            [rowHeight]="35"
-            [limit]="page.limit"
-            [footerHeight]="50"
-            [scrollbarH]="tabla.scrollH"
-            [externalPaging]="true"
-            [count]="info.paginado ? page.count : page.limit"
-            [offset]="page.offset"
-            (page)="info.paginado ? cambiarPagina($event) : null"
-            [reorderable]="true"
-        >
-            <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width div_center" [name]="col.name" [width]="col.width" >
-            <ng-template ngx-datatable-cell-template let-row='row' let-rowIndex='rowIndex' let-value='value'>
-                <div *ngIf="(col.editable === true)">
-                    <input step="any" class="_input redondo"  [(ngModel)]="row[col.prop]" (keypress)="validarEntrada($event, col)" [disabled]="col.validacion ? info.validacionEditar(row) : false" />
-                </div>
-                <div *ngIf="(col.name === 'Opc')" class="div_center">
-                    <button mat-icon-button 
-                        color="primary" title="Editar producto" 
-                        [disabled]="col.validacion ? info.validacionEditar(row) : false"
-                        (click)="col.validacion ? (info.validacionEditar(row) ? null : this.metodoEditar(row)) : this.metodoEditar(row)" 
-                        *ngIf="(col.editar === true)"
+      </div>
+    }
+    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+      #my_table_ class="material striped"
+      [rows]="info.data"
+      [headerHeight]="50"
+      [columnMode]="tabla.ColumnMode.force"
+      [rowHeight]="35"
+      [limit]="page.limit"
+      [footerHeight]="50"
+      [scrollbarH]="tabla.scrollH"
+      [externalPaging]="true"
+      [count]="info.paginado ? page.count : page.limit"
+      [offset]="page.offset"
+      (page)="info.paginado ? cambiarPagina($event) : null"
+      [reorderable]="true"
+      >
+      @for (col of columnas.cols; track col) {
+        <ngx-datatable-column cellClass="getCellClass" class="dft_row_width div_center" [name]="col.name" [width]="col.width" >
+          <ng-template ngx-datatable-cell-template let-row='row' let-rowIndex='rowIndex' let-value='value'>
+            @if ((col.editable === true)) {
+              <div>
+                <input step="any" class="_input redondo"  [(ngModel)]="row[col.prop]" (keypress)="validarEntrada($event, col)" [disabled]="col.validacion ? info.validacionEditar(row) : false" />
+              </div>
+            }
+            @if ((col.name === 'Opc')) {
+              <div class="div_center">
+                @if ((col.editar === true)) {
+                  <button mat-icon-button
+                    color="primary" title="Editar producto"
+                    [disabled]="col.validacion ? info.validacionEditar(row) : false"
+                    (click)="col.validacion ? (info.validacionEditar(row) ? null : this.metodoEditar(row)) : this.metodoEditar(row)"
                     >
-                        <mat-icon>check_circle</mat-icon>
-                    </button>
-                    <button mat-icon-button color="warn" title="Eliminar Producto"
-                        [disabled]="col.validacion ? info.validacionEliminar(row) : false"
-                        (click)="col.validacion ? (info.validacionEliminar(row) ? null : this.metodoEliminar(row)) : this.metodoEliminar(row)" 
-                        *ngIf="(col.eliminable === true)"
+                    <mat-icon>check_circle</mat-icon>
+                  </button>
+                }
+                @if ((col.eliminable === true)) {
+                  <button mat-icon-button color="warn" title="Eliminar Producto"
+                    [disabled]="col.validacion ? info.validacionEliminar(row) : false"
+                    (click)="col.validacion ? (info.validacionEliminar(row) ? null : this.metodoEliminar(row)) : this.metodoEliminar(row)"
                     >
-                        <mat-icon>cancel</mat-icon>
-                    </button>                    
-                </div>
-                <span *ngIf="(!col.editable)">  {{ col.val ? col.val(row) : row[col.prop] }}  </span>
-            </ng-template>
-            </ngx-datatable-column>
-        </ngx-datatable>
-    </div>
+                    <mat-icon>cancel</mat-icon>
+                  </button>
+                }
+              </div>
+            }
+            @if ((!col.editable)) {
+              <span>  {{ col.val ? col.val(row) : row[col.prop] }}  </span>
+            }
+          </ng-template>
+        </ngx-datatable-column>
+      }
+    </ngx-datatable>
+  </div>
 </div>
 <div mat-dialog-actions style="direction: rtl;">
-    <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="cancelClick()">
-        <mat-icon>cancel</mat-icon> Cerrar
-    </button>
+  <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="cancelClick()">
+    <mat-icon>cancel</mat-icon> Cerrar
+  </button>
 </div>

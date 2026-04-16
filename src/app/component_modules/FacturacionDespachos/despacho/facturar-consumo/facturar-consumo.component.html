@@ -1,145 +1,154 @@
 <div class="dft_flex_nowrap dft_justify_center dft_align_center" style="text-align: right ">
-    <hr style="width:100%;">
-        <div>
-            <p></p>
-            <mat-chip-set aria-label="Fish selection" style="width: 100%;">
-                <mat-chip  style="width: max-content;display: block;text-align: center;min-width: 800px;color: white;background: hsl(223, 61%, 47%);">
-                    Generar factura de consumo
-                </mat-chip>
-            </mat-chip-set>
-            <p></p>
-        </div>
-    <hr style="width:100%;">
+  <hr style="width:100%;">
+  <div>
+    <p></p>
+    <mat-chip-set aria-label="Fish selection" style="width: 100%;">
+      <mat-chip  style="width: max-content;display: block;text-align: center;min-width: 800px;color: white;background: hsl(223, 61%, 47%);">
+        Generar factura de consumo
+      </mat-chip>
+    </mat-chip-set>
+    <p></p>
+  </div>
+  <hr style="width:100%;">
 </div>
 <!-- </div><div style="width: 100%; display: flex; margin-bottom: 15px;" class="table"> -->
 <div class="dft_flex dft_column dft_mr_top_10">
-    <div style="width: 100%;">
-        <app-dft-button-toggle-group label="Tipo de Pago" [_width]="'calc(22% - 5px)'" [data]="tiposPago" [(value)]="tipoPagoFactura"></app-dft-button-toggle-group>
-        <span style="width: calc(20% - 5px);display: inline-block;">
-            <app-dft-select-srch-ngx _width="95%" [metodo]="obtenerClientes" [config]="{ctrl: this}" [value]="cliente" [data]="clientes" placeholder="Cliente"  class="dft_mr_right_10"
-            (valueChange) = "asignar('cliente', $event);listarDocumentosPorFacturar();consultarDetalleTemporalFacturaConsumo();" ></app-dft-select-srch-ngx>
-        </span>
-        <span style="width: calc(10% - 5px);display: inline-block;margin-right: 10px;">
-            <app-dft-date-picker _typeFecha="T" _width='100%'  (valueChange)="asignar('fechaCorte', $event)"></app-dft-date-picker>
-        </span>
-        <span style="width: calc(20% - 5px);display: inline-block;">
-            <mat-form-field style="width: 95%; height: 50%;" class="dft_mr_top_15">
-                <mat-label>Observaciónes</mat-label>
-                <textarea matInput [(ngModel)]="observaciones"></textarea>
-            </mat-form-field>
-        </span>
-        <span style="width: calc(28% - 5px);display: inline-block; text-align: right" class="dft_row" >
-            <app-dft-select-srch-ngx _width="95%" [data]="documentos" [value]="documento" placeholder="Desapachos" class="dft_mr_right_10"
-        (valueChange) = "asignar('documento', $event);actualizar()"></app-dft-select-srch-ngx>
-        </span>
-    </div>
+  <div style="width: 100%;">
+    <app-dft-button-toggle-group label="Tipo de Pago" [_width]="'calc(22% - 5px)'" [data]="tiposPago" [(value)]="tipoPagoFactura"></app-dft-button-toggle-group>
+    <span style="width: calc(20% - 5px);display: inline-block;">
+      <app-dft-select-srch-ngx _width="95%" [metodo]="obtenerClientes" [config]="{ctrl: this}" [value]="cliente" [data]="clientes" placeholder="Cliente"  class="dft_mr_right_10"
+      (valueChange) = "asignar('cliente', $event);listarDocumentosPorFacturar();consultarDetalleTemporalFacturaConsumo();" ></app-dft-select-srch-ngx>
+    </span>
+    <span style="width: calc(10% - 5px);display: inline-block;margin-right: 10px;">
+      <app-dft-date-picker _typeFecha="T" _width='100%'  (valueChange)="asignar('fechaCorte', $event)"></app-dft-date-picker>
+    </span>
+    <span style="width: calc(20% - 5px);display: inline-block;">
+      <mat-form-field style="width: 95%; height: 50%;" class="dft_mr_top_15">
+        <mat-label>Observaciónes</mat-label>
+        <textarea matInput [(ngModel)]="observaciones"></textarea>
+      </mat-form-field>
+    </span>
+    <span style="width: calc(28% - 5px);display: inline-block; text-align: right" class="dft_row" >
+      <app-dft-select-srch-ngx _width="95%" [data]="documentos" [value]="documento" placeholder="Desapachos" class="dft_mr_right_10"
+      (valueChange) = "asignar('documento', $event);actualizar()"></app-dft-select-srch-ngx>
+    </span>
+  </div>
 </div>
 <div>
-    <legend class="legend-titulo">Detalle del documento</legend>
-    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
-        #separados class="material striped"
-        [rows]="productos"
-        [headerHeight]="50"
-        [columnMode]="tabla.ColumnMode.force"
-        [rowHeight]="32"
-        [loadingIndicator]="loadingProductos"
-        [limit]="tabla.limit"
-        [footerHeight]="50"
-        [scrollbarH]="tabla.scrollH"
+  <legend class="legend-titulo">Detalle del documento</legend>
+  <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+    #separados class="material striped"
+    [rows]="productos"
+    [headerHeight]="50"
+    [columnMode]="tabla.ColumnMode.force"
+    [rowHeight]="32"
+    [loadingIndicator]="loadingProductos"
+    [limit]="tabla.limit"
+    [footerHeight]="50"
+    [scrollbarH]="tabla.scrollH"
     >
-        <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of colProductos.cols" class="dft_row_width div_center" [name]="col.name" [width]="col.width" >
+    @for (col of colProductos.cols; track col) {
+      <ngx-datatable-column cellClass="getCellClass" class="dft_row_width div_center" [name]="col.name" [width]="col.width" >
         <ng-template ngx-datatable-cell-template let-row='row' let-rowIndex='rowIndex' let-value='value'>
-            <div class="div_center">
-                <div *ngIf="(col.name == 'Cantidad')">
-                    <input step="any" class="_input" [(ngModel)]="row.cant" [disabled]="row.cantidad_despachada == 0 || row.cantidad_despachada == row.cantidad_tmp_despachada" (keypress)="texto.valNum($event, false)" />
-                </div>
-                <div *ngIf="(col.name == 'Opc')">
-                    <button mat-button  class="_bg_primary _color_white dft_mr_right_5" [disabled]="validaciones(row)" (click)="guardarTemporalFacturaConsumo(row)">
-                        <mat-icon class="example-tab-icon">check_circle</mat-icon>
-                    </button>
-                </div>
-            </div>
-
-            <span>  {{ col.val ? col.val(row) : row[col.prop] }}  </span>
+          <div class="div_center">
+            @if ((col.name == 'Cantidad')) {
+              <div>
+                <input step="any" class="_input" [(ngModel)]="row.cant" [disabled]="row.cantidad_despachada == 0 || row.cantidad_despachada == row.cantidad_tmp_despachada" (keypress)="texto.valNum($event, false)" />
+              </div>
+            }
+            @if ((col.name == 'Opc')) {
+              <div>
+                <button mat-button  class="_bg_primary _color_white dft_mr_right_5" [disabled]="validaciones(row)" (click)="guardarTemporalFacturaConsumo(row)">
+                  <mat-icon class="example-tab-icon">check_circle</mat-icon>
+                </button>
+              </div>
+            }
+          </div>
+          <span>  {{ col.val ? col.val(row) : row[col.prop] }}  </span>
         </ng-template>
-        </ngx-datatable-column>
-    </ngx-datatable>
+      </ngx-datatable-column>
+    }
+  </ngx-datatable>
 </div>
 <br>
-<div>
+  <div>
     <legend class="legend-titulo">Detalle de Facturación</legend>
     <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
-        #aditados class="material striped"
-        [rows]="detalleTemporal"
-        [headerHeight]="50"
-        [columnMode]="tabla.ColumnMode.force"
-        [rowHeight]="32"
-        [limit]="tabla.limit"
-        [loadingIndicator]="loadingDetalleTemporal"
-        [footerHeight]="50"
-        [scrollbarH]="tabla.scrollH"
-    >
-        <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of colDetalleTemporal.cols" class="dft_row_width div_center" [name]="col.name" [width]="col.width" >
-        <ng-template ngx-datatable-cell-template let-row='row' let-rowIndex='rowIndex' let-value='value'>
+      #aditados class="material striped"
+      [rows]="detalleTemporal"
+      [headerHeight]="50"
+      [columnMode]="tabla.ColumnMode.force"
+      [rowHeight]="32"
+      [limit]="tabla.limit"
+      [loadingIndicator]="loadingDetalleTemporal"
+      [footerHeight]="50"
+      [scrollbarH]="tabla.scrollH"
+      >
+      @for (col of colDetalleTemporal.cols; track col) {
+        <ngx-datatable-column cellClass="getCellClass" class="dft_row_width div_center" [name]="col.name" [width]="col.width" >
+          <ng-template ngx-datatable-cell-template let-row='row' let-rowIndex='rowIndex' let-value='value'>
             <div class="div_center">
-                <div *ngIf="(col.name == 'Opc')">
-                    <button mat-button  class="_bg_danger _color_white dft_mr_right_5"  (click)="eliminarProductoTemporalFacturaConsumo(row)">
-                        <mat-icon class="example-tab-icon">cancel</mat-icon>
-                    </button>
+              @if ((col.name == 'Opc')) {
+                <div>
+                  <button mat-button  class="_bg_danger _color_white dft_mr_right_5"  (click)="eliminarProductoTemporalFacturaConsumo(row)">
+                    <mat-icon class="example-tab-icon">cancel</mat-icon>
+                  </button>
                 </div>
+              }
             </div>
             <span>  {{ col.val ? col.val(row) : row[col.prop] }}  </span>
-        </ng-template>
+          </ng-template>
         </ngx-datatable-column>
+      }
     </ngx-datatable>
     <br>
-    <div style="align-items: center;">
+      <div style="align-items: center;">
         <div style="width: 100%; display: flex;">
-            <div class="_totales"><h3 style="margin-bottom: 0px;"><b>SUBTOTAL</b></h3></div>
-            <div class="_totales"><h3 style="margin-bottom: 0px;"><b>IVA</b></h3></div>
-            <div class="_totales"><h3 style="margin-bottom: 0px;"><b>RET-FTE</b></h3></div>
-            <div class="_totales"><h3 style="margin-bottom: 0px;"><b>RETE-ICA</b></h3></div>
-            <div class="_totales"><h3 style="margin-bottom: 0px;"><b>RETE-IVA</b></h3></div>
-            <div class="_totales"><h3 style="margin-bottom: 0px;"><b>VALOR TOTAL</b></h3></div>
+          <div class="_totales"><h3 style="margin-bottom: 0px;"><b>SUBTOTAL</b></h3></div>
+          <div class="_totales"><h3 style="margin-bottom: 0px;"><b>IVA</b></h3></div>
+          <div class="_totales"><h3 style="margin-bottom: 0px;"><b>RET-FTE</b></h3></div>
+          <div class="_totales"><h3 style="margin-bottom: 0px;"><b>RETE-ICA</b></h3></div>
+          <div class="_totales"><h3 style="margin-bottom: 0px;"><b>RETE-IVA</b></h3></div>
+          <div class="_totales"><h3 style="margin-bottom: 0px;"><b>VALOR TOTAL</b></h3></div>
         </div>
         <hr class="style-gradient" style="width: 100%;"/>
         <div style="width: 100%; display: flex;">
-            <div class="_totales">  <span>{{totales.valorSubTotal | currency}}</span></div>
-            <div class="_totales">  <span>{{totales.valorIva | currency}}</span></div>
-            <div class="_totales">  <span>{{totales.valorRetFte | currency}}</span></div>
-            <div class="_totales">  <span>{{totales.valorRetIca | currency}}</span></div>
-            <div class="_totales">  <span>{{totales.valorRetIva | currency}}</span></div>
-            <div class="_totales">  <span>{{totales.valorTotal | currency}}</span></div>
+          <div class="_totales">  <span>{{totales.valorSubTotal | currency}}</span></div>
+          <div class="_totales">  <span>{{totales.valorIva | currency}}</span></div>
+          <div class="_totales">  <span>{{totales.valorRetFte | currency}}</span></div>
+          <div class="_totales">  <span>{{totales.valorRetIca | currency}}</span></div>
+          <div class="_totales">  <span>{{totales.valorRetIva | currency}}</span></div>
+          <div class="_totales">  <span>{{totales.valorTotal | currency}}</span></div>
         </div>
         <br>
-    </div>
-</div>
-<!-- <div class="dft_flex dft_column dft_mr_top_10">
-    <div style="width: 100%;">
+        </div>
+      </div>
+      <!-- <div class="dft_flex dft_column dft_mr_top_10">
+      <div style="width: 100%;">
         <span style="width: calc(16% - 5px);display: inline-block; text-align: center" class="dft_row" >
-            <h3>Subtotal : 655.5</h3>
+          <h3>Subtotal : 655.5</h3>
         </span>
         <span style="width: calc(16% - 5px);display: inline-block; text-align: center" class="dft_row" >
-            <h3>Subtotal : 655.5</h3>
+          <h3>Subtotal : 655.5</h3>
         </span>
         <span style="width: calc(16% - 5px);display: inline-block; text-align: center" class="dft_row" >
-            <h3>Subtotal : 655.5</h3>
+          <h3>Subtotal : 655.5</h3>
         </span>
         <span style="width: calc(16% - 5px);display: inline-block; text-align: center" class="dft_row" >
-            <h3>Subtotal : 655.5</h3>
+          <h3>Subtotal : 655.5</h3>
         </span>
         <span style="width: calc(16% - 5px);display: inline-block; text-align: center" class="dft_row" >
-            <h3>Subtotal : 655.5</h3>
+          <h3>Subtotal : 655.5</h3>
         </span>
         <span style="width: calc(16% - 5px);display: inline-block; text-align: center" class="dft_row" >
-            <h3>Subtotal : 655.5</h3>
+          <h3>Subtotal : 655.5</h3>
         </span>
-    </div>
-</div> -->
-<div style="text-align: right ">
-    <div style="padding-bottom: 1.34375em; margin: 0em 0.5em; margin-top: 5px;">
+      </div>
+    </div> -->
+    <div style="text-align: right ">
+      <div style="padding-bottom: 1.34375em; margin: 0em 0.5em; margin-top: 5px;">
         <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="volver()">Volver</button>
         <button mat-button class="_bg_warning _color_white dft_mr_right_5" (click)="eliminarTemporalCliente()"[disabled]="!idFacturaXConsumo">Eliminar Temporal</button>
         <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="generarFacturaXConsumo()" [disabled]="!idFacturaXConsumo">Generar Documento</button>
+      </div>
     </div>
-</div>

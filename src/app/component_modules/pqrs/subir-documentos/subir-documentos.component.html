@@ -1,56 +1,63 @@
 <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.8.1/css/all.css"
-    integrity="sha384-50oBUHEmvpQ+1lW4y57PTFmhCaXp0ML5d60M1M7uH2+nqUivzIebhndOJK28anvf" crossorigin="anonymous">
+  integrity="sha384-50oBUHEmvpQ+1lW4y57PTFmhCaXp0ML5d60M1M7uH2+nqUivzIebhndOJK28anvf" crossorigin="anonymous">
 
-<div style="width: 100%;">
+  <div style="width: 100%;">
     <div class="dft_flex_nowrap dft_justify_center dft_align_center">
-        <div style="width: 100%;">
-            <div class="dft_flex_nowrap dft_justify_center dft_align_center dft_mr_bottom_10">
+      <div style="width: 100%;">
+        <div class="dft_flex_nowrap dft_justify_center dft_align_center dft_mr_bottom_10">
 
-                    <span style="margin-inline: auto;">Adjuntar Documentos</span>
+          <span style="margin-inline: auto;">Adjuntar Documentos</span>
 
-            </div>
         </div>
+      </div>
     </div>
 
     <div style="display: flex;flex-direction: column; max-width: 600px; padding: 1rem;">
 
-        <!-- Otro -->
-        <div class="container compact" fileDragDrop (filesChangeEmiter)="onDrop('otro', $event)">
-            <input #fileInput type="file" id="file_otro" (change)="onSelect('otro', $event)" style="display: none"/>
-            <h3>Subir archivo</h3>
-            <label for="file_otro" class="drop-zone">
-                Arrastra aquí el archivo PDF o haz clic para buscarlo
-            </label>
-            <div *ngIf="docs.otro" class="fileInfo">
-                <span class="fileName" [title]="docs.otro.name">{{ docs.otro.name }}</span>
+      <!-- Otro -->
+      <div class="container compact" fileDragDrop (filesChangeEmiter)="onDrop('otro', $event)">
+        <input #fileInput type="file" id="file_otro" (change)="onSelect('otro', $event)" style="display: none"/>
+        <h3>Subir archivo</h3>
+        <label for="file_otro" class="drop-zone">
+          Arrastra aquí el archivo PDF o haz clic para buscarlo
+        </label>
+        @if (docs.otro) {
+          <div class="fileInfo">
+            <span class="fileName" [title]="docs.otro.name">{{ docs.otro.name }}</span>
+            <button mat-button color="warn" class="btn-delete"
+              (click)="remove('otro', fileInput); $event.stopPropagation()">
+              Eliminar
+            </button>
+          </div>
+        }
+      </div>
 
-                <button mat-button color="warn" class="btn-delete"
-                    (click)="remove('otro', fileInput); $event.stopPropagation()">
-                    Eliminar
-                </button>
+      <div style="padding: 15px;">
+        @for (f of files; track f; let ind = $index) {
+          <hr class="style-gradient dft_mr_top_20 dft_mr_bottom_10">
+        }
+        @for (f of files; track f; let ind = $index) {
+          <h3 mat-subheader class="row"
+          style="text-align: center; font-style: italic;">Archivo cargado</h3>
+        }
+        @for (f of files; track f; let ind = $index) {
+          <div class="row fileItem" style="margin-inline: auto;">
+            <div class="col-sm-12 fileItemIconDiv" (click)="openConfirmDialog(ind);">
+              <i class="fileItemIcon fa-3x"></i>
             </div>
-        </div>
-
-        <div style="padding: 15px;">
-            <hr class="style-gradient dft_mr_top_20 dft_mr_bottom_10" *ngFor="let f of files; let ind = index">
-            <h3 mat-subheader class="row" *ngFor="let f of files; let ind = index"
-                style="text-align: center; font-style: italic;">Archivo cargado</h3>
-            <div class="row fileItem" *ngFor="let f of files; let ind = index" style="margin-inline: auto;">
-                <div class="col-sm-12 fileItemIconDiv" (click)="openConfirmDialog(ind);">
-                    <i class="fileItemIcon fa-3x"></i>
-                </div>
-                <div class="col-sm-12 fileItemText">
-                    <span>{{f.name}}</span>
-                </div>
+            <div class="col-sm-12 fileItemText">
+              <span>{{f.name}}</span>
             </div>
-        </div>
+          </div>
+        }
+      </div>
 
-        <div class="row" style="direction: rtl;">
-            <button type="button" class="pull-right _bg_primary _color_white dft_mr_right_5 mat-button mat-button-base"
-                (click)="onClose()">Cerrar</button>
-            <button mat-button class="_bg_success _color_white dft_mr_right_5 mat-button mat-button-base"
-                (click)="confirmar()">Aceptar</button>
-        </div>
+      <div class="row" style="direction: rtl;">
+        <button type="button" class="pull-right _bg_primary _color_white dft_mr_right_5 mat-button mat-button-base"
+        (click)="onClose()">Cerrar</button>
+        <button mat-button class="_bg_success _color_white dft_mr_right_5 mat-button mat-button-base"
+        (click)="confirmar()">Aceptar</button>
+      </div>
     </div>
 
-</div>
+  </div>

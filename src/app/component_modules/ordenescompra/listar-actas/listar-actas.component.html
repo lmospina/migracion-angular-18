@@ -2,19 +2,19 @@
 <app-dft-titulo-modulo titulo = "Actas Tecnicas Productos" ></app-dft-titulo-modulo>
 
 <div class="dft_mr_bottom_less_10">
-    <!-- Seleccionar Laboratorio -->
-    <!-- <app-dft-select-search-ngx [data] = "proveedores" (placeholder) = "'Proveedor'" [metodo] = "metodoProvedor"  class="dft_mr_right_10" (valueChange) = "obtenerProveedor($event)" ></app-dft-select-search-ngx> -->
-    <!-- <app-dft-select-search-ngx [_width] = "_width" [metodo] = "obtenerProveedores" [value]="proveedores" [data] = "proveedores" (placeholder) = "'Proveedor'" class="dft_mr_right_10" (valueChange) = "obtenerProveedor($event)" (keydown)="Prueba()"></app-dft-select-search-ngx> -->
-    <!-- <app-dft-select-search-ngx [metodo] = "metodoProvedor" [value]="proveedores" [data] = "proveedores" (placeholder) = "'Proveedor'" class="dft_mr_right_10" (valueChange) = "obtenerProveedor($event)" (onkeydown)="Prueba()"></app-dft-select-search-ngx> -->
+  <!-- Seleccionar Laboratorio -->
+  <!-- <app-dft-select-search-ngx [data] = "proveedores" (placeholder) = "'Proveedor'" [metodo] = "metodoProvedor"  class="dft_mr_right_10" (valueChange) = "obtenerProveedor($event)" ></app-dft-select-search-ngx> -->
+  <!-- <app-dft-select-search-ngx [_width] = "_width" [metodo] = "obtenerProveedores" [value]="proveedores" [data] = "proveedores" (placeholder) = "'Proveedor'" class="dft_mr_right_10" (valueChange) = "obtenerProveedor($event)" (keydown)="Prueba()"></app-dft-select-search-ngx> -->
+  <!-- <app-dft-select-search-ngx [metodo] = "metodoProvedor" [value]="proveedores" [data] = "proveedores" (placeholder) = "'Proveedor'" class="dft_mr_right_10" (valueChange) = "obtenerProveedor($event)" (onkeydown)="Prueba()"></app-dft-select-search-ngx> -->
 
-    <app-dft-select-srch-ngx [metodo] = "obtenerProveedores" [config]="config" [data] = "proveedores"  placeholder = "Proveedor" class="dft_mr_right_10" (valueChange) = "obtenerProveedor($event)"></app-dft-select-srch-ngx>
+  <app-dft-select-srch-ngx [metodo] = "obtenerProveedores" [config]="config" [data] = "proveedores"  placeholder = "Proveedor" class="dft_mr_right_10" (valueChange) = "obtenerProveedor($event)"></app-dft-select-srch-ngx>
 
-    <!-- Buscar Orden -->
-    <mat-form-field appearance="outline">
-      <mat-label>No. Orden</mat-label>
-      <input matInput placeholder="Buscar" (keydown.enter)="listarOrdenes($event)" [(ngModel)]="numeroOrden">
-      <mat-icon class="cursor-pointer" matSuffix (click)="listarOrdenes({value: numeroOrden, which: 0})">search</mat-icon>
-    </mat-form-field>
+  <!-- Buscar Orden -->
+  <mat-form-field appearance="outline">
+    <mat-label>No. Orden</mat-label>
+    <input matInput placeholder="Buscar" (keydown.enter)="listarOrdenes($event)" [(ngModel)]="numeroOrden">
+    <mat-icon class="cursor-pointer" matSuffix (click)="listarOrdenes({value: numeroOrden, which: 0})">search</mat-icon>
+  </mat-form-field>
 
 </div>
 
@@ -24,25 +24,31 @@
   <div class="dft_flex_nowrap ">
 
     <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
-        #my_table_ class="material striped"
-        [rows]="listadoOrdenes"
-        [headerHeight]="50"
-        [columnMode]="tabla.ColumnMode.force"
-        [rowHeight]="45"
-        [limit]="5"
-        [footerHeight]="50"
-        [scrollbarH]="tabla.scrollH"
-        [reorderable]="true">
-        <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of colums.columns" class="dft_row_width div_center" [name]="col.name" [width]="col.width">
+      #my_table_ class="material striped"
+      [rows]="listadoOrdenes"
+      [headerHeight]="50"
+      [columnMode]="tabla.ColumnMode.force"
+      [rowHeight]="45"
+      [limit]="5"
+      [footerHeight]="50"
+      [scrollbarH]="tabla.scrollH"
+      [reorderable]="true">
+      @for (col of colums.columns; track col) {
+        <ngx-datatable-column cellClass="getCellClass" class="dft_row_width div_center" [name]="col.name" [width]="col.width">
           <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-            <span title="row[col.prop]" class="" *ngIf="(col['prod'] !== 'dft_action')" style="font-size: 160%;">
-              {{row[col.prop]}}
-            </span>
-            <button style="width: 100%; line-height: 27px;" mat-flat-button *ngIf="(col['name'] == 'detalle')" class="_bg_primary _color_white"  (click)="obtenerDetalleOrden(row)">
-              <mat-icon>text_snippet</mat-icon>
-            </button>
+            @if ((col['prod'] !== 'dft_action')) {
+              <span title="row[col.prop]" class="" style="font-size: 160%;">
+                {{row[col.prop]}}
+              </span>
+            }
+            @if ((col['name'] == 'detalle')) {
+              <button style="width: 100%; line-height: 27px;" mat-flat-button class="_bg_primary _color_white"  (click)="obtenerDetalleOrden(row)">
+                <mat-icon>text_snippet</mat-icon>
+              </button>
+            }
           </ng-template>
         </ngx-datatable-column>
+      }
     </ngx-datatable>
 
 
@@ -57,10 +63,12 @@
       line-height: 24px;">
         <h4 style="margin-bottom: 5px;">Available Columns</h4>
         <ul>
-          <li *ngFor="let col of ordenesObj.allColumns">
-            <input type="checkbox" [id]="col.prop" (click)="toggle(col, ordenesObj)" [checked]="isChecked(col, ordenesObj.columns)" />
-            <label [attr.for]="col.prop">{{ col.prop }}</label>
-          </li>
+          @for (col of ordenesObj.allColumns; track col) {
+            <li>
+              <input type="checkbox" [id]="col.prop" (click)="toggle(col, ordenesObj)" [checked]="isChecked(col, ordenesObj.columns)" />
+              <label [attr.for]="col.prop">{{ col.prop }}</label>
+            </li>
+          }
         </ul>
       </div>
     </div>
@@ -70,11 +78,11 @@
 <!-- Información de detalle de orden seleccionada -->
 
 <p></p>
-  <mat-chip-set aria-label="Fish selection" >
-    <!-- <mat-chip style="border: solid 1px #80b7ff;">Proveedor: Laboratorios BAXTER / Orden No. 309</mat-chip> -->
-    <mat-chip style="border: solid 1px #80b7ff;">Proveedor: {{proveedorDetalle}}</mat-chip>
-    <mat-chip style="border: solid 1px #80b7ff;">Orden No. {{ordenDetalle}}</mat-chip>
-  </mat-chip-set>
+<mat-chip-set aria-label="Fish selection" >
+  <!-- <mat-chip style="border: solid 1px #80b7ff;">Proveedor: Laboratorios BAXTER / Orden No. 309</mat-chip> -->
+  <mat-chip style="border: solid 1px #80b7ff;">Proveedor: {{proveedorDetalle}}</mat-chip>
+  <mat-chip style="border: solid 1px #80b7ff;">Orden No. {{ordenDetalle}}</mat-chip>
+</mat-chip-set>
 <p></p>
 
 <!-- Listado detalle de orden seleccionada -->
@@ -82,30 +90,46 @@
 <div >
   <div class="dft_flex_nowrap ">
     <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
-        #my_table_ class="material striped"
-        [rows]="detalleOrden"
-        [headerHeight]="50"
-        [columnMode]="tabla.ColumnMode.force"
-        [rowHeight]="45"
-        [limit]="5"
-        [footerHeight]="50"
-        [scrollbarH]="tabla.scrollH"
-        [reorderable]="true">
-        <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of colums.columnsDetll" class="dft_row_width div_center" [name]="col.name" [width]="col.width">
+      #my_table_ class="material striped"
+      [rows]="detalleOrden"
+      [headerHeight]="50"
+      [columnMode]="tabla.ColumnMode.force"
+      [rowHeight]="45"
+      [limit]="5"
+      [footerHeight]="50"
+      [scrollbarH]="tabla.scrollH"
+      [reorderable]="true">
+      @for (col of colums.columnsDetll; track col) {
+        <ngx-datatable-column cellClass="getCellClass" class="dft_row_width div_center" [name]="col.name" [width]="col.width">
           <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-            <span title="row[col.prop]" class="" *ngIf="(col['name'] !== 'acta T' && col['name'] !== 'PDF')" style="font-size: 160%;">
-              {{row[col.prop]}}
-            </span>
-            <button style="width: 80%; line-height: 27px;" mat-flat-button *ngIf="(col['name'] === 'acta T' )" class=" _color_white" [ngClass]="{'_bg_primary' : habilitar_botton_producto_Acta(row), '_bg_primary2' :  !habilitar_botton_producto_Acta(row) }" (click)="verFormularioActaTecnica(row.codigo_producto)" [disabled]="row.unidades_restantes <= 0">
-                <mat-icon *ngIf="habilitar_botton_producto_Acta(row)" >add_circle</mat-icon>
-                <mat-icon *ngIf="!habilitar_botton_producto_Acta(row)" style="color:white;">check_circle</mat-icon>
+            @if ((col['name'] !== 'acta T' && col['name'] !== 'PDF')) {
+              <span title="row[col.prop]" class="" style="font-size: 160%;">
+                {{row[col.prop]}}
+              </span>
+            }
+            @if ((col['name'] === 'acta T' )) {
+              <button style="width: 80%; line-height: 27px;" mat-flat-button class=" _color_white" [ngClass]="{'_bg_primary' : habilitar_botton_producto_Acta(row), '_bg_primary2' :  !habilitar_botton_producto_Acta(row) }" (click)="verFormularioActaTecnica(row.codigo_producto)" [disabled]="row.unidades_restantes <= 0">
+                @if (habilitar_botton_producto_Acta(row)) {
+                  <mat-icon >add_circle</mat-icon>
+                }
+                @if (!habilitar_botton_producto_Acta(row)) {
+                  <mat-icon style="color:white;">check_circle</mat-icon>
+                }
               </button>
-              <button mat-icon-button *ngIf="(col['name'] === 'PDF' )" class=" _color_white"  (click)="generarPdf(row.codigo_producto, row.acta_tecnica_id)" [disabled]=" !habilitar_botton_PDF_producto_Acta(row)">
-                <mat-icon *ngIf="habilitar_botton_PDF_producto_Acta(row)"  [ngClass]="{'eye_PDF' : habilitar_botton_PDF_producto_Acta(row), 'eye_PDF_disabled' :  !habilitar_botton_PDF_producto_Acta(row) }">picture_as_pdf</mat-icon>
-                <mat-icon *ngIf="!habilitar_botton_PDF_producto_Acta(row)" [ngClass]="{'eye_PDF' : habilitar_botton_PDF_producto_Acta(row), 'eye_PDF_disabled' :  !habilitar_botton_PDF_producto_Acta(row) }">picture_as_pdf</mat-icon>
+            }
+            @if ((col['name'] === 'PDF' )) {
+              <button mat-icon-button class=" _color_white"  (click)="generarPdf(row.codigo_producto, row.acta_tecnica_id)" [disabled]=" !habilitar_botton_PDF_producto_Acta(row)">
+                @if (habilitar_botton_PDF_producto_Acta(row)) {
+                  <mat-icon  [ngClass]="{'eye_PDF' : habilitar_botton_PDF_producto_Acta(row), 'eye_PDF_disabled' :  !habilitar_botton_PDF_producto_Acta(row) }">picture_as_pdf</mat-icon>
+                }
+                @if (!habilitar_botton_PDF_producto_Acta(row)) {
+                  <mat-icon [ngClass]="{'eye_PDF' : habilitar_botton_PDF_producto_Acta(row), 'eye_PDF_disabled' :  !habilitar_botton_PDF_producto_Acta(row) }">picture_as_pdf</mat-icon>
+                }
               </button>
+            }
           </ng-template>
         </ngx-datatable-column>
+      }
     </ngx-datatable>
     <div class="selected-column material" style="position:relative;" >
       <button mat-stroked-button style="width: 38px !important; min-width: unset !important;" color="primary" aria-label="Example icon button with a menu icon" class="visivility_columns_button" (click)="administrarVisibilidad(administrarColumnasDetalleOrden)">
@@ -118,10 +142,12 @@
       line-height: 24px;">
         <h4 style="margin-bottom: 5px;">Available Columns</h4>
         <ul>
-          <li *ngFor="let col of detalleOrdenObj.allColumns">
-            <input type="checkbox" [id]="col.prop + '_1'" (click)="toggle(col, detalleOrdenObj)" [checked]="isChecked(col, detalleOrdenObj.columns)" />
-            <label [attr.for]="col.prop">{{ col.prop }}</label>
-          </li>
+          @for (col of detalleOrdenObj.allColumns; track col) {
+            <li>
+              <input type="checkbox" [id]="col.prop + '_1'" (click)="toggle(col, detalleOrdenObj)" [checked]="isChecked(col, detalleOrdenObj.columns)" />
+              <label [attr.for]="col.prop">{{ col.prop }}</label>
+            </li>
+          }
         </ul>
       </div>
     </div>

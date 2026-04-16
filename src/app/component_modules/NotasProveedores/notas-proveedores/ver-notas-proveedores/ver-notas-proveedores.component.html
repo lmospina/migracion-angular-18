@@ -1,102 +1,126 @@
 <div style="width: 100%;">
-    <div style="text-align: center; padding-bottom: 5px;">
-        <h1 style="margin-bottom:5px; display: inline;">Notas Proveedor - Factura # {{numFactura}}</h1>
-        <button mat-icon-button class="close-button" [mat-dialog-close]="true">
-            <mat-icon class="close-icon" color="warn">close</mat-icon>
-        </button>
-        <hr class="style-gradient-blue" style="width: 100%; padding-bottom: 5px;"/>
-    </div>
+  <div style="text-align: center; padding-bottom: 5px;">
+    <h1 style="margin-bottom:5px; display: inline;">Notas Proveedor - Factura # {{numFactura}}</h1>
+    <button mat-icon-button class="close-button" [mat-dialog-close]="true">
+      <mat-icon class="close-icon" color="warn">close</mat-icon>
+    </button>
+    <hr class="style-gradient-blue" style="width: 100%; padding-bottom: 5px;"/>
+  </div>
 </div>
 
 <div class="panel panel-primary" style="margin-top: 1%;">
-    <div class="panel-heading title-detalle" align="center">NOTAS DEBITO</div>
-    <div>
-        <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
-        #my_table_1 class="material striped"
-        [rows]="notasFacturasDebito?.detalle"
-        [headerHeight]="50" 
-        [columnMode]="tabla.ColumnMode.force"
-        [rowHeight]="32"
-        [limit]="tabla.limit" 
-        [scrollbarH]="tabla.scrollH"
-        >
-        <ngx-datatable-column *ngFor="let col of columnas.cols" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
-            <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-                <div *ngIf="(col.name != 'Imprimir' && col.prop != 'valorNota')">
-                    {{row[col.prop]}}
-                </div>
-                <div *ngIf="col.prop == 'valorNota'">
-                    {{row[col.prop] | currency}}
-                </div>
-                <div *ngIf="col.name == 'Imprimir'">
-                    <button mat-icon-button matTooltip="Imprimir" style="font-size: x-large;" (click)="imprimirNota(row, 1)">
-                        <i class="bi bi-printer"></i>
-                    </button>
-                </div>
-            </ng-template>
+  <div class="panel-heading title-detalle" align="center">NOTAS DEBITO</div>
+  <div>
+    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+      #my_table_1 class="material striped"
+      [rows]="notasFacturasDebito?.detalle"
+      [headerHeight]="50"
+      [columnMode]="tabla.ColumnMode.force"
+      [rowHeight]="32"
+      [limit]="tabla.limit"
+      [scrollbarH]="tabla.scrollH"
+      >
+      @for (col of columnas.cols; track col) {
+        <ngx-datatable-column class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
+          <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+            @if ((col.name != 'Imprimir' && col.prop != 'valorNota')) {
+              <div>
+                {{row[col.prop]}}
+              </div>
+            }
+            @if (col.prop == 'valorNota') {
+              <div>
+                {{row[col.prop] | currency}}
+              </div>
+            }
+            @if (col.name == 'Imprimir') {
+              <div>
+                <button mat-icon-button matTooltip="Imprimir" style="font-size: x-large;" (click)="imprimirNota(row, 1)">
+                  <i class="bi bi-printer"></i>
+                </button>
+              </div>
+            }
+          </ng-template>
         </ngx-datatable-column>
-        </ngx-datatable>
-    </div>
+      }
+    </ngx-datatable>
+  </div>
 </div>
 
 <div class="panel panel-primary" style="margin-top: 3%;">
-    <div class="panel-heading title-detalle" align="center">NOTAS CREDITO</div>
-    <div>
-        <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
-        #my_table_2 class="material striped"
-        [rows]="notasFacturasCredito?.detalle"
-        [headerHeight]="50" 
-        [columnMode]="tabla.ColumnMode.force"
-        [rowHeight]="32"
-        [limit]="tabla.limit" 
-        [scrollbarH]="tabla.scrollH"
-        >
-        <ngx-datatable-column *ngFor="let col of columnas2.cols" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
-            <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-                <div *ngIf="(col.name != 'Imprimir' && col.prop != 'valorNota')">
-                    {{row[col.prop]}}
-                </div>
-                <div *ngIf="col.prop == 'valorNota'">
-                    {{row[col.prop] | currency}}
-                </div>
-                <div *ngIf="col.name == 'Imprimir'">
-                    <button mat-icon-button matTooltip="Imprimir" style="font-size: x-large;" (click)="imprimirNota(row, 2)">
-                        <i class="bi bi-printer"></i>
-                    </button>
-                </div>
-            </ng-template>
+  <div class="panel-heading title-detalle" align="center">NOTAS CREDITO</div>
+  <div>
+    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+      #my_table_2 class="material striped"
+      [rows]="notasFacturasCredito?.detalle"
+      [headerHeight]="50"
+      [columnMode]="tabla.ColumnMode.force"
+      [rowHeight]="32"
+      [limit]="tabla.limit"
+      [scrollbarH]="tabla.scrollH"
+      >
+      @for (col of columnas2.cols; track col) {
+        <ngx-datatable-column class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
+          <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+            @if ((col.name != 'Imprimir' && col.prop != 'valorNota')) {
+              <div>
+                {{row[col.prop]}}
+              </div>
+            }
+            @if (col.prop == 'valorNota') {
+              <div>
+                {{row[col.prop] | currency}}
+              </div>
+            }
+            @if (col.name == 'Imprimir') {
+              <div>
+                <button mat-icon-button matTooltip="Imprimir" style="font-size: x-large;" (click)="imprimirNota(row, 2)">
+                  <i class="bi bi-printer"></i>
+                </button>
+              </div>
+            }
+          </ng-template>
         </ngx-datatable-column>
-        </ngx-datatable>
-    </div>
+      }
+    </ngx-datatable>
+  </div>
 </div>
 
 <div class="panel panel-primary" style="margin-top: 3%;">
-    <div class="panel-heading title-detalle" align="center">NOTAS DEVOLUCION</div>
-    <div>
-        <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
-        #my_table_3 class="material striped"
-        [rows]="notasFacturasDevolucion?.detalle"
-        [headerHeight]="50" 
-        [columnMode]="tabla.ColumnMode.force"
-        [rowHeight]="32"
-        [limit]="tabla.limit" 
-        [scrollbarH]="tabla.scrollH"
-        >
-        <ngx-datatable-column *ngFor="let col of columnas3.cols" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
-            <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-                <div *ngIf="(col.name != 'Imprimir' && col.prop != 'valorNota')">
-                    {{row[col.prop]}}
-                </div>
-                <div *ngIf="col.prop == 'valorNota'">
-                    {{row[col.prop] | currency}}
-                </div>
-                <div *ngIf="col.name == 'Imprimir'">
-                    <button mat-icon-button matTooltip="Imprimir" style="font-size: x-large;" (click)="imprimirNota(row, 3)">
-                        <i class="bi bi-printer"></i>
-                    </button>
-                </div>
-            </ng-template>
+  <div class="panel-heading title-detalle" align="center">NOTAS DEVOLUCION</div>
+  <div>
+    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+      #my_table_3 class="material striped"
+      [rows]="notasFacturasDevolucion?.detalle"
+      [headerHeight]="50"
+      [columnMode]="tabla.ColumnMode.force"
+      [rowHeight]="32"
+      [limit]="tabla.limit"
+      [scrollbarH]="tabla.scrollH"
+      >
+      @for (col of columnas3.cols; track col) {
+        <ngx-datatable-column class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
+          <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+            @if ((col.name != 'Imprimir' && col.prop != 'valorNota')) {
+              <div>
+                {{row[col.prop]}}
+              </div>
+            }
+            @if (col.prop == 'valorNota') {
+              <div>
+                {{row[col.prop] | currency}}
+              </div>
+            }
+            @if (col.name == 'Imprimir') {
+              <div>
+                <button mat-icon-button matTooltip="Imprimir" style="font-size: x-large;" (click)="imprimirNota(row, 3)">
+                  <i class="bi bi-printer"></i>
+                </button>
+              </div>
+            }
+          </ng-template>
         </ngx-datatable-column>
-        </ngx-datatable>
-    </div>
+      }
+    </ngx-datatable>
+  </div>
 </div>

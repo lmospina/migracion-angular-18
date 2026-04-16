@@ -1,24 +1,30 @@
 <!-- <p>ajustar-precio-abc1 works!</p> -->
 <div style="width:100%;">
-    <br>
-    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" 
-                #my_table_ class="material striped"
-                [rows]="listarAgrupar"
-                [headerHeight]="50" 
-                [columnMode]="tabla.ColumnMode.force"
-                [rowHeight]="32"
-                [limit]="tabla.limit" 
-                [footerHeight]="50"
-                [scrollbarH]="tabla.scrollH">
-                <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of colums.cols" class="dft_row_width"[name]="col['name']" [width]="col['width']">
-                    <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-                        <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] !== 'Imprimir')" style="padding:0px; text-align: center;">
-                            {{row[col['prop']]}}
-                        </span>
-                        <button mat-icon-button  (click)="modal_modificar_producto(row)"  *ngIf="(col['name'] == 'Modificar')" style="color: #2a4fc6; text-align: center;" >
-                            <i class="bi bi-check2-square"></i>
-                        </button>
-                    </ng-template>
-                </ngx-datatable-column>
+  <br>
+    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+      #my_table_ class="material striped"
+      [rows]="listarAgrupar"
+      [headerHeight]="50"
+      [columnMode]="tabla.ColumnMode.force"
+      [rowHeight]="32"
+      [limit]="tabla.limit"
+      [footerHeight]="50"
+      [scrollbarH]="tabla.scrollH">
+      @for (col of colums.cols; track col) {
+        <ngx-datatable-column cellClass="getCellClass" class="dft_row_width"[name]="col['name']" [width]="col['width']">
+          <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+            @if ((col['name'] !== 'Imprimir')) {
+              <span title="row[col.prop]" class="ng-star-inserted" style="padding:0px; text-align: center;">
+                {{row[col['prop']]}}
+              </span>
+            }
+            @if ((col['name'] == 'Modificar')) {
+              <button mat-icon-button  (click)="modal_modificar_producto(row)"  style="color: #2a4fc6; text-align: center;" >
+                <i class="bi bi-check2-square"></i>
+              </button>
+            }
+          </ng-template>
+        </ngx-datatable-column>
+      }
     </ngx-datatable>
-</div>
+  </div>

@@ -1,77 +1,87 @@
-<div *ngIf="validacionPermisos.sw_crear_modificar_codificacion_productos">
+@if (validacionPermisos.sw_crear_modificar_codificacion_productos) {
+  <div>
     <div class="dft_flex_nowrap dft_justify_center dft_align_center dft_mr_bottom_20">
-        <mat-toolbar>
-            <span style="margin-inline: auto;">Creacion tipo de insumo</span>
-        </mat-toolbar>
+      <mat-toolbar>
+        <span style="margin-inline: auto;">Creacion tipo de insumo</span>
+      </mat-toolbar>
     </div>
-
     <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(30% - 5px);">
-        <mat-label>Codigo del Tipo de Insumo :</mat-label>
-        <input matInput [(ngModel)]="codigoInsumo" required onkeyup="this.value=this.value.toUpperCase();" onkeypress="return event.charCode >= 48" maxlength="10">
+      <mat-label>Codigo del Tipo de Insumo :</mat-label>
+      <input matInput [(ngModel)]="codigoInsumo" required onkeyup="this.value=this.value.toUpperCase();" onkeypress="return event.charCode >= 48" maxlength="10">
     </mat-form-field>
-
     <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(30% - 5px);">
-        <mat-label>Nombre Del Tipo de Insumo :</mat-label>
-        <input matInput [(ngModel)]="nombreInsumo" required onkeyup="this.value=this.value.toUpperCase();">
+      <mat-label>Nombre Del Tipo de Insumo :</mat-label>
+      <input matInput [(ngModel)]="nombreInsumo" required onkeyup="this.value=this.value.toUpperCase();">
     </mat-form-field>
-
     <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="crear()">Crear</button>
-
     <mat-divider></mat-divider>
-</div>
+  </div>
+}
 
 <div class="dft_flex_nowrap dft_justify_center dft_align_center dft_mr_bottom_20">
-    <mat-toolbar>
-        <span style="margin-inline: auto;">Buscador</span>
-    </mat-toolbar>
+  <mat-toolbar>
+    <span style="margin-inline: auto;">Buscador</span>
+  </mat-toolbar>
 </div>
 
 <div style="width: 100%; text-align: center;">
-    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(30% - 5px);">
-        <mat-label>Nombre:</mat-label>
-        <input matInput [(ngModel)]="nombreInsu" (keypress)="buscar()">
-    </mat-form-field>
-    
-    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(30% - 5px);">
-        <mat-label>Codigo:</mat-label>
-        <input matInput [(ngModel)]="codigoInsu" (keypress)="buscar()">
-    </mat-form-field>
-    <br>
+  <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(30% - 5px);">
+    <mat-label>Nombre:</mat-label>
+    <input matInput [(ngModel)]="nombreInsu" (keypress)="buscar()">
+  </mat-form-field>
+
+  <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(30% - 5px);">
+    <mat-label>Codigo:</mat-label>
+    <input matInput [(ngModel)]="codigoInsu" (keypress)="buscar()">
+  </mat-form-field>
+  <br>
     <button mat-button class="_bg_primary _color_white dft_mr_right_5 dft_mr_bottom_20" (click)="buscar()">Buscar</button>
-</div>
+  </div>
 
-<mat-divider></mat-divider>
+  <mat-divider></mat-divider>
 
-<div style="padding-left: 10px; padding-right: 10px; margin-bottom: 20px; padding-top: 20px;">
+  <div style="padding-left: 10px; padding-right: 10px; margin-bottom: 20px; padding-top: 20px;">
     <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
-        #my_table_ class="material striped"
-        [rows]="listaSubclaseInsumo"
-        [headerHeight]="50"
-        [columnMode]="tabla.ColumnMode.force"
-        [rowHeight]="35"
-        [limit]="15"
-        [footerHeight]="50"
-        [scrollbarH]="tabla.scrollH"
-    >
-        <ngx-datatable-column *ngFor="let col of subClaseInsumo.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
-            <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-                <div *ngIf="(col.name !== 'OP' && col.name !== 'MOD')">
-                    {{row[col.prop]}}
-                </div>
-                <div *ngIf="col.name == 'MOD'">
-                    <button mat-icon-button (click)="opciones(1, listaSubclaseInsumo[rowIndex])">
-                        <i class="bi bi-pencil-square" style="font-size: 1.3em; color: rgb(17 114 198); text-shadow: 1px 1px 1px rgb(167, 167, 167);"></i>
-                    </button>
-                </div>
-                <div *ngIf="col.name == 'OP' ">
-                    <button mat-icon-button *ngIf="row[col.prop] == '1'" (click)="opciones(2, listaSubclaseInsumo[rowIndex])">
-                        <i class="bi bi-check" style="font-size: 2.5em; text-shadow: 1px 1px 1px #ccc; color: rgb(0, 231, 0); display: grid;"></i>
-                    </button>
-                    <button mat-icon-button *ngIf="row[col.prop] == '0'" (click)="opciones(2, listaSubclaseInsumo[rowIndex])">
-                        <i class="bi bi-x" style="font-size: 2.5em; text-shadow: 1px 1px 1px #ccc; color: rgb(241, 13, 13); display: grid;"></i>
-                    </button>
-                </div>
-            </ng-template>
+      #my_table_ class="material striped"
+      [rows]="listaSubclaseInsumo"
+      [headerHeight]="50"
+      [columnMode]="tabla.ColumnMode.force"
+      [rowHeight]="35"
+      [limit]="15"
+      [footerHeight]="50"
+      [scrollbarH]="tabla.scrollH"
+      >
+      @for (col of subClaseInsumo.cols; track col) {
+        <ngx-datatable-column class="dft_row_width" [name]="col.name" [width]="col.width">
+          <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+            @if ((col.name !== 'OP' && col.name !== 'MOD')) {
+              <div>
+                {{row[col.prop]}}
+              </div>
+            }
+            @if (col.name == 'MOD') {
+              <div>
+                <button mat-icon-button (click)="opciones(1, listaSubclaseInsumo[rowIndex])">
+                  <i class="bi bi-pencil-square" style="font-size: 1.3em; color: rgb(17 114 198); text-shadow: 1px 1px 1px rgb(167, 167, 167);"></i>
+                </button>
+              </div>
+            }
+            @if (col.name == 'OP' ) {
+              <div>
+                @if (row[col.prop] == '1') {
+                  <button mat-icon-button (click)="opciones(2, listaSubclaseInsumo[rowIndex])">
+                    <i class="bi bi-check" style="font-size: 2.5em; text-shadow: 1px 1px 1px #ccc; color: rgb(0, 231, 0); display: grid;"></i>
+                  </button>
+                }
+                @if (row[col.prop] == '0') {
+                  <button mat-icon-button (click)="opciones(2, listaSubclaseInsumo[rowIndex])">
+                    <i class="bi bi-x" style="font-size: 2.5em; text-shadow: 1px 1px 1px #ccc; color: rgb(241, 13, 13); display: grid;"></i>
+                  </button>
+                }
+              </div>
+            }
+          </ng-template>
         </ngx-datatable-column>
+      }
     </ngx-datatable>
-</div>
+  </div>

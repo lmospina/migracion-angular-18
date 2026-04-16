@@ -6,11 +6,17 @@
 
 
 <div mat-dialog-content class="dft_flex dft_justify_center dft_align_center dft_column">
-    <p><img src="assets/img/dft_icon_message.png" alt="dft_icon_message"></p>
-    <p style="text-align: center;">{{mensaje}}</p>
+  <p><img src="assets/img/dft_icon_message.png" alt="dft_icon_message"></p>
+  <p style="text-align: center;">{{mensaje}}</p>
 </div>
 <div mat-dialog-actions class="dft_flex dft_justify_center">
-    <button mat-flat-button class="_bg_primary _color_white" *ngIf="buttonInfo === true" mat-dialog-close>Ok</button>
-    <button mat-flat-button class="_bg_cancel _color_blue" *ngIf="buttonCancel === true" (click)="closeModal('cancel')">Cancelar</button>
-    <button mat-flat-button class="_bg_primary _color_white" *ngIf="buttonConfirm === true" (click)="closeModal('confirm')">Aceptar</button>
+  @if (buttonInfo === true) {
+    <button mat-flat-button class="_bg_primary _color_white" mat-dialog-close>Ok</button>
+  }
+  @if (buttonCancel === true) {
+    <button mat-flat-button class="_bg_cancel _color_blue" (click)="closeModal('cancel')">Cancelar</button>
+  }
+  @if (buttonConfirm === true) {
+    <button mat-flat-button class="_bg_primary _color_white" (click)="closeModal('confirm')">Aceptar</button>
+  }
 </div>

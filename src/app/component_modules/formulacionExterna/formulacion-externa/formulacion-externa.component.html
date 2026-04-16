@@ -2,53 +2,53 @@
 <app-dft-titulo-modulo titulo="Formulacion Externa"></app-dft-titulo-modulo>
 
 <div style="width:100%;">
-    <div class="dft_flex dft_justify_between dft_align_center" style="padding-top: 10px;">
-        <div class="input-group">
-        <button type="button" class="_bg_primary _color_white dft_mr_right_5 mat-button mat-button-base"
-            style="background-color: #5cbc5c;" (click)="nuevaFormula()">
-            <i class="bi bi-plus"></i>
-            <span class="glyphicon glyphicon-plus"></span> Nueva Formula1
-        </button>
-        </div>
-    </div>
-
+  <div class="dft_flex dft_justify_between dft_align_center" style="padding-top: 10px;">
     <div class="input-group">
-        <button type="button" class="search-button" (click)="buscarFormulas()">
-            <i class="bi bi-search"></i> Buscar
-        </button>
+      <button type="button" class="_bg_primary _color_white dft_mr_right_5 mat-button mat-button-base"
+        style="background-color: #5cbc5c;" (click)="nuevaFormula()">
+        <i class="bi bi-plus"></i>
+        <span class="glyphicon glyphicon-plus"></span> Nueva Formula1
+      </button>
     </div>
+  </div>
 
-    <!-- <div class="dft_flex dft_justify_between dft_align_center" style="padding-top: 20px;">
-        <div>
-            <app-dft-date-picker _typeFecha="3M" class="dft_mr_right_10 dft_mr_left_10" (valueChange)="asignar('fecha_inicial', $event)"></app-dft-date-picker>
-            <app-dft-date-picker _typeFecha="A" class="dft_mr_right_5" (valueChange)="asignar('fecha_final', $event)"></app-dft-date-picker>
-        </div>
+  <div class="input-group">
+    <button type="button" class="search-button" (click)="buscarFormulas()">
+      <i class="bi bi-search"></i> Buscar
+    </button>
+  </div>
 
-        <div>
-            <app-dft-select-srch-ngx [data]="tiposBusqueda"      [value]="tipoBusqueda" (valueChange)="asignar('tipoBusqueda', $event)" >
-            </app-dft-select-srch-ngx>
-            <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
-                <mat-label>#Identificacion</mat-label>
-                <input matInput placeholder="Buscar"  [(ngModel)]="identificacion" >
-            </mat-form-field>
-        </div>
-        <div>
-            <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
-                <mat-label>Numero Formula</mat-label>
-                <input matInput placeholder="Buscar"  [(ngModel)]="numero_formula">
-            </mat-form-field>
-        </div>
+  <!-- <div class="dft_flex dft_justify_between dft_align_center" style="padding-top: 20px;">
+  <div>
+    <app-dft-date-picker _typeFecha="3M" class="dft_mr_right_10 dft_mr_left_10" (valueChange)="asignar('fecha_inicial', $event)"></app-dft-date-picker>
+    <app-dft-date-picker _typeFecha="A" class="dft_mr_right_5" (valueChange)="asignar('fecha_final', $event)"></app-dft-date-picker>
+  </div>
 
-        <div>
-            <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
-                <mat-label>Nombre Paciente</mat-label>
-                <input matInput placeholder="Buscar"  [(ngModel)]="nombre_paciente">
-            </mat-form-field>
-        </div>
+  <div>
+    <app-dft-select-srch-ngx [data]="tiposBusqueda"      [value]="tipoBusqueda" (valueChange)="asignar('tipoBusqueda', $event)" >
+    </app-dft-select-srch-ngx>
+    <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
+      <mat-label>#Identificacion</mat-label>
+      <input matInput placeholder="Buscar"  [(ngModel)]="identificacion" >
+    </mat-form-field>
+  </div>
+  <div>
+    <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
+      <mat-label>Numero Formula</mat-label>
+      <input matInput placeholder="Buscar"  [(ngModel)]="numero_formula">
+    </mat-form-field>
+  </div>
 
-        <div style="text-align: center; height: auto; padding-bottom: 8px;">
-            <input type="checkbox" id="check" [(ngModel)]="sw_domicilio" style="display: none;"
-                (click)="onChangeDomicilio()">
+  <div>
+    <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
+      <mat-label>Nombre Paciente</mat-label>
+      <input matInput placeholder="Buscar"  [(ngModel)]="nombre_paciente">
+    </mat-form-field>
+  </div>
+
+  <div style="text-align: center; height: auto; padding-bottom: 8px;">
+    <input type="checkbox" id="check" [(ngModel)]="sw_domicilio" style="display: none;"
+      (click)="onChangeDomicilio()">
             <span [ngStyle]="{
                           'background': (sw_domicilio) ? '#ff8100' : '#45a92c',
                           'border': '1px solid #999999',
@@ -57,7 +57,7 @@
                           'padding': '5px',
                           'borderRadius': '1em'
                       }">
-                <label for="check">
+      <label for="check">
                     <span [ngStyle]="{
                               'display': 'block',
                               'width': '2em',
@@ -70,158 +70,173 @@
                               'border': '1px solid #999999',
                               'borderRadius': '1em'
                           }"></span>
-                </label>
-                <label for="check" *ngIf="sw_domicilio"
-                    style="padding-left: 0.5em; padding-right: 2em; color: white;">En Domicilio</label>
-                <label for="check" *ngIf="!sw_domicilio"
-                    style="padding-left: 2em; padding-right: 0.5em; color: white;">En Farmacia</label>
-            </span>
-        </div>
+      </label>
+      <label for="check" *ngIf="sw_domicilio"
+      style="padding-left: 0.5em; padding-right: 2em; color: white;">En Domicilio</label>
+      <label for="check" *ngIf="!sw_domicilio"
+      style="padding-left: 2em; padding-right: 0.5em; color: white;">En Farmacia</label>
+    </span>
+  </div>
 
-        <div>
-            <button type="button" class="_bg_primary _color_white dft_mr_right_5 mat-button mat-button-base" style="margin-bottom: 0px !important; background-color: #5cbc5c;"
-            (click)="buscarFormulas()">
-                <i class="bi bi-search"></i>
-                <span class="glyphicon glyphicon-plus"></span> Buscar
-            </button>
-        </div>
+  <div>
+    <button type="button" class="_bg_primary _color_white dft_mr_right_5 mat-button mat-button-base" style="margin-bottom: 0px !important; background-color: #5cbc5c;"
+      (click)="buscarFormulas()">
+      <i class="bi bi-search"></i>
+      <span class="glyphicon glyphicon-plus"></span> Buscar
+    </button>
+  </div>
 
-    </div> -->
+</div> -->
 
-    <div class="search-container">
-        <div class="input-group">
-            <app-dft-date-picker _typeFecha="1M" (valueChange)="asignar('fecha_inicial', $event)"></app-dft-date-picker>
-            <app-dft-date-picker _typeFecha="A" (valueChange)="asignar('fecha_final', $event)"></app-dft-date-picker>
-        </div>
+<div class="search-container">
+  <div class="input-group">
+    <app-dft-date-picker _typeFecha="1M" (valueChange)="asignar('fecha_inicial', $event)"></app-dft-date-picker>
+    <app-dft-date-picker _typeFecha="A" (valueChange)="asignar('fecha_final', $event)"></app-dft-date-picker>
+  </div>
 
-        <div class="input-group">
-            <app-dft-select-srch-ngx [data]="tiposBusqueda" [value]="tipoBusqueda"
-                (valueChange)="asignar('tipoBusqueda', $event)">
-            </app-dft-select-srch-ngx>
+  <div class="input-group">
+    <app-dft-select-srch-ngx [data]="tiposBusqueda" [value]="tipoBusqueda"
+      (valueChange)="asignar('tipoBusqueda', $event)">
+    </app-dft-select-srch-ngx>
 
-            <mat-form-field appearance="outline">
-                <mat-label>#Identificación</mat-label>
-                <input matInput placeholder="Buscar" [(ngModel)]="identificacion">
-            </mat-form-field>
-        </div>
+    <mat-form-field appearance="outline">
+      <mat-label>#Identificación</mat-label>
+      <input matInput placeholder="Buscar" [(ngModel)]="identificacion">
+    </mat-form-field>
+  </div>
 
-        <div class="input-group">
-            <mat-form-field appearance="outline">
-                <mat-label>Número Fórmula</mat-label>
-                <input matInput placeholder="Buscar" [(ngModel)]="numero_formula">
-            </mat-form-field>
-        </div>
+  <div class="input-group">
+    <mat-form-field appearance="outline">
+      <mat-label>Número Fórmula</mat-label>
+      <input matInput placeholder="Buscar" [(ngModel)]="numero_formula">
+    </mat-form-field>
+  </div>
 
-        <div class="input-group">
-            <mat-form-field appearance="outline">
-                <mat-label>Nombre Paciente</mat-label>
-                <input matInput placeholder="Buscar" [(ngModel)]="nombre_paciente">
-            </mat-form-field>
-        </div>
+  <div class="input-group">
+    <mat-form-field appearance="outline">
+      <mat-label>Nombre Paciente</mat-label>
+      <input matInput placeholder="Buscar" [(ngModel)]="nombre_paciente">
+    </mat-form-field>
+  </div>
 
-        <div class="input-group">
-            <button type="button" class="search-button" (click)="buscarFormulas()">
-                <i class="bi bi-search"></i> Buscar
-            </button>
-        </div>
-    </div>
+  <div class="input-group">
+    <button type="button" class="search-button" (click)="buscarFormulas()">
+      <i class="bi bi-search"></i> Buscar
+    </button>
+  </div>
+</div>
 
-    <div>
-        <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_1
-            class="material striped tabla-formulas" [rows]="listaFormulas" [headerHeight]="50"
-            [columnMode]="tabla.ColumnMode.force" [rowHeight]="37" [limit]="tabla.limit" [footerHeight]="50"
-            [scrollbarH]="tabla.scrollH" [loadingIndicator]="loading">
+<div>
+  <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_1
+    class="material striped tabla-formulas" [rows]="listaFormulas" [headerHeight]="50"
+    [columnMode]="tabla.ColumnMode.force" [rowHeight]="37" [limit]="tabla.limit" [footerHeight]="50"
+    [scrollbarH]="tabla.scrollH" [loadingIndicator]="loading">
 
-            <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of colums.cols" class="dft_row_width"
-                [name]="col['name']" [width]="col['width']">
-                <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-                    <span *ngIf="col['name'] !== 'OPC'
-                        && col['name'] !== 'IDENTIFICACION'
-                        && col['name'] !== 'TIEMPO TRANSCURRIDO'
-                        && col['name'] !== 'FARMACIA ORIGEN'
-                        && col['name'] !== 'ENVIAR'
-                        && col['name'] !== 'FARMACIA APOYO'" [ngClass]="{
+    @for (col of colums.cols; track col) {
+      <ngx-datatable-column cellClass="getCellClass" class="dft_row_width"
+        [name]="col['name']" [width]="col['width']">
+        <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+          @if (col['name'] !== 'OPC'
+            && col['name'] !== 'IDENTIFICACION'
+            && col['name'] !== 'TIEMPO TRANSCURRIDO'
+            && col['name'] !== 'FARMACIA ORIGEN'
+            && col['name'] !== 'ENVIAR'
+            && col['name'] !== 'FARMACIA APOYO') {
+<span [ngClass]="{
                         'wrap-text': col['name'] === 'PACIENTE' || col['name'] === 'PLAN'
                     }" style="display: block; text-align: center; padding: 4px 2px;">
-                        {{ row[col['prop']] }}
-                    </span>
+              {{ row[col['prop']] }}
+            </span>
+          }
+          @if ((col['name'] == 'IDENTIFICACION')) {
+            <span title="row[col.prop]"
+              style="padding:0px; text-align: center;">
+              {{ row.tipo_id_paciente }} {{ row.paciente_id }}
+            </span>
+          }
+          @if ((col['name'] === 'TIEMPO TRANSCURRIDO') && (row['es_devolucion'] == false)) {
+            <div
+              class="cell-center">
+              <span [class]="clase_by_time(row['fecha_pendiente']) + ' tiempo-badge'">
+                {{ calcularhoras(row['fecha_pendiente']) }} dias
+              </span>
+            </div>
+          }
+          @if ((col['name'] === 'TIEMPO TRANSCURRIDO') && (row['es_devolucion'] == true)) {
+            <div
+              class="cell-center">
+              <span class="buttonEstdos _color_white _bg_danger tiempo-badge">
+                Devolución
+              </span>
+            </div>
+          }
+          @if ((col['name'] == 'FARMACIA ORIGEN')) {
+            <span title="row[col.prop]"
+              style="padding:0px; text-align: center;">
+              {{mostrarFarmaicaApoyoSeleccionada(row.farmacia_apoyo).descripcion }}
+            </span>
+          }
+          @if ((col['name'] === 'FARMACIA APOYO') ) {
+            <app-dft-select-srch-ngx [metodo]="listarFarmaciasApoyo"
+              [data]="listaFarmaciasApoyo" [value]="mostrarFarmaicaApoyoSeleccionada(row['farmacia_apoyo'])"
+              _width="calc(100% - 5px)" style="height: 30%;" [config]="config"
+              (valueChange)="seleccionarFarmaciaApoyo(rowIndex, $event)" placeholder="">
+            </app-dft-select-srch-ngx>
+          }
+          @if ((col['name'] == 'OPC')) {
+            <span title="row[col.prop]" class="cell-center opc-cell">
+              <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Opciones" title="Opciones"
+                [ngClass]="{'btn-alert': row['tiene_pendientes']}">
+                <mat-icon>more_vert</mat-icon>
+              </button>
+              <mat-menu #menu="matMenu">
+                @if ((row['tiene_pendientes']==true) && (row['es_devolucion'] == false)) {
+                  <button mat-menu-item
+                    (click)="dispensacionPendientes(row)"
+                    [ngClass]="{'menu-alert': row['tiene_pendientes']}">
+                    <i class="bi bi-menu-button-wide-fill"></i>
+                    <span>&nbsp;Pendientes</span>
+                  </button>
+                }
+                @if (((row['tiene_pendientes']==true))) {
+                  <button mat-menu-item
+                    (click)="resitroLlamadas(row)">
+                    <i class="bi bi-telephone-forward-fill"></i> <span> &nbsp;Registro llamadas</span>
+                  </button>
+                }
+                <button mat-menu-item (click)="imprimirPdf(row, 'imprimirTodoDispensado')">
+                  <i class="bi bi-file-earmark-pdf-fill"></i> <span> &nbsp;Dispensados</span>
+                </button>
+                @if ((row['es_devolucion'] == false)) {
+                  <button mat-menu-item (click)="imprimirPdf(row, 'imprimirPendientesDispensados')"
+                    >
+                    <i class="bi bi-file-earmark-pdf-fill"></i> <span> &nbsp;Ult. Pend. Dispensado</span>
+                  </button>
+                }
+                @if ((row['tiene_pendientes']==true)  && (row['es_devolucion'] == false)) {
+                  <button mat-menu-item
+                    (click)="imprimirPdf(row, 'imprimirMedicamentosPendientesPorDispensar')">
+                    <i class="bi bi-file-earmark-pdf-fill"></i> <span> &nbsp;Pendientes</span>
+                  </button>
+                }
+              </mat-menu>
+            </span>
+          }
+          @if ((col['name'] === 'ENVIAR')) {
+            <span title="row[col.prop]"
+              style="padding:0px; text-align: center;">
+              <button mat-icon-button style="color: #2a4fc6; text-align: center;"
+                (click)="asignarPendientesFarmaciaApoyo(row)">
+                <i class="bi bi-send-plus-fill"></i>
+              </button>
+            </span>
+          }
+        </ng-template>
+      </ngx-datatable-column>
+    }
 
-                    <span title="row[col.prop]" *ngIf="(col['name'] == 'IDENTIFICACION')"
-                        style="padding:0px; text-align: center;">
-                        {{ row.tipo_id_paciente }} {{ row.paciente_id }}
-                    </span>
+  </ngx-datatable>
 
-                    <div *ngIf="(col['name'] === 'TIEMPO TRANSCURRIDO') && (row['es_devolucion'] == false)"
-                        class="cell-center">
-                        <span [class]="clase_by_time(row['fecha_pendiente']) + ' tiempo-badge'">
-                            {{ calcularhoras(row['fecha_pendiente']) }} dias
-                        </span>
-                    </div>
-
-                    <div *ngIf="(col['name'] === 'TIEMPO TRANSCURRIDO') && (row['es_devolucion'] == true)"
-                        class="cell-center">
-                        <span class="buttonEstdos _color_white _bg_danger tiempo-badge">
-                            Devolución
-                        </span>
-                    </div>
-
-                    <span title="row[col.prop]" *ngIf="(col['name'] == 'FARMACIA ORIGEN')"
-                        style="padding:0px; text-align: center;">
-                        {{mostrarFarmaicaApoyoSeleccionada(row.farmacia_apoyo).descripcion }}
-                    </span>
-
-                    <app-dft-select-srch-ngx [metodo]="listarFarmaciasApoyo" *ngIf="(col['name'] === 'FARMACIA APOYO') "
-                        [data]="listaFarmaciasApoyo" [value]="mostrarFarmaicaApoyoSeleccionada(row['farmacia_apoyo'])"
-                        _width="calc(100% - 5px)" style="height: 30%;" [config]="config"
-                        (valueChange)="seleccionarFarmaciaApoyo(rowIndex, $event)" placeholder="">
-                    </app-dft-select-srch-ngx>
-
-                    <span title="row[col.prop]" *ngIf="(col['name'] == 'OPC')" class="cell-center opc-cell">
-                        <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Opciones" title="Opciones"
-                            [ngClass]="{'btn-alert': row['tiene_pendientes']}">
-                            <mat-icon>more_vert</mat-icon>
-                        </button>
-
-                        <mat-menu #menu="matMenu">
-
-                            <button mat-menu-item
-                                *ngIf="(row['tiene_pendientes']==true) && (row['es_devolucion'] == false)"
-                                (click)="dispensacionPendientes(row)"
-                                [ngClass]="{'menu-alert': row['tiene_pendientes']}">
-
-                                <i class="bi bi-menu-button-wide-fill"></i>
-                                <span>&nbsp;Pendientes</span>
-                            </button>
-                            <button mat-menu-item *ngIf="((row['tiene_pendientes']==true))"
-                                (click)="resitroLlamadas(row)">
-                                <i class="bi bi-telephone-forward-fill"></i> <span> &nbsp;Registro llamadas</span>
-                            </button>
-                            <button mat-menu-item (click)="imprimirPdf(row, 'imprimirTodoDispensado')">
-                                <i class="bi bi-file-earmark-pdf-fill"></i> <span> &nbsp;Dispensados</span>
-                            </button>
-                            <button mat-menu-item (click)="imprimirPdf(row, 'imprimirPendientesDispensados')"
-                                *ngIf="(row['es_devolucion'] == false)">
-                                <i class="bi bi-file-earmark-pdf-fill"></i> <span> &nbsp;Ult. Pend. Dispensado</span>
-                            </button>
-                            <button mat-menu-item
-                                *ngIf="(row['tiene_pendientes']==true)  && (row['es_devolucion'] == false)"
-                                (click)="imprimirPdf(row, 'imprimirMedicamentosPendientesPorDispensar')">
-                                <i class="bi bi-file-earmark-pdf-fill"></i> <span> &nbsp;Pendientes</span>
-                            </button>
-                        </mat-menu>
-                    </span>
-                    <span title="row[col.prop]" *ngIf="(col['name'] === 'ENVIAR')"
-                        style="padding:0px; text-align: center;">
-                        <button mat-icon-button style="color: #2a4fc6; text-align: center;"
-                            (click)="asignarPendientesFarmaciaApoyo(row)">
-                            <i class="bi bi-send-plus-fill"></i>
-                        </button>
-                    </span>
-                </ng-template>
-            </ngx-datatable-column>
-
-        </ngx-datatable>
-
-    </div>
+</div>
 
 </div>

@@ -1,128 +1,140 @@
 <div style="width: 100%;">
-    <div style="text-align: center; padding-bottom: 5px;">
-        <h1 style="margin-bottom:5px; display: inline;">Lotes Del Producto!!!</h1>
-        <button mat-icon-button class="close-button" [mat-dialog-close]="true">
-            <mat-icon class="close-icon" color="warn">close</mat-icon>
-        </button>
-        <hr class="style-gradient-blue" style="width: 100%; padding-bottom: 5px;"/>
+  <div style="text-align: center; padding-bottom: 5px;">
+    <h1 style="margin-bottom:5px; display: inline;">Lotes Del Producto!!!</h1>
+    <button mat-icon-button class="close-button" [mat-dialog-close]="true">
+      <mat-icon class="close-icon" color="warn">close</mat-icon>
+    </button>
+    <hr class="style-gradient-blue" style="width: 100%; padding-bottom: 5px;"/>
+  </div>
+  <div style="width: 100%; display: flex; margin-bottom: 15px;" class="table">
+    <div style="width: 20%; display: grid;">
+      <h4 style="display: contents;"><b>Codigo</b></h4>
+      <span>{{pedido.producto.codigo_producto}}</span>
     </div>
-    <div style="width: 100%; display: flex; margin-bottom: 15px;" class="table">
-        <div style="width: 20%; display: grid;">
-            <h4 style="display: contents;"><b>Codigo</b></h4>
-            <span>{{pedido.producto.codigo_producto}}</span>
-        </div>
-        <div style="width: 80%; display: grid;">
-            <h4 style="display: contents;"><b>Descripción</b></h4>
-            <span>{{pedido.producto.descripcion_producto }}</span>
-        </div>
+    <div style="width: 80%; display: grid;">
+      <h4 style="display: contents;"><b>Descripción</b></h4>
+      <span>{{pedido.producto.descripcion_producto }}</span>
     </div>
-    <div style="width: 100%; display: flex; margin-bottom: 15px;" class="table">
-        <div style="width: 20%; display: grid;">
-            <h4 style="display: contents;"><b>Solicitado</b></h4>
-            <span>{{pedido.producto.cantidad_solicitada}}</span>
-        </div>
-        <div style="width: 20%; display: grid;">
-            <h4 style="display: contents;"><b>Disponible</b></h4>
-            <span>{{pedido.disponibilidad?.disponibilidad_bodega}}</span>
-        </div>
-        <div style="width: 20%; display: grid;">
-            <h4 style="display: contents;"><b>Ingresado / Pendiente</b></h4>
-            <span>{{pedido.producto.cantidad_separada}} / {{pedido.producto.cantidad_pendiente}}</span>
-        </div>
-        <div style="width: 20%; display: grid;">
-            <h4 style="display: contents;"><b>Justificación Separador</b></h4>
-            <span>{{pedido.producto.justificaciones?.[0]?.['observacion']}}</span>
-            <span></span>
-        </div>
+  </div>
+  <div style="width: 100%; display: flex; margin-bottom: 15px;" class="table">
+    <div style="width: 20%; display: grid;">
+      <h4 style="display: contents;"><b>Solicitado</b></h4>
+      <span>{{pedido.producto.cantidad_solicitada}}</span>
     </div>
-    <div>
-        <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
-            #my_table_ class="material striped"
-            [rows]="pedido.disponibilidad?.existenciasProductos"
-            [headerHeight]="50" 
-            [columnMode]="tabla.ColumnMode.force"
-            [rowHeight]="32"
-            [limit]="tabla.limit" 
-            [footerHeight]="50"
-            [scrollbarH]="tabla.scrollH"
-        >
-            <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width div_center" [prop]="col.prop" [name]="col.name" [width]="col.width" >
-            <ng-template ngx-datatable-cell-template let-row='row' let-rowIndex='rowIndex' let-value='value'>
-                <div class="div_center">
-                    <div *ngIf="(col.name == 'Cantidad')">
-                        <input *ngIf="(row.x == false)" class="_input" type="text" [value]="row.x == false ? '¡LOTE VENCIDO!' : ''" disabled="true" />
-                        <input *ngIf="!(row.x == false)" class="_input" type="text" [(ngModel)]="row.cantidad" [disabled]="row.separado || row.seleccionado==true" />
-                    </div>
-                    <div *ngIf="(col.name == 'Opciones')" class="div_center" >
-                        <button mat-button [class]="row.seleccionado ? '_bg_success _color_white dft_mr_right_5' : '_bg_primary _color_white dft_mr_right_5'" (click)="row.seleccionado ? anularSeparacion(row) : agregarItemADocumento(row)">
-                            <mat-icon>check</mat-icon>
-                        </button>
-                        <button mat-button class="_bg_primary _color_white dft_mr_right_5" [disabled]="!row.seleccionado || row.replica" (click)="!row.seleccionado || row.replica ? null : duplicarLote(rowIndex,row)">
-                            <mat-icon>add_circle</mat-icon>
-                        </button>
-                    </div>
-                    <div>
-                        <button mat-icon-button *ngIf="(col['name'] === 'seleccionar Lote')" style="color: #2a4fc6; text-align: center;" (click)="seleccionarLote(row)" [ngStyle]="{'color':  (row['lote_seleccionado'] == true) ? '#5cbc5c':'#2a4fc6'}">
-                            <i class="bi bi-check-circle-fill"></i>
-                        </button>
-
-                    </div>
+    <div style="width: 20%; display: grid;">
+      <h4 style="display: contents;"><b>Disponible</b></h4>
+      <span>{{pedido.disponibilidad?.disponibilidad_bodega}}</span>
+    </div>
+    <div style="width: 20%; display: grid;">
+      <h4 style="display: contents;"><b>Ingresado / Pendiente</b></h4>
+      <span>{{pedido.producto.cantidad_separada}} / {{pedido.producto.cantidad_pendiente}}</span>
+    </div>
+    <div style="width: 20%; display: grid;">
+      <h4 style="display: contents;"><b>Justificación Separador</b></h4>
+      <span>{{pedido.producto.justificaciones?.[0]?.['observacion']}}</span>
+      <span></span>
+    </div>
+  </div>
+  <div>
+    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+      #my_table_ class="material striped"
+      [rows]="pedido.disponibilidad?.existenciasProductos"
+      [headerHeight]="50"
+      [columnMode]="tabla.ColumnMode.force"
+      [rowHeight]="32"
+      [limit]="tabla.limit"
+      [footerHeight]="50"
+      [scrollbarH]="tabla.scrollH"
+      >
+      @for (col of columnas.cols; track col) {
+        <ngx-datatable-column cellClass="getCellClass" class="dft_row_width div_center" [prop]="col.prop" [name]="col.name" [width]="col.width" >
+          <ng-template ngx-datatable-cell-template let-row='row' let-rowIndex='rowIndex' let-value='value'>
+            <div class="div_center">
+              @if ((col.name == 'Cantidad')) {
+                <div>
+                  @if ((row.x == false)) {
+                    <input class="_input" type="text" [value]="row.x == false ? '¡LOTE VENCIDO!' : ''" disabled="true" />
+                  }
+                  @if (!(row.x == false)) {
+                    <input class="_input" type="text" [(ngModel)]="row.cantidad" [disabled]="row.separado || row.seleccionado==true" />
+                  }
                 </div>
-                <span>  {{ col.val ? col.val(row) : row[col.prop] }}  </span>
-            </ng-template>
-            </ngx-datatable-column>
-        </ngx-datatable>
-    </div>
-    <div *ngIf="(pedido.producto.cantidad_pendiente > 0)">
-        <div style="display: flex;flex-direction: column; margin:1rem auto; max-width: 600px;">
-
-            <!-- Titulo Formulario -->
-            <div class="dft_flex_nowrap dft_justify_center dft_align_center">
-                <mat-toolbar>
-                    <span style="margin-inline: auto;">justificación Pendientes</span>
-                </mat-toolbar>
+              }
+              @if ((col.name == 'Opciones')) {
+                <div class="div_center" >
+                  <button mat-button [class]="row.seleccionado ? '_bg_success _color_white dft_mr_right_5' : '_bg_primary _color_white dft_mr_right_5'" (click)="row.seleccionado ? anularSeparacion(row) : agregarItemADocumento(row)">
+                    <mat-icon>check</mat-icon>
+                  </button>
+                  <button mat-button class="_bg_primary _color_white dft_mr_right_5" [disabled]="!row.seleccionado || row.replica" (click)="!row.seleccionado || row.replica ? null : duplicarLote(rowIndex,row)">
+                    <mat-icon>add_circle</mat-icon>
+                  </button>
+                </div>
+              }
+              <div>
+                @if ((col['name'] === 'seleccionar Lote')) {
+                  <button mat-icon-button style="color: #2a4fc6; text-align: center;" (click)="seleccionarLote(row)" [ngStyle]="{'color':  (row['lote_seleccionado'] == true) ? '#5cbc5c':'#2a4fc6'}">
+                    <i class="bi bi-check-circle-fill"></i>
+                  </button>
+                }
+              </div>
             </div>
+            <span>  {{ col.val ? col.val(row) : row[col.prop] }}  </span>
+          </ng-template>
+        </ngx-datatable-column>
+      }
+    </ngx-datatable>
+  </div>
+  @if ((pedido.producto.cantidad_pendiente > 0)) {
+    <div>
+      <div style="display: flex;flex-direction: column; margin:1rem auto; max-width: 600px;">
+        <!-- Titulo Formulario -->
+        <div class="dft_flex_nowrap dft_justify_center dft_align_center">
+          <mat-toolbar>
+            <span style="margin-inline: auto;">justificación Pendientes</span>
+          </mat-toolbar>
         </div>
-        <div style="display: flex;flex-direction: column; margin:1rem auto; max-width: 600px; ">
-            <mat-form-field style="width: 100%; height: 50%;" class="dft_mr_top_15">
-                <mat-label>Observación</mat-label>
-                <textarea matInput [(ngModel)]="pedido.observacionAuditor"></textarea>
-            </mat-form-field>
-            <app-dft-select-srch-ngx _width="100%" [data]="pedido.justificaciones" [value]="pedido.justificacion" placeholder="Selecciona una justificación"  class="dft_mr_right_5"
-                        (valueChange)="asignar('justificacion',$event, 'pedido')" ></app-dft-select-srch-ngx>
-        </div>
+      </div>
+      <div style="display: flex;flex-direction: column; margin:1rem auto; max-width: 600px; ">
+        <mat-form-field style="width: 100%; height: 50%;" class="dft_mr_top_15">
+          <mat-label>Observación</mat-label>
+          <textarea matInput [(ngModel)]="pedido.observacionAuditor"></textarea>
+        </mat-form-field>
+        <app-dft-select-srch-ngx _width="100%" [data]="pedido.justificaciones" [value]="pedido.justificacion" placeholder="Selecciona una justificación"  class="dft_mr_right_5"
+        (valueChange)="asignar('justificacion',$event, 'pedido')" ></app-dft-select-srch-ngx>
+      </div>
     </div>
-    <div >
+  }
+  <div >
 
-        <div style="display: flex;flex-direction: column; margin:1rem auto; max-width: 600px;">
+    <div style="display: flex;flex-direction: column; margin:1rem auto; max-width: 600px;">
 
-            <!-- Titulo Formulario -->
-            <div class="dft_flex_nowrap dft_justify_center dft_align_center">
-                <mat-toolbar>
-                    <span style="margin-inline: auto;">Información Caja / Nevera</span>
-                </mat-toolbar>
-            </div>
-            <div style="">
-                <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
-                    <mat-label>Numero:</mat-label>
-                    <input matInput placeholder="Buscar" [(ngModel)]="numero">
-                </mat-form-field>
-                <app-dft-select-srch-ngx [data]="tiposContenedores" class="dft_mr_right_10" [value]="tipo_contenedor" (valueChange)="asignar('tipo_contenedor', $event)" >
-                </app-dft-select-srch-ngx>
+      <!-- Titulo Formulario -->
+      <div class="dft_flex_nowrap dft_justify_center dft_align_center">
+        <mat-toolbar>
+          <span style="margin-inline: auto;">Información Caja / Nevera</span>
+        </mat-toolbar>
+      </div>
+      <div style="">
+        <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
+          <mat-label>Numero:</mat-label>
+          <input matInput placeholder="Buscar" [(ngModel)]="numero">
+        </mat-form-field>
+        <app-dft-select-srch-ngx [data]="tiposContenedores" class="dft_mr_right_10" [value]="tipo_contenedor" (valueChange)="asignar('tipo_contenedor', $event)" >
+        </app-dft-select-srch-ngx>
 
-                <button mat-icon-button class="dft_btn_select" [disabled]="tipo_contenedor.length==0 || numero==0"
-                (click)=insertarNumeroContenedor()>
-                    <mat-icon>check_circle</mat-icon>
-                    Seleccionar
-                </button>
+        <button mat-icon-button class="dft_btn_select" [disabled]="tipo_contenedor.length==0 || numero==0"
+          (click)=insertarNumeroContenedor()>
+          <mat-icon>check_circle</mat-icon>
+          Seleccionar
+        </button>
 
 
-            </div>
-        </div>
-
+      </div>
     </div>
-    <div mat-dialog-actions style="direction: rtl;">
-        <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="auditarPedido()">Auditar</button>
-        <button mat-button class="_bg_warning _color_white dft_mr_right_5" [mat-dialog-close]="false">Cerrar</button>
-    </div>
+
+  </div>
+  <div mat-dialog-actions style="direction: rtl;">
+    <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="auditarPedido()">Auditar</button>
+    <button mat-button class="_bg_warning _color_white dft_mr_right_5" [mat-dialog-close]="false">Cerrar</button>
+  </div>
 </div>

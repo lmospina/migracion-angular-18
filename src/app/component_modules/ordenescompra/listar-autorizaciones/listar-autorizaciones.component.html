@@ -19,37 +19,43 @@
 
 
 <div >
-    
+
   <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
-        #my_table_ class="material striped"
-        [rows]="listadoAutorizaciones"
-        [headerHeight]="50"
-        [columnMode]="tabla.ColumnMode.force"
-        [rowHeight]="35"
-        [limit]="10"
-        [footerHeight]="50"
-        [scrollbarH]="tabla.scrollH"
-        [loadingIndicator]="loading"
+    #my_table_ class="material striped"
+    [rows]="listadoAutorizaciones"
+    [headerHeight]="50"
+    [columnMode]="tabla.ColumnMode.force"
+    [rowHeight]="35"
+    [limit]="10"
+    [footerHeight]="50"
+    [scrollbarH]="tabla.scrollH"
+    [loadingIndicator]="loading"
     >
-    <ngx-datatable-column *ngFor="let col of columnas.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
+    @for (col of columnas.cols; track col) {
+      <ngx-datatable-column class="dft_row_width" [name]="col.name" [width]="col.width">
         <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-            <div *ngIf="(col.prop != 'opcion' && col.prop != 'valor_unitario_compra' && col.prop != 'valor_unitario_factura' && col.prop != 'total_costo')">
+          @if ((col.prop != 'opcion' && col.prop != 'valor_unitario_compra' && col.prop != 'valor_unitario_factura' && col.prop != 'total_costo')) {
+            <div>
               {{row[col.prop]}}
             </div>
-
-            <div *ngIf="(col.prop == 'valor_unitario_compra')">
+          }
+          @if ((col.prop == 'valor_unitario_compra')) {
+            <div>
               {{row[col.prop] | currency }}
             </div>
-
-            <div *ngIf="(col.prop == 'valor_unitario_factura')">
+          }
+          @if ((col.prop == 'valor_unitario_factura')) {
+            <div>
               {{row[col.prop] | currency }}
             </div>
-
-            <div *ngIf="(col.prop == 'total_costo')">
+          }
+          @if ((col.prop == 'total_costo')) {
+            <div>
               {{row[col.prop] | currency }}
             </div>
-            
-            <div class="div_center" *ngIf="(col.prop == 'opcion')">
+          }
+          @if ((col.prop == 'opcion')) {
+            <div class="div_center">
               <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Menu" title="Opciones">
                 <mat-icon>more_vert</mat-icon>
               </button>
@@ -62,8 +68,10 @@
                 </button>
               </mat-menu>
             </div>
+          }
         </ng-template>
-    </ngx-datatable-column>
-</ngx-datatable>
+      </ngx-datatable-column>
+    }
+  </ngx-datatable>
 
 </div>

@@ -1,158 +1,186 @@
 <app-dft-titulo-modulo titulo="Datos Pendientes"></app-dft-titulo-modulo>
 
 <div class="dft_flex dft_align_flex">
-    <app-dft-date-picker _typeFecha="_fechaInicial" class="dft_mr_right_5"
-        (valueChange)="obtenerFecha('I', $event)"></app-dft-date-picker>
-    <app-dft-date-picker _typeFecha="_fechaFinal" class="dft_mr_right_5"
-        (valueChange)="obtenerFecha('F', $event)"></app-dft-date-picker>
-    <mat-form-field appearance="outline" class="dft_mr_right_5">
-        <mat-label>Empresa</mat-label>
-        <mat-select [(ngModel)]="empresaSeleccionada" name="empresa"
-            (selectionChange)="seleccionarEmpresa(empresaSeleccionada)">
-            <mat-option *ngFor="let empresa of empresas" [value]="empresa.empresa_id">
-                {{empresa.razon_social}}
-            </mat-option>
-        </mat-select>
-    </mat-form-field>
-    <mat-form-field appearance="outline" class="dft_mr_right_5">
-        <mat-label>Centro utilidad</mat-label>
-        <mat-select [(ngModel)]="centroUtilidadSeleccionado" name="centroUtilidad"
-            (selectionChange)="seleccionarCentroUtilidad(centroUtilidadSeleccionado)">
-            <mat-option *ngFor="let centro of centrosUtilidad" [value]="centro.centro_utilidad_id">
-                {{centro.descripcion}}
-            </mat-option>
-        </mat-select>
-    </mat-form-field>
-    <mat-form-field appearance="outline" class="dft_mr_right_5">
-        <mat-label>Bodega</mat-label>
-        <mat-select [(ngModel)]="bodegaSeleccionada" name="bodega"
-            (selectionChange)="seleccionarBodega(bodegaSeleccionada)">
-            <mat-option *ngFor="let bodega of bodegas" [value]="bodega.bodega_id">
-                {{bodega.descripcion}}
-            </mat-option>
-        </mat-select>
-    </mat-form-field>
-    <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10 flexible-button"
-        (click)="filtrarBusqueda()">
-        <span class="glyphicon glyphicon-plus"><b></b>Buscar</span>
-    </button>
+  <app-dft-date-picker _typeFecha="_fechaInicial" class="dft_mr_right_5"
+  (valueChange)="obtenerFecha('I', $event)"></app-dft-date-picker>
+  <app-dft-date-picker _typeFecha="_fechaFinal" class="dft_mr_right_5"
+  (valueChange)="obtenerFecha('F', $event)"></app-dft-date-picker>
+  <mat-form-field appearance="outline" class="dft_mr_right_5">
+    <mat-label>Empresa</mat-label>
+    <mat-select [(ngModel)]="empresaSeleccionada" name="empresa"
+      (selectionChange)="seleccionarEmpresa(empresaSeleccionada)">
+      @for (empresa of empresas; track empresa) {
+        <mat-option [value]="empresa.empresa_id">
+          {{empresa.razon_social}}
+        </mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field appearance="outline" class="dft_mr_right_5">
+    <mat-label>Centro utilidad</mat-label>
+    <mat-select [(ngModel)]="centroUtilidadSeleccionado" name="centroUtilidad"
+      (selectionChange)="seleccionarCentroUtilidad(centroUtilidadSeleccionado)">
+      @for (centro of centrosUtilidad; track centro) {
+        <mat-option [value]="centro.centro_utilidad_id">
+          {{centro.descripcion}}
+        </mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field appearance="outline" class="dft_mr_right_5">
+    <mat-label>Bodega</mat-label>
+    <mat-select [(ngModel)]="bodegaSeleccionada" name="bodega"
+      (selectionChange)="seleccionarBodega(bodegaSeleccionada)">
+      @for (bodega of bodegas; track bodega) {
+        <mat-option [value]="bodega.bodega_id">
+          {{bodega.descripcion}}
+        </mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10 flexible-button"
+    (click)="filtrarBusqueda()">
+    <span class="glyphicon glyphicon-plus"><b></b>Buscar</span>
+  </button>
 </div>
 
 <div class="horizontal-cards">
-    <mat-card *ngIf="totalDomiciliosPend !== null">
-        <mat-card-title>
-            <span>{{ totalDomiciliosPend }}</span>
-        </mat-card-title>
-        <span>DOMICILIOS PENDIENTES</span>
+  @if (totalDomiciliosPend !== null) {
+    <mat-card>
+      <mat-card-title>
+        <span>{{ totalDomiciliosPend }}</span>
+      </mat-card-title>
+      <span>DOMICILIOS PENDIENTES</span>
     </mat-card>
-    <mat-card *ngIf="totalEntregasFarmaciaPend !== null">
-        <mat-card-title>
-            <span>{{ totalEntregasFarmaciaPend }}</span>
-        </mat-card-title>
-        <span>ENTREGAS EN FARMACIA PENDIENTES</span>
+  }
+  @if (totalEntregasFarmaciaPend !== null) {
+    <mat-card>
+      <mat-card-title>
+        <span>{{ totalEntregasFarmaciaPend }}</span>
+      </mat-card-title>
+      <span>ENTREGAS EN FARMACIA PENDIENTES</span>
     </mat-card>
-    <mat-card *ngIf="totalDomicilios !== null">
-        <mat-card-title>
-            <span>{{ totalDomicilios }}</span>
-        </mat-card-title>
-        <span>DOMICILIOS ENTREGADOS</span>
+  }
+  @if (totalDomicilios !== null) {
+    <mat-card>
+      <mat-card-title>
+        <span>{{ totalDomicilios }}</span>
+      </mat-card-title>
+      <span>DOMICILIOS ENTREGADOS</span>
     </mat-card>
-    <mat-card *ngIf="totalEntregasFarmacia !== null">
-        <mat-card-title>
-            <span>{{ totalEntregasFarmacia }}</span>
-        </mat-card-title>
-        <span>ENTREGAS EN FARMACIA</span>
+  }
+  @if (totalEntregasFarmacia !== null) {
+    <mat-card>
+      <mat-card-title>
+        <span>{{ totalEntregasFarmacia }}</span>
+      </mat-card-title>
+      <span>ENTREGAS EN FARMACIA</span>
     </mat-card>
+  }
 </div>
 
 <div class="container" style="justify-content: space-evenly; padding: 8px;">
-    <mat-card class="chart-card">
-        <ngx-charts-bar-vertical [view]="view" [scheme]="colorScheme" [results]="topBarriosDomicilios"
-            [gradient]="gradient" [xAxis]="showXAxis" [yAxis]="showYAxis" [legend]="showLegend"
-            [showXAxisLabel]="showXAxisLabel" [showYAxisLabel]="showYAxisLabel" [xAxisLabel]="xAxisLabel"
-            [yAxisLabel]="yAxisLabel">
-        </ngx-charts-bar-vertical>
-    </mat-card>
+  <mat-card class="chart-card">
+    <ngx-charts-bar-vertical [view]="view" [scheme]="colorScheme" [results]="topBarriosDomicilios"
+      [gradient]="gradient" [xAxis]="showXAxis" [yAxis]="showYAxis" [legend]="showLegend"
+      [showXAxisLabel]="showXAxisLabel" [showYAxisLabel]="showYAxisLabel" [xAxisLabel]="xAxisLabel"
+      [yAxisLabel]="yAxisLabel">
+    </ngx-charts-bar-vertical>
+  </mat-card>
 
-    <mat-card class="chart-card">
-        <ngx-charts-bar-vertical [view]="view" [scheme]="colorScheme" [results]="topFarmaciasEntrega"
-            [gradient]="gradient" [xAxis]="showXAxis" [yAxis]="showYAxis" [legend]="showLegend"
-            [showXAxisLabel]="showXAxisLabel" [showYAxisLabel]="showYAxisLabel" [xAxisLabel]="xAxisLabelFarmacias"
-            [yAxisLabel]="yAxisLabelFarmacias">
-        </ngx-charts-bar-vertical>
-    </mat-card>
+  <mat-card class="chart-card">
+    <ngx-charts-bar-vertical [view]="view" [scheme]="colorScheme" [results]="topFarmaciasEntrega"
+      [gradient]="gradient" [xAxis]="showXAxis" [yAxis]="showYAxis" [legend]="showLegend"
+      [showXAxisLabel]="showXAxisLabel" [showYAxisLabel]="showYAxisLabel" [xAxisLabel]="xAxisLabelFarmacias"
+      [yAxisLabel]="yAxisLabelFarmacias">
+    </ngx-charts-bar-vertical>
+  </mat-card>
 </div>
 
 <div class="container">
-    <!-- Primera columna -->
-    <div class="column left-column">
-        <mat-card *ngIf="totalPendientes !== null">
-            <mat-card-title>
-                <span>{{ totalPendientes }}</span>
-            </mat-card-title>
-            <span>TOTAL PRODUCTOS PENDIENTES</span>
-        </mat-card>
-        <mat-card *ngIf="totalMedicamentosPend !== null">
-            <mat-card-title>
-                <span>{{ totalMedicamentosPend }}</span>
-            </mat-card-title>
-            <span>TOTAL UNIDADES PENDIENTES</span>
-        </mat-card>
-        <mat-card *ngIf="totalPacientesPend !== null">
-            <mat-card-title>
-                <span>{{ totalPacientesPend }}</span>
-            </mat-card-title>
-            <span>TOTAL PACIENTES CON PENDIENTES</span>
-        </mat-card>
-    </div>
+  <!-- Primera columna -->
+  <div class="column left-column">
+    @if (totalPendientes !== null) {
+      <mat-card>
+        <mat-card-title>
+          <span>{{ totalPendientes }}</span>
+        </mat-card-title>
+        <span>TOTAL PRODUCTOS PENDIENTES</span>
+      </mat-card>
+    }
+    @if (totalMedicamentosPend !== null) {
+      <mat-card>
+        <mat-card-title>
+          <span>{{ totalMedicamentosPend }}</span>
+        </mat-card-title>
+        <span>TOTAL UNIDADES PENDIENTES</span>
+      </mat-card>
+    }
+    @if (totalPacientesPend !== null) {
+      <mat-card>
+        <mat-card-title>
+          <span>{{ totalPacientesPend }}</span>
+        </mat-card-title>
+        <span>TOTAL PACIENTES CON PENDIENTES</span>
+      </mat-card>
+    }
+  </div>
 
-    <!-- Segunda columna -->
-    <div class="column middle-column">
-        <mat-card *ngIf="totalPendientesEntregados !== null">
-            <mat-card-title>
-                <span>{{ totalPendientesEntregados }}</span>
-            </mat-card-title>
-            <span>TOTAL PRODUCTOS ENTREGADOS</span>
-        </mat-card>
-        <mat-card *ngIf="totalFormulas !== null">
-            <mat-card-title>
-                <span>{{ totalFormulas }}</span>
-            </mat-card-title>
-            <span>TOTAL FORMULAS</span>
-        </mat-card>
-        <mat-card *ngIf="totalFormulasPendientes !== null">
-            <mat-card-title>
-                <span>{{ totalFormulasPendientes }}</span>
-            </mat-card-title>
-            <span>TOTAL FORMULAS CON PENDIENTES</span>
-        </mat-card>
-    </div>
+  <!-- Segunda columna -->
+  <div class="column middle-column">
+    @if (totalPendientesEntregados !== null) {
+      <mat-card>
+        <mat-card-title>
+          <span>{{ totalPendientesEntregados }}</span>
+        </mat-card-title>
+        <span>TOTAL PRODUCTOS ENTREGADOS</span>
+      </mat-card>
+    }
+    @if (totalFormulas !== null) {
+      <mat-card>
+        <mat-card-title>
+          <span>{{ totalFormulas }}</span>
+        </mat-card-title>
+        <span>TOTAL FORMULAS</span>
+      </mat-card>
+    }
+    @if (totalFormulasPendientes !== null) {
+      <mat-card>
+        <mat-card-title>
+          <span>{{ totalFormulasPendientes }}</span>
+        </mat-card-title>
+        <span>TOTAL FORMULAS CON PENDIENTES</span>
+      </mat-card>
+    }
+  </div>
 
-    <!-- Tercera columna (la tabla) -->
-    <div class="column right-column">
-        <mat-card>
-            <span style="font-size: 14px; padding: 10px;">MEDICAMENTOS CON MÁS PENDIENTES</span>
-            <mat-card-content style="padding: 10px;">
-                <ngx-datatable [ngStyle]="{'width': tabla.administrarColumnas.width_tabla}" #my_table_1
-                    class="material striped custom-ngx-datatable" [rows]="topMedicamentosPend" [headerHeight]="50"
-                    [columnMode]="tabla.ColumnMode.force" [rowHeight]="30" [footerHeight]="50" [limit]="6"
-                    [scrollbarH]="false">
-                    <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols"
-                        class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
-                        <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value"
-                            ngx-datatable-cell-template>
-                            <ng-container [ngSwitch]="col.prop">
-                                <ng-container *ngSwitchDefault>
-                                    <span title="row[col.prop]" class="ng-star-inserted"
-                                        style="padding: 0px; text-align: center; margin: 2px;">
-                                        {{ row[col['prop']] }}
-                                    </span>
-                                </ng-container>
-                            </ng-container>
-                        </ng-template>
-                    </ngx-datatable-column>
-                </ngx-datatable>
-            </mat-card-content>
-        </mat-card>
-    </div>
+  <!-- Tercera columna (la tabla) -->
+  <div class="column right-column">
+    <mat-card>
+      <span style="font-size: 14px; padding: 10px;">MEDICAMENTOS CON MÁS PENDIENTES</span>
+      <mat-card-content style="padding: 10px;">
+        <ngx-datatable [ngStyle]="{'width': tabla.administrarColumnas.width_tabla}" #my_table_1
+          class="material striped custom-ngx-datatable" [rows]="topMedicamentosPend" [headerHeight]="50"
+          [columnMode]="tabla.ColumnMode.force" [rowHeight]="30" [footerHeight]="50" [limit]="6"
+          [scrollbarH]="false">
+          @for (col of columnas.cols; track col) {
+            <ngx-datatable-column cellClass="getCellClass"
+              class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
+              <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value"
+                ngx-datatable-cell-template>
+                @switch (col.prop) {
+                  @default {
+                    <span title="row[col.prop]" class="ng-star-inserted"
+                      style="padding: 0px; text-align: center; margin: 2px;">
+                      {{ row[col['prop']] }}
+                    </span>
+                  }
+                }
+              </ng-template>
+            </ngx-datatable-column>
+          }
+        </ngx-datatable>
+      </mat-card-content>
+    </mat-card>
+  </div>
 </div>

@@ -1,147 +1,169 @@
 <div class="dft_flex_nowrap dft_justify_center dft_align_center">
-    <hr style="width:100%;">
-    <div>
-        <p></p>
-        <mat-chip-set aria-label="Fish selection" style="width: 100%;">
-            <mat-chip [ngClass]="doc_tmp_id ? 'chipStylesConInfo' : 'chipStylesSinInfo'">
-                PREFIJO {{data?.prefijo}} | No. TMP # {{ doc_tmp_id ? doc_tmp_id : '00000' }}
-            </mat-chip>
-        </mat-chip-set>
-        <p></p>
-    </div>
-    <hr style="width:100%;">
+  <hr style="width:100%;">
+  <div>
+    <p></p>
+    <mat-chip-set aria-label="Fish selection" style="width: 100%;">
+      <mat-chip [ngClass]="doc_tmp_id ? 'chipStylesConInfo' : 'chipStylesSinInfo'">
+        PREFIJO {{data?.prefijo}} | No. TMP # {{ doc_tmp_id ? doc_tmp_id : '00000' }}
+      </mat-chip>
+    </mat-chip-set>
+    <p></p>
+  </div>
+  <hr style="width:100%;">
 </div>
 
 <div class="dft_flex dft_column dft_mr_top_10">
-    <div style="width: 100%; text-align: center;">
-        <app-dft-select-srch-ngx _width="20%" [config]="config" [data]="listaBodegas" placeholder="Seleccionar Bodega"
-            class="dft_mr_right_5" (valueChange)="asignar('valueBodegas', $event)" [value]="valueBodegas"
-            [activo]="doc_tmp_id > 0">
-        </app-dft-select-srch-ngx>
+  <div style="width: 100%; text-align: center;">
+    <app-dft-select-srch-ngx _width="20%" [config]="config" [data]="listaBodegas" placeholder="Seleccionar Bodega"
+      class="dft_mr_right_5" (valueChange)="asignar('valueBodegas', $event)" [value]="valueBodegas"
+      [activo]="doc_tmp_id > 0">
+    </app-dft-select-srch-ngx>
 
-        <app-dft-select-srch-ngx _width="20%" [config]="config" [data]="listaEmpresas" placeholder="Seleccionar Empresa"
-            class="dft_mr_right_5" (valueChange)="asignar('valueEmpresas', $event)" [value]="valueEmpresas"
-            [activo]="doc_tmp_id > 0">
-        </app-dft-select-srch-ngx>
+    <app-dft-select-srch-ngx _width="20%" [config]="config" [data]="listaEmpresas" placeholder="Seleccionar Empresa"
+      class="dft_mr_right_5" (valueChange)="asignar('valueEmpresas', $event)" [value]="valueEmpresas"
+      [activo]="doc_tmp_id > 0">
+    </app-dft-select-srch-ngx>
 
-        <app-dft-select-srch-ngx _width="20%" [config]="config" [data]="listaDocumento"
-            placeholder="Seleccionar Documento" class="dft_mr_right_5" (valueChange)="asignar('valueDocumento', $event)"
-            [value]="valueDocumento" [activo]="doc_tmp_id > 0">
-        </app-dft-select-srch-ngx>
+    <app-dft-select-srch-ngx _width="20%" [config]="config" [data]="listaDocumento"
+      placeholder="Seleccionar Documento" class="dft_mr_right_5" (valueChange)="asignar('valueDocumento', $event)"
+      [value]="valueDocumento" [activo]="doc_tmp_id > 0">
+    </app-dft-select-srch-ngx>
 
-        <mat-form-field style="width: calc(25% - 5px);" class="dft_mr_right_10">
-            <mat-label>Observacion</mat-label>
-            <textarea matInput placeholder="Ingresar observacion" [(ngModel)]="valueObservacion" id="observacion"
-                (ngModelChange)="asignar('valueObservacion', $event)"></textarea>
-        </mat-form-field>
-    </div>
+    <mat-form-field style="width: calc(25% - 5px);" class="dft_mr_right_10">
+      <mat-label>Observacion</mat-label>
+      <textarea matInput placeholder="Ingresar observacion" [(ngModel)]="valueObservacion" id="observacion"
+      (ngModelChange)="asignar('valueObservacion', $event)"></textarea>
+    </mat-form-field>
+  </div>
 </div>
 
 <div>
-    <legend>Productos Devueltos</legend>
-    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_ class="material striped"
-        [rows]="ListaProductosDevueltos" [headerHeight]="50" [columnMode]="tabla.ColumnMode.force" [rowHeight]="32"
-        [limit]="tabla.limit" [footerHeight]="50" [scrollbarH]="tabla.scrollH">
-        <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width"
-            [name]="col['name']" [width]="col['width']">
-            <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-                <span title="row[col.prop]" class="ng-star-inserted"
-                    *ngIf="(col.name != 'Codigo' && col.name != 'Novedad' && col.prop != 'cantidad_ingresar' && col.name != 'Opcion')"
-                    style="padding:8px; text-align: left;">
-                    {{row[col['prop']]}}
-                </span>
-                <span class="ng-star-inserted" *ngIf="(col['name'] == 'Codigo')"
-                    style="padding:0px; text-align: center;">
-                    <button
-                        class="buttonEstdos _color_white {{ tabla.obtenerTipoProdcucto(row.tipo_producto_id)?.class }}">{{tabla.obtenerTipoProdcucto(row.tipo_producto_id)?.cod}}</button>
-                    {{row[col['prop']]}}
-                </span>
-
-                <span *ngIf="(col['name'] === 'Novedad')" style="padding:0px; text-align: center;">
-                    <select class="_input" [(ngModel)]="row.novedad"
-                        (ngModelChange)="asignarTabla('ListaProductosDevueltos', 'novedad', rowIndex, $event)"
-                        [disabled]="!row.cantidad">
-                        <option *ngFor="let opcion of listaNovedades" [value]="opcion.value">
-                            {{ opcion.label }}
-                        </option>
-                    </select>
-                    <!-- <app-dft-select-srch-ngx _width="100%" [config]="config" [data]="listaNovedades"
-                        placeholder="Seleccionar Novedad" class="dft_mr_right_5"
-                        (valueChange)="asignarTabla('ListaProductosDevueltos', 'novedad', rowIndex, $event)"
-                        [value]="row.novedad">
-                    </app-dft-select-srch-ngx> -->
-                </span>
-                <div *ngIf="(col.prop == 'cantidad_ingresar')">
-                    <input #inputRef1 step="any" class="_input" type="number" [(ngModel)]="row.cantidad_ingresada"
-                        (keypress)="texto.valNum($event, false)" (keypress)="texto.onKeyPressAll($event)"
-                        (click)="inputRef1.select()" />
-                </div>
-
-                <div *ngIf="(col.name == 'Opcion')" style="text-align: center;">
-                    <button mat-icon-button matTooltip="Actualizar Producto" class="button_icon_blue"
-                        (click)="agregarItemsLotes(row)" [disabled]="habilitarAdicion(row)">
-                        <i class="bi bi-pencil-square"></i>
-                    </button>
-                    <button mat-icon-button matTooltip="Agregar Producto" class="button_icon_green"
-                        (click)="adicionarProducto(row)" [disabled]="habilitarAdicion(row)">
-                        <i class="bi bi-plus-square"></i>
-                    </button>
-                </div>
-            </ng-template>
-        </ngx-datatable-column>
-    </ngx-datatable>
+  <legend>Productos Devueltos</legend>
+  <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_ class="material striped"
+    [rows]="ListaProductosDevueltos" [headerHeight]="50" [columnMode]="tabla.ColumnMode.force" [rowHeight]="32"
+    [limit]="tabla.limit" [footerHeight]="50" [scrollbarH]="tabla.scrollH">
+    @for (col of columnas.cols; track col) {
+      <ngx-datatable-column cellClass="getCellClass" class="dft_row_width"
+        [name]="col['name']" [width]="col['width']">
+        <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+          @if ((col.name != 'Codigo' && col.name != 'Novedad' && col.prop != 'cantidad_ingresar' && col.name != 'Opcion')) {
+            <span title="row[col.prop]" class="ng-star-inserted"
+              style="padding:8px; text-align: left;">
+              {{row[col['prop']]}}
+            </span>
+          }
+          @if ((col['name'] == 'Codigo')) {
+            <span class="ng-star-inserted"
+              style="padding:0px; text-align: center;">
+              <button
+              class="buttonEstdos _color_white {{ tabla.obtenerTipoProdcucto(row.tipo_producto_id)?.class }}">{{tabla.obtenerTipoProdcucto(row.tipo_producto_id)?.cod}}</button>
+              {{row[col['prop']]}}
+            </span>
+          }
+          @if ((col['name'] === 'Novedad')) {
+            <span style="padding:0px; text-align: center;">
+              <select class="_input" [(ngModel)]="row.novedad"
+                (ngModelChange)="asignarTabla('ListaProductosDevueltos', 'novedad', rowIndex, $event)"
+                [disabled]="!row.cantidad">
+                @for (opcion of listaNovedades; track opcion) {
+                  <option [value]="opcion.value">
+                    {{ opcion.label }}
+                  </option>
+                }
+              </select>
+              <!-- <app-dft-select-srch-ngx _width="100%" [config]="config" [data]="listaNovedades"
+              placeholder="Seleccionar Novedad" class="dft_mr_right_5"
+              (valueChange)="asignarTabla('ListaProductosDevueltos', 'novedad', rowIndex, $event)"
+              [value]="row.novedad">
+            </app-dft-select-srch-ngx> -->
+          </span>
+        }
+        @if ((col.prop == 'cantidad_ingresar')) {
+          <div>
+            <input #inputRef1 step="any" class="_input" type="number" [(ngModel)]="row.cantidad_ingresada"
+              (keypress)="texto.valNum($event, false)" (keypress)="texto.onKeyPressAll($event)"
+              (click)="inputRef1.select()" />
+            </div>
+          }
+          @if ((col.name == 'Opcion')) {
+            <div style="text-align: center;">
+              <button mat-icon-button matTooltip="Actualizar Producto" class="button_icon_blue"
+                (click)="agregarItemsLotes(row)" [disabled]="habilitarAdicion(row)">
+                <i class="bi bi-pencil-square"></i>
+              </button>
+              <button mat-icon-button matTooltip="Agregar Producto" class="button_icon_green"
+                (click)="adicionarProducto(row)" [disabled]="habilitarAdicion(row)">
+                <i class="bi bi-plus-square"></i>
+              </button>
+            </div>
+          }
+        </ng-template>
+      </ngx-datatable-column>
+    }
+  </ngx-datatable>
 </div>
 
 <div class="dft_mr_top_15">
-    <legend>Productos Validados</legend>
-    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_2 class="material striped"
-        [rows]="ListaProductosValidados" [headerHeight]="50" [columnMode]="tabla.ColumnMode.force" [rowHeight]="32"
-        [limit]="tabla.limit" [footerHeight]="50" [scrollbarH]="tabla.scrollH">
-        <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas2.cols" class="dft_row_width"
-            [name]="col['name']" [width]="col['width']">
-            <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-
-                <span title="row[col.prop]" class="ng-star-inserted"
-                    *ngIf="(col.name != 'Codigo' && col.name != 'Opcion')"
-                    style="padding:8px; text-align: left;">
-                    {{row[col['prop']]}}
-                </span>
-                <span *ngIf="(col.name == 'Codigo')" style="padding:0px; text-align: center;">
-                    <button
-                        class="buttonEstdos _color_white {{ tabla.obtenerTipoProdcucto(row.tipo_producto_id)?.class }}">{{tabla.obtenerTipoProdcucto(row.tipo_producto_id)?.cod}}</button>
-                    {{row[col['prop']]}}
-                </span>
-
-                <div *ngIf="(col.name == 'Opcion')">
-                    <button mat-icon-button matTooltip="Agregar Producto" class="button_icon_red"
-                        (click)="eliminarProducto(row)">
-                        <i class="bi bi-x-square"></i>
-                    </button>
-                </div>
-            </ng-template>
-        </ngx-datatable-column>
-    </ngx-datatable>
+  <legend>Productos Validados</legend>
+  <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_2 class="material striped"
+    [rows]="ListaProductosValidados" [headerHeight]="50" [columnMode]="tabla.ColumnMode.force" [rowHeight]="32"
+    [limit]="tabla.limit" [footerHeight]="50" [scrollbarH]="tabla.scrollH">
+    @for (col of columnas2.cols; track col) {
+      <ngx-datatable-column cellClass="getCellClass" class="dft_row_width"
+        [name]="col['name']" [width]="col['width']">
+        <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+          @if ((col.name != 'Codigo' && col.name != 'Opcion')) {
+            <span title="row[col.prop]" class="ng-star-inserted"
+              style="padding:8px; text-align: left;">
+              {{row[col['prop']]}}
+            </span>
+          }
+          @if ((col.name == 'Codigo')) {
+            <span style="padding:0px; text-align: center;">
+              <button
+              class="buttonEstdos _color_white {{ tabla.obtenerTipoProdcucto(row.tipo_producto_id)?.class }}">{{tabla.obtenerTipoProdcucto(row.tipo_producto_id)?.cod}}</button>
+              {{row[col['prop']]}}
+            </span>
+          }
+          @if ((col.name == 'Opcion')) {
+            <div>
+              <button mat-icon-button matTooltip="Agregar Producto" class="button_icon_red"
+                (click)="eliminarProducto(row)">
+                <i class="bi bi-x-square"></i>
+              </button>
+            </div>
+          }
+        </ng-template>
+      </ngx-datatable-column>
+    }
+  </ngx-datatable>
 </div>
 
 <div style="position: fixed; bottom: 0; width: 86%; padding-bottom: 1%; text-align: right;">
+  @if (esTemporal() && ListaProductosDevueltos.length == 0) {
     <button mat-button type="button" style="background-color: #5cbc5c;" class="_bg_primary _color_white dft_mr_right_5"
-        [disabled]="!esTemporal()" *ngIf="esTemporal() && ListaProductosDevueltos.length == 0"
-        (click)="generarDocumento(0)">
-        <span class="glyphicon glyphicon-plus"></span> Crear Documento
+      [disabled]="!esTemporal()"
+      (click)="generarDocumento(0)">
+      <span class="glyphicon glyphicon-plus"></span> Crear Documento
     </button>
+  }
+  @if (esTemporal() && ListaProductosDevueltos.length > 0) {
     <button mat-button type="button" style="background-color: #5cbc5c;" class="_bg_primary _color_white dft_mr_right_5"
-        [disabled]="!esTemporal()" *ngIf="esTemporal() && ListaProductosDevueltos.length > 0"
-        (click)="generarDocumento(1)">
-        <span class="glyphicon glyphicon-plus"></span> Crear Documento
+      [disabled]="!esTemporal()"
+      (click)="generarDocumento(1)">
+      <span class="glyphicon glyphicon-plus"></span> Crear Documento
     </button>
+  }
 </div>
 
 <div style="text-align: center; padding-top: 1%;">
-    <button mat-button class="_bg_primary _color_white dft_mr_right_10" (click)="atras()">
-        <i class="bi bi-arrow-return-left"></i>&nbsp;&nbsp;volver
-    </button>
+  <button mat-button class="_bg_primary _color_white dft_mr_right_10" (click)="atras()">
+    <i class="bi bi-arrow-return-left"></i>&nbsp;&nbsp;volver
+  </button>
+  @if (esTemporal()) {
     <button mat-button type="button" class="_bg_danger _color_white dft_mr_right_10" [disabled]="!esTemporal()"
-        (click)="eliminarTmp()" *ngIf="esTemporal()">
-        <i class="bi bi-trash3-fill"></i> Eliminar Temporal
+      (click)="eliminarTmp()">
+      <i class="bi bi-trash3-fill"></i> Eliminar Temporal
     </button>
+  }
 </div>

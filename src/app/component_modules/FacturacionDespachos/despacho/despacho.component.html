@@ -1,54 +1,68 @@
 <app-dft-titulo-modulo titulo="Facturacion Despacho"></app-dft-titulo-modulo>
 
 <mat-tab-group [selectedIndex]="step"  (selectedIndexChange)="step = $event;">
-    <mat-tab>
-        <ng-template mat-tab-label>
-            <mat-icon class="example-tab-icon">list</mat-icon>
-            Fact. Despacho
-        </ng-template>
-        <app-facturacion-despachos *ngIf="step == 0"></app-facturacion-despachos>
-    </mat-tab>
-    <mat-tab>
-        
-        <ng-template mat-tab-label>
-            <mat-icon class="example-tab-icon">list</mat-icon>
-            Fact. Generada
-        </ng-template>
-        <app-facturas-generadas *ngIf="step == 1"></app-facturas-generadas>
-    </mat-tab>
-    <mat-tab>
-        <ng-template mat-tab-label>
-            <mat-icon class="example-tab-icon">list</mat-icon>
-            Fact. Cosmitet
-        </ng-template>
-        <app-facturacion-cosmitet *ngIf="step == 2"></app-facturacion-cosmitet>
-    </mat-tab>
-    <mat-tab>
-        <ng-template mat-tab-label>
-            <mat-icon class="example-tab-icon">list</mat-icon>
-            Fact. Proceso
-        </ng-template>
-        <app-facturas-proceso *ngIf="step == 3"></app-facturas-proceso>
-    </mat-tab>
-    <mat-tab>
-        <ng-template mat-tab-label>
-            <mat-icon class="example-tab-icon">list</mat-icon>
-            Fact. Peñitas
-        </ng-template>
-        <app-facturacion-clinicas *ngIf="step == 4"></app-facturacion-clinicas>
-    </mat-tab>
-    <mat-tab>
-        <ng-template mat-tab-label>
-            <mat-icon class="example-tab-icon">list</mat-icon>
-            Fact. Consumo
-        </ng-template>
-        <app-facturacion-consumo *ngIf="step == 5"></app-facturacion-consumo>
-    </mat-tab>
-    <mat-tab>
-        <ng-template mat-tab-label>
-            <mat-icon class="example-tab-icon">list</mat-icon>
-            Impri. Factura
-        </ng-template>
-        <app-firma-facturas *ngIf="step == 6"></app-firma-facturas>
-    </mat-tab>
+  <mat-tab>
+    <ng-template mat-tab-label>
+      <mat-icon class="example-tab-icon">list</mat-icon>
+      Fact. Despacho
+    </ng-template>
+    @if (step == 0) {
+      <app-facturacion-despachos></app-facturacion-despachos>
+    }
+  </mat-tab>
+  <mat-tab>
+
+    <ng-template mat-tab-label>
+      <mat-icon class="example-tab-icon">list</mat-icon>
+      Fact. Generada
+    </ng-template>
+    @if (step == 1) {
+      <app-facturas-generadas></app-facturas-generadas>
+    }
+  </mat-tab>
+  <mat-tab>
+    <ng-template mat-tab-label>
+      <mat-icon class="example-tab-icon">list</mat-icon>
+      Fact. Cosmitet
+    </ng-template>
+    @if (step == 2) {
+      <app-facturacion-cosmitet></app-facturacion-cosmitet>
+    }
+  </mat-tab>
+  <mat-tab>
+    <ng-template mat-tab-label>
+      <mat-icon class="example-tab-icon">list</mat-icon>
+      Fact. Proceso
+    </ng-template>
+    @if (step == 3) {
+      <app-facturas-proceso></app-facturas-proceso>
+    }
+  </mat-tab>
+  <mat-tab>
+    <ng-template mat-tab-label>
+      <mat-icon class="example-tab-icon">list</mat-icon>
+      Fact. Peñitas
+    </ng-template>
+    @if (step == 4) {
+      <app-facturacion-clinicas></app-facturacion-clinicas>
+    }
+  </mat-tab>
+  <mat-tab>
+    <ng-template mat-tab-label>
+      <mat-icon class="example-tab-icon">list</mat-icon>
+      Fact. Consumo
+    </ng-template>
+    @if (step == 5) {
+      <app-facturacion-consumo></app-facturacion-consumo>
+    }
+  </mat-tab>
+  <mat-tab>
+    <ng-template mat-tab-label>
+      <mat-icon class="example-tab-icon">list</mat-icon>
+      Impri. Factura
+    </ng-template>
+    @if (step == 6) {
+      <app-firma-facturas></app-firma-facturas>
+    }
+  </mat-tab>
 </mat-tab-group>

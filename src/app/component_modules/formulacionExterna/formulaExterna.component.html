@@ -1,10 +1,18 @@
 <app-dft-titulo-modulo [titulo]="titulos[index]"></app-dft-titulo-modulo>
 <mat-tab-group mat-align-tabs="start" (selectedTabChange)="tabChange($event)">
-    <mat-tab *ngFor="let info of tabs" [label]="info.title">
-        <ng-template matTabContent>
-            <app-formulacion-externa *ngIf="info.tabKey == 'step1'"></app-formulacion-externa>
-            <app-sincronizar-dispensacion *ngIf="info.tabKey == 'step2'"></app-sincronizar-dispensacion>
-            <app-formulas-temporales *ngIf="info.tabKey == 'step3'"></app-formulas-temporales>
-        </ng-template>
+  @for (info of tabs; track info) {
+    <mat-tab [label]="info.title">
+      <ng-template matTabContent>
+        @if (info.tabKey == 'step1') {
+          <app-formulacion-externa></app-formulacion-externa>
+        }
+        @if (info.tabKey == 'step2') {
+          <app-sincronizar-dispensacion></app-sincronizar-dispensacion>
+        }
+        @if (info.tabKey == 'step3') {
+          <app-formulas-temporales></app-formulas-temporales>
+        }
+      </ng-template>
     </mat-tab>
+  }
 </mat-tab-group>

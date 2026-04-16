@@ -1,18 +1,22 @@
 <app-dft-titulo-modulo titulo="Pedidos Farmacias"></app-dft-titulo-modulo>
 
 <mat-tab-group [selectedIndex]="step"  (selectedIndexChange)="step = $event;">
-    <mat-tab>
-        <ng-template mat-tab-label>
-            <mat-icon class="example-tab-icon">list</mat-icon>
-            Pedidos Farmacias
-        </ng-template>
-        <app-listar-pedidos-farmacias *ngIf="step == 0"></app-listar-pedidos-farmacias>
-    </mat-tab>
-    <mat-tab>
-        <ng-template mat-tab-label>
-            <mat-icon class="example-tab-icon">timer</mat-icon>
-            Pedidos Temporales
-        </ng-template>
-        <app-listar-pedidos-temporales-farmacias *ngIf="step == 1"></app-listar-pedidos-temporales-farmacias>
-    </mat-tab>
+  <mat-tab>
+    <ng-template mat-tab-label>
+      <mat-icon class="example-tab-icon">list</mat-icon>
+      Pedidos Farmacias
+    </ng-template>
+    @if (step == 0) {
+      <app-listar-pedidos-farmacias></app-listar-pedidos-farmacias>
+    }
+  </mat-tab>
+  <mat-tab>
+    <ng-template mat-tab-label>
+      <mat-icon class="example-tab-icon">timer</mat-icon>
+      Pedidos Temporales
+    </ng-template>
+    @if (step == 1) {
+      <app-listar-pedidos-temporales-farmacias></app-listar-pedidos-temporales-farmacias>
+    }
+  </mat-tab>
 </mat-tab-group>

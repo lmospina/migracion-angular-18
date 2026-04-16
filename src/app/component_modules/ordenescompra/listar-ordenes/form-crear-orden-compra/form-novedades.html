@@ -1,123 +1,141 @@
 <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.8.1/css/all.css" integrity="sha384-50oBUHEmvpQ+1lW4y57PTFmhCaXp0ML5d60M1M7uH2+nqUivzIebhndOJK28anvf" crossorigin="anonymous">
 <div>
-    <div class="dft_flex_nowrap dft_justify_center dft_align_center dft_mr_bottom_20">
-        <mat-toolbar>
-            <span style="margin-inline: auto;">Novedades Productos</span>
-        </mat-toolbar>
+  <div class="dft_flex_nowrap dft_justify_center dft_align_center dft_mr_bottom_20">
+    <mat-toolbar>
+      <span style="margin-inline: auto;">Novedades Productos</span>
+    </mat-toolbar>
+  </div>
+  @if (item != 0) {
+    <div>
+      <h2>Producto</h2>
+      <mat-divider style="margin-top: -20px; margin-bottom: 30px;"></mat-divider>
+      <span>{{codigoProducto}} - {{novedadProducto.descripcion_producto}}</span>
     </div>
-    <div *ngIf="item != 0">
-        <h2>Producto</h2>
-        <mat-divider style="margin-top: -20px; margin-bottom: 30px;"></mat-divider>
-        <span>{{codigoProducto}} - {{novedadProducto.descripcion_producto}}</span>
+  }
+  <div class="dft_flex dft_column dft_mr_top_20">
+    <div style="display: flex; justify-content: space-between; align-items: start;">
+      <h2>Novedad</h2>
+
+      <h2>Observación Novedad</h2>
     </div>
-    <div class="dft_flex dft_column dft_mr_top_20">
-        <div style="display: flex; justify-content: space-between; align-items: start;">
-            <h2>Novedad</h2>
-
-            <h2>Observación Novedad</h2>
-        </div>
-        <mat-divider style="width: 45%; margin-top: -20px; margin-bottom: 15px;"></mat-divider>
-        <mat-divider style="place-self: self-end; width: 45%; margin-top: -16px; margin-bottom: 20px;"></mat-divider>
-        <div style="display: flex; justify-content: space-between; align-items: start;">
-            <div style="width: 45%;">
-                <app-dft-select-srch-ngx _width="100%" [data]="observacionesNovedades" [value]="novedadXDefecto" placeholder="Seleccionar observacion" class="dft_mr_right_10"
-                (valueChange) = "asignar('novedadSelecionada', $event,'datos')"  ></app-dft-select-srch-ngx>
-            </div>
-            <div style="width: 45%;">
-                <mat-form-field appearance="outline" style="width: 100%; margin-top: -15px;">
-                    <mat-label>Observaciónes</mat-label>
-                    <textarea matInput [(ngModel)]="datos.observacion" [disabled]="vistaDisable"></textarea>
-                </mat-form-field>
-            </div>
-        </div>
-        <br>
-        <div>
-            <mat-tab-group animationDuration="1000ms" *ngIf="item != 0">
-                <mat-tab label="Archivos Adjuntos" >
-                    <h2>Archivos</h2>
-                    <mat-divider style="margin-top: -20; margin-bottom: 50px;"></mat-divider>
-                    <div style="padding-left: 10px; padding-right: 10px; padding-bottom: 20px;">
-                        <ngx-datatable #my_table_ class="material striped" [ngStyle]="{'width': tabla.administrarColumnas.width_tabla}"
-                        [rows]="listarArchivosNovedadProducto"
-                        [columnMode]="tabla.ColumnMode.force"
-                        [headerHeight]="40"
-                        [rowHeight]="36"
-                        [limit]="3"
-                        [footerHeight]="50"
-                        [scrollbarH]="tabla.scrollH">
-                        <ngx-datatable-column *ngFor="let col of columnas.cols;" class="dft_row_width" [name]="col.name" [width]="col.width">
-                            <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value" ngx-datatable-cell-template>
-                                <span *ngIf="row[col.prop] !== 'dft_action'">{{row[col.prop]}}</span>
-                                <div class="div_center" *ngIf="col.name == 'Opciones'">
-                                    <button mat-icon-button *ngIf="(row[col.prop] === 'dft_action')" title="Opciones" (click)="descargarPDF(row)">
-                                        <mat-icon>cloud_download</mat-icon>
-                                    </button>
-                                </div>
-                            </ng-template>
-                        </ngx-datatable-column>
-                        </ngx-datatable>
+    <mat-divider style="width: 45%; margin-top: -20px; margin-bottom: 15px;"></mat-divider>
+    <mat-divider style="place-self: self-end; width: 45%; margin-top: -16px; margin-bottom: 20px;"></mat-divider>
+    <div style="display: flex; justify-content: space-between; align-items: start;">
+      <div style="width: 45%;">
+        <app-dft-select-srch-ngx _width="100%" [data]="observacionesNovedades" [value]="novedadXDefecto" placeholder="Seleccionar observacion" class="dft_mr_right_10"
+        (valueChange) = "asignar('novedadSelecionada', $event,'datos')"  ></app-dft-select-srch-ngx>
+      </div>
+      <div style="width: 45%;">
+        <mat-form-field appearance="outline" style="width: 100%; margin-top: -15px;">
+          <mat-label>Observaciónes</mat-label>
+          <textarea matInput [(ngModel)]="datos.observacion" [disabled]="vistaDisable"></textarea>
+        </mat-form-field>
+      </div>
+    </div>
+    <br>
+      <div>
+        @if (item != 0) {
+          <mat-tab-group animationDuration="1000ms">
+            <mat-tab label="Archivos Adjuntos" >
+              <h2>Archivos</h2>
+              <mat-divider style="margin-top: -20; margin-bottom: 50px;"></mat-divider>
+              <div style="padding-left: 10px; padding-right: 10px; padding-bottom: 20px;">
+                <ngx-datatable #my_table_ class="material striped" [ngStyle]="{'width': tabla.administrarColumnas.width_tabla}"
+                  [rows]="listarArchivosNovedadProducto"
+                  [columnMode]="tabla.ColumnMode.force"
+                  [headerHeight]="40"
+                  [rowHeight]="36"
+                  [limit]="3"
+                  [footerHeight]="50"
+                  [scrollbarH]="tabla.scrollH">
+                  @for (col of columnas.cols; track col) {
+                    <ngx-datatable-column class="dft_row_width" [name]="col.name" [width]="col.width">
+                      <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value" ngx-datatable-cell-template>
+                        @if (row[col.prop] !== 'dft_action') {
+                          <span>{{row[col.prop]}}</span>
+                        }
+                        @if (col.name == 'Opciones') {
+                          <div class="div_center">
+                            @if ((row[col.prop] === 'dft_action')) {
+                              <button mat-icon-button title="Opciones" (click)="descargarPDF(row)">
+                                <mat-icon>cloud_download</mat-icon>
+                              </button>
+                            }
+                          </div>
+                        }
+                      </ng-template>
+                    </ngx-datatable-column>
+                  }
+                </ngx-datatable>
+              </div>
+            </mat-tab>
+            <!-- <mat-tab label="Subir Archivo" [disabled]="datos.novedadSelecionada['id'] == 1 ? false: true"> -->
+            <mat-tab label="Subir Archivo" [disabled]="!(datos.novedadSelecionada['id'] == 1 || datos.novedadSelecionada['id'] == 7)">
+              <div class="container" appDnd (fileDropped)="onChange($event)" style="margin-top: 20px;">
+                <input type="file" #fileDropRef id="fileDropRef" (change)="onChange($event)"/>
+                <svg xmlns="http://www.w3.org/2000/svg" width="63" height="64" viewBox="0 0 63 64">
+                  <g fill="#3B454F" fill-rule="nonzero">
+                    <path
+                      d="M42.656 15.135a1.953 1.953 0 0 1-1.391-.578L31.5 4.795l-9.765 9.762a1.97 1.97 0 1 1-2.785-2.785L30.106.616a1.97 1.97 0 0 1 2.785 0l11.157 11.156a1.97 1.97 0 0 1-1.392 3.363z" />
+                      <path
+                        d="M31.5 36.791a1.97 1.97 0 0 1-1.969-1.969V2.01a1.97 1.97 0 0 1 3.938 0v32.812a1.97 1.97 0 0 1-1.969 1.969z" />
+                        <path
+                          d="M55.781 63.041H7.22A7.225 7.225 0 0 1 0 55.822V41.385a4.599 4.599 0 0 1 4.594-4.594h7.234a4.567 4.567 0 0 1 4.402 3.276l2.814 9.382a.658.658 0 0 0 .628.467h23.656a.658.658 0 0 0 .628-.467l2.814-9.385a4.572 4.572 0 0 1 4.402-3.273h7.234A4.599 4.599 0 0 1 63 41.385v14.437a7.225 7.225 0 0 1-7.219 7.219zM4.594 40.729a.656.656 0 0 0-.657.656v14.437a3.286 3.286 0 0 0 3.282 3.282H55.78a3.286 3.286 0 0 0 3.282-3.282V41.385a.656.656 0 0 0-.657-.656h-7.234a.65.65 0 0 0-.628.467L47.73 50.58a4.628 4.628 0 0 1-4.402 3.274H19.672a4.567 4.567 0 0 1-4.402-3.276l-2.814-9.382a.65.65 0 0 0-.628-.467H4.594z" />
+                        </g>
+                      </svg>
+                      <h3>Arrastra y suelta el archivo aqui</h3>
+                      <h3>o</h3>
+                      <label for="fileDropRef">Busca el archivo</label>
                     </div>
-                </mat-tab>
-                <!-- <mat-tab label="Subir Archivo" [disabled]="datos.novedadSelecionada['id'] == 1 ? false: true"> -->
-                <mat-tab label="Subir Archivo" [disabled]="!(datos.novedadSelecionada['id'] == 1 || datos.novedadSelecionada['id'] == 7)">
-
-                    <div class="container" appDnd (fileDropped)="onChange($event)" style="margin-top: 20px;">
-                        <input type="file" #fileDropRef id="fileDropRef" (change)="onChange($event)"/>
-                        <svg xmlns="http://www.w3.org/2000/svg" width="63" height="64" viewBox="0 0 63 64">
-                            <g fill="#3B454F" fill-rule="nonzero">
-                                <path
-                                    d="M42.656 15.135a1.953 1.953 0 0 1-1.391-.578L31.5 4.795l-9.765 9.762a1.97 1.97 0 1 1-2.785-2.785L30.106.616a1.97 1.97 0 0 1 2.785 0l11.157 11.156a1.97 1.97 0 0 1-1.392 3.363z" />
-                                <path
-                                    d="M31.5 36.791a1.97 1.97 0 0 1-1.969-1.969V2.01a1.97 1.97 0 0 1 3.938 0v32.812a1.97 1.97 0 0 1-1.969 1.969z" />
-                                <path
-                                    d="M55.781 63.041H7.22A7.225 7.225 0 0 1 0 55.822V41.385a4.599 4.599 0 0 1 4.594-4.594h7.234a4.567 4.567 0 0 1 4.402 3.276l2.814 9.382a.658.658 0 0 0 .628.467h23.656a.658.658 0 0 0 .628-.467l2.814-9.385a4.572 4.572 0 0 1 4.402-3.273h7.234A4.599 4.599 0 0 1 63 41.385v14.437a7.225 7.225 0 0 1-7.219 7.219zM4.594 40.729a.656.656 0 0 0-.657.656v14.437a3.286 3.286 0 0 0 3.282 3.282H55.78a3.286 3.286 0 0 0 3.282-3.282V41.385a.656.656 0 0 0-.657-.656h-7.234a.65.65 0 0 0-.628.467L47.73 50.58a4.628 4.628 0 0 1-4.402 3.274H19.672a4.567 4.567 0 0 1-4.402-3.276l-2.814-9.382a.65.65 0 0 0-.628-.467H4.594z" />
-                            </g>
-                        </svg>
-
-                        <h3>Arrastra y suelta el archivo aqui</h3>
-                        <h3>o</h3>
-                        <label for="fileDropRef">Busca el archivo</label>
-                    </div>
-
                     <div style="padding: 15px;">
-                        <hr class="style-gradient dft_mr_top_20 dft_mr_bottom_10" *ngFor="let f of files; let ind = index">
-                        <h3 mat-subheader class="row" *ngFor="let f of files; let ind = index" style="text-align: center; font-style: italic;">Archivo cargado</h3>
-                        <div class="row fileItem" *ngFor="let f of files; let ind = index" style="margin-inline: auto;">
-                            <div class="col-sm-12 fileItemIconDiv" (click)="openConfirmDialog(ind);">
-                                <i class="fileItemIcon fa-3x"></i>
-                            </div>
-                            <div class="col-sm-12 fileItemText">
-                                <span>{{f.name}}</span>
-                            </div>
+                      @for (f of files; track f; let ind = $index) {
+                        <hr class="style-gradient dft_mr_top_20 dft_mr_bottom_10">
+                      }
+                      @for (f of files; track f; let ind = $index) {
+                        <h3 mat-subheader class="row" style="text-align: center; font-style: italic;">Archivo cargado</h3>
+                      }
+                      @for (f of files; track f; let ind = $index) {
+                        <div class="row fileItem" style="margin-inline: auto;">
+                          <div class="col-sm-12 fileItemIconDiv" (click)="openConfirmDialog(ind);">
+                            <i class="fileItemIcon fa-3x"></i>
+                          </div>
+                          <div class="col-sm-12 fileItemText">
+                            <span>{{f.name}}</span>
+                          </div>
                         </div>
+                      }
                     </div>
-
-                </mat-tab>
-                <mat-tab label="Notificacion Correo" *ngIf="validaNovedadSeleccionada()">
-                    <h2>Correos</h2>
-                    <mat-divider style="margin-top: -20; margin-bottom: 50px;"></mat-divider>
-                    <mat-form-field appearance="fill" style="width: 100%;">
+                  </mat-tab>
+                  @if (validaNovedadSeleccionada()) {
+                    <mat-tab label="Notificacion Correo">
+                      <h2>Correos</h2>
+                      <mat-divider style="margin-top: -20; margin-bottom: 50px;"></mat-divider>
+                      <mat-form-field appearance="fill" style="width: 100%;">
                         <mat-label>Correos</mat-label>
                         <mat-chip-grid #chipGrid aria-label="Correos seleccionados">
-                          <mat-chip-row *ngFor="let email of emails" (removed)="remove(email)">
-                            {{email.value}}
-                            <button matChipRemove>
-                              <mat-icon>cancel</mat-icon>
-                            </button>
-                          </mat-chip-row>
+                          @for (email of emails; track email) {
+                            <mat-chip-row (removed)="remove(email)">
+                              {{email.value}}
+                              <button matChipRemove>
+                                <mat-icon>cancel</mat-icon>
+                              </button>
+                            </mat-chip-row>
+                          }
                           <input placeholder="Correo electronico"
-                                 [matChipInputFor]="chipGrid"
-                                 [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
-                                 [matChipInputAddOnBlur]="addOnBlur"
-                                 (matChipInputTokenEnd)="add($event)">
-                        </mat-chip-grid>
-                    </mat-form-field>
-                </mat-tab>
-            </mat-tab-group>
-            <div style="direction: rtl;">
-                <button mat-button class="btn_primary dft_mr_left_5" (click)="gestionarNovedades()" [disabled]="validarDatos()" tabindex="1">Aceptar</button>
-                <button mat-button class="btn_primary" mat-dialog-close tabindex="-1">Cancelar</button>
+                            [matChipInputFor]="chipGrid"
+                            [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
+                            [matChipInputAddOnBlur]="addOnBlur"
+                            (matChipInputTokenEnd)="add($event)">
+                          </mat-chip-grid>
+                        </mat-form-field>
+                      </mat-tab>
+                    }
+                  </mat-tab-group>
+                }
+                <div style="direction: rtl;">
+                  <button mat-button class="btn_primary dft_mr_left_5" (click)="gestionarNovedades()" [disabled]="validarDatos()" tabindex="1">Aceptar</button>
+                  <button mat-button class="btn_primary" mat-dialog-close tabindex="-1">Cancelar</button>
+                </div>
+              </div>
             </div>
-        </div>
-    </div>
-</div>
+          </div>

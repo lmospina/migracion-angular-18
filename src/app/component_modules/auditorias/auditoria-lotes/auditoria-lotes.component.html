@@ -2,60 +2,72 @@
 <app-dft-titulo-modulo titulo="Auditoria Lotes"></app-dft-titulo-modulo>
 
 <div class="dft_flex dft_align_flex">
-    <app-dft-date-picker _typeFecha="1D1M" class="dft_mr_right_10" (valueChange)="asignar('fechaInicial', $event)"></app-dft-date-picker>
-    <app-dft-date-picker class="dft_mr_right_10" (valueChange)="asignar('fechaFinal', $event)"></app-dft-date-picker>
-    <app-dft-select-data [data]="tiposBusqueda" [label]="'Busqueda por...'" class="dft_mr_right_10" [value]="filtro"  (onValueChange)="filtro=$event"></app-dft-select-data>
-    <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
-        <mat-label>{{filtro?.placeholder || 'Buscar ...'}}</mat-label>
-        <input matInput placeholder="Buscar" (keypress)="productosLotes($event)" [(ngModel)]="filtroBusqueda">
-        <mat-icon class="cursor-pointer" matSuffix (click)="productosLotes($event)">search</mat-icon>
-    </mat-form-field>
+  <app-dft-date-picker _typeFecha="1D1M" class="dft_mr_right_10" (valueChange)="asignar('fechaInicial', $event)"></app-dft-date-picker>
+  <app-dft-date-picker class="dft_mr_right_10" (valueChange)="asignar('fechaFinal', $event)"></app-dft-date-picker>
+  <app-dft-select-data [data]="tiposBusqueda" [label]="'Busqueda por...'" class="dft_mr_right_10" [value]="filtro"  (onValueChange)="filtro=$event"></app-dft-select-data>
+  <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
+    <mat-label>{{filtro?.placeholder || 'Buscar ...'}}</mat-label>
+    <input matInput placeholder="Buscar" (keypress)="productosLotes($event)" [(ngModel)]="filtroBusqueda">
+    <mat-icon class="cursor-pointer" matSuffix (click)="productosLotes($event)">search</mat-icon>
+  </mat-form-field>
 </div>
 
-<div>    
-    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
-        #my_table_ class="material striped"
-        [rows]="listadoAuditoriaLotes"
-        [headerHeight]="50"
-        [columnMode]="tabla.ColumnMode.force"
-        [rowHeight]="35"
-        [limit]="page.limit"
-        [footerHeight]="50"
-        [scrollbarH]="tabla.scrollH"
-        [loadingIndicator]="loading"
-        [externalPaging]="true"        
-        [count]="page.count"
-        [offset]="page.offset"        
-        (page)="cambiarPagina($event)"
-      >
-      <ngx-datatable-column *ngFor="let col of columnas.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
-            <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-                <div *ngIf="(col.name != 'Opcion' && col.prop != 'codigo_producto' && col.prop != 'existencia')">
-                    {{row[col.prop]}}
-                </div>
+<div>
+  <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+    #my_table_ class="material striped"
+    [rows]="listadoAuditoriaLotes"
+    [headerHeight]="50"
+    [columnMode]="tabla.ColumnMode.force"
+    [rowHeight]="35"
+    [limit]="page.limit"
+    [footerHeight]="50"
+    [scrollbarH]="tabla.scrollH"
+    [loadingIndicator]="loading"
+    [externalPaging]="true"
+    [count]="page.count"
+    [offset]="page.offset"
+    (page)="cambiarPagina($event)"
+    >
+    @for (col of columnas.cols; track col) {
+      <ngx-datatable-column class="dft_row_width" [name]="col.name" [width]="col.width">
+        <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+          @if ((col.name != 'Opcion' && col.prop != 'codigo_producto' && col.prop != 'existencia')) {
+            <div>
+              {{row[col.prop]}}
+            </div>
+          }
+          @if (col.prop == 'codigo_producto') {
+            <div>
+              <button class="buttonEstdos _color_white {{ obtenerTipoProducto(row.tipo_producto_id)?.class }}">{{ obtenerTipoProducto(row.tipo_producto_id)?.cod }}</button>
+              {{row[col.prop]}}
+              @if ((row.estado == '0')) {
+                <mat-icon style="color:#A93A42; display: inline; font-size: medium; margin-left: -3px;">lock</mat-icon>
+              }
+            </div>
+          }
+          @if (col.prop == 'existencia') {
+            <div class="text-center" style="text-align: center;">
+              @if (row['existencia_minima'] >= row['existencia'] && row['existencia_minima'] > 0) {
+                <mat-icon style="display: inline; font-size: medium; color: red;" title="Stock minimo es mayor al stock"
+                > arrow_downward </mat-icon>
+              }
+              @if (row['existencia_minima'] <= row['existencia'] && row['existencia_minima'] > 0) {
+                <mat-icon style="display: inline; font-size: medium;" title="Stock minimo es mayor al stock"
+                > arrow_upward </mat-icon>
+              }
+              {{row[col.prop]}}
+            </div>
+          }
+          @if ((col.name == 'Opcion')) {
+            <div>
+              <button mat-button color="primary" class="_color_blue">
+                <span class="glyphicon glyphicon-plus" (click)="verLogs(row)"><i class="bi bi-info-circle"></i>Ver Logs</span>
+              </button>
+            </div>
+          }
+        </ng-template>
+      </ngx-datatable-column>
+    }
+  </ngx-datatable>
 
-                <div *ngIf="col.prop == 'codigo_producto'">
-                    <button class="buttonEstdos _color_white {{ obtenerTipoProducto(row.tipo_producto_id)?.class }}">{{ obtenerTipoProducto(row.tipo_producto_id)?.cod }}</button>
-                    {{row[col.prop]}}
-                    <mat-icon *ngIf="(row.estado == '0')" style="color:#A93A42; display: inline; font-size: medium; margin-left: -3px;">lock</mat-icon>
-                </div>
-
-                <div *ngIf="col.prop == 'existencia'" class="text-center" style="text-align: center;">
-                    <mat-icon style="display: inline; font-size: medium; color: red;" title="Stock minimo es mayor al stock"
-                        *ngIf="row['existencia_minima'] >= row['existencia'] && row['existencia_minima'] > 0"> arrow_downward </mat-icon>
-                    <mat-icon style="display: inline; font-size: medium;" title="Stock minimo es mayor al stock"
-                        *ngIf="row['existencia_minima'] <= row['existencia'] && row['existencia_minima'] > 0"> arrow_upward </mat-icon>
-                    {{row[col.prop]}}
-                </div>
-
-                
-                <div *ngIf="(col.name == 'Opcion')">
-                    <button mat-button color="primary" class="_color_blue">
-                        <span class="glyphicon glyphicon-plus" (click)="verLogs(row)"><i class="bi bi-info-circle"></i>Ver Logs</span> 
-                    </button>
-                </div>
-            </ng-template>
-        </ngx-datatable-column>
-    </ngx-datatable>
-  
 </div>

@@ -1,49 +1,53 @@
 <!-- <p>cambiar-medicamento works!</p> -->
 <div style="width: 100%;">
-    <div class="dft_flex_nowrap dft_justify_center dft_align_center">
-        <hr style="width:100%;">
-        <div>
-            <p></p>
-            <mat-chip-set aria-label="Fish selection" style="width: 100%;">
+  <div class="dft_flex_nowrap dft_justify_center dft_align_center">
+    <hr style="width:100%;">
+    <div>
+      <p></p>
+      <mat-chip-set aria-label="Fish selection" style="width: 100%;">
                 <mat-chip style="width: max-content;
                             display: block;
                             text-align: center;">
-                    Cambiar medicamento</mat-chip>
-            </mat-chip-set>
-            <p></p>
-        </div>
-        <hr style="width:100%;">
+        Cambiar medicamento</mat-chip>
+      </mat-chip-set>
+      <p></p>
     </div>
-    <div style="height: 88%;">
-        <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
-        #my_table_ class="material striped"
-        [rows]="productos"
-        [headerHeight]="50"
-        [columnMode]="tabla.ColumnMode.force"
-        [rowHeight]="32"
-        [limit]="15"
-        [footerHeight]="50"
-        [scrollbarH]="tabla.scrollH"
-        [loadingIndicator]="loading"
-        [reorderable]="true"
-    >
+    <hr style="width:100%;">
+  </div>
+  <div style="height: 88%;">
+    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+      #my_table_ class="material striped"
+      [rows]="productos"
+      [headerHeight]="50"
+      [columnMode]="tabla.ColumnMode.force"
+      [rowHeight]="32"
+      [limit]="15"
+      [footerHeight]="50"
+      [scrollbarH]="tabla.scrollH"
+      [loadingIndicator]="loading"
+      [reorderable]="true"
+      >
 
-        <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of colums.cols;"  class="dft_row_width striped" [name]="col['name']" [width]="col['width']">
-            <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value"  ngx-datatable-cell-template>
-                <span title="row[col.prop]" class="ng-star-inserted" style="padding:0px;" [ngStyle]="{'text-align':'center'}">
-                    {{row[col['prop']]}}
-                </span>
-                <button mat-icon-button style="color: #2a4fc6; text-align: center;  font-size: 16px !important;" *ngIf="col['name'] == 'opciones'" (click)="consultarMedicamentoDespachado(row)">
-                    <i class="bi bi-arrow-left-right"></i>
-                </button>
-            </ng-template>
+      @for (col of colums.cols; track col) {
+        <ngx-datatable-column cellClass="getCellClass"  class="dft_row_width striped" [name]="col['name']" [width]="col['width']">
+          <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value"  ngx-datatable-cell-template>
+            <span title="row[col.prop]" class="ng-star-inserted" style="padding:0px;" [ngStyle]="{'text-align':'center'}">
+              {{row[col['prop']]}}
+            </span>
+            @if (col['name'] == 'opciones') {
+              <button mat-icon-button style="color: #2a4fc6; text-align: center;  font-size: 16px !important;" (click)="consultarMedicamentoDespachado(row)">
+                <i class="bi bi-arrow-left-right"></i>
+              </button>
+            }
+          </ng-template>
         </ngx-datatable-column>
+      }
     </ngx-datatable>
 
-    </div>
-    <br>
+  </div>
+  <br>
     <div style="">
-        <button type="button" class="pull-right _bg_primary _color_white dft_mr_right_5 mat-button mat-button-base"
-            (click)="onClose()">Cerrar</button>
+      <button type="button" class="pull-right _bg_primary _color_white dft_mr_right_5 mat-button mat-button-base"
+      (click)="onClose()">Cerrar</button>
     </div>
-</div>
+  </div>

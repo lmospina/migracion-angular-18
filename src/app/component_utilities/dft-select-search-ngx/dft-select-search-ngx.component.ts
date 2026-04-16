@@ -1,6 +1,7 @@
 import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild, Input, SimpleChanges, Output, EventEmitter } from '@angular/core';
 import { FormControl } from '@angular/forms';
-import { MatLegacySelect as MatSelect } from '@angular/material/legacy-select';
+import { MatSelect } from '@angular/material/select';
+//import { MatLegacySelect as MatSelect } from '@angular/material/legacy-select';
 import { ReplaySubject, Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
 import { OrdenesCompraService } from '../../services/ordenescompra/ordenesCompra.service';
@@ -41,7 +42,7 @@ export class DftSelectSearchNgxComponent implements OnInit, AfterViewInit, OnDes
     private OrdenesCompraService: OrdenesCompraService,
   ) { }
 
-  ngOnInit() {    
+  ngOnInit() {
     // set initial selection
     //this.listCtrl.setValue(this.data[10]);
 

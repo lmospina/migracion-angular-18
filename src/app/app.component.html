@@ -1,5 +1,7 @@
 <!-- GENERAL LOADER COMPONENT -->
-<app-general-loader *ngIf="loader"></app-general-loader>
+@if (loader) {
+  <app-general-loader></app-general-loader>
+}
 
 <!-- TOOLBAR -->
 <app-main-toolbar [loggedIn]="loggedIn" [opened_]="opened_"></app-main-toolbar>
@@ -7,18 +9,24 @@
 <mat-sidenav-container class="">
 
   <!-- SIDE BAR (conditional rendering dependiente de login) -->
-  <mat-sidenav *ngIf="loggedIn" #sidenav mode="side" [class]="environment.production ? 'mat-sidenav-prod' : 'mat-sidenav-dev'"
-    [(opened)]="opened_">
-    <app-side-bar-menu></app-side-bar-menu>
-  </mat-sidenav>
+  @if (loggedIn) {
+    <mat-sidenav #sidenav mode="side" [class]="environment.production ? 'mat-sidenav-prod' : 'mat-sidenav-dev'"
+      [(opened)]="opened_">
+      <app-side-bar-menu></app-side-bar-menu>
+    </mat-sidenav>
+  }
 
 
   <!-- APP CONTENT -->
   <mat-sidenav-content [ngClass]="(loggedIn === true)?'':'container_login'">
-    <router-outlet *ngIf="loggedIn" ></router-outlet>
+    @if (loggedIn) {
+      <router-outlet ></router-outlet>
+    }
     <!-- <app-sismed *ngIf="loggedIn" [opened_]="opened_"></app-sismed> -->
 
-    <app-login *ngIf="!loggedIn"></app-login>
+    @if (!loggedIn) {
+      <app-login></app-login>
+    }
 
   </mat-sidenav-content>
 

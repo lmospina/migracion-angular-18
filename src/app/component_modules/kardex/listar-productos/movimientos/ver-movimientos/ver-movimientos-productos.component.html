@@ -1,190 +1,264 @@
 <div class="dft_flex dft_justify_between dft_align_center dft_mr_top_10">
-    <div>
-        <button mat-raised-button>
-            Entradas:
-            <br>
-            <span *ngIf="totalEntradas != undefined">{{totalEntradas}}</span>
-            <span *ngIf="totalEntradas == undefined">0</span>
+  <div>
+    <button mat-raised-button>
+      Entradas:
+      <br>
+        @if (totalEntradas != undefined) {
+          <span>{{totalEntradas}}</span>
+        }
+        @if (totalEntradas == undefined) {
+          <span>0</span>
+        }
+      </button>
+      <button mat-raised-button>
+        Salidas:
+        <br>
+          @if (totalSalidas != undefined) {
+            <span>{{totalSalidas}}</span>
+          }
+          @if (totalSalidas == undefined) {
+            <span>0</span>
+          }
         </button>
         <button mat-raised-button>
-            Salidas:
-            <br>
-            <span *ngIf="totalSalidas != undefined">{{totalSalidas}}</span>
-            <span *ngIf="totalSalidas == undefined">0</span>
-        </button>
-        <button mat-raised-button>
-            Existencias:
-            <br>
+          Existencias:
+          <br>
             {{existencias}}
-        </button>
-        <button mat-raised-button style="margin-right: 10px;">
+          </button>
+          <button mat-raised-button style="margin-right: 10px;">
             Descuadre:
             <br>
-            <span *ngIf="descuadre != undefined">{{descuadre}}</span>
-            <span *ngIf="descuadre == undefined">0</span>
-        </button>
+              @if (descuadre != undefined) {
+                <span>{{descuadre}}</span>
+              }
+              @if (descuadre == undefined) {
+                <span>0</span>
+              }
+            </button>
 
-        <app-dft-select [data]="tiposBusqueda" [label]="'Busqueda por...'" class="dft_mr_right_10"
-        (onValueChange)="asignar('busquedaSeleccionada', $event)" (onValueChange)="filtrerTable()"></app-dft-select>
-    </div>
+            <app-dft-select [data]="tiposBusqueda" [label]="'Busqueda por...'" class="dft_mr_right_10"
+            (onValueChange)="asignar('busquedaSeleccionada', $event)" (onValueChange)="filtrerTable()"></app-dft-select>
+          </div>
 
-    <!-- <div>
-        <button mat-icon-button style="font-size: x-large;" matTooltip="Exportar a CSV" (click)="exportToCsv()">
+          <!-- <div>
+          <button mat-icon-button style="font-size: x-large;" matTooltip="Exportar a CSV" (click)="exportToCsv()">
             <i class="bi bi-filetype-csv"></i>
             <a csvLink [data]="datosFiltrados"></a>
-        </button>
-    </div> -->
+          </button>
+        </div> -->
 
-    <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
-        <mat-label>Buscar</mat-label>
-        <input matInput placeholder="Buscar.." (keydown.enter)="tablaFiltroGlobal()" [(ngModel)]="filtroGlobal">
-        <mat-icon class="cursor-pointer" matSuffix (click)="tablaFiltroGlobal()">search</mat-icon>
-    </mat-form-field>
+        <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
+          <mat-label>Buscar</mat-label>
+          <input matInput placeholder="Buscar.." (keydown.enter)="tablaFiltroGlobal()" [(ngModel)]="filtroGlobal">
+          <mat-icon class="cursor-pointer" matSuffix (click)="tablaFiltroGlobal()">search</mat-icon>
+        </mat-form-field>
 
-</div>
+      </div>
 
-<div style="padding-left: 10px; padding-right: 10px; margin-bottom: 20px; padding-top: 20px;">
-    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
-        #my_table_ class="material striped"
-        [rows]="datosFiltrados"
-        [headerHeight]="50"
-        [columnMode]="tabla.ColumnMode.force"
-        [rowHeight]="150"
-        [limit]="20"
-        [footerHeight]="50"
-        [scrollbarH]="tabla.scrollH"
-    >
-        <ngx-datatable-column *ngFor="let col of movimientosProductos.cols" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
-            <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-                <div *ngIf="col.prop != 'detalle' && col.name != 'Numero'">
+      <div style="padding-left: 10px; padding-right: 10px; margin-bottom: 20px; padding-top: 20px;">
+        <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+          #my_table_ class="material striped"
+          [rows]="datosFiltrados"
+          [headerHeight]="50"
+          [columnMode]="tabla.ColumnMode.force"
+          [rowHeight]="150"
+          [limit]="20"
+          [footerHeight]="50"
+          [scrollbarH]="tabla.scrollH"
+          >
+          @for (col of movimientosProductos.cols; track col) {
+            <ngx-datatable-column class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
+              <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+                @if (col.prop != 'detalle' && col.name != 'Numero') {
+                  <div>
                     {{row[col.prop]}}
-                </div>
-
-                <div *ngIf="col.name == 'Numero'">
+                  </div>
+                }
+                @if (col.name == 'Numero') {
+                  <div>
                     {{row['prefijo']}} - {{row['numero']}}
-                </div>
-
-                <div *ngIf="col.prop == 'detalle'">
-                    <div *ngIf="row['tipo_movimiento'] == 'E'">
-                        <div *ngIf="row['tipo_documento'] == 'E001'">
+                  </div>
+                }
+                @if (col.prop == 'detalle') {
+                  <div>
+                    @if (row['tipo_movimiento'] == 'E') {
+                      <div>
+                        @if (row['tipo_documento'] == 'E001') {
+                          <div>
                             <b>TIPO DE PERDIDA:</b> {{row['detalle']['tipoperdida']}}<br>
-                        </div>
-                        <div *ngIf="row['tipo_documento'] == 'E002'">
+                          </div>
+                        }
+                        @if (row['tipo_documento'] == 'E002') {
+                          <div>
                             <b>ENTIDAD BENEFICIARIA:</b> {{row['detalle']['entidadbeneficiaria']}}<br>
                             <b>MOTIVO DEL PRESTAMO:</b> {{row['detalle']['motivoprestamo']}}<br>
-                        </div>
-                        <div *ngIf="row['tipo_documento'] == 'E003'">
+                          </div>
+                        }
+                        @if (row['tipo_documento'] == 'E003') {
+                          <div>
                             <b>FECHA SELECTIVO:</b> {{row['detalle']['fechaselectivo']}}<br>
                             <b>COORDINADOR O AUXILIAR ESTABLECIMIENTO:</b> {{row['detalle']['coordinadorauxiliar']}}<br>
                             <b>NOMBRE ESTABLECIMIENTO:</b> {{row['detalle']['nombreestablecimiento']}}<br>
                             <b>AUDITOR GESTION CONTROL INTERNO:</b> {{row['detalle']['auditorcontrolinterno']}}<br>
-                        </div>
-                        <div *ngIf="row['tipo_documento'] == 'E004'">
+                          </div>
+                        }
+                        @if (row['tipo_documento'] == 'E004') {
+                          <div>
                             <b>DOCUMENTO DE PRESTAMO:</b> {{row['detalle']['documentoprestamo']}}<br>
                             <b>TERCERO QUE RECIBE LA DEVOLUCION DEL PRESTAMO:</b> {{row['detalle']['tercerorecibe']}}<br>
-                        </div>
-                        <div *ngIf="row['tipo_documento'] == 'E006'">
+                          </div>
+                        }
+                        @if (row['tipo_documento'] == 'E006') {
+                          <div>
                             <b>DEPARTAMENTO:</b> {{row['detalle']['departamento']}}<br>
-                        </div>
-                        <div *ngIf="row['tipo_documento'] == 'E007'">
+                          </div>
+                        }
+                        @if (row['tipo_documento'] == 'E007') {
+                          <div>
                             <b>DEPARTAMENTO:</b> {{row['detalle']['departamento']}}<br>
                             <b>TERCERO:</b> {{row['detalle']['tercero']}}<br>
                             <b>CONCEPTO DEL EGRESO:</b> {{row['detalle']['conceptoegreso']}}<br>
-                        </div>
-                        <div *ngIf="row['tipo_documento'] == 'E008'">
+                          </div>
+                        }
+                        @if (row['tipo_documento'] == 'E008') {
+                          <div>
                             <b>TIPO DE DESPACHO:</b> {{row['detalle']['tipodespacho']}}<br>
                             <b>FARMACIA/CLIENTE:</b> {{row['detalle']['farmaciacliente']}}<br>
                             <b>NUMERO PEDIDO:</b> {{row['detalle']['numeropedido']}}<br>
                             <b>DIRECCION:</b> {{row['detalle']['direccion']}}<br>
                             <b>TELEFONO:</b> {{row['detalle']['telefono']}}<br>
-                        </div>
-                        <div *ngIf="row['tipo_documento'] == 'E017'">
+                          </div>
+                        }
+                        @if (row['tipo_documento'] == 'E017') {
+                          <div>
                             <b>FARMACIA DESTINO:</b> {{row['detalle']['farmaciadestino']}}<br>
                             <b>ESTADO DOCUMENTO:</b> {{row['detalle']['estadodocumento']}}<br>
-                        </div>
-                        <div *ngIf="row['detalle'] == null">
+                          </div>
+                        }
+                        @if (row['detalle'] == null) {
+                          <div>
                             <b>OBSERVACIONES:</b> {{row['observacion']}}
-                        </div>
-                    </div>
-                    <div *ngIf="row['tipo_movimiento'] == 'I'">
-                        <div *ngIf="row['tipo_documento'] == 'I001'">
+                          </div>
+                        }
+                      </div>
+                    }
+                    @if (row['tipo_movimiento'] == 'I') {
+                      <div>
+                        @if (row['tipo_documento'] == 'I001') {
+                          <div>
                             <b>PROVEEDOR:</b> {{row['detalle']['proveedor']}}<br>
                             <b>FACTURA DE COMPRA No.:</b> {{row['detalle']['facturacompra']}}<br>
                             <b>FECHA DE COMPRA:</b> {{row['detalle']['fechafactura']}}<br>
-                        </div>
-                        <div *ngIf="row['tipo_documento'] == 'I002'">
+                          </div>
+                        }
+                        @if (row['tipo_documento'] == 'I002') {
+                          <div>
                             <b>ORDEN DE PEDIDO No.:</b> {{row['detalle']['ordenpedido']}}<br>
                             <b>PROVEEDOR.:</b> {{row['detalle']['proveedor']}}<br>
-                        </div>
-                        <div *ngIf="row['tipo_documento'] == 'I003'">
+                          </div>
+                        }
+                        @if (row['tipo_documento'] == 'I003') {
+                          <div>
                             <b>NOMBRE ESTABLECIMIENTO:</b> {{row['detalle']['nombreestablecimiento']}}<br>
                             <b>COORDINADOR O AUXILIAR ESTABLECIMIENTO:</b> {{row['detalle']['coordinadorauxiliar']}}<br>
                             <b>AUDITOR GESTION CONTROL INTERNO:</b> {{row['detalle']['auditorcontrolinterno']}}<br>
                             <b>FECHA SELECTIVO:</b> {{row['detalle']['fechaselectivo']}}<br>
-                        </div>
-                        <div *ngIf="row['tipo_documento'] == 'I005'">
+                          </div>
+                        }
+                        @if (row['tipo_documento'] == 'I005') {
+                          <div>
                             <b>TIPO DE APROVECHAMIENTO:</b> {{row['detalle']['tipoaprovechamiento']}}<br>
-                        </div>
-                        <div *ngIf="row['tipo_documento'] == 'I006'">
+                          </div>
+                        }
+                        @if (row['tipo_documento'] == 'I006') {
+                          <div>
                             <b>DOCUMENTO DE PRESTAMO:</b> {{row['detalle']['documentoprestamo']}}<br>
                             <b>TERCERO QUE DEVUELVE EL PRESTAMO:</b> {{row['detalle']['terceroprestamo']}}<br>
-                        </div>
-                        <div *ngIf="row['tipo_documento'] == 'I007' && row['prefijo'] != 'BONC'">
+                          </div>
+                        }
+                        @if (row['tipo_documento'] == 'I007' && row['prefijo'] != 'BONC') {
+                          <div>
                             <b>PROVEEDOR DEL PRESTAMO:</b> {{ row?.detalle?.proveedorprestamo || '' }}<br>
                             <b>MOTIVO DEL PRESTAMO:</b> {{ row?.detalle?.motivoprestamo || '' }}<br>
-                        </div>
-                        <div *ngIf="row['tipo_documento'] == 'I008'">
+                          </div>
+                        }
+                        @if (row['tipo_documento'] == 'I008') {
+                          <div>
                             <b>DOCUMENTO DE DESPACHO:</b> {{row['detalle']['documentodespacha']}}<br>
                             <b>EMPRESA QUE DESPACHA:</b> {{row['detalle']['empresadespacha']}}<br>
                             <b>PEDIDO:</b> {{row['detalle']['pedido']}}<br>
                             <b>OBSERVACION DOCUMENTO:</b> {{row['detalle']['observaciondocumento']}}<br>
-                        </div>
-                        <div *ngIf="row['tipo_documento'] == 'I011'">
+                          </div>
+                        }
+                        @if (row['tipo_documento'] == 'I011') {
+                          <div>
                             <b>DOCUMENTO DE DEVOLUCION:</b> {{row['detalle']['documentodevolucion']}}<br>
                             <b>FARMACIA:</b> {{row['detalle']['farmacia']}}<br>
-                        </div>
-                        <div *ngIf="row['tipo_documento'] == 'I012'">
+                          </div>
+                        }
+                        @if (row['tipo_documento'] == 'I012') {
+                          <div>
                             <b>NUMERO DE FACTURA:</b> {{row['detalle']['numerofactura']}}<br>
                             <b>CLIENTE:</b> {{row['detalle']['cliente']}}<br>
-                        </div>
-                        <div *ngIf="row['tipo_documento'] == 'I014'">
+                          </div>
+                        }
+                        @if (row['tipo_documento'] == 'I014') {
+                          <div>
                             <b>NUMERO DE REMISION:</b> {{row['detalle']['numeroremision']}}<br>
                             <b>CLIENTE:</b> {{row['detalle']['cliente']}}<br>
-                        </div>
-                        <div *ngIf="row['tipo_documento'] == 'I013'">
+                          </div>
+                        }
+                        @if (row['tipo_documento'] == 'I013') {
+                          <div>
                             <b>NUMERO DE FORMULA:</b> {{row['detalle']['numeroformula']}}<br>
                             <b>PACIENTE:</b> {{row['detalle']['paciente']}}<br>
-                        </div>
-                        <div *ngIf="row['tipo_documento'] == 'I015'">
+                          </div>
+                        }
+                        @if (row['tipo_documento'] == 'I015') {
+                          <div>
                             <b>DOCUMENTO DE TRASLADO:</b> {{row['detalle']['documentotranslado']}}<br>
                             <b>FARMACIA ORIGEN:</b> {{row['detalle']['farmaciaorigen']}}<br>
-                        </div>
-                        <div *ngIf="row['tipo_documento'] == 'T001'">
+                          </div>
+                        }
+                        @if (row['tipo_documento'] == 'T001') {
+                          <div>
                             <b>BODEGA DESTINO:</b> {{row['detalle']['bodegadestino']}}<br>
                             <b>CONFIRMACION:</b> {{row['detalle']['confirmacion']}}<br>
-                        </div>
-                        <div *ngIf="row['tipo_documento'] == 'T002'">
+                          </div>
+                        }
+                        @if (row['tipo_documento'] == 'T002') {
+                          <div>
                             <b>BODEGA DESTINO:</b> {{row['detalle']['bodegadestino']}}<br>
                             <b>CONFIRMACION:</b> {{row['detalle']['confirmacion']}}<br>
                             <b>ORDEN REQUISICION:</b> {{row['detalle']['ordenrequisicion']}}<br>
                             <b>ESM:</b> {{row['detalle']['esm']}}<br>
                             <b>FUERZA:</b> {{row['detalle']['fuerza']}}<br>
                             <b>BODEGA:</b> {{row['detalle']['bodega']}}<br>
-                        </div>
-                        <div *ngIf="row['tipo_documento'] == 'T003'">
+                          </div>
+                        }
+                        @if (row['tipo_documento'] == 'T003') {
+                          <div>
                             <b>BODEGA DESTINO:</b> {{row['detalle']['bodegadestino']}}<br>
                             <b>USUARIO QUE DEVUELVE:</b> {{row['detalle']['usuariodevuelve']}}<br>
-                        </div>
-                        <div *ngIf="row['tipo_documento'] == 'T004'">
+                          </div>
+                        }
+                        @if (row['tipo_documento'] == 'T004') {
+                          <div>
                             <b>BODEGA DESTINO:</b> {{row['detalle']['bodegadestino']}}<br>
                             <b>DOCUMENTO DE DEVOLUCION:</b> {{row['detalle']['documentodevolucion']}}<br>
-                        </div>
-                        <div *ngIf="row['detalle'] == null">
+                          </div>
+                        }
+                        @if (row['detalle'] == null) {
+                          <div>
                             <b>OBSERVACIONES:</b> {{row['observacion']}}
-                        </div>
-                    </div>
-                </div>
-            </ng-template>
-        </ngx-datatable-column>
-    </ngx-datatable>
-</div>
+                          </div>
+                        }
+                      </div>
+                    }
+                  </div>
+                }
+              </ng-template>
+            </ngx-datatable-column>
+          }
+        </ngx-datatable>
+      </div>

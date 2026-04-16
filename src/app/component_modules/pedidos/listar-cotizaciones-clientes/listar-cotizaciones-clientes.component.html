@@ -1,136 +1,155 @@
 <div class="dft_flex dft_align_flex">
 
-    <mat-form-field appearance="outline" class="dft_mr_right_5">
-        <mat-label>Seleccionar</mat-label>
-        <mat-select [(ngModel)]="tipoOpcion">
-            <mat-option *ngFor="let opcion of opcionesPedido" [value]="opcion" (data)="opcionesPedido" (click)="obtenerOpcionSelect(opcion)">
-            {{opcion.text}}
-            </mat-option>
-        </mat-select>
-    </mat-form-field>
-    <app-dft-date-picker _typeFecha="T" class="dft_mr_right_5" (valueChange)="asignar('fechaInicial', $event)">
-    </app-dft-date-picker>
-    <app-dft-date-picker class="dft_mr_right_5" (valueChange)="asignar('fechaFinal', $event)"></app-dft-date-picker>
-    <app-dft-select-srch-ngx [data]="estados" [value]="estado" placeholder="estado"  class="dft_mr_right_5"
-        (valueChange) = "asignar('estado',$event)" ></app-dft-select-srch-ngx>
-    <app-dft-select-data [data]="tiposBusqueda" [label]="'Busqueda por...'" class="dft_mr_right_10" [value]="tipoBusqueda"  (onValueChange)="tipoBusqueda=$event"></app-dft-select-data>
-    <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
-        <mat-label>{{tipoBusqueda?.placeholder || 'Buscar ...'}}</mat-label>
-        <input matInput placeholder="Buscar" (keypress)="buscadorCotizaciones($event)" [(ngModel)]="filtroBusqueda">
-        <mat-icon matSuffix (click)="buscadorCotizaciones($event)">search</mat-icon>
-    </mat-form-field>
+  <mat-form-field appearance="outline" class="dft_mr_right_5">
+    <mat-label>Seleccionar</mat-label>
+    <mat-select [(ngModel)]="tipoOpcion">
+      @for (opcion of opcionesPedido; track opcion) {
+        <mat-option [value]="opcion" (data)="opcionesPedido" (click)="obtenerOpcionSelect(opcion)">
+          {{opcion.text}}
+        </mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <app-dft-date-picker _typeFecha="T" class="dft_mr_right_5" (valueChange)="asignar('fechaInicial', $event)">
+  </app-dft-date-picker>
+  <app-dft-date-picker class="dft_mr_right_5" (valueChange)="asignar('fechaFinal', $event)"></app-dft-date-picker>
+  <app-dft-select-srch-ngx [data]="estados" [value]="estado" placeholder="estado"  class="dft_mr_right_5"
+  (valueChange) = "asignar('estado',$event)" ></app-dft-select-srch-ngx>
+  <app-dft-select-data [data]="tiposBusqueda" [label]="'Busqueda por...'" class="dft_mr_right_10" [value]="tipoBusqueda"  (onValueChange)="tipoBusqueda=$event"></app-dft-select-data>
+  <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
+    <mat-label>{{tipoBusqueda?.placeholder || 'Buscar ...'}}</mat-label>
+    <input matInput placeholder="Buscar" (keypress)="buscadorCotizaciones($event)" [(ngModel)]="filtroBusqueda">
+    <mat-icon matSuffix (click)="buscadorCotizaciones($event)">search</mat-icon>
+  </mat-form-field>
 </div>
 
 <div>
-    <ngx-datatable #my_table_ class="material striped"
-        [rows]="listadoCotizaciones"
-        [headerHeight]="50"
-        [rowHeight]="36"
-        [columnMode]="tabla.ColumnMode.force"
-        [limit]="tabla.limit"
-        [footerHeight]="50"
-        [scrollbarH]="tabla.scrollH"
-        [loadingIndicator]="loading"
-        [externalPaging]="true"
-        [count]="page.count"
-        [offset]="page.offset"
-        (page)="cambiarPagina($event)"
-        [reorderable]="true"
-        >
-    <ngx-datatable-column *ngFor="let col of columnas.cols" cellClass="getCellClass" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width" >
-        <ng-template let-row="row" let-value="value" ngx-datatable-cell-template  style="padding:0px;">
-
-
-            <span>  {{ col.mostrar === false ? '' : row[col.prop]  }}  </span>
-            <div *ngIf="(col.name == 'Estado Actual')" class="div_center">
-                <button [class]="tabla.getDescripcionEstadoCotizacion(row.estado)">{{ row.descripcion_estado }}</button>
-            </div>
-            <div class="div_center">
-                <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu" *ngIf="(col.name == 'Opc')" title="Opciones">
-                  <mat-icon>more_vert</mat-icon>
-                </button>
-                <mat-menu #menu="matMenu">
-                  <button mat-menu-item *ngIf="(row.estado == '0' || row.estado == '2') && permisos.modificarEstado" (click)="activarCotizacion(row)">
-                    <span>Activar</span>
-                  </button>
-                  <button mat-menu-item *ngIf="(permisos.visualizarCotizacion)" (click)="visualizarCotizacion(row)">
-                    <span>Visualizar</span>
-                  </button>
-                  <button mat-menu-item *ngIf="((row.estado == '1' || row.estado == '4') && permisos.modificarCotizacion)" (click)="modificarCotizacionCliente(row)">
-                    <span>Modificar</span>
-                  </button>
-                  <button mat-menu-item *ngIf="(row.estado != '0') && !(row.estado === '6' || row.estado === '3' || row.estado === '5')" (click)="solicitarAutorizacion(row)">
-                    <span>Solicitar autorización</span>
-                  </button>
-                  <button mat-menu-item *ngIf="(texto.isEmpty(row.numero_pedido) && row.estado != '1' && row.estado != '0' && row.estado != '2') && permisos.cartera" (click)="generarObservacionCartera(row)">
-                    <span>Cartera</span>
-                  </button>
-                  <button mat-menu-item *ngIf="permisos.PDFCotizacion" (click)="generarPdfCotizacion(row)">
-                    <span>Ver PDF</span>
-                  </button>
-                  <button mat-menu-item *ngIf="permisos.enviarEmailCotizacion">
-                    <span>Enviar por Email</span>
-                  </button>
-                </mat-menu>
-              </div>
-
-        </ng-template>
-    </ngx-datatable-column>
-</ngx-datatable>
-    <!-- <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
-        #my_table_ class="material striped"
-        [rows]="listadoCotizaciones"
-        [headerHeight]="50"
-        [columnMode]="tabla.ColumnMode.force"
-        [rowHeight]="32"
-        [limit]="tabla.limit"
-
-        [footerHeight]="50"
-
-        [scrollbarH]="tabla.scrollH"
-
-        [loadingIndicator]="loading"
-        [externalPaging]="true"
-        [count]="page.count"
-        [offset]="page.offset"
-        (page)="cambiarPagina($event)"
-        [reorderable]="true"
+  <ngx-datatable #my_table_ class="material striped"
+    [rows]="listadoCotizaciones"
+    [headerHeight]="50"
+    [rowHeight]="36"
+    [columnMode]="tabla.ColumnMode.force"
+    [limit]="tabla.limit"
+    [footerHeight]="50"
+    [scrollbarH]="tabla.scrollH"
+    [loadingIndicator]="loading"
+    [externalPaging]="true"
+    [count]="page.count"
+    [offset]="page.offset"
+    (page)="cambiarPagina($event)"
+    [reorderable]="true"
     >
-      <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
-        <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-            <div *ngIf="(col.name == 'Estado Actual')" class="div_center">
-                <button [class]="tabla.getDescripcionEstadoCotizacion(row.estado)">{{ row.descripcion_estado }}</button>
-            </div>
+    @for (col of columnas.cols; track col) {
+      <ngx-datatable-column cellClass="getCellClass" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width" >
+        <ng-template let-row="row" let-value="value" ngx-datatable-cell-template  style="padding:0px;">
+          <span>  {{ col.mostrar === false ? '' : row[col.prop]  }}  </span>
+          @if ((col.name == 'Estado Actual')) {
             <div class="div_center">
-                <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu" *ngIf="(col.name == 'Opciones')" title="Opciones">
-                  <mat-icon>more_vert</mat-icon>
+              <button [class]="tabla.getDescripcionEstadoCotizacion(row.estado)">{{ row.descripcion_estado }}</button>
+            </div>
+          }
+          <div class="div_center">
+            @if ((col.name == 'Opc')) {
+              <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu" title="Opciones">
+                <mat-icon>more_vert</mat-icon>
+              </button>
+            }
+            <mat-menu #menu="matMenu">
+              @if ((row.estado == '0' || row.estado == '2') && permisos.modificarEstado) {
+                <button mat-menu-item (click)="activarCotizacion(row)">
+                  <span>Activar</span>
                 </button>
-                <mat-menu #menu="matMenu">
-                  <button mat-menu-item *ngIf="(row.estado == '0' || row.estado == '2') && permisos.modificarEstado" (click)="activarCotizacion(row)">
-                    <span>Activar</span>
-                  </button>
-                  <button mat-menu-item *ngIf="(permisos.visualizarCotizacion)" (click)="visualizarCotizacion(row)">
-                    <span>Visualizar</span>
-                  </button>
-                  <button mat-menu-item *ngIf="(row.estado == '1' && permisos.modificarCotizacion)" (click)="modificarCotizacionCliente(row)">
-                    <span>Modificar</span>
-                  </button>
-                  <button mat-menu-item *ngIf="(row.estado != '0') && !(row.estado === '6' || row.estado === '3' || row.estado === '5')" (click)="solicitarAutorizacion(row)">
-                    <span>Solicitar autorizacion</span>
-                  </button>
-                  <button mat-menu-item *ngIf="(texto.isEmpty(row.numero_pedido) && row.estado != '1' && row.estado != '0' && row.estado != '2') && permisos.cartera" (click)="generarObservacionCartera(row)">
-                    <span>Cartera</span>
-                  </button>
-                  <button mat-menu-item *ngIf="permisos.PDFCotizacion" (click)="generarPdfCotizacion(row)">
-                    <span>Ver PDF</span>
-                  </button>
-                  <button mat-menu-item *ngIf="permisos.enviarEmailCotizacion" (click)="obtenerOpciones(7, row['orden'], rowIndex)">
-                    <span>Enviar por Email</span>
-                  </button>
-                </mat-menu>
-              </div>
-            <span>  {{ col.val ? col.val(row) : row[col.prop] }}  </span>
+              }
+              @if ((permisos.visualizarCotizacion)) {
+                <button mat-menu-item (click)="visualizarCotizacion(row)">
+                  <span>Visualizar</span>
+                </button>
+              }
+              @if (((row.estado == '1' || row.estado == '4') && permisos.modificarCotizacion)) {
+                <button mat-menu-item (click)="modificarCotizacionCliente(row)">
+                  <span>Modificar</span>
+                </button>
+              }
+              @if ((row.estado != '0') && !(row.estado === '6' || row.estado === '3' || row.estado === '5')) {
+                <button mat-menu-item (click)="solicitarAutorizacion(row)">
+                  <span>Solicitar autorización</span>
+                </button>
+              }
+              @if ((texto.isEmpty(row.numero_pedido) && row.estado != '1' && row.estado != '0' && row.estado != '2') && permisos.cartera) {
+                <button mat-menu-item (click)="generarObservacionCartera(row)">
+                  <span>Cartera</span>
+                </button>
+              }
+              @if (permisos.PDFCotizacion) {
+                <button mat-menu-item (click)="generarPdfCotizacion(row)">
+                  <span>Ver PDF</span>
+                </button>
+              }
+              @if (permisos.enviarEmailCotizacion) {
+                <button mat-menu-item>
+                  <span>Enviar por Email</span>
+                </button>
+              }
+            </mat-menu>
+          </div>
         </ng-template>
       </ngx-datatable-column>
-    </ngx-datatable> -->
-  </div>
+    }
+  </ngx-datatable>
+  <!-- <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+  #my_table_ class="material striped"
+  [rows]="listadoCotizaciones"
+  [headerHeight]="50"
+  [columnMode]="tabla.ColumnMode.force"
+  [rowHeight]="32"
+  [limit]="tabla.limit"
+
+  [footerHeight]="50"
+
+  [scrollbarH]="tabla.scrollH"
+
+  [loadingIndicator]="loading"
+  [externalPaging]="true"
+  [count]="page.count"
+  [offset]="page.offset"
+  (page)="cambiarPagina($event)"
+  [reorderable]="true"
+  >
+  <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
+    <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+      <div *ngIf="(col.name == 'Estado Actual')" class="div_center">
+        <button [class]="tabla.getDescripcionEstadoCotizacion(row.estado)">{{ row.descripcion_estado }}</button>
+      </div>
+      <div class="div_center">
+        <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu" *ngIf="(col.name == 'Opciones')" title="Opciones">
+          <mat-icon>more_vert</mat-icon>
+        </button>
+        <mat-menu #menu="matMenu">
+          <button mat-menu-item *ngIf="(row.estado == '0' || row.estado == '2') && permisos.modificarEstado" (click)="activarCotizacion(row)">
+            <span>Activar</span>
+          </button>
+          <button mat-menu-item *ngIf="(permisos.visualizarCotizacion)" (click)="visualizarCotizacion(row)">
+            <span>Visualizar</span>
+          </button>
+          <button mat-menu-item *ngIf="(row.estado == '1' && permisos.modificarCotizacion)" (click)="modificarCotizacionCliente(row)">
+            <span>Modificar</span>
+          </button>
+          <button mat-menu-item *ngIf="(row.estado != '0') && !(row.estado === '6' || row.estado === '3' || row.estado === '5')" (click)="solicitarAutorizacion(row)">
+            <span>Solicitar autorizacion</span>
+          </button>
+          <button mat-menu-item *ngIf="(texto.isEmpty(row.numero_pedido) && row.estado != '1' && row.estado != '0' && row.estado != '2') && permisos.cartera" (click)="generarObservacionCartera(row)">
+            <span>Cartera</span>
+          </button>
+          <button mat-menu-item *ngIf="permisos.PDFCotizacion" (click)="generarPdfCotizacion(row)">
+            <span>Ver PDF</span>
+          </button>
+          <button mat-menu-item *ngIf="permisos.enviarEmailCotizacion" (click)="obtenerOpciones(7, row['orden'], rowIndex)">
+            <span>Enviar por Email</span>
+          </button>
+        </mat-menu>
+      </div>
+      <span>  {{ col.val ? col.val(row) : row[col.prop] }}  </span>
+    </ng-template>
+  </ngx-datatable-column>
+</ngx-datatable> -->
+</div>

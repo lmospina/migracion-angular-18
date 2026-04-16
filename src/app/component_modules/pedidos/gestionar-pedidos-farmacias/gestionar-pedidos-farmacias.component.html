@@ -1,104 +1,129 @@
 <div class="dft_flex_nowrap dft_justify_center dft_align_center">
-    <hr style="width:100%;">
-    <div>
-        <p></p>
-        <mat-chip-set aria-label="Fish selection" style="width: 100%;">
+  <hr style="width:100%;">
+  <div>
+    <p></p>
+    <mat-chip-set aria-label="Fish selection" style="width: 100%;">
             <mat-chip  style="width: max-content;
                             display: block;
                             text-align: center;
                             min-width: 800px;
                             color: white;
                             background: hsl(223, 61%, 47%);">BODEGA DUANA  | Tipo : {{ pedido.tipo == 0 ? 'Individual' : (pedido.tipo == 1 ? 'Multiple' : 'No identidicado' )}} | Fecha Creacion: {{ pedido.fechaCreacion }}
-            </mat-chip>
-        </mat-chip-set>
-        <p></p>
-    </div>
-    <hr style="width:100%;">
+      </mat-chip>
+    </mat-chip-set>
+    <p></p>
+  </div>
+  <hr style="width:100%;">
 </div>
 <div layout="row" [style]="'padding-bottom: 5px;' +'text-align: center;position: relative;'">
-    <!-- NOTA: hay que encontrar la forma de que el div con el numero    de cotizacion o de pedido "flote" para que-->
-    <h1 class="mat-headline gray_title" style="margin-bottom:5px; display: inline;float: center;z-index: 1;"> Gestionar Pedido Farmacia</h1>
-    <div *ngIf="pedido.numeroPedido || pedido.numeroCotizacion" style=" float: right;font-size: 35px;"><strong> {{ pedido.numeroPedido > 0 ? ('Pedido #' + pedido.numeroPedido) : (pedido.numeroCotizacion > 0 ? ('Cotizacion #' + pedido.numeroCotizacion) : '') }} </strong></div>
-    <hr [style]="'width: 100%;'" align="left" />
-    <!-- <mat-divider style="width: 50%;"></mat-divider> -->
+  <!-- NOTA: hay que encontrar la forma de que el div con el numero    de cotizacion o de pedido "flote" para que-->
+  <h1 class="mat-headline gray_title" style="margin-bottom:5px; display: inline;float: center;z-index: 1;"> Gestionar Pedido Farmacia</h1>
+  @if (pedido.numeroPedido || pedido.numeroCotizacion) {
+    <div style=" float: right;font-size: 35px;"><strong> {{ pedido.numeroPedido > 0 ? ('Pedido #' + pedido.numeroPedido) : (pedido.numeroCotizacion > 0 ? ('Cotizacion #' + pedido.numeroCotizacion) : '') }} </strong></div>
+  }
+  <hr [style]="'width: 100%;'" align="left" />
+  <!-- <mat-divider style="width: 50%;"></mat-divider> -->
 </div>
 <div class="dft_flex dft_column dft_mr_top_10">
-    <div style="width: 100%;">
-        <div style="margin: 0em 0.5em">
+  <div style="width: 100%;">
+    <div style="margin: 0em 0.5em">
 
-            <app-dft-select-srch-ngx _width="19%" [data]="empresas" [value]="pedido.farmacia" placeholder="Farmacias" class="dft_mr_right_5"
-                (valueChange)="asignar('farmacia',$event, 'pedido');obtenerCentroUtilidad($event);" [activo]="!texto.isEmpty(pedido.numeroPedido)"></app-dft-select-srch-ngx>
+      <app-dft-select-srch-ngx _width="19%" [data]="empresas" [value]="pedido.farmacia" placeholder="Farmacias" class="dft_mr_right_5"
+      (valueChange)="asignar('farmacia',$event, 'pedido');obtenerCentroUtilidad($event);" [activo]="!texto.isEmpty(pedido.numeroPedido)"></app-dft-select-srch-ngx>
 
-            <app-dft-select-srch-ngx _width="19%" [data]="centrosUtilidad" [value]="pedido.centroUtilidad" placeholder="Centros Utilidad" class="dft_mr_right_5"
-                (valueChange)="asignar('centroUtilidad',$event, 'pedido');obtenerBodegas($event)" [activo]="!texto.isEmpty(pedido.numeroPedido)"></app-dft-select-srch-ngx>
+      <app-dft-select-srch-ngx _width="19%" [data]="centrosUtilidad" [value]="pedido.centroUtilidad" placeholder="Centros Utilidad" class="dft_mr_right_5"
+      (valueChange)="asignar('centroUtilidad',$event, 'pedido');obtenerBodegas($event)" [activo]="!texto.isEmpty(pedido.numeroPedido)"></app-dft-select-srch-ngx>
 
-            <app-dft-select-srch-ngx _width="19%" [data]="bodegas" [value]="pedido.bodega" placeholder="Bodega" class="dft_mr_right_5"
-                (valueChange)="asignar('bodega',$event, 'pedido');consultarEncabezadoTemporal($event)" [activo]="!texto.isEmpty(pedido.numeroPedido)"></app-dft-select-srch-ngx>
+      <app-dft-select-srch-ngx _width="19%" [data]="bodegas" [value]="pedido.bodega" placeholder="Bodega" class="dft_mr_right_5"
+      (valueChange)="asignar('bodega',$event, 'pedido');consultarEncabezadoTemporal($event)" [activo]="!texto.isEmpty(pedido.numeroPedido)"></app-dft-select-srch-ngx>
 
-            <app-dft-select-srch-ngx _width="19%" [data]="tiposUrgencia" [value]="pedido.tipoUrgencia" placeholder="Prioridades pedido"  class="dft_mr_right_5"
-                (valueChange)="asignar('tipoUrgencia',$event, 'pedido')" [activo]="!texto.isEmpty(pedido.numeroPedido)"></app-dft-select-srch-ngx>
+      <app-dft-select-srch-ngx _width="19%" [data]="tiposUrgencia" [value]="pedido.tipoUrgencia" placeholder="Prioridades pedido"  class="dft_mr_right_5"
+      (valueChange)="asignar('tipoUrgencia',$event, 'pedido')" [activo]="!texto.isEmpty(pedido.numeroPedido)"></app-dft-select-srch-ngx>
 
-            <mat-form-field style="width: 19%; height: 50%;" class="dft_mr_top_15">
-                <mat-label>Observaciónes</mat-label>
-                <textarea matInput  [(ngModel)]="pedido.observacion" [disabled]="!texto.isEmpty(pedido.numeroPedido) && !modificacionEspecial"></textarea>
-            </mat-form-field>
+      <mat-form-field style="width: 19%; height: 50%;" class="dft_mr_top_15">
+        <mat-label>Observaciónes</mat-label>
+        <textarea matInput  [(ngModel)]="pedido.observacion" [disabled]="!texto.isEmpty(pedido.numeroPedido) && !modificacionEspecial"></textarea>
+      </mat-form-field>
 
 
+    </div>
+  </div>
+  <div>
+    @if ((permisos.modificarPedido || permisos.modificacionEspecial ||  permisos.crearPedidos)) {
+      <div class="dft_flex">
+        <div style="padding-bottom: 1.34375em; margin: 0em 0.5em" >
+          <button  mat-button class="_bg_primary _color_white dft_mr_right_5" [disabled]="!(habilitarIncluirProductos() && validarCampos())" (click)="buscarProductos()">Buscar Productos</button>
         </div>
-    </div>
-    <div>
-        <div class="dft_flex" *ngIf="(permisos.modificarPedido || permisos.modificacionEspecial ||  permisos.crearPedidos)">
-            <div style="padding-bottom: 1.34375em; margin: 0em 0.5em" >
-                <button  mat-button class="_bg_primary _color_white dft_mr_right_5" [disabled]="!(habilitarIncluirProductos() && validarCampos())" (click)="buscarProductos()">Buscar Productos</button>
-            </div>
-            <div style="padding-bottom: 1.34375em; margin: 0em 0.5em" *ngIf="permisos.cargarPlano && !pedido.numeroPedido">
-                <button mat-button class="_bg_primary _color_white dft_mr_right_5" [disabled]="!(habilitarIncluirProductos() && validarCampos())" (click)="openUploadFile()">Subir Archivo Plano</button>
-            </div>
-        </div>
-    </div>
+        @if (permisos.cargarPlano && !pedido.numeroPedido) {
+          <div style="padding-bottom: 1.34375em; margin: 0em 0.5em">
+            <button mat-button class="_bg_primary _color_white dft_mr_right_5" [disabled]="!(habilitarIncluirProductos() && validarCampos())" (click)="openUploadFile()">Subir Archivo Plano</button>
+          </div>
+        }
+      </div>
+    }
+  </div>
 
 
-    <div>
-        <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
-            #my_table_ class="material striped"
-            [rows]="pedido.productos"
-            [headerHeight]="50"
-            [columnMode]="tabla.ColumnMode.force"
-            [rowHeight]="32"
-            [limit]="tabla.limit"
-            [footerHeight]="50"
-            [scrollbarH]="tabla.scrollH"
-        >
-            <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width"  [prop]="col.prop" [name]="col.name" [width]="col.width">
-                <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-                    <div *ngIf="(col.name == 'Codigo')">
-                        <button [class]="tiposProducto[row.tipo_producto_id].class">{{ tiposProducto[row.tipo_producto_id].cod }}</button> {{ row.codigo_producto }}
-                    </div>
-                    <div *ngIf="(col.name == 'Cantidad Pendiente')">
-                        <input class="_input"  type="text" [(ngModel)]="row.cantidad_pendiente" (keypress)="texto.valNum($event, false)" [disabled]="!permisos.modificarPedido || validaEdicion(row)"/>
-                    </div>
-                    <div *ngIf="(col.name == 'Modificar Cantidad')">
-                        <input class="_input"  type="text" [(ngModel)]="row.cantidad_solic" (keypress)="texto.valNum($event, false) ? onModificarCantidad($event, row) : false" [disabled]="!(!texto.isEmpty(pedido.numeroPedido) && permisos.modificarPedido && onHabilitarCantidad(row) && modificacion)"/>
-                    </div>
-                    <div class="dft_flex_nowrap datatable-cell-center" *ngIf="(col.name == 'Opciones')">
-                        <button  title="Eliminar Producto" (click)="eliminarProducto(row)" mat-icon-button class="_color_black" [disabled]="!texto.isEmpty(pedido.numeroPedido) ?  validaEliminacion(row) : !permisos.eliminarTemporal">
-                            <mat-icon>cancel</mat-icon>
-                        </button>
-                    </div>
-
-                    <span class="{{ col.type ?  tabla.obtenerClase(col.type) : '' }}">  {{ col.type ? tabla.obtenerValor((col.val ? col.val(row) : row[col.prop]), col.type) : (col.val ? col.val(row) : row[col.prop])}}  </span>
-                </ng-template>
-            </ngx-datatable-column>
-        </ngx-datatable>
+  <div>
+    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+      #my_table_ class="material striped"
+      [rows]="pedido.productos"
+      [headerHeight]="50"
+      [columnMode]="tabla.ColumnMode.force"
+      [rowHeight]="32"
+      [limit]="tabla.limit"
+      [footerHeight]="50"
+      [scrollbarH]="tabla.scrollH"
+      >
+      @for (col of columnas.cols; track col) {
+        <ngx-datatable-column cellClass="getCellClass" class="dft_row_width"  [prop]="col.prop" [name]="col.name" [width]="col.width">
+          <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+            @if ((col.name == 'Codigo')) {
+              <div>
+                <button [class]="tiposProducto[row.tipo_producto_id].class">{{ tiposProducto[row.tipo_producto_id].cod }}</button> {{ row.codigo_producto }}
+              </div>
+            }
+            @if ((col.name == 'Cantidad Pendiente')) {
+              <div>
+                <input class="_input"  type="text" [(ngModel)]="row.cantidad_pendiente" (keypress)="texto.valNum($event, false)" [disabled]="!permisos.modificarPedido || validaEdicion(row)"/>
+              </div>
+            }
+            @if ((col.name == 'Modificar Cantidad')) {
+              <div>
+                <input class="_input"  type="text" [(ngModel)]="row.cantidad_solic" (keypress)="texto.valNum($event, false) ? onModificarCantidad($event, row) : false" [disabled]="!(!texto.isEmpty(pedido.numeroPedido) && permisos.modificarPedido && onHabilitarCantidad(row) && modificacion)"/>
+              </div>
+            }
+            @if ((col.name == 'Opciones')) {
+              <div class="dft_flex_nowrap datatable-cell-center">
+                <button  title="Eliminar Producto" (click)="eliminarProducto(row)" mat-icon-button class="_color_black" [disabled]="!texto.isEmpty(pedido.numeroPedido) ?  validaEliminacion(row) : !permisos.eliminarTemporal">
+                  <mat-icon>cancel</mat-icon>
+                </button>
+              </div>
+            }
+            <span class="{{ col.type ?  tabla.obtenerClase(col.type) : '' }}">  {{ col.type ? tabla.obtenerValor((col.val ? col.val(row) : row[col.prop]), col.type) : (col.val ? col.val(row) : row[col.prop])}}  </span>
+          </ng-template>
+        </ngx-datatable-column>
+      }
+    </ngx-datatable>
+  </div>
+  <div style="text-align: right">
+    <div style="padding-bottom: 1.34375em; margin: 0em 0.5em">
+      <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="volver()">Volver</button>
+      @if (pedido.esTemporal) {
+        <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="onEliminarPedidoTemporal()">Eliminar Termporal</button>
+      }
+      @if (pedido.esTemporal) {
+        <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="actualizarObservacion()">Guardar Termporal</button>
+      }
+      @if (pedido.esTemporal && permisos.crearPedidos) {
+        <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="onGenerarPedido()">Generar Pedido</button>
+      }
+      @if (pedido.numeroPedido) {
+        <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="generarPdf()">Generar PDF</button>
+      }
+      @if (pedido.numeroPedido && modificacionEspecial) {
+        <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="actualizarPedido()">Guardar</button>
+      }
     </div>
-    <div style="text-align: right">
-        <div style="padding-bottom: 1.34375em; margin: 0em 0.5em">
-            <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="volver()">Volver</button>
-            <button mat-button class="_bg_primary _color_white dft_mr_right_5" *ngIf="pedido.esTemporal" (click)="onEliminarPedidoTemporal()">Eliminar Termporal</button>
-            <button mat-button class="_bg_primary _color_white dft_mr_right_5" *ngIf="pedido.esTemporal" (click)="actualizarObservacion()">Guardar Termporal</button>
-            <button mat-button class="_bg_primary _color_white dft_mr_right_5" *ngIf="pedido.esTemporal && permisos.crearPedidos" (click)="onGenerarPedido()">Generar Pedido</button>
-            <button mat-button class="_bg_primary _color_white dft_mr_right_5" *ngIf="pedido.numeroPedido" (click)="generarPdf()">Generar PDF</button>
-            <button mat-button class="_bg_primary _color_white dft_mr_right_5" *ngIf="pedido.numeroPedido && modificacionEspecial" (click)="actualizarPedido()">Guardar</button>
-        </div>
-    </div>
+  </div>
 </div>

@@ -1,12 +1,14 @@
-  <mat-form-field [ngStyle]="{'width': _width}">
-    <mat-select [(value)]="data[0]" (click)="itemSeleccionado(data[0])" [placeholder]="placeholder" #singleSelect [disabled]="activo">
-      <mat-option>
-        <ngx-mat-select-search [formControl]="listFilterCtrl" placeholderLabel="Buscar"></ngx-mat-select-search>
-      </mat-option>
+<mat-form-field [ngStyle]="{'width': _width}">
+  <mat-select [(value)]="data[0]" (click)="itemSeleccionado(data[0])" [placeholder]="placeholder" #singleSelect [disabled]="activo">
+    <mat-option>
+      <ngx-mat-select-search [formControl]="listFilterCtrl" placeholderLabel="Buscar"></ngx-mat-select-search>
+    </mat-option>
 
-      <mat-option *ngFor="let item of filteredItems | async" [value]="item" (click)="itemSeleccionado(item)">
+    @for (item of filteredItems | async; track item) {
+      <mat-option [value]="item" (click)="itemSeleccionado(item)">
         {{item.name}}
       </mat-option>
-    </mat-select>
-  </mat-form-field>
-  <!-- Selected Bank: {{listCtrl.value?.name}} -->
+    }
+  </mat-select>
+</mat-form-field>
+<!-- Selected Bank: {{listCtrl.value?.name}} -->

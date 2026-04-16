@@ -1,13 +1,17 @@
 <div class="dft_flex_nowrap dft_justify_center dft_align_center dft_mr_bottom_20">
-    <mat-toolbar>
-        <span style="margin-inline: auto;">Creacion</span>
-    </mat-toolbar>
+  <mat-toolbar>
+    <span style="margin-inline: auto;">Creacion</span>
+  </mat-toolbar>
 </div>
 
 <div class="dft_flex dft_justify_between dft_align_center" style="padding-top: 50px; position: absolute;">
-    <button mat-button class="_bg_primary _color_white dft_mr_right_5" *ngIf="validacionPermisos.sw_crear_modificar_codificacion_productos" (click)="grupo($event)">Grupo</button>
-    <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="clase($event)">Clase(Laboratorio)</button>
-    <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="subclaseMolecula($event)">Subclase(Molecula)</button>
-    <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="subclaseInsumo($event)">Subclase(Insumos)</button>
-    <button mat-button class="_bg_primary _color_white dft_mr_right_5" *ngIf="validacionPermisos.sw_crear_modificar_codificacion_productos" (click)="crearProducto($event)">Crear Producto</button>    
+  @if (validacionPermisos.sw_crear_modificar_codificacion_productos) {
+    <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="grupo($event)">Grupo</button>
+  }
+  <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="clase($event)">Clase(Laboratorio)</button>
+  <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="subclaseMolecula($event)">Subclase(Molecula)</button>
+  <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="subclaseInsumo($event)">Subclase(Insumos)</button>
+  @if (validacionPermisos.sw_crear_modificar_codificacion_productos) {
+    <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="crearProducto($event)">Crear Producto</button>
+  }
 </div>

@@ -1,18 +1,22 @@
 <app-dft-titulo-modulo titulo="Administración Pedidos"></app-dft-titulo-modulo>
 
 <mat-tab-group [selectedIndex]="step"  (selectedIndexChange)="step = $event;">
-    <mat-tab>
-        <ng-template mat-tab-label>
-            <mat-icon class="example-tab-icon">list</mat-icon>
-            Cotizaciones
-        </ng-template>
-        <app-listar-cotizaciones-clientes *ngIf="step == 0"></app-listar-cotizaciones-clientes>
-    </mat-tab>
-    <mat-tab>
-        <ng-template mat-tab-label>
-            <mat-icon class="example-tab-icon">list</mat-icon>
-            Pedidos Clientes
-        </ng-template>
-        <app-listar-pedidos-clientes *ngIf="step == 1"></app-listar-pedidos-clientes>
-    </mat-tab>
+  <mat-tab>
+    <ng-template mat-tab-label>
+      <mat-icon class="example-tab-icon">list</mat-icon>
+      Cotizaciones
+    </ng-template>
+    @if (step == 0) {
+      <app-listar-cotizaciones-clientes></app-listar-cotizaciones-clientes>
+    }
+  </mat-tab>
+  <mat-tab>
+    <ng-template mat-tab-label>
+      <mat-icon class="example-tab-icon">list</mat-icon>
+      Pedidos Clientes
+    </ng-template>
+    @if (step == 1) {
+      <app-listar-pedidos-clientes></app-listar-pedidos-clientes>
+    }
+  </mat-tab>
 </mat-tab-group>

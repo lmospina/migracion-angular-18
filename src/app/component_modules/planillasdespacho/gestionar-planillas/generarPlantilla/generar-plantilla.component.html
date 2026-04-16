@@ -1,89 +1,91 @@
 <div style="width: 100%;">
-    <div style="text-align: center; padding-bottom: 5px;">
-        <h1 style="margin-bottom:5px; display: inline;" [ngClass]="numeroPlantilla == 0? '' : 'plantillaTop'">Generar Plantilla - Guia # {{numeroPlantilla}}</h1>
-        <button mat-icon-button class="close-button" [mat-dialog-close]="true">
-            <mat-icon class="close-icon" color="warn">close</mat-icon>
-        </button>
-        <hr class="style-gradient-blue" style="width: 100%; padding-bottom: 5px;"/>
-    </div>
+  <div style="text-align: center; padding-bottom: 5px;">
+    <h1 style="margin-bottom:5px; display: inline;" [ngClass]="numeroPlantilla == 0? '' : 'plantillaTop'">Generar Plantilla - Guia # {{numeroPlantilla}}</h1>
+    <button mat-icon-button class="close-button" [mat-dialog-close]="true">
+      <mat-icon class="close-icon" color="warn">close</mat-icon>
+    </button>
+    <hr class="style-gradient-blue" style="width: 100%; padding-bottom: 5px;"/>
+  </div>
 </div>
 
 <div class="dft_flex dft_column dft_mr_top_10">
-    <div style="width: 100%; display: flex;">
-        <div style="width: 78%;">
-            <app-dft-select-srch-ngx _width="31%" [value]="valueTipoGuia" [config]="config" [data]="listaTipoGuia"
-                placeholder = "Seleccionar Tipo de Guia" class="dft_mr_right_5 dft_mr_left_5" (valueChange)="asignar('valueTipoGuia', $event)" [disabled]="inhabilitarCampos()"></app-dft-select-srch-ngx>
-        
-            <app-dft-select-srch-ngx _width="35%" [value]="valueTransportadora" [config]="config" [data]="listaTransportadoras"
-                placeholder = "Seleccionar Transportadora" class="dft_mr_right_5 dft_mr_left_5" (valueChange)="asignar('valueTransportadora', $event)" [disabled]="inhabilitarCampos()"></app-dft-select-srch-ngx>
-        
-            <mat-form-field style="width: 30%; cursor: no-drop;" class="dft_mr_right_5 dft_mr_left_5">
-                <mat-label>Numero Guia</mat-label>
-                <input matInput placeholder="N° Guia" [(ngModel)]="valueNumGuia" 
-                    (valueChange)="asignar('valueNumGuia', $event)" disabled>
-            </mat-form-field>
-            
-            <mat-form-field style="width: calc(40% - 5px);" class="dft_mr_right_5 dft_mr_left_5">
-                <mat-label>Observacion</mat-label>
-                <textarea matInput placeholder="Escriba una observacion" [(ngModel)]="valueObservacion" id="observacion"  [readonly]="inhabilitarCampos()"
-                    (ngModelChange)="asignar('valueObservacion', $event)" required></textarea>
-            </mat-form-field>  
+  <div style="width: 100%; display: flex;">
+    <div style="width: 78%;">
+      <app-dft-select-srch-ngx _width="31%" [value]="valueTipoGuia" [config]="config" [data]="listaTipoGuia"
+      placeholder = "Seleccionar Tipo de Guia" class="dft_mr_right_5 dft_mr_left_5" (valueChange)="asignar('valueTipoGuia', $event)" [disabled]="inhabilitarCampos()"></app-dft-select-srch-ngx>
 
-            <mat-form-field style="width: calc(27% - 6px)" class="dft_mr_right_5 dft_mr_left_5" >
-                <mat-label>Numero Placa</mat-label>
-                <input matInput placeholder="N° Placa" [(ngModel)]="valueNumPlaca" [readonly]="inhabilitarCampos()"
-                    (valueChange)="asignar('valueNumPlaca', $event)" required appForceUppercase>
-            </mat-form-field>
-        
-            <mat-form-field style="width: 30%" class="dft_mr_right_5 dft_mr_left_5" >
-                <mat-label>Conductor</mat-label>
-                <input matInput placeholder="Conductor" [(ngModel)]="valueConductor"  [readonly]="inhabilitarCampos()"
-                    (valueChange)="asignar('valueConductor', $event)" required appForceUppercase>
-            </mat-form-field>        
-        </div>
+      <app-dft-select-srch-ngx _width="35%" [value]="valueTransportadora" [config]="config" [data]="listaTransportadoras"
+      placeholder = "Seleccionar Transportadora" class="dft_mr_right_5 dft_mr_left_5" (valueChange)="asignar('valueTransportadora', $event)" [disabled]="inhabilitarCampos()"></app-dft-select-srch-ngx>
 
-        <div style="width: 2%; display: flex;">
+      <mat-form-field style="width: 30%; cursor: no-drop;" class="dft_mr_right_5 dft_mr_left_5">
+        <mat-label>Numero Guia</mat-label>
+        <input matInput placeholder="N° Guia" [(ngModel)]="valueNumGuia"
+          (valueChange)="asignar('valueNumGuia', $event)" disabled>
+        </mat-form-field>
+
+        <mat-form-field style="width: calc(40% - 5px);" class="dft_mr_right_5 dft_mr_left_5">
+          <mat-label>Observacion</mat-label>
+          <textarea matInput placeholder="Escriba una observacion" [(ngModel)]="valueObservacion" id="observacion"  [readonly]="inhabilitarCampos()"
+          (ngModelChange)="asignar('valueObservacion', $event)" required></textarea>
+        </mat-form-field>
+
+        <mat-form-field style="width: calc(27% - 6px)" class="dft_mr_right_5 dft_mr_left_5" >
+          <mat-label>Numero Placa</mat-label>
+          <input matInput placeholder="N° Placa" [(ngModel)]="valueNumPlaca" [readonly]="inhabilitarCampos()"
+            (valueChange)="asignar('valueNumPlaca', $event)" required appForceUppercase>
+          </mat-form-field>
+
+          <mat-form-field style="width: 30%" class="dft_mr_right_5 dft_mr_left_5" >
+            <mat-label>Conductor</mat-label>
+            <input matInput placeholder="Conductor" [(ngModel)]="valueConductor"  [readonly]="inhabilitarCampos()"
+              (valueChange)="asignar('valueConductor', $event)" required appForceUppercase>
+            </mat-form-field>
+          </div>
+
+          <div style="width: 2%; display: flex;">
             <mat-divider [vertical]="true" style="height: 100%;"></mat-divider>
-        </div>
+          </div>
 
-        <div style="width: 20%;">
+          <div style="width: 20%;">
             <mat-label>Fecha</mat-label>
             <h1>{{fechaPlantilla}}</h1>
-            
+
             <mat-label>Estado</mat-label>
             <h1>{{estadoPlantilla}}</h1>
+          </div>
         </div>
-    </div>
-</div>
+      </div>
 
-<div class="dft_flex dft_column dft_mr_top_10">
-    <div style="width: 100%; display: flex; margin-top: -10px;">
-        <div style="width: 79%;">
+      <div class="dft_flex dft_column dft_mr_top_10">
+        <div style="width: 100%; display: flex; margin-top: -10px;">
+          <div style="width: 79%;">
             <!-- <button mat-button style="width: 12%;" class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10"
-                (click)="buscarRemisiones()" [disabled]="validaButton(false)" *ngIf="(estadoPlantilla == 'ACTIVA')">
-                <span class="glyphicon glyphicon-plus"><b><i class="bi bi-plus-lg" style="font-size: large;"></i></b>Buscar Remisiones</span>
-            </button> -->
+            (click)="buscarRemisiones()" [disabled]="validaButton(false)" *ngIf="(estadoPlantilla == 'ACTIVA')">
+            <span class="glyphicon glyphicon-plus"><b><i class="bi bi-plus-lg" style="font-size: large;"></i></b>Buscar Remisiones</span>
+          </button> -->
 
-            <button class="btn_primary dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" mat-raised-button (click)="buscarRemisiones()" 
-                [disabled]="validaButton(false)" *ngIf="(estadoPlantilla == 'ACTIVA')">
-                <mat-icon>add_circle_outline</mat-icon>
-                Buscar Remisiones
+          @if ((estadoPlantilla == 'ACTIVA')) {
+            <button class="btn_primary dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" mat-raised-button (click)="buscarRemisiones()"
+              [disabled]="validaButton(false)">
+              <mat-icon>add_circle_outline</mat-icon>
+              Buscar Remisiones
             </button>
+          }
         </div>
         <div style="width: 21%;">
-            <mat-form-field appearance="outline" style="margin-bottom: 0px !important; width: 100% !important">
-                <mat-label>Buscar</mat-label>
-                <input matInput placeholder="Buscar Prefijo" (keydown.enter)="buscarProductos()" [(ngModel)]="filtroBusqueda">
-                <mat-icon class="cursor-pointer" matSuffix (click)="buscarProductos()">search</mat-icon>
-            </mat-form-field>
+          <mat-form-field appearance="outline" style="margin-bottom: 0px !important; width: 100% !important">
+            <mat-label>Buscar</mat-label>
+            <input matInput placeholder="Buscar Prefijo" (keydown.enter)="buscarProductos()" [(ngModel)]="filtroBusqueda">
+            <mat-icon class="cursor-pointer" matSuffix (click)="buscarProductos()">search</mat-icon>
+          </mat-form-field>
         </div>
+      </div>
     </div>
-</div>
 
-<mat-divider></mat-divider>
+    <mat-divider></mat-divider>
 
-<div style="align-self: center; width: 100%; margin-bottom: 15px;">
-    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+    <div style="align-self: center; width: 100%; margin-bottom: 15px;">
+      <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
         #my_table_ class="material striped"
         [rows]="listaDocPlantillaDespacho"
         [headerHeight]="50"
@@ -98,86 +100,98 @@
         [offset]="page.offset"
         (page)="cambiarPagina($event)"
         [reorderable]="true"
-    >
-    <ngx-datatable-column *ngFor="let col of columnas.cols" class="dft_row_width" [name]="col.name" [width]="col.width" [prop]="col.prop">
+        >
+        @for (col of columnas.cols; track col) {
+          <ngx-datatable-column class="dft_row_width" [name]="col.name" [width]="col.width" [prop]="col.prop">
             <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-                <div *ngIf="(col.name != 'Opciones' && col.name != '')">
-                    {{row[col.prop]}}
+              @if ((col.name != 'Opciones' && col.name != '')) {
+                <div>
+                  {{row[col.prop]}}
                 </div>
-                <div class="div_center" *ngIf="(col.name == 'Opciones')">
-                    <button mat-icon-button  aria-label="Example icon-button with a menu" title="Opciones" (click)="modificarRemision(row)" [disabled]="data.estadoPlantilla == ESTADO_DEPACHADA">
-                        <i style="font-size: x-large;" class="bi bi-pencil-square"></i>
-                    </button>
+              }
+              @if ((col.name == 'Opciones')) {
+                <div class="div_center">
+                  <button mat-icon-button  aria-label="Example icon-button with a menu" title="Opciones" (click)="modificarRemision(row)" [disabled]="data.estadoPlantilla == ESTADO_DEPACHADA">
+                    <i style="font-size: x-large;" class="bi bi-pencil-square"></i>
+                  </button>
                 </div>
-                <div *ngIf="(col.name == '')">
-                    <input class="inputCheckBoxTable" type="checkbox" [(ngModel)]="row.check" (change)="asignar('check', row)">
+              }
+              @if ((col.name == '')) {
+                <div>
+                  <input class="inputCheckBoxTable" type="checkbox" [(ngModel)]="row.check" (change)="asignar('check', row)">
                 </div>
+              }
             </ng-template>
-        </ngx-datatable-column>
-    </ngx-datatable>
-</div>
+          </ngx-datatable-column>
+        }
+      </ngx-datatable>
+    </div>
 
-<div style="direction: rtl;">
-    <!-- <button mat-button style="width: 10%; margin-top: 15px;" class="_bg_primary _color_white" [disabled]="listaDocEliminar.length <= 0">
-        <span class="glyphicon glyphicon-plus" (click)="eliminarDocumento()">Eliminar<i class="bi bi-x"></i></span>
+    <div style="direction: rtl;">
+      <!-- <button mat-button style="width: 10%; margin-top: 15px;" class="_bg_primary _color_white" [disabled]="listaDocEliminar.length <= 0">
+      <span class="glyphicon glyphicon-plus" (click)="eliminarDocumento()">Eliminar<i class="bi bi-x"></i></span>
     </button> -->
 
     <button class="btn_primary dft_mr_top_15" (click)="eliminarDocumento('¿Esta seguro que desea eliminar los sgts documentos?', 'eliminarDocumentoPlanilla')" mat-raised-button
-        [disabled]="listaDocEliminar.length <= 0">
-        Eliminar
-        <mat-icon>done</mat-icon>
+      [disabled]="listaDocEliminar.length <= 0">
+      Eliminar
+      <mat-icon>done</mat-icon>
     </button>
-</div>
+  </div>
 
-<div style="display: flex; margin-top: 15px;">
+  <div style="display: flex; margin-top: 15px;">
     <div style="width: 80%;"></div>
     <div style="width: 20%; display: ruby;">
-        <mat-divider></mat-divider>
-            <div style="width: 90%;">
-                <h3>Total Cajas</h3>
-            </div>
-            <div style="width: 10%;">
-                <h3>{{totalCajas}}</h3>
-            </div>
-        <mat-divider></mat-divider>
-            <div style="width: 90%;">
-                <h3>Total Neveras</h3>
-            </div>
-            <div style="width: 10%;">
-                <h3>{{totalNeveras}}</h3>
-            </div>
-        <mat-divider></mat-divider>
-            <div style="width: 90%;">
-                <h3>Total Bolsas</h3>
-            </div>
-            <div style="width: 10%;">
-                <h3>{{totalBolsas}}</h3>
-            </div>
+      <mat-divider></mat-divider>
+      <div style="width: 90%;">
+        <h3>Total Cajas</h3>
+      </div>
+      <div style="width: 10%;">
+        <h3>{{totalCajas}}</h3>
+      </div>
+      <mat-divider></mat-divider>
+      <div style="width: 90%;">
+        <h3>Total Neveras</h3>
+      </div>
+      <div style="width: 10%;">
+        <h3>{{totalNeveras}}</h3>
+      </div>
+      <mat-divider></mat-divider>
+      <div style="width: 90%;">
+        <h3>Total Bolsas</h3>
+      </div>
+      <div style="width: 10%;">
+        <h3>{{totalBolsas}}</h3>
+      </div>
     </div>
-</div>
+  </div>
 
-<div style="direction: rtl;">
-    
-    <button class="btn_primary dft_mr_left_5 dft_mr_top_5 dft_mr_right_5" (click)="despachar()" mat-raised-button
-        *ngIf="(estadoPlantilla == 'ACTIVA' )" [disabled]="listaDocPlantillaDespacho.length <= 0">
+  <div style="direction: rtl;">
+
+    @if ((estadoPlantilla == 'ACTIVA' )) {
+      <button class="btn_primary dft_mr_left_5 dft_mr_top_5 dft_mr_right_5" (click)="despachar()" mat-raised-button
+        [disabled]="listaDocPlantillaDespacho.length <= 0">
         Despachar
         <mat-icon>done</mat-icon>
-    </button>
+      </button>
+    }
 
-    <button class="btn_primary dft_mr_left_5 dft_mr_top_5 dft_mr_right_5" (click)="modificarPlanilla()" mat-raised-button
-        *ngIf="(estadoPlantilla == 'ACTIVA')">
+    @if ((estadoPlantilla == 'ACTIVA')) {
+      <button class="btn_primary dft_mr_left_5 dft_mr_top_5 dft_mr_right_5" (click)="modificarPlanilla()" mat-raised-button
+        >
         Actualizar Tmp
         <i class="bi bi-file-text-fill"></i>
-    </button>
+      </button>
+    }
 
     <button class="btn_primary dft_mr_left_5 dft_mr_top_5 dft_mr_right_5" (click)="generarReporte()" mat-raised-button
-        [disabled]="data.estadoPlantilla != ESTADO_DEPACHADA">
-        Generar Reporte
-        <i class="bi bi-file-text-fill"></i>
+      [disabled]="data.estadoPlantilla != ESTADO_DEPACHADA">
+      Generar Reporte
+      <i class="bi bi-file-text-fill"></i>
     </button>
 
     <button class="btn_primary dft_mr_left_5 dft_mr_top_5 dft_mr_right_5" mat-raised-button [mat-dialog-close]>
-        Cerrar
-        <mat-icon class="close-icon" color="warn">close</mat-icon>
+      Cerrar
+      <mat-icon class="close-icon" color="warn">close</mat-icon>
     </button>
-</div>
+  </div>

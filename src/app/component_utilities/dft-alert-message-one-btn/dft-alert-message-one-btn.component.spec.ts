@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { DftAlertMessageOneBtnComponent } from './dft-alert-message-one-btn.component';
 
@@ -6,7 +6,7 @@ describe('DftAlertMessageOneBtnComponent', () => {
   let component: DftAlertMessageOneBtnComponent;
   let fixture: ComponentFixture<DftAlertMessageOneBtnComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ DftAlertMessageOneBtnComponent ]
     })

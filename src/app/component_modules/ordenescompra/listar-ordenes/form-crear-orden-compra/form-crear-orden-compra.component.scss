@@ -105,5 +105,30 @@ table {
     margin-top:10px;
     height: 40px;
 }
+// Fix label outline textarea
+.mat-mdc-form-field-type-mat-input.mat-form-field-appearance-outline {
+  .mat-mdc-form-field-infix {
+    min-height: 100px;
+    padding-top: 16px !important;
+    padding-bottom: 8px !important;
+  }
+
+  .mdc-floating-label {
+    top: 28px !important;
+  }
+
+  .mdc-floating-label--float-above {
+    top: 28px !important;
+  }
+}
+:host ::ng-deep .ngx-datatable.material {
+    display: block !important;
+    width: 100% !important;
+}
+
+/* Asegura que el contenedor interno de la tabla también se estire */
+:host ::ng-deep .datatable-body {
+    width: 100% !important;
+}
 
 :host ::ng-deep .mat-horizontal-stepper-header-container { display: none !important; }

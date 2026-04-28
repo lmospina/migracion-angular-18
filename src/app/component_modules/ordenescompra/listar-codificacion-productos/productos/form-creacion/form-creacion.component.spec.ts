@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { FormCreacion } from './form-creacion.component';
 
@@ -6,7 +6,7 @@ describe('ListarProductosCPComponent', () => {
   let component: FormCreacion;
   let fixture: ComponentFixture<FormCreacion>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ FormCreacion ]
     })

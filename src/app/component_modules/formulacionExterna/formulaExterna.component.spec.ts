@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { FormulaExternaComponent } from './formulaExterna.component';
 
@@ -6,7 +6,7 @@ describe('FormulaExternaComponent', () => {
   let component: FormulaExternaComponent;
   let fixture: ComponentFixture<FormulaExternaComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ FormulaExternaComponent ]
     })

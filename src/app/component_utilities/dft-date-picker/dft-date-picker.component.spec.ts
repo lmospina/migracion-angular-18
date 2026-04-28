@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { DftDatePickerComponent } from './dft-date-picker.component';
 
@@ -6,7 +6,7 @@ describe('DftDatePickerComponent', () => {
   let component: DftDatePickerComponent;
   let fixture: ComponentFixture<DftDatePickerComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ DftDatePickerComponent ]
     })

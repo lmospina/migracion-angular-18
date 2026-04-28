@@ -50,7 +50,7 @@
             <div class="div_center">
               <button [class]="row.estado == '1' || row.estado == '3' ? tabla.getDescripcionEstadoPedido(row.estado_actual_pedido) : tabla.getDescripcionEstadoCotizacion(row.estado)">
                 @if (row.estado_separacion!=null) {
-                  <i class="bi bi-lock-fill"></i>
+                  <i class="bi bi-lock-fill icono-estado"></i>
                 }
               {{ row.estado == '1' || row.estado == '3' ? row.descripcion_estado_actual_pedido : row.descripcion_estado }}</button>
             </div>

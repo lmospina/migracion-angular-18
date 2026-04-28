@@ -1,60 +1,65 @@
-<div style="width: 100%;">
-  <div style="text-align: center; padding-bottom: 5px;">
-    <h1 style="margin-bottom:5px; display: inline;">Detalle Separación</h1>
-    <button mat-icon-button class="close-button" [mat-dialog-close]="true">
-      <mat-icon class="close-icon" color="warn">close</mat-icon>
+<mat-dialog-content style="width: 100%; max-height: 80vh; margin: 0; padding: 20px 24px;">
+
+  <div style="text-align: center; position: relative;">
+    <h1 style="margin-bottom:5px;">Detalle Separación</h1>
+    <button mat-icon-button [mat-dialog-close]="true"
+            style="position: absolute; right: -10px; top: -5px;">
+      <mat-icon color="warn">close</mat-icon>
     </button>
-    <hr class="style-gradient-blue" style="width: 100%; padding-bottom: 5px;"/>
+    <hr class="style-gradient-blue" style="width: 100%; margin: 10px 0;"/>
   </div>
-  <div style="width: 100%; display: flex; margin-bottom: 15px;" class="table">
-    <div style="width: 15%; display: grid;">
-      <h4 style="display: contents;"><b>Pedido</b></h4>
+
+  <div style="width: 100%; display: flex; margin-bottom: 20px; gap: 20px;">
+    <div style="display: grid;">
+      <h4 style="margin: 0;"><b>Pedido</b></h4>
       <span>{{pedido.numero_pedido}}</span>
     </div>
-    <div style="width: 55%; display: grid;">
-      <h4 style="display: contents;"><b>Cliente</b></h4>
+    <div style="display: grid;">
+      <h4 style="margin: 0;"><b>Cliente</b></h4>
       <span>{{pedido.nombre_cliente}}</span>
     </div>
   </div>
-  <div>
-    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+
+  <div style="width: 100%;">
+    <ngx-datatable
+      [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
       #my_table_ class="material striped"
       [rows]="pedido.temporal?.lista_productos"
       [headerHeight]="50"
       [columnMode]="tabla.ColumnMode.force"
-      [rowHeight]="32"
+      [rowHeight]="35"
       [limit]="tabla.limit"
       [footerHeight]="50"
-      [scrollbarH]="tabla.scrollH"s
-      [loadingIndicator]="loading"
-      >
+      [scrollbarH]="tabla.scrollH"
+      [loadingIndicator]="loading">
+
       @for (col of columnas.cols; track col) {
-        <ngx-datatable-column cellClass="getCellClass" class="dft_row_width div_center" [name]="col.name" [width]="col.width" >
-          <ng-template ngx-datatable-cell-template let-row='row' let-rowIndex='rowIndex' let-value='value'>
-            <div class="div_center">
-              @if ((col.name == 'Opciones')) {
-                <div class="div_center" >
-                  <button mat-button class="_bg_danger _color_white dft_mr_right_5" (click)="confirmAnularSeparacion(row, rowIndex)">
-                    <mat-icon>cancel</mat-icon>
-                  </button>
-                </div>
-              }
-            </div>
-            <span>  {{ col.val ? col.val(row) : row[col.prop] }}  </span>
+        <ngx-datatable-column [name]="col.name" [width]="col.width">
+          <ng-template ngx-datatable-cell-template let-row='row' let-rowIndex='rowIndex'>
+            @if (col.name == 'Opciones') {
+              <button mat-icon-button color="warn" (click)="confirmAnularSeparacion(row, rowIndex)">
+                <mat-icon>cancel</mat-icon>
+              </button>
+            } @else {
+              <span>{{ col.val ? col.val(row) : row[col.prop] }}</span>
+            }
           </ng-template>
         </ngx-datatable-column>
       }
     </ngx-datatable>
   </div>
-</div>
-<div mat-dialog-actions style="direction: rtl;">
-  <button mat-button class="_bg_success _color_white dft_mr_right_5" (click)="onGenerarDocumento()">
-    <mat-icon>cancel</mat-icon> Generar
-  </button>
-  <button mat-button class="_bg_warning _color_white dft_mr_right_5" (click)="onGenerarDocumento(true)">
-    <mat-icon>cancel</mat-icon> Generar y Auditar
-  </button>
-  <button mat-button class="_bg_danger _color_white dft_mr_right_5" (click)="onEliminarTemporal()">
-    <mat-icon>cancel</mat-icon> Eliminar
-  </button>
+</mat-dialog-content>
+
+<div mat-dialog-actions class="contenedor-acciones-dialogo" style="padding-bottom: 20px !important;">
+    <button mat-flat-button class="btn-dialogo _bg_danger _color_white" (click)="onEliminarTemporal()">
+      <mat-icon>cancel</mat-icon> Eliminar
+    </button>
+
+    <button mat-flat-button class="btn-dialogo btn-warning-custom" (click)="onGenerarDocumento(true)">
+      <mat-icon>assignment_turned_in</mat-icon> Generar y Auditar
+    </button>
+
+    <button mat-flat-button class="btn-dialogo _bg_success _color_white" (click)="onGenerarDocumento()">
+      <mat-icon>check_circle</mat-icon> Generar
+    </button>
 </div>

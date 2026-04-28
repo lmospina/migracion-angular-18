@@ -2,28 +2,51 @@
   <div class="dft_flex dft_column dft_mr_top_'1'0">
     <div style="width: 100%;">
       <div style="margin: 0em 0.5em">
+        <div class="contenedor-grid-compacto">
 
-        <div style="padding-bottom: 1.34375em; margin: 0em 0.5em">
-          @if (permisos.asignarPedido) {
-            <button mat-button class="_bg_primary _color_white dft_mr_right_5" [disabled]="habilidarAsignar()" (click)="abrirModalAsignar()">
-              <mat-icon>add_circle</mat-icon>
-              Asignar
-            </button>
-          }
-          <app-dft-select-srch-ngx _width="10%" [data]="estadosPedido" [value]="estadoSeleccionado" placeholder="Estado Pedido" class="dft_mr_right_5"
-          (valueChange)="asignar('estadoSeleccionado',$event);"></app-dft-select-srch-ngx>
-          <app-dft-select-srch-ngx _width="19%" [data]="tiposUrgencia" [value]="tipoUrgencia" placeholder="Prioridades pedido"  class="dft_mr_right_5"
-          (valueChange)="asignar('tipoUrgencia',$event)" ></app-dft-select-srch-ngx>
-          <app-dft-date-picker _typeFecha="T" class="dft_mr_right_5" (valueChange)="asignar('fechaInicial', $event)"></app-dft-date-picker>
-          <app-dft-date-picker class="dft_mr_right_5" (valueChange)="asignar('fechaFinal', $event)"></app-dft-date-picker>
-          <app-dft-select-data [data]="tiposBusqueda" [label]="'Busqueda por...'" class="dft_mr_right_10" [value]="tipoBusqueda"  (onValueChange)="tipoBusqueda=$event"></app-dft-select-data>
-          <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
-            <mat-label>{{tipoBusqueda?.placeholder || 'Buscar ...'}}</mat-label>
-            <input matInput placeholder="Buscar" (keypress)="buscadorPedidos($event)" [(ngModel)]="filtroBusqueda">
-            <mat-icon matSuffix (click)="buscadorPedidos($event)">search</mat-icon>
-          </mat-form-field>
+        <button mat-flat-button class="btn-accion" [disabled]="habilidarAsignar()" (click)="abrirModalAsignar()">
+            <mat-icon>add_circle</mat-icon>
+            Asignar
+        </button>
+
+        <div class="celda">
+            <app-dft-select-srch-ngx _width="100%" [data]="estadosPedido" [value]="estadoSeleccionado"
+            placeholder="Estado" (valueChange)="asignar('estadoSeleccionado',$event);">
+            </app-dft-select-srch-ngx>
         </div>
-      </div></div></div>
+
+        <div class="celda">
+            <app-dft-select-srch-ngx _width="100%" [data]="tiposUrgencia" [value]="tipoUrgencia"
+            placeholder="Prioridad" (valueChange)="asignar('tipoUrgencia',$event)">
+            </app-dft-select-srch-ngx>
+        </div>
+
+        <div class="celda">
+            <app-dft-date-picker _width="100%" _typeFecha="T" (valueChange)="asignar('fechaInicial', $event)"></app-dft-date-picker>
+        </div>
+
+        <div class="celda">
+            <app-dft-date-picker _width="100%" (valueChange)="asignar('fechaFinal', $event)"></app-dft-date-picker>
+        </div>
+
+        <div class="celda">
+            <app-dft-select-data _width="100%" [data]="tiposBusqueda" [label]="'Buscar por...'"
+            [value]="tipoBusqueda" (onValueChange)="tipoBusqueda=$event">
+            </app-dft-select-data>
+        </div>
+
+        <div class="celda flexible">
+            <mat-form-field appearance="outline" class="buscador-final">
+            <mat-label>{{tipoBusqueda?.placeholder || 'Buscar ...'}}</mat-label>
+            <input matInput (keypress)="buscadorPedidos($event)" [(ngModel)]="filtroBusqueda">
+            <mat-icon matSuffix (click)="buscadorPedidos($event)" style="cursor: pointer;">search</mat-icon>
+            </mat-form-field>
+        </div>
+
+        </div>
+      </div>
+    </div>
+    </div>
 
 
       <div>

@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SincronizacionDocumentosComponent } from './sincronizacion-documentos.component';
 
@@ -6,7 +6,7 @@ describe('SincronizacionDocumentosComponent', () => {
   let component: SincronizacionDocumentosComponent;
   let fixture: ComponentFixture<SincronizacionDocumentosComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ SincronizacionDocumentosComponent ]
     })

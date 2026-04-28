@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { BuscarRemisiones } from './buscar-remisiones.component';
 
@@ -6,7 +6,7 @@ describe('BuscarRemisiones', () => {
   let component: BuscarRemisiones;
   let fixture: ComponentFixture<BuscarRemisiones>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ BuscarRemisiones ]
     })

@@ -24,7 +24,8 @@ import { MatRadioModule } from '@angular/material/radio';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatStepperModule } from '@angular/material/stepper';
 import { ReactiveFormsModule } from '@angular/forms';
-import { NgxGalleryModule } from '@kolkov/ngx-gallery';
+import { GalleryModule } from 'ng-gallery';
+//import { NgxGalleryModule } from '@kolkov/ngx-gallery';
 import { NgxChartsModule } from '@swimlane/ngx-charts';
 
 // import { CsvModule } from '@ctrl/ngx-csv';
@@ -550,6 +551,7 @@ import { ProductoDisponibilidadComponent } from './component_modules/pedidos/ges
         MatAutocompleteModule,
         MatListModule,
         NgxDatatableModule,
+        GalleryModule,
         NgxMatTimepickerModule,
         MatFormFieldModule,
         MatInputModule,
@@ -559,7 +561,7 @@ import { ProductoDisponibilidadComponent } from './component_modules/pedidos/ges
         MatListModule,
         MatStepperModule,
         ReactiveFormsModule,
-        NgxGalleryModule,
+        //NgxGalleryModule,
         NgxChartsModule], providers: [{
             provide: MatDialogRef,
             useValue: {}

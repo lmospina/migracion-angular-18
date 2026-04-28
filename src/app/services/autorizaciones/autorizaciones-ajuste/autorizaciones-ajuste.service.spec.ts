@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 
-import { AutorizacionesProductosService } from './autorizaciones-ajuste.service';
+import { AutorizacionesAjusteService } from './autorizaciones-ajuste.service';
 
 describe('AutorizacionesProductosService', () => {
-  let service: AutorizacionesProductosService;
+  let service: AutorizacionesAjusteService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    service = TestBed.inject(AutorizacionesProductosService);
+    service = TestBed.inject(AutorizacionesAjusteService);
   });
 
   it('should be created', () => {

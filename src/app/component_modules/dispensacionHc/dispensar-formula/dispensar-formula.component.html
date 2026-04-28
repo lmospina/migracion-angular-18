@@ -76,10 +76,9 @@
                   {{row['numero_entrega_actual']}} - {{row['numero_total_entregas']}}
                 </span>
               }
-              @if ((col['name'] === 'Ajuste')  && vistaPestana !== 'FA') {
-                <span title="row[col.prop]" class="ng-star-inserted"
-                  style="padding:0px; text-align: center;">
-                  <input matInput type="number" placeholder="0" [(ngModel)]="row.ajuste">
+              @if ((col['name'] === 'Ajuste') && vistaPestana !== 'FA') {
+                <span title="row[col.prop]" class="ng-star-inserted" style="padding:0px; text-align: center; display: block;">
+                    <input matInput type="number" placeholder="0" [(ngModel)]="row.ajuste" style="border: none; background: transparent; outline: none; text-align: center; width: 100%; box-shadow: none;">
                 </span>
               }
               @if ((col['name'] === 'tiempo trascurrido')  && vistaPestana === 'FA') {
@@ -125,7 +124,7 @@
                 }
                 @if ((row['numero_entrega_actual'] > 0 )) {
                   <button mat-menu-item  (click)="generarPDFtodoMedicamentosDispensados(row)">
-                    <i class="bi bi-file-earmark-pdf-fill"></i> <span> Todo</span>
+                    <i class="bi bi-file-earmark-pdf-fill"></i> <span>Todo</span>
                   </button>
                 }
                 @if ((row['numero_entrega_actual'] > 0 && row['sw_estado']==1 || row['sw_estado']==2)) {

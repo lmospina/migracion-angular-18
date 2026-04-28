@@ -20,7 +20,7 @@
     <div>
 
       <mat-accordion>
-        <mat-expansion-panel class="expansion_panel_no_shadow" >
+        <mat-expansion-panel class="expansion_panel_no_shadow company-panel" >
           <!-- Header pannel -->
           <mat-expansion-panel-header>
             <mat-panel-title>
@@ -45,9 +45,8 @@
         </mat-expansion-panel-header>
 
         <!-- Content -->
-        <mat-card>
-
-          <mat-form-field class="_full-width-field">
+        <mat-card class="company-selector-card">
+          <mat-form-field class="_full-width-field toolbar-select-field">
             <mat-label>Empresa</mat-label>
             <mat-select [(ngModel)]="empresaSeleccionada" name="empresa" (selectionChange)="seleccionarEmpresa(empresaSeleccionada)">
               @for (empresa of empresas; track empresa) {
@@ -57,10 +56,8 @@
               }
             </mat-select>
           </mat-form-field>
-
-          <br>
-
-            <mat-form-field class="_full-width-field">
+          <div style="margin-top: 4px;"></div>
+            <mat-form-field class="_full-width-field toolbar-select-field">
               <mat-label>Centro Utilidad</mat-label>
               <mat-select [(ngModel)]="centroUtilidadSeleccionado" name="centroUtilidad" (selectionChange)="seleccionarCentroUtilidad(centroUtilidadSeleccionado)">
                 @for (centro of centrosUtilidad; track centro) {
@@ -70,10 +67,8 @@
                 }
               </mat-select>
             </mat-form-field>
-
-            <br>
-
-              <mat-form-field class="_full-width-field">
+            <div style="margin-top: 4px;"></div>
+              <mat-form-field class="_full-width-field toolbar-select-field">
                 <mat-label>Bodega</mat-label>
                 <mat-select [(ngModel)]="bodegaSeleccionada" name="bodega" (selectionChange)="seleccionarBodega(bodegaSeleccionada)">
                   @for (bodega of bodegas; track bodega) {
@@ -83,14 +78,9 @@
                   }
                 </mat-select>
               </mat-form-field>
-
             </mat-card>
-
           </mat-expansion-panel>
-
         </mat-accordion>
-
-
       </div>
 
 
@@ -99,7 +89,7 @@
       <div>
 
         <mat-accordion>
-          <mat-expansion-panel class="expansion_panel_no_shadow">
+          <mat-expansion-panel class="expansion_panel_no_shadow login-panel">
             <!-- Header pannel -->
             <mat-expansion-panel-header>
               <mat-panel-title>

@@ -2,7 +2,7 @@ import { Component, OnInit, Inject, ViewChild, ElementRef } from '@angular/core'
 import { SnackBarService } from '../../../../services/snackBar/snack-bar.service';
 import ComunicacionesService from '../../../../services/comunicaciones.service';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';    //Angular 15
-//import { MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dialog';
+//import { MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDi
 import Tabla from '../../../../helpers_g/tabla';
 import Texto from '../../../../helpers_g/texto';
 import upload from 'src/app/helpers_g/global';
@@ -12,7 +12,7 @@ import { TrazabilidadPendientesService } from 'src/app/services/trazabilidadPend
 @Component({
     selector: 'app-agotado',
     templateUrl: './agotado.component.html',
-    styleUrls: ['./agotado.component.scss']
+    styleUrls: ['./agotado.component.scss'],
 })
 export class Agotado implements OnInit {
     @ViewChild('fileInput') fileInput: ElementRef<HTMLInputElement>;

@@ -10,7 +10,7 @@ import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dial
 //import { MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA, MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import  { NgDialogAnimationService }  from '../../../services/dialog.service';
 import { DialogFileUploadComponent } from 'src/app/component_utilities/dialog-file-upload/dialog-file-upload.component';
-import { NgxGalleryOptions, NgxGalleryImage, NgxGalleryAnimation } from '@kolkov/ngx-gallery';
+import { GalleryModule, GalleryItem, ImageItem } from 'ng-gallery';
 import { DepachoMultiple } from './multiple-despacho/multiple-despacho.component';
 import { DialogConfirmarComponent } from 'src/app/component_utilities/dialog-confirmar/dialog-confirmar.component';
 
@@ -884,85 +884,71 @@ export class AprobacionDespachoComponent implements OnInit, AfterViewInit {
 
 // Componente para visualizar las imagenes --------------------------------------
 // ------------------------------------------------------------------------------
-
 @Component({
-  selector: 'app-galleryimage',
-  templateUrl: './gallery-image.component.html',
-  styleUrls: ['./validacion-egresos.component.scss']
-})
-export class galleryImageComponent implements OnInit {
+    selector: 'app-gallery-image',
+    templateUrl: './gallery-image.component.html',
+    styleUrls: ['./gallery-image.component.scss']
+  })
+  export class galleryImageComponent implements OnInit {
 
-  galleryOptions: NgxGalleryOptions[];
-  galleryImages: any[];
-  arrayImagenes: any = []
+    // Cambiamos a GalleryItem[]
+    galleryItems: GalleryItem[] = [];
 
-  constructor(public dialogRefG: MatDialogRef<galleryImageComponent>,
-    @Inject(MAT_DIALOG_DATA) public data: any,
-    private vdService:validacionDespachosService,
-    private _snackBar: SnackBarService,
-    public dialog: MatDialog,
-  ) {
-    this.galleryOptions = [
-      {
-        width: '600px',
-        height: '400px',
-        thumbnailsColumns: 4,
-        imageAnimation: NgxGalleryAnimation.Slide,
-        imageActions: [
-          {
-            icon: 'fas fa-trash-alt',
-            onClick: (event: Event, index: number) => this.deleteImage(index),
-            titleText: 'delete'
-          }
-        ]
-      }
-    ];
+    constructor(
+      public dialogRefG: MatDialogRef<galleryImageComponent>,
+      @Inject(MAT_DIALOG_DATA) public data: any[],
+      private vdService: validacionDespachosService,
+      private _snackBar: SnackBarService,
+      public dialog: MatDialog,
+    ) {
+      // Se elimina this.galleryOptions. ng-gallery se configura desde el HTML.
+    }
 
+    ngOnInit(): void {
+      this.cargarImagenes();
+    }
+
+    // Separé esto en una función para poder llamarla al eliminar y refrescar la vista
+    cargarImagenes(): void {
+      this.galleryItems = this.data.map(img => {
+        // ng-gallery usa la clase ImageItem
+        return new ImageItem({
+          src: img.img_base64,
+          thumb: img.img_base64
+        });
+      });
+    }
+
+    deleteImage(index: number): void {
+      // Obtenemos el ID y el path directamente de tu variable 'data' original
+      const imageId = this.data[index].id;
+      const image = this.data[index].path;
+
+      const dialogRef = this.dialog.open(DialogConfirmarComponent, {
+        data: {title: 'Mensaje del Sistema', mensaje: 'Desea eliminar la imagen', _quitarBotones:false},
+      });
+
+      dialogRef.afterClosed().subscribe(async result => {
+        if (result) {
+          await this.eliminarImagen(imageId, image);
+
+          // 1. Eliminar la imagen de la data original
+          this.data.splice(index, 1);
+
+          // 2. Recargar el arreglo de GalleryItems para actualizar la vista
+          this.cargarImagenes();
+        }
+      });
+    }
+
+    async eliminarImagen(id: any, imagen: any){
+      this.vdService.comunicacionesService.showLoader();
+      let result = await this.vdService.post('eliminarImagen', {id: id, imagen: imagen});
+      this.vdService.comunicacionesService.hideLoader();
+
+      if(this._snackBar.valError(result)) return [];
+
+      this._snackBar.open('Se eliminó la imagen correctamente', 's');
+      return result;
+    }
   }
-
-  ngOnInit(): void {
-
-    const baseUrl = "../../../assets/documents_uploaded/"
-
-    this.galleryImages = this.data.map(img => {
-      return {
-        small: img.img_base64,  // Puedes cambiar por diferentes URLs si es necesario
-        medium: img.img_base64,
-        big: img.img_base64,
-        path: img.path,
-        id: img.id,  // Convertir ID a string si es necesario
-        id_aprobacion: img.id_aprobacion
-      } as NgxGalleryImage;
-    });
-  }
-
-  deleteImage(index: number): void {
-    // Obtener ID de la imagen a eliminar
-    const imageId = this.galleryImages[index].id;
-    const image = this.galleryImages[index].path;
-
-    // Llamar al servicio de eliminación aquí, pasando `imageId` como parámetro
-    // TuServicioDeEliminación.eliminarImagen(imageId).subscribe(...);
-    const dialogRef = this.dialog.open(DialogConfirmarComponent, {
-      data: {title: 'Mensaje del Sistema', mensaje: 'Desea eliminar la imagen', _quitarBotones:false},
-    });
-
-    dialogRef.afterClosed().subscribe(async result => {
-      if (result) {
-        this.eliminarImagen(imageId, image)
-        // Eliminar la imagen del array de imágenes
-        this.galleryImages.splice(index, 1);
-      }
-    })
-  }
-
-  async eliminarImagen(id, imagen){
-    this.vdService.comunicacionesService.showLoader()
-    let result = await this.vdService.post('eliminarImagen', {id: id, imagen: imagen})
-    this.vdService.comunicacionesService.hideLoader()
-    if(this._snackBar.valError(result)) return []
-    this._snackBar.open('Se elimino la imagen correctamente', 's')
-    return result
-  }
-
-}

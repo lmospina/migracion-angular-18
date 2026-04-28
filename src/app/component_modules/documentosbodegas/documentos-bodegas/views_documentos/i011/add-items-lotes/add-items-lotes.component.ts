@@ -9,7 +9,6 @@ import { I011Service } from 'src/app/services/bodegas/I011/i011.service';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 import { I011Component } from '../i011.component'
 import { FormBuilder, FormGroup } from '@angular/forms';
-import { element } from 'protractor';
 
 
 @Component({

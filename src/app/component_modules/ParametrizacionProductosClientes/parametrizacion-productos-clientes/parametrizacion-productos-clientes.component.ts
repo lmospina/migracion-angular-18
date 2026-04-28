@@ -14,8 +14,6 @@ import { ModificarContratosComponent } from '../modificar-contrato/modificar-con
 //import HttpParams  from 'winston/lib/winston/transports';
 import { format } from 'date-fns'
 import Fecha from 'src/app/helpers_g/fecha';
-import { P } from '@angular/cdk/keycodes';
-import { url } from 'inspector';
 //import { MatLegacyPlaceholder as MatPlaceholder } from '@angular/material/legacy-form-field'; //Angular 14 ya no se requiere importar el placeholder
 import { NgDialogAnimationService } from '../../../services/dialog.service';
 import { DialogConfirmarComponent } from 'src/app/component_utilities/dialog-confirmar/dialog-confirmar.component';

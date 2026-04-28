@@ -2,30 +2,36 @@
 
 <div style="width:100%;">
   <br>
-    <div class="contenedor">
-      <div class="quadrant mat-form-field">
-        <app-dft-select-srch-ngx [showSearch]="false" _width="calc(100% - 5px)" [data]="listaClaseDocumentos"
-          placeholder="Clase Documento" class="dft_mr_right_10"
-          (valueChange)="asignar('claseDocumento', $event); listarTiposDocumentosBodegaEmpresa()">
-        </app-dft-select-srch-ngx>
-      </div>
+    <div class="contenedor-filtros-izquierda">
+        <div class="filtro-item">
+            <app-dft-select-srch-ngx
+            [showSearch]="false"
+            _width="100%"
+            [data]="listaClaseDocumentos"
+            placeholder="Clase Documento"
+            (valueChange)="asignar('claseDocumento', $event); listarTiposDocumentosBodegaEmpresa()">
+            </app-dft-select-srch-ngx>
+        </div>
 
-      <div class="quadrant mat-form-field">
-        <app-dft-select-srch-ngx _width="calc(100% - 5px)" [data]="listaTipoDocumento"
-          placeholder="Tipo de Documento" class="dft_mr_right_10"
-          (valueChange)="asignar('tipoDocumento', $event); listarDocumetosGenerados('')">
-        </app-dft-select-srch-ngx>
-      </div>
+        <div class="filtro-item">
+            <app-dft-select-srch-ngx
+            _width="100%"
+            [data]="listaTipoDocumento"
+            placeholder="Tipo de Documento"
+            (valueChange)="asignar('tipoDocumento', $event); listarDocumetosGenerados('')">
+            </app-dft-select-srch-ngx>
+        </div>
 
-      <div class="quadrant mat-form-field">
-        <mat-form-field appearance="outline">
-          <mat-label>No. Orden</mat-label>
-          <input matInput placeholder="Buscar" (keydown.enter)="listarDocumetosGenerados(filtroTemporal_id)"
-            [(ngModel)]="filtroTemporal_id">
-          <mat-icon class="cursor-pointer" matSuffix
-          (click)="listarDocumetosGenerados(filtroTemporal_id)">search</mat-icon>
-        </mat-form-field>
-      </div>
+        <div class="filtro-item input-orden">
+            <mat-form-field appearance="outline" class="full-width-field">
+            <mat-label>No. Orden</mat-label>
+            <input matInput placeholder="Buscar" (keydown.enter)="listarDocumetosGenerados(filtroTemporal_id)"
+                [(ngModel)]="filtroTemporal_id">
+            <mat-icon class="cursor-pointer" matSuffix
+                (click)="listarDocumetosGenerados(filtroTemporal_id)">search</mat-icon>
+            </mat-form-field>
+        </div>
+    </div>
 
       <div>
         <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_
@@ -121,5 +127,4 @@
           }
         </ngx-datatable>
       </div>
-    </div>
-  </div>
+</div>

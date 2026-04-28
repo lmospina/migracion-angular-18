@@ -1,20 +1,20 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { Agotado } from './agotado.component';
+//import { Compras } from './agotado.component';
 
-import { Compras } from './agotado.component';
+describe('Agotado', () => {
+  let component: Agotado;
+  let fixture: ComponentFixture<Agotado>;
 
-describe('Compras', () => {
-  let component: Compras;
-  let fixture: ComponentFixture<Compras>;
-
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [ Compras ]
+      declarations: [ Agotado ]
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(Compras);
+    fixture = TestBed.createComponent(Agotado);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

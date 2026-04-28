@@ -9,7 +9,6 @@ import { DatatableComponent } from '@swimlane/ngx-datatable';
 import Tabla from '../../../helpers_g/tabla';
 import Form from '../../../helpers_g/form';
 import ComunicacionesService from '../../../services/comunicaciones.service';
-import { timeStamp } from 'console';
 
 @Component({
   selector: 'app-creacion-contrato-clientes',

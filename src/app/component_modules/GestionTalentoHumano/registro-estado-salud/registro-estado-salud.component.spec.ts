@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { RegistroEstadoSaludComponent } from './registro-estado-salud.component';
 
@@ -6,7 +6,7 @@ describe('RegistroEstadoSaludComponent', () => {
   let component: RegistroEstadoSaludComponent;
   let fixture: ComponentFixture<RegistroEstadoSaludComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ RegistroEstadoSaludComponent ]
     })

@@ -1,9 +1,9 @@
 /* You can add global styles to this file, and also import other style files */
 /* @import "../node_modules/ag-grid-community/src/styles/ag-grid.scss";
 @import "../node_modules/ag-grid-community/src/styles/ag-theme-alpine/sass/ag-theme-alpine-mixin.scss"; */
-@import '../node_modules/@swimlane/ngx-datatable/themes/material.scss';
-@import '../node_modules/@swimlane/ngx-datatable/assets/icons.css';
-@import './bootstrapStyles.scss';
+//@import '../node_modules/@swimlane/ngx-datatable/themes/material.scss';
+//@import '../node_modules/@swimlane/ngx-datatable/assets/icons.css';
+//@import './bootstrapStyles.scss';
 // @import "~bootstrap/dist/css/bootstrap.min.css";
 
 /*.ag-theme-alpine {
@@ -154,13 +154,6 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; /*font-fami
     position:absolute;
   }
 
-.buttonEstdos{
-    padding: 1px 5px;
-    font-size: 0.6vw;
-    border-radius: 3px;
-    border: 0;
-}
-
 .mat-dialog-container{
     //margin-top:-100px;
     margin-top: 0px;
@@ -197,21 +190,83 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; /*font-fami
 .label-primary {
     background-color: #337ab7;
 }
-.btn_primary{
-   /*background-color:#004FC6;*/
-   background: #004aad;
-   color: #fff;
+.btn_primary {
+    height: 36px !important; /* Altura estándar de la v14 */
+    padding: 0 16px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important; /* Espacio entre icono y texto */
+
+    mat-icon {
+        font-size: 20px !important;
+        width: 20px !important;
+        height: 20px !important;
+        margin: 0 !important;
+    }
+    /* Estado Activo */
+    background-color: #004aad !important;
+    --mdc-protected-button-container-color: #004aad !important;
+    --mdc-protected-button-label-text-color: #fff !important;
+    --mdc-protected-button-with-icon-icon-color: #fff !important;
+
+    /* ESTADO DESHABILITADO: Volver a gris */
+    &:disabled, &[disabled] {
+        background-color: rgba(0, 0, 0, 0.12) !important; /* Gris estándar de Material */
+        color: rgba(0, 0, 0, 0.38) !important;           /* Texto gris tenue */
+
+        /* Forzamos las variables de Material para el estado deshabilitado */
+        --mdc-protected-button-container-color: rgba(0, 0, 0, 0.12) !important;
+        --mdc-protected-button-label-text-color: rgba(0, 0, 0, 0.38) !important;
+        --mdc-protected-button-with-icon-icon-color: rgba(0, 0, 0, 0.38) !important;
+
+        cursor: not-allowed;
+    }
 }
-.btn_success{
-    /*background-color:#004FC6;*/
-    background: #5cb85c;
-    color: #fff;
+.button_success {
+    /* Color de Fondo */
+    background-color: #28a745 !important;
+    --mdc-protected-button-container-color: #28a745 !important;
+
+    /* Color del Texto */
+    color: #fff !important;
+    --mdc-protected-button-label-text-color: #fff !important;
+
+    /* Color del Icono */
+    --mdc-protected-button-with-icon-icon-color: #fff !important;
+
+    /* Estado Deshabilitado (opcional pero recomendado) */
+    &:disabled {
+        --mdc-protected-button-container-color: rgba(0, 0, 0, 0.12) !important;
+        --mdc-protected-button-label-text-color: rgba(0, 0, 0, 0.38) !important;
+    }
 }
 .btn_danger{
     /*background-color:#004FC6;*/
     background: #cc413c;
     color: #fff;
 }
+
+/* Global sizing for dft select search components */
+app-dft-select-srch-ngx {
+    display: inline-flex;
+    width: 240px !important;
+    max-width: 240px !important;
+    min-width: 160px;
+}
+
+app-dft-select-srch-ngx mat-form-field {
+    width: 100% !important;
+}
+
+app-dft-select-srch-ngx .mat-form-field-wrapper,
+app-dft-select-srch-ngx .mat-form-field-flex {
+    min-height: 36px !important;
+}
+
+app-dft-select-srch-ngx .mat-select-trigger {
+    line-height: 36px !important;
+}
+
 // .btn_primary{
 //     /*background-color:#004FC6;*/
 //     background: #004aad;
@@ -258,13 +313,13 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; /*font-fami
     padding: 20px;
 }
 
-
-.buttonEstdos{
-    padding: 1px 5px;
-    font-size: 11px;
-    line-height: 1.5;
-    border-radius: 3px;
-    border: 0;
+.buttonEstdos {
+    padding: 1px 5px !important;
+    font-size: 11px !important;
+    line-height: 1.5 !important;
+    border-radius: 3px !important;
+    border: 0 !important;
+    color: white !important;
 }
 
 .buttonOpciones {
@@ -465,8 +520,8 @@ hr.style-gradient-blue {
 
 
 ._bg_primary{
-    /*background-color:#004FC6;*/
-    background: #3f6ecb;
+    background: #cc413c;
+    color: #fff;
 }
 
 ._bg_light{
@@ -542,23 +597,67 @@ hr.style-gradient-blue {
 
 
   ._bg_secondary{
-    /*background-color:#004FC6;*/
-    background: #6c757d;
- }
+      background: #a12a2a;
+      color: #fff;
+   }
 
 
 
- ._bg_danger{
-    /*background-color:#004FC6;*/
-    background: #d9534f;
- }
+   ._bg_danger{
+      background: #d9534f;
+   }
 
+/* Global Material tab styling */
+.mat-mdc-tab-header .mat-mdc-tab-label,
+.mat-tab-header .mat-tab-label {
+  min-height: 34px !important;
+  padding: 0 10px !important;
+  font-size: 0.88rem !important;
+}
+.mat-mdc-tab-label-content,
+.mat-tab-label-content {
+  padding: 0 8px !important;
+}
+.mat-mdc-tab-group,
+.mat-mdc-tab-group .mat-mdc-tab-header,
+.mat-tab-group,
+.mat-tab-group .mat-tab-header {
+  min-height: auto !important;
+}
+.mat-mdc-tab-group .mat-mdc-tab-body-wrapper,
+.mat-tab-group .mat-tab-body-wrapper {
+  padding-top: 0 !important;
+}
+
+.mat-tab-group + *,
+.mat-mdc-tab-group + * {
+  margin-top: 1rem !important;
+}
+
+.mat-form-field-appearance-outline .mat-form-field-outline,
+.mat-mdc-form-field-appearance-outline .mat-mdc-form-field-outline,
+.mat-mdc-form-field-appearance-outline .mat-mdc-form-field-outline-start,
+.mat-mdc-form-field-appearance-outline .mat-mdc-form-field-outline-end,
+.mat-mdc-form-field-appearance-outline .mat-mdc-form-field-outline-gap {
+  border: 1px solid rgba(0, 0, 0, 0.25) !important;
+}
+.mat-mdc-form-field-appearance-outline .mat-mdc-form-field-flex,
+.mat-form-field-appearance-outline .mat-form-field-flex {
+  min-height: 40px !important;
+}
+button._bg_orange {
+    background-color: #f7c01b !important; /* El naranja que buscas */
+}
+button._bg_orange._color_white,
+button._bg_orange .mat-icon,
+button._bg_orange span {
+    color: white !important;
+}
 
  ._bg_warning{
     /*background-color:#004FC6;*/
-    background: #efb300;
+    background: #f7c01b;
  }
-
  ._bg_info{
     /*background-color:#004FC6;*/
     background: #5bc0de;
@@ -566,10 +665,8 @@ hr.style-gradient-blue {
 
 
  div.selectSearchModal{
-    width: 32%;
+    width: 30%;
 }
-
-
 
 .custom_eliminar{
     opacity: 0.1;
@@ -915,4 +1012,996 @@ hr.style-gradient-blue {
         margin-top: 0 !important;
         margin-bottom: 0 !important;
     }
+}
+
+// ---------------------------------------------------------------
+// ESPACIADO - Tabs y botones flexible-button
+// ---------------------------------------------------------------
+
+// Espacio entre el mat-tab-group y el contenido debajo
+.mat-mdc-tab-group .mat-mdc-tab-body-wrapper {
+  padding-top: 12px !important;
+}
+
+// Espaciado entre los mat-form-field en fila
+.dft_flex .mat-mdc-form-field {
+  margin-right: 8px !important;
+}
+
+// Botones con clase flexible-button - espaciado y altura
+.flexible-button {
+  margin: 8px 4px !important;
+  height: 40px !important;
+  line-height: 40px !important;
+  padding: 0 16px !important;
+  border-radius: 4px !important;
+}
+
+// Espacio entre el bloque de filtros y la tabla
+.dft_flex {
+  margin-bottom: 8px !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+}
+
+// Fix colores botones mat-button Angular 18 - máxima especificidad
+button.mat-mdc-button._bg_primary,
+button.mat-mdc-button._bg_primary:not(:disabled) {
+  background-color: #004aad !important;
+  color: #fff !important;
+  --mat-text-button-state-layer-color: #004aad !important;
+  --mat-text-button-ripple-color: rgba(255,255,255,0.2) !important;
+
+  .mdc-button__label { color: #fff !important; }
+}
+
+button.mat-mdc-button._bg_secondary,
+button.mat-mdc-button._bg_secondary:not(:disabled) {
+  background-color: #6c757d !important;
+  color: #fff !important;
+  --mat-text-button-state-layer-color: #6c757d !important;
+
+  .mdc-button__label { color: #fff !important; }
+}
+
+// Estilos globales para forzar el look Angular 14
+.ngx-datatable.material {
+    background: #fff;
+    box-shadow: 0 5px 5px -3px rgba(0,0,0,.2),
+                0 8px 10px 1px rgba(0,0,0,.14),
+                0 3px 14px 2px rgba(0,0,0,.12);
+
+    /* Ajuste de cabeceras para que no se vean estiradas por MDC */
+    .datatable-header {
+        border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+        .datatable-header-cell {
+            text-align: left;
+            padding: .9rem 1.2rem;
+            font-weight: 500;
+            color: rgba(0, 0, 0, 0.54);
+            vertical-align: bottom;
+            font-size: 12px;
+        }
+    }
+
+    /* Ajuste de filas para mantener la densidad de la V14 */
+    .datatable-body {
+        .datatable-body-row {
+            border-top: 1px solid rgba(0, 0, 0, 0.12);
+            .datatable-body-cell {
+                text-align: left;
+                padding: .9rem 1.2rem;
+                vertical-align: top;
+                border-top: 0;
+                transition: width 0.3s ease;
+                font-size: 13px;
+            }
+        }
+        .datatable-row-wrapper:first-child .datatable-body-row {
+            border-top: none;
+        }
+    }
+
+    /* Footer (Paginación) - Esto suele romperse en A18 */
+    .datatable-footer {
+        border-top: 1px solid rgba(0, 0, 0, 0.12);
+        font-size: 12px;
+        font-weight: 400;
+        color: rgba(0, 0, 0, 0.54);
+
+        .page-count {
+            line-height: 50px;
+            height: 50px;
+            padding: 0 1.2rem;
+        }
+
+        .datatable-pager {
+            margin: 0 10px;
+            vertical-align: top;
+
+            ul li {
+                margin: 10px 0;
+                &:not(.disabled).active a,
+                &:not(.disabled):hover a {
+                    background-color: rgba(0, 0, 0, 0.06);
+                    font-weight: bold;
+                }
+            }
+
+            a {
+                height: 30px;
+                min-width: 30px;
+                line-height: 30px;
+                border-radius: 3px;
+                margin: 0 3px;
+                text-align: center;
+                vertical-align: top;
+                text-decoration: none;
+                vertical-align: bottom;
+                color: rgba(0, 0, 0, 0.54);
+            }
+        }
+    }
+}
+
+/* ==========================================================================
+   REEMPLAZO DE BOTONES ANGULAR 14 -> ANGULAR 18
+   ========================================================================== */
+
+/* Estilo para Primary (Azul u otro según tu A14) */
+._bg_primary {
+    background: #337ab7 !important;
+    color: #fff !important;
+}
+
+/* Estilo para Success (Verde) */
+._bg_success {
+    background-color: #28a745 !important; // Usa el color exacto de tu versión 14
+    color: #ffffff !important;
+}
+
+/* FIX PARA COMPONENTES DE MATERIAL 18:
+   Los botones de Angular 18 (MDC) tienen capas internas.
+   Esto asegura que tus clases _bg_ funcionen en cualquier botón.
+*/
+.mat-mdc-raised-button._bg_primary,
+.mat-mdc-raised-button._bg_success,
+.mat-mdc-button._bg_primary,
+.mat-mdc-button._bg_success {
+    --mdc-filled-button-container-color: transparent; // Anulamos el color por defecto de MDC
+    --mdc-protected-button-container-color: transparent;
+
+    // Ajuste de altura para que se parezcan a los de la V14 (que eran más compactos)
+    height: 36px !important;
+    line-height: 36px !important;
+    padding: 0 16px !important;
+}
+
+/* Efecto hover para que no parezcan estáticos */
+._bg_primary:hover, ._bg_success:hover {
+    filter: brightness(90%);
+    transition: filter 0.2s ease;
+}
+
+/* Estilo para Danger (Rojo) - Angular 14 Look */
+._bg_danger {
+    background-color: #dc3545 !important; // El rojo estándar de la v14
+    color: #ffffff !important;
+}
+
+/* Aplicar el fix de Angular 18 (MDC) para el botón rojo */
+.mat-mdc-raised-button._bg_danger,
+.mat-mdc-button._bg_danger {
+    --mdc-filled-button-container-color: transparent;
+    --mdc-protected-button-container-color: transparent;
+
+    height: 36px !important;
+    line-height: 36px !important;
+    padding: 0 16px !important;
+}
+
+/* Efecto hover */
+._bg_danger:hover {
+    filter: brightness(85%); // Un poco más oscuro al pasar el mouse
+    transition: filter 0.2s ease;
+}
+
+/* Separación de botones global para Angular 18 */
+.mat-mdc-button,
+.mat-mdc-raised-button,
+.mat-mdc-outlined-button,
+button[class^="_bg_"] { // Esto incluye tus clases _bg_primary, success, etc.
+    margin: 4px !important; // Añade un pequeño margen alrededor de cada botón
+}
+
+/* Si prefieres que solo se separen cuando están uno junto al otro (más limpio) */
+.mat-mdc-raised-button + .mat-mdc-raised-button,
+.mat-mdc-raised-button + ._bg_danger,
+._bg_primary + ._bg_danger,
+._bg_success + ._bg_danger,
+button + button {
+    margin-left: 8px !important;
+}
+
+/* Ajustar el tamaño interno para que coincida con la V14 */
+.mat-mdc-raised-button {
+    height: 32px !important;      /* Altura más compacta */
+    line-height: 32px !important;
+    padding: 0 12px !important;   /* Menos espacio a los lados */
+    min-width: 64px !important;   /* Evita que botones pequeños se vean raros */
+}
+
+/* Asegurar que los iconos dentro del botón no lo estiren */
+.mat-mdc-button .mat-icon,
+.mat-mdc-raised-button .mat-icon {
+    margin-right: 4px !important;
+    font-size: 18px !important;
+    width: 18px !important;
+    height: 18px !important;
+}
+
+/* ==========================================================================
+   REDUCCIÓN DE FUENTE EN BOTONES (GLOBAL)
+   ========================================================================== */
+
+.mat-mdc-button,
+.mat-mdc-raised-button,
+._bg_primary,
+._bg_success,
+._bg_danger {
+    /* 1. Reducir el tamaño de la fuente */
+    font-size: 13px !important;
+
+    /* 2. Ajustar el peso para que no se vea tan gruesa (opcional) */
+    font-weight: 400 !important;
+
+    /* 3. Forzar a Angular Material 18 a usar este tamaño internamente */
+    --mdc-label-button-label-text-size: 13px !important;
+    --mat-mdc-button-persistent-ripple-color: transparent;
+}
+
+/* Ajuste específico para el texto dentro de los botones de Material */
+.mat-mdc-button .mdc-button__label,
+.mat-mdc-raised-button .mdc-button__label {
+    font-size: 13px !important;
+    letter-spacing: 0.3px !important; /* Un poco de aire entre letras */
+}
+
+/* Si usas iconos junto al texto, redúcelos también para que no se vea descompensado */
+.mat-mdc-button .mat-icon,
+.mat-mdc-raised-button .mat-icon {
+    font-size: 16px !important;
+    width: 16px !important;
+    height: 16px !important;
+    line-height: 16px !important;
+}
+
+/* ==========================================================================
+   REDUCCIÓN TOTAL DE INPUTS - ESTILO COMPACTO V14
+   ========================================================================== */
+
+/* 1. Forzar altura del contenedor exterior */
+.mat-mdc-form-field {
+    line-height: normal !important; /* Resetea la altura de línea de Material */
+}
+
+.mat-mdc-text-field-wrapper {
+    height: 30px !important;      /* Altura final deseada */
+    min-height: 30px !important;
+    padding: 0 8px !important;
+    display: flex !important;
+    align-items: center !important;
+}
+
+/* 2. El "Infix" es el corazón del input. Hay que quitarle los paddings que lo estiran */
+.mat-mdc-form-field-infix {
+    min-height: 30px !important;
+    padding-top: 0 !important;    /* Eliminamos el espacio que reserva Material arriba */
+    padding-bottom: 0 !important; /* Eliminamos el espacio de abajo */
+    display: flex !important;
+    align-items: center !important;
+}
+
+/* 3. Ajustar el input real (donde escribes) */
+.mat-mdc-form-field-input-control {
+    font-size: 14px !important;
+    margin-top: 0 !important;
+    vertical-align: middle !important;
+}
+
+/* 4. Ajustar el Label para que no flote en el limbo ni tape el texto */
+.mat-mdc-floating-label {
+    top: 15px !important; /* Baja el label cuando está quieto para centrarlo */
+    font-size: 14px !important;
+}
+
+/* Label cuando sube (flota) */
+.mat-mdc-form-field-can-float.mat-form-field-should-float .mat-mdc-floating-label {
+    transform: translateY(-24px) scale(0.85) !important; /* Lo sube fuera del input */
+    background-color: white;
+    padding: 0 4px;
+}
+
+/* 5. ELIMINAR EL ESPACIO DE ABAJO (Crucial para que no se vea grande) */
+/* Material reserva espacio para mensajes de error, aquí lo eliminamos */
+.mat-mdc-form-field-subscript-wrapper {
+    display: none !important;
+}
+
+/* 6. Si usas 'outline', ajustamos la muesca para que el label flote bien */
+.mdc-notched-outline__notch {
+    border-right: none !important;
+}
+
+/* ==========================================================================
+   REDUCCIÓN DE LISTA DESPLEGABLE (MAT-SELECT / MAT-OPTION)
+   ========================================================================== */
+
+/* 1. Reducir el tamaño de la opción individual */
+.mat-mdc-option {
+    min-height: 32px !important; /* Altura más compacta para cada fila */
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+}
+
+/* 2. Reducir el texto dentro de la opción */
+.mat-mdc-option .mdc-list-item__primary-text {
+    font-size: 14px !important; /* Tamaño de letra igual al de tus inputs */
+}
+
+/* 3. Reducir el tamaño de los selectores (el texto que ya seleccionaste) */
+.mat-mdc-select-value {
+    font-size: 14px !important;
+}
+
+/* 4. Ajustar el tamaño del panel desplegable en sí */
+.mat-mdc-select-panel {
+    padding: 4px 0 !important;
+}
+
+/* 5. Si usas grupos dentro del select (optgroup) */
+.mat-mdc-optgroup-label {
+    font-size: 14px !important;
+    min-height: 28px !important;
+}
+
+/* ==========================================================================
+   OPCIÓN B: DISEÑO EQUILIBRADO (LETRA LEGIBLE + INPUT COMPACTO)
+   ========================================================================== */
+
+.mat-mdc-text-field-wrapper {
+    /* 1. Subimos la altura un poco para que quepa la letra más grande */
+    height: 38px !important;
+    min-height: 38px !important;
+    display: flex !important;
+    align-items: center !important;
+}
+
+.mat-mdc-form-field-infix {
+    /* 2. Dejamos que el texto respire pero sin el exceso de Material 18 */
+    padding-top: 4px !important;
+    padding-bottom: 4px !important;
+    min-height: 38px !important;
+    display: flex !important;
+    align-items: center !important;
+}
+
+.mat-mdc-form-field-input-control {
+    /* 3. SUBIMOS LA LETRA A 14px (Tamaño estándar legible) */
+    font-size: 14px !important;
+    line-height: normal !important;
+}
+
+/* 4. Ajuste de la Lupa (Suffix) para que no se vea minúscula */
+.mat-mdc-form-field-icon-suffix .mat-icon {
+    font-size: 20px !important;
+    width: 20px !important;
+    height: 20px !important;
+    display: flex !important;
+    align-items: center !important;
+}
+
+/* 5. EL LABEL (IMPORTANTE): Al subir la letra a 14px,
+      el label flotante debe subir más para no chocar */
+.mat-mdc-form-field-can-float.mat-form-field-should-float .mat-mdc-floating-label {
+    transform: translateY(-26px) scale(0.8) !important; // Subimos de -22px a -26px
+    background-color: white !important;
+}
+
+.mat-mdc-floating-label {
+    top: 18px !important; /* Centra el label cuando el input está vacío */
+    font-size: 14px !important;
+}
+
+/* En styles.scss */
+.ngx-datatable {
+    margin-top: 20px !important; /* Ajusta el valor según prefieras el espacio */
+}
+
+/* Separación entre campos de formulario */
+mat-form-field {
+  margin-right: 16px !important;
+  margin-bottom: 8px !important;
+}
+
+/* Asegurar que los inputs no se encimen con la tabla */
+.ngx-datatable {
+  margin-top: 24px !important;
+}
+
+/* Reducir el espacio innecesario debajo de los inputs */
+::ng-deep .mat-mdc-form-field-subscript-wrapper {
+  display: none !important; /* Si no usas mensajes de error/hint debajo */
+}
+
+/* Ajustar la altura del input para que no sea tan gigante */
+::ng-deep .mat-mdc-text-field-wrapper {
+  height: 48px !important; /* Ajusta según veas necesario */
+}
+
+/* Elimina el espacio superior de la tabla */
+.ngx-datatable.material {
+    margin-top: 0 !important;
+    vertical-align: top !important;
+}
+
+/* Ajusta el contenedor de los títulos para que no empuje hacia abajo */
+.tittles {
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+    display: block; /* Asegura que se comporte como bloque */
+}
+
+/* Si usas un div intermedio entre el título y la tabla */
+.panel > div:nth-child(2) {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+}
+
+/* Estilo para simular el deshabilitado globalmente */
+.boton-deshabilitado {
+    background-color: #d5d5d5 !important; /* Gris claro */
+    color: #888888 !important;            /* Texto gris */
+    cursor: not-allowed !important;       /* Cursor de bloqueo */
+    opacity: 0.7;
+    pointer-events: none !important;      /* Evita cualquier interacción */
+
+    // Si usas iconos de bootstrap o material dentro
+    i, mat-icon, span {
+        color: #888888 !important;
+    }
+}
+
+/* 1. SECCIÓN DE BOTONES SUPERIOR (como en la referencia) */
+.seccion-botones-superior {
+    display: flex !important;
+    align-items: center;
+    justify-content: flex-start !important; /* Todo a la izquierda */
+    gap: 15px; /* Espacio entre botones */
+    padding: 10px 15px;
+    width: 100%;
+
+    .other-entries-check {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #333;
+    }
+}
+
+/* 2. ESTRUCTURA DE FILAS DEL FORMULARIO */
+.row-formulario {
+    padding: 5px 15px;
+
+    .dft_flex_row {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important; /* Evita que se bajen */
+    }
+
+    .gap-10 { gap: 10px; }
+    .gap-5 { gap: 5px; }
+}
+
+/* 3. TAMAÑOS FIJOS DE INPUTS (Ajusta los px según necesites) */
+.item-mediano {
+    flex: 0 1 auto !important;
+    width: 250px !important; /* Selects más anchos */
+}
+
+.item-pequeno {
+    flex: 0 1 auto !important;
+    width: 150px !important;
+}
+
+/* 6. BOTONES DE ACCIÓN (Iconos redondos al final) */
+.action-buttons-group {
+    display: flex;
+    gap: 10px;
+
+    button[mat-mini-fab] {
+        mat-icon { font-size: 20px; }
+    }
+}
+
+/* Ajuste específico para los componentes de fecha/hora de Duana */
+app-dft-date-picker, app-dft-time-picker {
+  .mat-mdc-form-field {
+    /* Eliminamos el exceso de espacio superior */
+    padding-top: 2px !important;
+
+    /* Bajamos la etiqueta flotante para que no choque con el borde superior */
+    .mat-mdc-form-field-label-wrapper {
+      top: -8px !important;
+    }
+
+    /* Centramos la etiqueta dentro del marco (outline) */
+    .mdc-notched-outline__label {
+      top: 10px !important;
+    }
+
+    /* Alineación del icono de calendario/reloj */
+    .mat-mdc-form-field-icon-suffix {
+      align-self: center !important;
+    }
+  }
+}
+// Evita que el label se corte
+mat-form-field.mat-form-field-appearance-fill {
+  .mat-form-field-wrapper {
+    padding-bottom: 0;
+  }
+
+  textarea.mat-input-element {
+    min-height: 60px !important;
+    margin-top: 8px;
+  }
+}
+.dft_flex.dft_column.dft_mr_top_10 {
+  padding-left: 16px;
+  padding-right: 16px;
+}
+:root {
+  --global-icon-size: 24px;
+}
+.bi::before, [class^="bi-"]::before, [class*=" bi-"]::before {
+  font-size: var(--global-icon-size);
+}
+
+.mat-mdc-button._color_white .mdc-button__label {
+    color: white !important;
+}
+/* 1. Para que el texto no se salga de los botones y se vea centrado */
+.stat-button {
+  height: 50px !important; /* Damos altura para las dos líneas de texto */
+  line-height: 1.2 !important;
+  padding: 5px 15px !important;
+}
+
+.stat-button .mdc-button__label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+/* 2. Para alinear el buscador eliminando el espacio de error (subscript) */
+.search-field {
+  width: 300px;
+}
+
+.search-field .mat-mdc-form-field-subscript-wrapper {
+  display: none !important; /* Quita el espacio de abajo que lo desalinea */
+}
+
+.search-field .mat-mdc-text-field-wrapper {
+  height: 50px !important; /* Misma altura que los botones */
+  display: flex;
+  align-items: center;
+}
+/* Reduce el tamaño de los iconos específicamente en los menús desplegables */
+.mat-mdc-menu-item .bi::before {
+  font-size: 15px; /* Prueba con 14px o 15px si lo quieres aún más pequeño */
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+/* Ajuste opcional para que el texto del menú no se vea apretado */
+.mat-mdc-menu-item {
+  min-height: 35px !important;
+  font-size: 13px !important;
+}
+/* Contenedor principal de filtros */
+.search-container {
+    display: flex;
+    align-items: center; /* Alineación vertical perfecta */
+    gap: 8px;            /* Espacio uniforme entre elementos */
+    flex-wrap: wrap;
+    padding: 15px 10px;
+    background: #f8f9fa; /* Un fondo sutil opcional */
+    border-radius: 8px;
+}
+
+/* Forzar altura y quitar espacios en blanco de los inputs de Material */
+.search-container mat-form-field {
+    width: 180px; /* Tamaño un poco más compacto */
+}
+
+.search-container .mat-mdc-form-field-subscript-wrapper {
+    display: none !important; /* ELIMINA EL ESPACIO DE ABAJO */
+}
+
+.search-container .mat-mdc-text-field-wrapper {
+    height: 40px !important; /* Altura compacta */
+    display: flex;
+    align-items: center;
+}
+
+/* Ajuste para los DatePickers y Selects personalizados */
+.search-container app-dft-date-picker,
+.search-container app-dft-select-srch-ngx {
+    display: flex;
+    align-items: center;
+}
+
+/* Botón de búsqueda estilo Material */
+.search-button {
+    background-color: #5cbc5c !important;
+    color: white !important;
+    height: 40px;
+    border: none;
+    border-radius: 4px;
+    padding: 0 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 500;
+}
+/* Espaciado interno del contenedor de botones en diálogos */
+.contenedor-acciones {
+    padding: 16px 24px !important; /* Separa los botones de los bordes del diálogo */
+    display: flex !important;
+    gap: 12px; /* Crea una separación uniforme entre botones sin pelear con márgenes */
+    justify-content: flex-start;
+}
+
+/* Aseguramos que los botones tengan buen tamaño */
+.search-button {
+    height: 40px !important;
+    padding: 0 16px !important;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 500;
+}
+
+/* Colores específicos que ya veníamos usando */
+.btn-warning-custom {
+    background-color: #ff8100 !important;
+    color: white !important;
+}
+
+.btn-danger-custom {
+    background-color: #e53935 !important;
+    color: white !important;
+}
+
+/* Ajuste para iconos dentro de botones de diálogo */
+.search-button mat-icon {
+    margin-left: 8px !important; /* Margen a la izquierda por el RTL */
+    margin-right: 0 !important;
+}
+/* Contenedor de acciones del diálogo con margen profesional */
+.contenedor-acciones-dialogo {
+    padding: 0 24px 20px 24px !important;
+    display: flex !important;
+    flex-direction: row-reverse !important; /* Los botones se alinean a la derecha */
+    justify-content: flex-start !important; /* Empiezan desde el borde derecho */
+    gap: 12px !important;                   /* Espacio entre ellos */
+    box-sizing: border-box !important;
+    width: 100% !important;
+}
+
+/* Color Naranja Suave (Basado en tu primera imagen) */
+.btn-warning-custom {
+    background-color: #E6A600 !important; /* Un naranja más pastel/suave */
+    color: rgb(255, 255, 255) !important; /* Texto oscuro para mejor contraste en ese tono */
+}
+
+/* Clase base para los botones del diálogo */
+.btn-dialogo {
+    height: 36px !important;
+    padding: 0 16px !important;
+    border-radius: 4px !important;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+/* Esto asegura que el contenido del diálogo respire */
+mat-dialog-content {
+    padding: 24px !important; /* Margen para todo el contenido superior */
+    overflow-x: hidden !important; /* Evita scrolls horizontales innecesarios */
+}
+
+/* Ajuste para que la tabla use el 100% del espacio interno */
+.ngx-datatable.material {
+    margin: 0 auto;
+    width: 100% !important;
+}
+/* Color base del botón (Azul Duana) */
+.btn-accion {
+    background-color: #3f51b5 !important; /* Ajusta al azul exacto de tu proyecto */
+    color: white !important;
+}
+
+/* Asegura que al estar habilitado mantenga el color */
+.btn-accion:not([disabled]) {
+    background-color: #3f51b5 !important;
+    color: white !important;
+}
+
+/* Color para los iconos dentro del botón */
+.btn-accion mat-icon {
+    color: white !important;
+}
+
+/* Estilo para cuando está deshabilitado (opcional, para que se vea gris) */
+.btn-accion[disabled] {
+    background-color: rgba(0, 0, 0, 0.12) !important;
+    color: rgba(0, 0, 0, 0.26) !important;
+}
+
+.contenedor-grid-compacto {
+  display: grid !important;
+  /* Definimos anchos fijos para asegurar que todo quepa */
+  grid-template-columns:
+    110px        /* Botón Asignar */
+    225px        /* Estado */
+    225px        /* Prioridad */
+    170px        /* Fecha Inicio */
+    170px        /* Fecha Fin */
+    170px        /* Tipo Búsqueda */
+    minmax(120px, 1fr); /* Buscador (toma el resto) */
+
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  padding: 10px 0;
+}
+
+.celda {
+  width: 100%;
+  min-width: 0;      /* CRÍTICO: Evita que el hijo estire la celda */
+  overflow: hidden;   /* Corta cualquier desborde interno */
+}
+
+/* Forzamos a que los componentes internos no tengan márgenes que sumen ancho */
+::ng-deep .mat-mdc-form-field {
+  width: 100% !important;
+}
+
+/* Asegura que el contenedor de la flecha no se encoja a 0px */
+::ng-deep .contenedor-grid-farmacias .mat-mdc-select-arrow-wrapper {
+    min-width: 20px !important;
+    display: flex !important;
+    justify-content: center;
+}
+
+/* Evita que el texto del placeholder empuje la flecha hacia afuera */
+::ng-deep .contenedor-grid-farmacias .mat-mdc-select-value {
+    max-width: calc(100% - 20px) !important;
+}
+
+/* Ajuste de seguridad para el grid */
+.contenedor-grid-farmacias {
+    display: grid !important;
+    /* Aumentamos ligeramente el ancho de las columnas de los selects */
+    grid-template-columns:
+        95px         /* Botón */
+        223px         /* Farmacias (le damos +15px) */
+        223px         /* Estado (le damos +15px) */
+        223px         /* Prioridad (le damos +15px) */
+        125px         /* Fecha Ini */
+        125px         /* Fecha Fin */
+        145px         /* Buscar por... */
+        minmax(140px, 1fr); /* Buscador */
+
+    gap: 10px;
+    align-items: center;
+}
+
+/* Reutilizamos la lógica de blindaje de celdas */
+.celda {
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+}
+
+/* Botón con el azul corporativo y letra blanca */
+.btn-accion-farmacia {
+    background-color: #3f51b5 !important;
+    color: white !important;
+    width: 100%;
+    height: 38px !important;
+    font-size: 12px !important;
+    padding: 0 5px !important;
+}
+
+.btn-accion-farmacia mat-icon {
+    color: white !important;
+    font-size: 18px;
+}
+
+/* Estilo para que el mat-form-field no sea tan alto */
+::ng-deep .contenedor-grid-farmacias .mat-mdc-form-field {
+    width: 100% !important;
+    height: 40px !important;
+}
+
+::ng-deep .contenedor-grid-farmacias .mat-mdc-text-field-wrapper {
+    height: 40px !important;
+    padding-top: 0 !important;
+}
+
+::ng-deep ngx-datatable {
+  width: 100% !important;
+}
+
+::ng-deep ngx-datatable.material {
+  width: 100% !important;
+}
+
+::ng-deep .datatable-body {
+  width: 100% !important;
+}
+
+::ng-deep .datatable-scroll {
+  width: 100% !important;
+}
+.mat-mdc-button:disabled {
+  background-color: #9e9e9e !important;
+  color: rgba(255,255,255,0.7) !important;
+  opacity: 0.6 !important;
+}
+// En styles.scss - forzar tabla al 100% globalmente
+ngx-datatable,
+ngx-datatable.material,
+.ngx-datatable,
+.datatable-body,
+.datatable-scroll,
+.datatable-header,
+.datatable-header-inner {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+// Quitar padding y márgenes del dialog que limitan el ancho
+.mat-mdc-dialog-content,
+.mat-dialog-content,
+mat-dialog-content {
+  max-width: 100% !important;
+  padding: 0 16px !important;
+}
+
+.mat-mdc-dialog-container,
+.mat-dialog-container {
+  padding: 0 !important;
+}
+
+// El contenedor interno del dialog
+.mdc-dialog__surface {
+  padding: 16px !important;
+}
+.full-width-dialog {
+  .mat-mdc-dialog-container,
+  .mdc-dialog__surface {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  ngx-datatable,
+  .ngx-datatable {
+    width: 100% !important;
+  }
+}
+.icono-estado {
+    --global-icon-size: 9px !important;
+}
+.chip-titulo {
+    width: max-content !important;
+    display: block !important;
+    text-align: center !important;
+    min-width: 800px !important;
+    background: hsl(223, 61%, 47%) !important;
+    --mdc-chip-label-text-color: white !important;
+    color: white !important;
+}
+.campo-contrato .mat-mdc-text-field-wrapper {
+    height: 15px !important;
+    min-height: 15px !important;
+}
+
+.campo-contrato .mat-mdc-form-field-infix {
+    padding-top: 8px !important;
+    padding-bottom: 0px !important;
+    min-height: 15px !important;
+}
+
+.campo-contrato .mat-mdc-floating-label {
+    top: 15px !important;
+    font-size: 13px !important;
+}
+
+.campo-contrato .mat-mdc-form-field-subscript-wrapper {
+    display: none !important;
+}
+
+.filter-row {
+    display: flex;
+    flex-direction: row; /* Asegura línea horizontal */
+    align-items: center;
+    gap: 10px;           /* Espacio pequeño pero constante */
+    width: 100%;
+    flex-wrap: nowrap;
+}
+
+/* Aplicar a todos los contenedores de entrada para que crezcan igual */
+.date-field, .select-field, .search-field {
+    flex: 1 1 0;        /* Crecen y se encogen proporcionalmente */
+    min-width: 120px;   /* Evita que se vuelvan ilegibles */
+}
+
+/* El campo de búsqueda puede ser un poco más ancho que el resto */
+.search-field {
+    flex: 1.2 1 0;
+}
+
+/* Los botones NO deben crecer, deben mantener su tamaño de contenido */
+.btn-main, .btn-clear {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+::ng-deep .filter-row .mat-mdc-text-field-wrapper {
+    height: 40px !important;
+    padding: 0 8px !important;
+}
+
+::ng-deep .filter-row .mat-mdc-form-field-flex {
+    height: 40px !important;
+    align-items: center !important;
+}
+
+::ng-deep .filter-row .mdc-notched-outline__notch {
+    border-right: none !important;
+}
+.textarea-caso.mat-mdc-form-field .mat-mdc-text-field-wrapper,
+.textarea-caso.mat-mdc-form-field .mat-mdc-text-field-wrapper.mdc-text-field--outlined {
+    height: auto !important;
+    min-height: auto !important;
+    max-height: none !important;
+}
+
+.textarea-caso.mat-mdc-form-field .mat-mdc-form-field-flex {
+    height: auto !important;
+    min-height: auto !important;
+    align-items: flex-start !important;
+}
+
+.textarea-caso.mat-mdc-form-field .mat-mdc-form-field-infix {
+    height: auto !important;
+    min-height: auto !important;
+    padding-top: 16px !important;
+    padding-bottom: 8px !important;
+}
+
+.textarea-caso.mat-mdc-form-field textarea {
+    height: auto !important;
+    min-height: 100px !important;
+    resize: vertical !important;
 }

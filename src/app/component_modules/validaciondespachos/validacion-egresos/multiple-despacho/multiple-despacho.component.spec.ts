@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { DepachoMultiple } from './multiple-despacho.component';
 
@@ -6,7 +6,7 @@ describe('DepachoMultiple', () => {
   let component: DepachoMultiple;
   let fixture: ComponentFixture<DepachoMultiple>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ DepachoMultiple ]
     })

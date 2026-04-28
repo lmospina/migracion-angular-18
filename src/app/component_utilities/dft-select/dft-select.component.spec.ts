@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { DftSelectComponent } from './dft-select.component';
 
@@ -6,7 +6,7 @@ describe('DftSelectComponent', () => {
   let component: DftSelectComponent;
   let fixture: ComponentFixture<DftSelectComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ DftSelectComponent ]
     })

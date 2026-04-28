@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { FormCorreoEnvio } from './form-correo-envio.component';
 
@@ -6,7 +6,7 @@ describe('FormCorreoEnvio', () => {
   let component: FormCorreoEnvio;
   let fixture: ComponentFixture<FormCorreoEnvio>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ FormCorreoEnvio ]
     })

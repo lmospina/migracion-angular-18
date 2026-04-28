@@ -17,3 +17,39 @@
   .pull-right {
     float: right;
   }
+
+  /* Contenedor principal alineado a la izquierda */
+.contenedor-filtros-izquierda {
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: flex-start !important; /* Alinea los elementos al inicio */
+    align-items: center;
+    gap: 15px; /* Espacio horizontal entre filtros */
+    width: 100%;
+    padding: 10px 0;
+}
+
+/* Control de ancho para cada filtro */
+.filtro-item {
+    flex: 0 1 auto !important; /* Evita que crezcan para llenar la pantalla */
+    width: 250px !important;    /* Ajusta el ancho según prefieras */
+}
+
+/* Ajustes específicos para el campo No. Orden de Angular Material 18 */
+.input-orden {
+    width: 300px !important;
+
+    ::ng-deep .mat-mdc-form-field-subscript-wrapper {
+        display: none; /* Elimina el espacio reservado para errores debajo del input */
+    }
+
+    ::ng-deep .mat-mdc-text-field-wrapper {
+        height: 48px; /* Ajusta la altura para nivelar con los selectores */
+    }
+}
+
+/* Asegura que el selector ocupe el ancho definido */
+app-dft-select-srch-ngx {
+    display: block;
+    width: 100%;
+}

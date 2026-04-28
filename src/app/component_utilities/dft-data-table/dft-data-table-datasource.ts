@@ -1,8 +1,8 @@
 import { DataSource } from '@angular/cdk/collections';
-import { MatLegacyPaginator as MatPaginator } from '@angular/material/legacy-paginator';
+import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
+import { Observable, of, merge } from 'rxjs'; // Quitamos el "as observableOf"
 import { map } from 'rxjs/operators';
-import { Observable, of as observableOf, merge } from 'rxjs';
 
 // TODO: Replace this with your own data model type
 
@@ -15,7 +15,7 @@ var EXAMPLE_DATA: any[] = [];
  * (including sorting, pagination, and filtering).
  */
 
- 
+
 export class DftDataTableDataSource extends DataSource<any> {
   data: any[] = EXAMPLE_DATA;
   paginator: MatPaginator;
@@ -31,6 +31,19 @@ export class DftDataTableDataSource extends DataSource<any> {
    * @returns A stream of the items to be rendered.
    */
   connect(): Observable<any[]> {
+    const dataMutations = [
+      of(this.data),
+      this.paginator.page,
+      this.sort.sortChange
+    ];
+
+    // Le decimos explícitamente a TypeScript que confíe en que son Observables
+    return merge(...(dataMutations as Observable<any>[])).pipe(map(() => {
+      return this.getPagedData(this.getSortedData([...this.data]));
+    }));
+  }
+  /* COMO ESTABA ANTES DE PASAR A ANGULAR 18
+    connect(): Observable<any[]> {
     // Combine everything that affects the rendered data into one update
     // stream for the data-table to consume.
     const dataMutations = [
@@ -45,7 +58,7 @@ export class DftDataTableDataSource extends DataSource<any> {
       return this.getPagedData([...this.data]);
       //return this.getPagedData(this.getSortedData([...this.data]));
     }));
-  }
+  }*/
 
   /**
    *  Called when the table is being destroyed. Use this function, to clean up
@@ -60,6 +73,19 @@ export class DftDataTableDataSource extends DataSource<any> {
   private getPagedData(data: any[]) {
     const startIndex = this.paginator.pageIndex * this.paginator.pageSize;
     return data.splice(startIndex, this.paginator.pageSize);
+  }
+
+  // Dentro de la clase DftDataTableDataSource
+private getSortedData(data: any[]): any[] {
+    if (!this.sort || !this.sort.active || this.sort.direction === '') {
+      return data;
+    }
+
+    return data.sort((a, b) => {
+      const isAsc = this.sort.direction === 'asc';
+      // Aquí asumes que tienes una función de ayuda 'compare'
+      return compare(a[this.sort.active], b[this.sort.active], isAsc);
+    });
   }
 
   /**
@@ -82,6 +108,10 @@ export class DftDataTableDataSource extends DataSource<any> {
   }*/
 }
 
+// Función de ayuda fuera de la clase
+function compare(a: string | number, b: string | number, isAsc: boolean): number {
+    return (a < b ? -1 : 1) * (isAsc ? 1 : -1);
+}
 /** Simple sort comparator for example ID/Name columns (for client-side sorting). */
 /*function compare(a: string | number, b: string | number, isAsc: boolean) {
   return (a < b ? -1 : 1) * (isAsc ? 1 : -1);

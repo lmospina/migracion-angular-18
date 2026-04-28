@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { GeneralLoaderComponent } from './general-loader.component';
 
@@ -6,7 +6,7 @@ describe('GeneralLoaderComponent', () => {
   let component: GeneralLoaderComponent;
   let fixture: ComponentFixture<GeneralLoaderComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ GeneralLoaderComponent ]
     })

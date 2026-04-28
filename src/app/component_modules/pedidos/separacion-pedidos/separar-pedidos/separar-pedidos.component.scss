@@ -1,0 +1,4 @@
+/* En tu archivo .css o .scss del componente */
+:host ::ng-deep .mat-mdc-chip .mdc-evolution-chip__text-label {
+    color: white !important;
+}

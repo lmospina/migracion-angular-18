@@ -7,51 +7,47 @@
   </div>
 
   <div class="filter-row">
-    <button mat-raised-button color="primary" (click)="crearCaso()" class="btn-main">
-      <mat-icon>add_circle</mat-icon>
-      Crear Caso
-    </button>
+  <button mat-raised-button color="primary" (click)="crearCaso()" class="btn-main">
+    <mat-icon>add_circle</mat-icon>
+    Crear Caso
+  </button>
 
-    <app-dft-date-picker class="date-field" _typeFecha="I" _label="Fecha inicial"
-      (valueChange)="asignar('fechaInicial', $event)">
-    </app-dft-date-picker>
+  <app-dft-date-picker class="date-field" _typeFecha="I" _label="Fecha inicial"
+    (valueChange)="asignar('fechaInicial', $event)">
+  </app-dft-date-picker>
 
-    <app-dft-date-picker class="date-field" _typeFecha="A" _label="Fecha Final"
-      (valueChange)="asignar('fechaFinal', $event)">
-    </app-dft-date-picker>
+  <app-dft-date-picker class="date-field" _typeFecha="A" _label="Fecha Final"
+    (valueChange)="asignar('fechaFinal', $event)">
+  </app-dft-date-picker>
 
-    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="select-field">
-      <mat-label>Estado caso</mat-label>
-      <mat-select [(ngModel)]="valueEstado">
-        @for (est of estados; track est) {
-          <mat-option [value]="est.value">
-            {{ est.label }}
-          </mat-option>
-        }
-      </mat-select>
-    </mat-form-field>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="select-field">
+    <mat-label>Estado</mat-label>
+    <mat-select [(ngModel)]="valueEstado">
+      @for (est of estados; track est) {
+        <mat-option [value]="est.value">{{ est.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
 
-    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="select-field">
-      <mat-label>Búsqueda por...</mat-label>
-      <mat-select [(ngModel)]="valueTipoBusqueda" (selectionChange)="asignar('valueTipoBusqueda', $event.value)">
-        @for (tipoBus of tiposBusqueda; track tipoBus) {
-          <mat-option [value]="tipoBus.value">
-            {{ tipoBus.label }}
-          </mat-option>
-        }
-      </mat-select>
-    </mat-form-field>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="select-field">
+    <mat-label>Tipo</mat-label>
+    <mat-select [(ngModel)]="valueTipoBusqueda" (selectionChange)="asignar('valueTipoBusqueda', $event.value)">
+      @for (tipoBus of tiposBusqueda; track tipoBus) {
+        <mat-option [value]="tipoBus.value">{{ tipoBus.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
 
-    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-field">
-      <mat-label>Buscar</mat-label>
-      <input matInput placeholder="Ingrese búsqueda" [(ngModel)]="valorBusqueda" (keydown.enter)="buscarCasos()">
-      <mat-icon class="cursor-pointer" matSuffix (click)="buscarCasos()">search</mat-icon>
-    </mat-form-field>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-field">
+    <mat-label>Buscar</mat-label>
+    <input matInput placeholder="Ingrese búsqueda" [(ngModel)]="valorBusqueda" (keydown.enter)="buscarCasos()">
+    <mat-icon class="cursor-pointer" matSuffix (click)="buscarCasos()">search</mat-icon>
+  </mat-form-field>
 
-    <button mat-icon-button color="warn" (click)="limpiarFiltros()" title="Limpiar filtros" class="btn-clear">
-      <mat-icon>clear</mat-icon>
-    </button>
-  </div>
+  <button mat-icon-button color="warn" (click)="limpiarFiltros()" class="btn-clear">
+    <mat-icon>clear</mat-icon>
+  </button>
+</div>
 
   <br>
   </div>

@@ -7,7 +7,6 @@ import Tabla from '../../../helpers_g/tabla';
 import SignaturePad from 'signature_pad';
 import { NgDialogAnimationService } from 'src/app/services/dialog.service';
 import { NovedadesComponent } from '../novedades/novedades.component';
-import { AttachSession } from 'protractor/built/driverProviders';
 import { FormControl, FormGroup } from '@angular/forms';
 import { formatDate } from '@angular/common';
 
@@ -44,7 +43,7 @@ export class FirmaPacienteComponent implements  OnInit, AfterViewInit {
   isLinear = false;
   checkAutorizacion = false;
 
-  
+
   filtroBusqueda: string = '';
   filtroEmpresa: any = this.filtrosEmpresas[0];
   tipoBusqueda: any = this.tiposBusqueda[0];
@@ -88,7 +87,7 @@ export class FirmaPacienteComponent implements  OnInit, AfterViewInit {
 
 
   /**
-   * 
+   *
    */
 
    chance_checkAutorizacion ()
@@ -102,7 +101,7 @@ export class FirmaPacienteComponent implements  OnInit, AfterViewInit {
     console.log( "lista_TipoDocumento >>>> ", lista_TipoDocumento);
     this.listaTipoDocumento = lista_TipoDocumento.payload;
     this.tipoDocumento=this.listaTipoDocumento[0]
-    
+
   }
   async busquedaOnclick(BuscarEntrega) {
 
@@ -112,7 +111,7 @@ export class FirmaPacienteComponent implements  OnInit, AfterViewInit {
     this.existe_firma = false;
     this.limipiarFirma();
     this.entrega = (BuscarEntrega)?this.entrega:[]
-    
+
     var obj = {
       tipoBusqueda: this.tipoBusqueda.id,
       filtroBusqueda: this.filtroBusqueda,
@@ -138,7 +137,7 @@ export class FirmaPacienteComponent implements  OnInit, AfterViewInit {
     this.formula_papel = this.formula.cabecera['formula_papel'];
     this.necesita_autorizacion = this.formula.mostrarFormAutorizacion;
     console.log("necesita_autorizacion >>>>>>>>>>>>>>>>> ", this.necesita_autorizacion);
-    
+
 
     var date_fecha_registro = new Date(this.formula.cabecera.fecha_registro);
     this.fecha_registro = format(date_fecha_registro, 'yyyy-MM-dd');
@@ -146,7 +145,7 @@ export class FirmaPacienteComponent implements  OnInit, AfterViewInit {
     var date_fecha_formulacion = new Date(this.formula.cabecera.fecha_formulacion);
     this.fecha_formula = format(date_fecha_formulacion, 'yyyy-MM-dd');
 
-    
+
     this.existe_firma = (this.formula.cabecera.dataurl !== null)? true: false;
     if (this.existe_firma) {
       this.signaturePad.fromDataURL(this.formula.cabecera.dataurl);
@@ -162,9 +161,9 @@ export class FirmaPacienteComponent implements  OnInit, AfterViewInit {
     await this.traerMunicipioFarmacia();
     console.log( "this.nombre_farmacia 1 >>>>>>>>>>>>>>>> ", this.nombre_farmacia);
 
-    if (this.necesita_autorizacion) 
+    if (this.necesita_autorizacion)
         await this.crearFormularioAutorizacion();
-    
+
 
   }
 
@@ -184,7 +183,7 @@ export class FirmaPacienteComponent implements  OnInit, AfterViewInit {
     this.novedades = novedadesEntrega.payload
     return;
   }
-  
+
   async traerMunicipioFarmacia ()
   {
     this.service.comunicacionesService.showLoader();
@@ -192,7 +191,7 @@ export class FirmaPacienteComponent implements  OnInit, AfterViewInit {
     this.service.comunicacionesService.hideLoader();
     console.log("municipioFarmacia >>>>> ", municipioFarmacia);
     console.log("municipioFarmacia.payload[0].bodega_descripcion; >>>>> ", municipioFarmacia.payload[0].bodega_descripcion);
-    
+
     if (this._snackBar.valError(municipioFarmacia)) return;
     if (municipioFarmacia.payload.length > 0) {
 
@@ -206,7 +205,7 @@ export class FirmaPacienteComponent implements  OnInit, AfterViewInit {
   limipiarFirma() {
 
     if (this.existe_firma) {
-      this._snackBar.open("No se puede eliminar o actualizar la firma", "e"); 
+      this._snackBar.open("No se puede eliminar o actualizar la firma", "e");
       return
     }
     this.signaturePad.clear();
@@ -222,12 +221,12 @@ export class FirmaPacienteComponent implements  OnInit, AfterViewInit {
     // console.log("telefono ==> ", this.firstFormGroup.value['telefono']);
 
     if (this.existe_firma) {
-      this._snackBar.open("No se puede eliminar o actualizar la firma", "e"); 
+      this._snackBar.open("No se puede eliminar o actualizar la firma", "e");
       return;
     }
 
     // console.log("this.signaturePad >>>>>>>>>>>", this.signaturePad.toDataURL());
-    
+
     var objetoBase = {
       nombre_paciente: this.paciente,
       tipo_formula_hc: this.formula.cabecera.tipo_formula_hc,
@@ -261,8 +260,8 @@ export class FirmaPacienteComponent implements  OnInit, AfterViewInit {
           identificacion_representante: this.firstFormGroup.value['id_representante'],
         }
       }
-    
-    // const objetoAutorizacion = this.necesita_autorizacion 
+
+    // const objetoAutorizacion = this.necesita_autorizacion
     //   ? {
     //     sede: this.nombre_farmacia,
     //     ciudad: this.ciudad,
@@ -273,7 +272,7 @@ export class FirmaPacienteComponent implements  OnInit, AfterViewInit {
     //     numero_telefono: this.firstFormGroup.value['telefono'],
     //     }
     //   : {};
-    
+
     // const obj = {
     //   ...objetoBase,
     //   ...objetoAutorizacion
@@ -284,13 +283,13 @@ export class FirmaPacienteComponent implements  OnInit, AfterViewInit {
     let guardarFirma = await this.service.post('guardarFirma', objetoBase);
     this.service.comunicacionesService.hideLoader();
     console.log("guardarFirma >>>>>>>>>>>>>>>> ", guardarFirma);
-    
+
     if (this._snackBar.valError(guardarFirma)) return;
 
     console.log('guardarFirma >>> ', guardarFirma);
-    
+
     if ('pdf_autorizacion' in guardarFirma.payload) {
-      
+
       // var response_html = pendietes_hc_PDF.payload.namePdf.replace('.pdf', '.html')
       let namePdf = '../../../assets/documents_generated/generals/' + guardarFirma.payload.pdf_autorizacion.namePdf;
       console.log("namePdf>>>>>>>>> ", namePdf);
@@ -301,7 +300,7 @@ export class FirmaPacienteComponent implements  OnInit, AfterViewInit {
 
 
 
-    
+
   }
 
   async modalAgregarNovedad ()
@@ -337,7 +336,7 @@ export class FirmaPacienteComponent implements  OnInit, AfterViewInit {
       // disableClose: true,
       animation: { to: 'left' }
     });
-    
+
   }
 
   disableBotonGuardar ()
@@ -355,7 +354,7 @@ export class FirmaPacienteComponent implements  OnInit, AfterViewInit {
       }
     }
     return false;
-  } 
+  }
 
   inicializarTabla () {
     let columns: any = [
@@ -390,8 +389,8 @@ export class FirmaPacienteComponent implements  OnInit, AfterViewInit {
     console.log( "this.nombre_farmacia >>>>>>>>>>>>>>>> ", this.nombre_farmacia);
 
     var fecha_ciudad = formatDate(new Date(), 'dd/MM/yyyy', 'en') +", " + this.ciudad
-    
-    
+
+
     this.firstFormGroup = new FormGroup({
       fecha_ciudad: new FormControl({ value: fecha_ciudad, disabled: true }),
       sede: new FormControl({ value: this.nombre_farmacia, disabled: true }),
@@ -409,14 +408,14 @@ export class FirmaPacienteComponent implements  OnInit, AfterViewInit {
 
     })
     this.mostrarFormulario = true;
-    
+
   }
 
   ngOnInit(): void {
 
     this.obtenerTipoIdentificacion();
 
-    
+
   }
 
 }

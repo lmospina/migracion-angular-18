@@ -1,6 +1,41 @@
 .close-icon {
-    position: absolute;
-    top: 0;
-    right: 0;
-    transform: translate(50%, -50%);
+  position: absolute;
+  top: 0;
+  right: 0;
+  transform: translate(50%, -50%);
+}
+
+:host {
+  display: block;
+  width: 100%;
+}
+
+._bg_primary{
+    background-color: #4472C4 !important;
+    color: white;
+}
+
+._bg_success{
+    background-color: #28a745 !important;
+    color: white;
+}
+
+._bg_danger{
+    background-color: #dc3545 !important;
+    color: white;
+}
+
+._bg_info{
+    background-color: #17a2b8 !important;
+    color: white;
+}
+
+._bg_warning{
+    background-color: #ffc107 !important;
+    color: white;
+}
+
+._bg_secondary{
+    background-color: #6c757d !important;
+    color: white;
 }

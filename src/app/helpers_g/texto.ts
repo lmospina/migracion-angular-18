@@ -42,7 +42,7 @@ export default class Texto {
         {value: 5, estado:"denegado_cartera", descripcion:"Denegado cartera", esEstado: true, divide: true},
         ...this.estadosPedidoGeneral
     ];
-    
+
 
     prefijosFat:any = {
         '03': [
@@ -54,7 +54,7 @@ export default class Texto {
 
 
     prefijosFaturacion = Object.values(this.prefijosFat)
-    .flatMap(arr => 
+    .flatMap(arr =>
         (arr as any).map(item => item.descripcion)
     );
 
@@ -146,9 +146,9 @@ export default class Texto {
 
     public valNum(e: any, permitirDecimales: boolean = true): boolean {
         const charCode = e.which ? e.which : e.keyCode;
-        
+
         // Obtenemos el valor actual que hay en el input
-        const valorActual = e.target.value; 
+        const valorActual = e.target.value;
 
         // CASO 1: Es un Numero (0-9) -> Permitir
         if (charCode >= 48 && charCode <= 57) {

@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { EjemploNpxDataTableComponent } from './ejemplo-npx-data-table.component';
 
@@ -6,7 +6,7 @@ describe('EjemploNpxDataTableComponent', () => {
   let component: EjemploNpxDataTableComponent;
   let fixture: ComponentFixture<EjemploNpxDataTableComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ EjemploNpxDataTableComponent ]
     })

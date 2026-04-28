@@ -124,7 +124,7 @@ export class ListarProductosClientesComponent implements OnInit, AfterViewInit {
             {name: 'Stock', prop: 'existencia', porcent: 4, type: 'number'},
             {name: 'Dispo.', prop: 'cantidad_disponible', porcent: 4,  type: 'number'},
             {name: 'Cantidad', porcent: 4 , prop: 'cantidad_solicitada', mostrar: false},
-            {name: 'Opc', porcent: 3},
+            {name: 'Opciones', porcent: 3},
 
         ];
     //}

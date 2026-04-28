@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SideBarMenuComponent } from './side-bar-menu.component';
 
@@ -6,7 +6,7 @@ describe('SideBarMenuComponent', () => {
   let component: SideBarMenuComponent;
   let fixture: ComponentFixture<SideBarMenuComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ SideBarMenuComponent ]
     })

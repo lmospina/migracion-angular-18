@@ -6,6 +6,7 @@
 </div>
 
 <!-- Contenedor principal -->
+<div style="margin-top: 30px;">
 <div style="border: solid 0.5px #dcdcdc; border-radius: 15px; padding: 20px; max-width: 1200px; margin: 0 auto;">
   <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px 20px;">
     <!-- FILA 1: Responsable y Tipo Cliente -->
@@ -122,6 +123,7 @@
     </div>
   }
 </div>
+</div>
 
 <!-- Bloque Logística -->
 @if (responsableCaso && responsableCaso.descripcion === 'Logistica') {
@@ -183,49 +185,47 @@
           <input matInput type="number" placeholder="Ingrese cantidad" [(ngModel)]="numProductos" name="numProductos" (input)="agregarProductos($event)" min="0">
           <mat-icon class="cursor-pointer" matSuffix>add</mat-icon>
         </mat-form-field>
-      </div>
+      </div><br>
       @if (productos.length > 0 || productosDelSelect.length > 0) {
         <ng-container [style.min-height]="(productos.length + productosDelSelect.length) > 0 ? 'auto' : '0px'" style="margin-top: 20px;">
           <table border="1" width="100%" style="border-collapse: collapse; table-layout: fixed;">
             <thead style="background: #0d47a1; color: white;">
-              <tr>
-                <th style="padding: 10px; width: 40%;">PRODUCTO</th>
-                <th style="padding: 10px; width: 15%;">CANTIDAD DESPACHADA</th>
-                <th style="padding: 10px; width: 15%;">CANTIDAD RECIBIDA</th>
-                <th style="padding: 10px; width: 20%;">NOVEDAD</th>
-                <th style="padding: 10px; width: 5%;">ACCIONES</th>
-              </tr>
+                <tr>
+                    <th style="padding: 10px; width: 50%;">PRODUCTO</th>
+                    <th style="padding: 10px; width: 12%;">CANTIDAD DESPACHADA</th>
+                    <th style="padding: 10px; width: 12%;">CANTIDAD RECIBIDA</th>
+                    <th style="padding: 10px; width: 20%;">NOVEDAD</th>
+                    <th style="padding: 10px; width: 6%;">ACCIONES</th>
+                </tr>
             </thead>
             <tbody>
               <!-- PRODUCTOS MANUALES -->
               @for (item of productos; track item; let i = $index) {
                 <tr>
-                  <td style="width: 100%;">
+                  <td style="padding:5px;">
                     <app-dft-select-srch-ngx
-                      _width="100%"
-                      class="dft_mr_right_10"
-                      [metodo]="buscarProductosPorFila[i]"
-                      [config]="config"
-                      [data]="productos[i].listarProdFila || []"
-                      placeholder="Producto"
-                      (valueChange)="onProductoSeleccionado($event, i)">
+                        style="display:block; width:100%;"
+                        _width="100%"
+                        class="dft_mr_right_10"
+                        [metodo]="buscarProductosPorFila[i]"
+                        [config]="config"
+                        [data]="productos[i].listarProdFila || []"
+                        placeholder="Producto1"
+                        (valueChange)="onProductoSeleccionado($event, i)">
                     </app-dft-select-srch-ngx>
-                  </td>
+                   </td>
                   <td style="padding: 5px;">
                     <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                      <mat-label>Cant. Despachada</mat-label>
                       <input matInput type="number" [(ngModel)]="productos[i].cantidadDespachada" onkeypress="return event.charCode >= 48 && event.charCode <= 57" [name]="'cantDespachada_' + i" min="0" placeholder="0"/>
                     </mat-form-field>
                   </td>
                   <td style="padding: 5px;">
                     <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                      <mat-label>Cant. Recibida</mat-label>
                       <input matInput type="number" [(ngModel)]="productos[i].cantidadRecibida" onkeypress="return event.charCode >= 48 && event.charCode <= 57" [name]="'cantRecibida_' + i" min="0" placeholder="0"/>
                     </mat-form-field>
                   </td>
                   <td style="padding: 5px;">
                     <mat-form-field appearance="outline" style="width: 100%;">
-                      <mat-label>Seleccionar</mat-label>
                       <mat-select [(ngModel)]="productos[i].novedadCaso" [name]="'novedad_' + i">
                         @for (opcion of opcionNovedad; track opcion) {
                           <mat-option [value]="opcion">
@@ -251,13 +251,11 @@
                   </td>
                   <td style="padding: 5px;">
                     <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                      <mat-label>Cant. Despachada</mat-label>
                       <input matInput type="number" [(ngModel)]="producto.cantidadDespachada" onkeypress="return event.charCode >= 48 && event.charCode <= 57"[name]="'selDespachada_' + j" min="0" step="1" placeholder="0"/>
                     </mat-form-field>
                   </td>
                   <td style="padding: 5px;">
                     <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                      <mat-label>Cant. Recibida</mat-label>
                       <input matInput type="number" [(ngModel)]="producto.cantidadRecibida" onkeypress="return event.charCode >= 48 && event.charCode <= 57" [name]="'selRecibida_' + j" min="0" placeholder="0"/>
                     </mat-form-field>
                   </td>
@@ -283,9 +281,9 @@
             </tbody>
           </table>
         </ng-container>
-      }
+      } <br>
       <!-- Novedad -->
-      <mat-form-field appearance="outline" style="width: 100%; margin-top: 20px;">
+      <mat-form-field appearance="outline" class="campo-textarea" style="width: 100%; margin-top: 20px;">
         <mat-label>Novedad</mat-label>
         <textarea matInput rows="4" [(ngModel)]="novedad" name="novedad"></textarea>
       </mat-form-field>

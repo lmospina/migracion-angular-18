@@ -1,20 +1,20 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { DftSelectSearchNgxComponent } from './dft-select-search-ngx.component';
+import { DftSelectSrchNgxComponent } from './dft-select-srch-ngx.component';
 
 describe('DftSelectSearchNgxComponent', () => {
-  let component: DftSelectSearchNgxComponent;
-  let fixture: ComponentFixture<DftSelectSearchNgxComponent>;
+  let component: DftSelectSrchNgxComponent;
+  let fixture: ComponentFixture<DftSelectSrchNgxComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [ DftSelectSearchNgxComponent ]
+      declarations: [ DftSelectSrchNgxComponent ]
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(DftSelectSearchNgxComponent);
+    fixture = TestBed.createComponent(DftSelectSrchNgxComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

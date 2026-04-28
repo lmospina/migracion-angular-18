@@ -7,3 +7,98 @@
     text-align: center;
     margin: 0px;
 }
+.chip-info-bodega {
+    background-color: hsl(223, 61%, 47%) !important;
+    min-width: 800px;
+    width: max-content;
+    border: none;
+
+    /* ESTO CENTRA EL CONTENIDO */
+    display: flex !important;
+    justify-content: center !important; /* Centrado horizontal */
+    align-items: center !important;     /* Centrado vertical */
+}
+
+/* Forzamos que el contenedor interno del texto también use todo el ancho */
+::ng-deep .chip-info-bodega .mdc-evolution-chip__cell--primary,
+::ng-deep .chip-info-bodega .mdc-evolution-chip__action--primary {
+  justify-content: center !important;
+  width: 100%;
+  display: flex;
+}
+
+::ng-deep .chip-info-bodega .mdc-evolution-chip__text-label {
+  color: white !important;
+  text-align: center;
+}
+
+/* Tabla ocupa todo el ancho */
+ngx-datatable {
+  width: 100% !important;
+}
+
+.ngx-datatable.material {
+  width: 100% !important;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* Selects y form fields más grandes */
+app-dft-select-srch-ngx,
+mat-form-field {
+  min-width: 30% !important;
+}
+
+/* Totales alineados a la derecha */
+.totales-container {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+  margin-top: 20px;
+  margin-bottom: 20px;
+}
+
+.totales-box {
+  width: 280px;
+}
+
+.totales-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 0;
+}
+
+/* Chip bodega */
+.chip-info-bodega {
+  background-color: hsl(223, 61%, 47%) !important;
+  min-width: 800px;
+  width: max-content;
+  border: none;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+}
+.botones-accion {
+  display: flex;
+  justify-content: flex-start;
+  gap: 8px;
+}
+:host {
+  display: block;
+  width: 100%;
+}
+
+::ng-deep ngx-datatable,
+::ng-deep ngx-datatable.material,
+::ng-deep .ngx-datatable,
+::ng-deep .datatable-body,
+::ng-deep .datatable-scroll,
+::ng-deep .datatable-header,
+::ng-deep .datatable-header-inner {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+.dft_flex.dft_column {
+  align-items: flex-start !important; // o stretch
+}
+

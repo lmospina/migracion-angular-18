@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { E003Component } from './i003.component';
+import { I003Component } from './i003.component';
 
-describe('E003Component', () => {
-  let component: E003Component;
-  let fixture: ComponentFixture<E003Component>;
+describe('I003Component', () => {
+  let component: I003Component;
+  let fixture: ComponentFixture<I003Component>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ E003Component ]
+      declarations: [ I003Component ]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(E003Component);
+    fixture = TestBed.createComponent(I003Component);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

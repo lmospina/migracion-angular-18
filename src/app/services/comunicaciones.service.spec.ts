@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
-import { ComunicacionesService } from './comunicaciones.service';
+import  ComunicacionesService  from './comunicaciones.service';
 
 describe('ComunicacionesService', () => {
   let service: ComunicacionesService;

@@ -54,9 +54,16 @@
 
 ngx-datatable { min-height: 307px; }
 
-.fila-tablas{
+/* Espacio horizontal entre las dos tablas de la misma fila */
+.fila-tablas {
     display: flex;
-     justify-content: space-between;
-
+    gap: 0px; /* Esto crea el espacio entre la tabla izquierda y derecha */
+    margin-bottom: 10px; /* Espacio vertical antes de la siguiente fila */
 }
 
+/* Asegura que cada panel ocupe el 50% menos el espacio del gap */
+.fila-tablas .panel {
+    flex: 1;
+    border-radius: 4px;
+    overflow: hidden;
+}

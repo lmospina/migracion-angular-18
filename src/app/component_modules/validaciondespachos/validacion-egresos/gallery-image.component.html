@@ -9,9 +9,22 @@
 </div>
 
 <div class="dft_mr_top_20">
-    <div class="gallery-wrapper">
-        <ngx-gallery [options]="galleryOptions" [images]="galleryImages" class="ngx-gallery"></ngx-gallery>
+    <div class="gallery-wrapper" style="width: 600px; height: 400px;">
+
+        <gallery [items]="galleryItems"
+                 [thumbPosition]="'bottom'">
+
+            <ng-template galleryCustomTemplate let-state="state">
+
+                <button mat-mini-fab color="warn"
+                        class="delete-btn-overlay"
+                        (click)="deleteImage(state.currIndex)">
+                    <i class="fas fa-trash-alt"></i>
+                </button>
+
+            </ng-template>
+
+        </gallery>
+
     </div>
-    
 </div>
-<!-- <ngx-gallery [options]="galleryOptions" [images]="galleryImages"></ngx-gallery> -->

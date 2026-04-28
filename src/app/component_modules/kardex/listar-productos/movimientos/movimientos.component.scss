@@ -103,3 +103,17 @@ ngx-datatable {
   }
 }
 
+.busqueda-search {
+  display: flex;
+  align-items: center; /* Esto alinea verticalmente el select y el buscador */
+  gap: 10px; /* Espacio entre el select y el input */
+}
+
+/* Quita el espacio extra que deja Material para errores/hints */
+.busqueda-search .mat-mdc-form-field-subscript-wrapper {
+  display: none !important;
+}
+.custom-div {
+  /* Ajusta el -2px o -3px según lo necesites */
+  transform: translateY(-3px);
+}

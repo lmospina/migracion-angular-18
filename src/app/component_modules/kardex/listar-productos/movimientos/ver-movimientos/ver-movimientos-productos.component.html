@@ -1,59 +1,41 @@
-<div class="dft_flex dft_justify_between dft_align_center dft_mr_top_10">
-  <div>
-    <button mat-raised-button>
-      Entradas:
-      <br>
-        @if (totalEntradas != undefined) {
-          <span>{{totalEntradas}}</span>
-        }
-        @if (totalEntradas == undefined) {
-          <span>0</span>
-        }
-      </button>
-      <button mat-raised-button>
-        Salidas:
-        <br>
-          @if (totalSalidas != undefined) {
-            <span>{{totalSalidas}}</span>
-          }
-          @if (totalSalidas == undefined) {
-            <span>0</span>
-          }
-        </button>
-        <button mat-raised-button>
-          Existencias:
-          <br>
-            {{existencias}}
-          </button>
-          <button mat-raised-button style="margin-right: 10px;">
-            Descuadre:
-            <br>
-              @if (descuadre != undefined) {
-                <span>{{descuadre}}</span>
-              }
-              @if (descuadre == undefined) {
-                <span>0</span>
-              }
-            </button>
+<div class="dft_flex dft_justify_between dft_align_center dft_mr_top_10" style="gap: 15px; padding: 0 10px;">
 
-            <app-dft-select [data]="tiposBusqueda" [label]="'Busqueda por...'" class="dft_mr_right_10"
-            (onValueChange)="asignar('busquedaSeleccionada', $event)" (onValueChange)="filtrerTable()"></app-dft-select>
-          </div>
+  <div class="dft_flex dft_align_center" style="gap: 10px;">
 
-          <!-- <div>
-          <button mat-icon-button style="font-size: x-large;" matTooltip="Exportar a CSV" (click)="exportToCsv()">
-            <i class="bi bi-filetype-csv"></i>
-            <a csvLink [data]="datosFiltrados"></a>
-          </button>
-        </div> -->
+    <button mat-raised-button class="stat-button">
+      <span>Entradas</span>
+      <strong>{{ totalEntradas ?? 0 }}</strong>
+    </button>
 
-        <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
-          <mat-label>Buscar</mat-label>
-          <input matInput placeholder="Buscar.." (keydown.enter)="tablaFiltroGlobal()" [(ngModel)]="filtroGlobal">
-          <mat-icon class="cursor-pointer" matSuffix (click)="tablaFiltroGlobal()">search</mat-icon>
-        </mat-form-field>
+    <button mat-raised-button class="stat-button">
+      <span>Salidas</span>
+      <strong>{{ totalSalidas ?? 0 }}</strong>
+    </button>
 
-      </div>
+    <button mat-raised-button class="stat-button">
+      <span>Existencias</span>
+      <strong>{{ existencias }}</strong>
+    </button>
+
+    <button mat-raised-button class="stat-button">
+      <span>Descuadre</span>
+      <strong>{{ descuadre ?? 0 }}</strong>
+    </button>
+
+    <app-dft-select
+      [data]="tiposBusqueda"
+      [label]="'Busqueda por...'"
+      (onValueChange)="asignar('busquedaSeleccionada', $event); filtrerTable()">
+    </app-dft-select>
+  </div>
+
+  <mat-form-field appearance="outline" class="search-field">
+    <mat-label>Buscar</mat-label>
+    <input matInput placeholder="Buscar.." (keydown.enter)="tablaFiltroGlobal()" [(ngModel)]="filtroGlobal">
+    <mat-icon class="cursor-pointer" matSuffix (click)="tablaFiltroGlobal()">search</mat-icon>
+  </mat-form-field>
+
+</div>
 
       <div style="padding-left: 10px; padding-right: 10px; margin-bottom: 20px; padding-top: 20px;">
         <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"

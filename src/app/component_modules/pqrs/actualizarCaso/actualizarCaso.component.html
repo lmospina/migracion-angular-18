@@ -150,12 +150,12 @@
             <div style="border: solid 0.5px #0d47a1; border-radius: 10px; padding: 20px; background-color: #f0f7ff;">
               <h4 style="margin-bottom: 15px;  text-align: center; color: #0d47a1;">Nueva Respuesta</h4>
               <div style="display: grid; grid-template-columns: 1fr; gap: 20px; align-items: stretch;">
-                <mat-form-field appearance="outline" style="width: 100%;">
-                  <mat-label>Observación y/o seguimiento del caso</mat-label>
-                  <textarea matInput rows="5" [(ngModel)]="observacionActualizacion"
-                    placeholder="Ingrese la nueva observación o seguimiento del caso..."
-                    [disabled]="guardando || datosCaso.estado === 'Cerrado'">
-                  </textarea>
+                <mat-form-field appearance="outline" style="width: 100%;" class="textarea-caso">
+                    <mat-label>Observación y/o seguimiento del caso</mat-label>
+                    <textarea matInput rows="5" [(ngModel)]="observacionActualizacion"
+                        placeholder="Ingrese la nueva observación o seguimiento del caso..."
+                        [disabled]="guardando || datosCaso.estado === 'Cerrado'">
+                    </textarea>
                 </mat-form-field>
               </div>
             </div><br>

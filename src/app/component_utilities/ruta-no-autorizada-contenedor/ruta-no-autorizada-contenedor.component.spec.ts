@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { RutaNoAutorizadaContenedor } from './ruta-no-autorizada-contenedor.component';
 
@@ -6,7 +6,7 @@ describe('RutaNoAutorizadaContenedor', () => {
   let component: RutaNoAutorizadaContenedor;
   let fixture: ComponentFixture<RutaNoAutorizadaContenedor>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ RutaNoAutorizadaContenedor ]
     })

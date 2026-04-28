@@ -123,3 +123,50 @@ table td {
 table tbody td {
     font-size: 13px;
 }
+
+/* El contenedor que crea el recuadro gris de la imagen */
+.form-card-container {
+  background-color: #fcfcfc; /* Gris muy claro */
+  border: 1px solid #e0e0e0; /* Borde sutil */
+  border-radius: 12px;       /* Bordes redondeados */
+  padding: 25px;             /* Espacio interno */
+  margin-bottom: 20px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.02); /* Sombra casi invisible */
+}
+
+/* El layout de rejilla */
+.form-grid-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr; /* Dos columnas iguales */
+  gap: 10px 25px; /* 10px de espacio vertical, 25px horizontal */
+  align-items: center;
+}
+
+/* Ajuste para que los campos de Material ocupen todo el ancho de su celda */
+.form-grid-layout mat-form-field {
+  width: 100%;
+}
+
+/* Opcional: Ajuste de altura para que se vea más compacto como en la imagen */
+::ng-deep .form-grid-layout .mat-mdc-text-field-wrapper {
+  background-color: white !important; /* Fondo blanco para los inputs */
+}
+/* Fix para evitar que el Textarea se aplaste y el texto se monte */
+::ng-deep mat-form-field.campo-textarea .mat-mdc-text-field-wrapper,
+::ng-deep mat-form-field.campo-textarea .mat-mdc-form-field-flex {
+    height: auto !important;
+    min-height: 100px !important; /* Le da el espacio suficiente para las 4 filas */
+    align-items: stretch !important;
+}
+
+/* Empujamos el texto un poco hacia abajo para que respete la etiqueta flotante */
+::ng-deep mat-form-field.campo-textarea textarea.mat-mdc-input-element {
+    margin-top: 12px !important;
+}
+
+app-dft-select-srch-ngx{
+   display:block;
+   width:100% !important;
+   max-width:100% !important;
+}
+

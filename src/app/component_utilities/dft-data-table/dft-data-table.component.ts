@@ -1,8 +1,9 @@
 import { AfterViewInit, Component, Input, OnInit, SimpleChanges, ViewChild } from '@angular/core';
-import { MatLegacyPaginator as MatPaginator } from '@angular/material/legacy-paginator';
 import { MatSort } from '@angular/material/sort';
-import { MatLegacyTable as MatTable } from '@angular/material/legacy-table';
+import { MatTable } from '@angular/material/table';
 import { DftDataTableDataSource } from './dft-data-table-datasource';
+import { MatPaginator } from '@angular/material/paginator';
+import { MatTableDataSource } from '@angular/material/table';
 
 @Component({
   selector: 'app-dft-data-table',
@@ -37,7 +38,7 @@ export class DftDataTableComponent implements AfterViewInit, OnInit {
     this.dataSource.data = this.data;
     this.dataSource.sort = this.sort;
     this.dataSource.paginator = this.paginator;
-    this.table.dataSource = this.dataSource;   
+    this.table.dataSource = this.dataSource;
   }
 
   defineDisplayedCols(){
@@ -49,7 +50,7 @@ export class DftDataTableComponent implements AfterViewInit, OnInit {
   ngOnChanges(changes: SimpleChanges) {
     this.renderTable()
   }
-  
+
 }
 //service listo
 //data source

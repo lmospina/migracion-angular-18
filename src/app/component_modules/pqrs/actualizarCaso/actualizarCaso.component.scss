@@ -201,3 +201,14 @@ textarea {
         }
     }
 }
+.textarea-caso textarea:focus {
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+.textarea-caso .mdc-text-field--outlined.mdc-text-field--focused .mdc-notched-outline__leading,
+.textarea-caso .mdc-text-field--outlined.mdc-text-field--focused .mdc-notched-outline__notch,
+.textarea-caso .mdc-text-field--outlined.mdc-text-field--focused .mdc-notched-outline__trailing {
+    border-color: #0d47a1 !important;
+    border-width: 1px !important;
+}

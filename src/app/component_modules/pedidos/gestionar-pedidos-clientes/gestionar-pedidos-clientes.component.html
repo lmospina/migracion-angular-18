@@ -3,14 +3,10 @@
   <hr style="width:100%;">
   <div>
     <p></p>
-    <mat-chip-set aria-label="Fish selection" style="width: 100%;">
-                <mat-chip  style="width: max-content;
-                                display: block;
-                                text-align: center;
-                                min-width: 800px;
-                                color: white;
-                                background: hsl(223, 61%, 47%);">BODEGA DUANA  | Tipo : {{ pedido.tipo == 0 ? 'Individual' : (pedido.tipo == 1 ? 'Multiple' : 'No identidicado' )}} | Fecha Creacion: {{ pedido.fechaCreacion }}
-      </mat-chip>
+    <mat-chip-set aria-label="Información de Bodega" style="width: 100%; display: flex; justify-content: center;">
+        <mat-chip class="chip-info-bodega">
+            BODEGA DUANA | Tipo : {{ pedido.tipo == 0 ? 'Individual' : (pedido.tipo == 1 ? 'Multiple' : 'No identificado' )}} | Fecha Creacion: {{ pedido.fechaCreacion }}
+        </mat-chip>
     </mat-chip-set>
     <p></p>
   </div>
@@ -53,30 +49,34 @@
     }
   </div>
   @if (!(pedido.numeroPedido > 0)) {
-    <div>
-      @if (esCreacion(true)) {
-        <div class="dft_flex">
-          <div style="padding-bottom: 1.34375em; margin: 0em 0.5em">
-            <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="openDialog()"  [disabled]="validacionBuscarProductos() || this.pedido.aprobadoCartera == 5 || this.pedido.estadoPedido == 8">Buscar Productos</button>
-          </div>
-          <div style="padding-bottom: 1.34375em; margin: 0em 0.5em">
-            <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="openUploadFile()"  [disabled]="validacionBuscarProductos() || this.pedido.aprobadoCartera == 5 || this.pedido.estadoPedido == 8">Subir Plano</button>
-          </div>
-        </div>
-      }
-    </div>
-  }
   <div>
-    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
-      #my_table_ class="material striped"
+    @if (esCreacion(true)) {
+      <div style="display: flex; justify-content: flex-start; gap: 8px; padding-bottom: 1.34375em; margin-left: 0;">
+        <button mat-button class="_bg_primary _color_white" (click)="openDialog()"
+          [disabled]="validacionBuscarProductos() || this.pedido.aprobadoCartera == 5 || this.pedido.estadoPedido == 8">
+          Buscar Productos
+        </button>
+        <button mat-button class="_bg_primary _color_white" (click)="openUploadFile()"
+          [disabled]="validacionBuscarProductos() || this.pedido.aprobadoCartera == 5 || this.pedido.estadoPedido == 8">
+          Subir Plano
+        </button>
+      </div>
+    }
+  </div>
+}
+  <div style="width: 100%; padding: 0 16px; box-sizing: border-box;">
+    <div style="width: 100%; overflow-x: auto;">
+    <ngx-datatable
+      #my_table_
+      class="material striped"
       [rows]="detalle"
       [headerHeight]="50"
       [columnMode]="tabla.ColumnMode.force"
-      [rowHeight]="32"
+      [rowHeight]="45"
       [limit]="tabla.limit"
       [footerHeight]="50"
-      [scrollbarH]="tabla.scrollH"
-      >
+      [scrollbarH]="false"
+    >
       @for (col of misColumnas.cols; track col) {
         <ngx-datatable-column cellClass="getCellClass" class="dft_row_width" [name]="col.name" [width]="col.width">
           <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
@@ -116,35 +116,27 @@
       }
     </ngx-datatable>
   </div>
-  <div class="dft_flex dft_column dft_mr_top_20 dft_mr_bottom_20">
-    <div style="place-self: end;width: 20%;" class="dft_mr_top_20">
-      <div>
-        <hr class="hr-totales">
-      </div>
-      <div>
+  <div style="display: flex; justify-content: flex-end; width: 100%; margin-top: 20px;">
+    <div style="width: 300px;">
+      <hr>
+      <div style="display: flex; justify-content: space-between; padding: 4px 0;">
         <b>Cnt. Productos</b>
-        <span style="margin-left: 40px;">{{actualizarValores().cantidad}}</span>
+        <span>{{actualizarValores().cantidad}}</span>
       </div>
-      <div>
-        <hr class="hr-totales2">
-      </div>
-      <div>
+      <hr>
+      <div style="display: flex; justify-content: space-between; padding: 4px 0;">
         <b>Subtotal</b>
-        <span style="margin-left: 78px;">{{actualizarValores().subtotal | currency}}</span>
+        <span>{{actualizarValores().subtotal | currency}}</span>
       </div>
-      <div>
-        <hr class="hr-totales2">
-      </div>
-      <div>
+      <hr>
+      <div style="display: flex; justify-content: space-between; padding: 4px 0;">
         <b>I.V.A</b>
-        <span style="margin-left: 101px;">{{actualizarValores().iva | currency}}</span>
+        <span>{{actualizarValores().iva | currency}}</span>
       </div>
-      <div>
-        <hr class="hr-totales2">
-      </div>
-      <div>
+      <hr>
+      <div style="display: flex; justify-content: space-between; padding: 4px 0;">
         <b>Total</b>
-        <span style="margin-left: 100px;">{{actualizarValores().total | currency}}</span>
+        <span>{{actualizarValores().total | currency}}</span>
       </div>
     </div>
   </div>
@@ -182,7 +174,7 @@
   </div>
 </div> -->
 
-<div style="text-align: right ">
+ <div style="display: flex; justify-content: flex-end; margin-top: 10px;">
   <div style="padding-bottom: 1.34375em; margin: 0em 0.5em; margin-top: 5px;">
     @if (this.pedido.numeroCotizacion && esCreacion(true) && pedido.estado == '1') {
       <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="eliminarCotizacion()">Eliminar Cotización</button>
